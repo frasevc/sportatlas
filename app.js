@@ -1006,14 +1006,17 @@ async function start(){
    if(f.venueData&&(!venues[c.id]||venues[c.id].approximate)){
     venues[c.id]=f.venueData;c.venue=f.venueData.label;
    }
+   let hasMappedPitch=false;
    if(f.pitch!=null&&(!venues[c.id]?.coord||venues[c.id].approximate)){
     let coord=footballMap.pitches[f.pitch];
-    if(Array.isArray(coord)&&coord.length===2&&coord.every(Number.isFinite))
+    if(Array.isArray(coord)&&coord.length===2&&coord.every(Number.isFinite)){
      venues[c.id]={coord,label:'Hřiště přiřazené podle polohy',approximate:true,pitchCandidate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=17/'+coord[1]+'/'+coord[0]};
+     hasMappedPitch=true;
+    }
    }
-   // Some small clubs have a mapped club-seat coordinate but no linked pitch.
-   // Keep them discoverable instead of silently dropping them from the map.
-   if(!venues[c.id]?.coord&&Array.isArray(f.seat)&&f.seat.length===2&&f.seat.every(Number.isFinite)){
+   // Prefer a mapped club-seat coordinate over a city-centroid fallback when
+   // no linked pitch is available; keep exact venue coordinates untouched.
+   if(!hasMappedPitch&&Array.isArray(f.seat)&&f.seat.length===2&&f.seat.every(Number.isFinite)&&(!venues[c.id]?.coord||venues[c.id].approximate)){
     venues[c.id]={coord:f.seat,label:'Orientační poloha sídla klubu',approximate:true,pitchCandidate:true,source:f.source||null};
    }
   }
