@@ -18,6 +18,7 @@ assert(Array.isArray(sports) && sports.length >= 30, 'The multisport catalogue m
 assert(Array.isArray(multisportClubs), 'multisport-clubs.json must be an array');
 assert(new Set(sports.map(s => s.id)).size === sports.length, 'Sport IDs must be unique');
 const sportIds = new Set(sports.map(s => s.id));
+for (const required of ['martial-arts','dance','motorsport','water-sports','dog-sports','shooting','aviation-sports','curling','disc-golf','billiards','darts','boules']) assert(sportIds.has(required), 'Missing extended sport category: ' + required);
 for (const sport of sports) {
   assert(sport.id && sport.label && /^#[0-9a-f]{6}$/i.test(sport.color), 'Every sport needs an ID, label and valid marker color');
   assert(['league','events','directory'].includes(sport.mode), 'Unknown mode for sport ' + sport.id);
@@ -78,7 +79,8 @@ for (const facility of facilities) {
   }
   if (facility.source?.includes('openstreetmap.org')) {
     assert(['high','medium','low'].includes(facility.classificationConfidence), 'OSM facility needs a confidence level: ' + facility.id);
-    assert(facility.classificationMethod && facility.aerialReviewStatus === 'not-reviewed', 'OSM facility needs provenance and aerial-review status: ' + facility.id);
+    assert(facility.classificationMethod && facility.aerialReviewStatus, 'OSM facility needs provenance and aerial-review status: ' + facility.id);
+    if (facility.aerialReviewStatus === 'verified') assert(facility.classificationMethod === 'aerial-image-review', 'Only a documented aerial-image review may mark a facility verified: ' + facility.id);
   }
   if (facility.clubId) assert(knownClubs.has(facility.clubId), 'Unknown parent club for ' + facility.id);
 }
