@@ -124,10 +124,9 @@ export async function officialState(){
    // schedule so later rounds are not omitted from the club profile.
    if(league==='H1'){
     let extra=[];
-    for(let page=1;page<=6;page++){
+    for(let page=1;page<=20;page++){
      let u=new URL(urls.games);
-     u.searchParams.set('gameListWidget-filter[club]','6');
-     u.searchParams.set('gameListWidget-page',String(page));
+     u.searchParams.set('gameListWidget-page',String(page+1));
      let pageGames=hockeyGames(await get(u.href),league);
      if(!pageGames.length)break;
      extra.push(...pageGames);
