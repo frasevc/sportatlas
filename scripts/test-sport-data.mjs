@@ -14,6 +14,7 @@ const multisportMeta = await readJson('multisport-meta.json');
 const basketballData = await readJson('basketball-data.json');
 const appSource = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 const facilitySyncSource = await readFile(new URL('./sync-sport-facilities-osm.mjs', import.meta.url), 'utf8');
+const clubSyncSource = await readFile(new URL('./sync-multisport-directory.mjs', import.meta.url), 'utf8');
 
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
@@ -105,6 +106,7 @@ assert(facilitySyncSource.includes('name.length>5&&key.length>5'), 'Empty facili
 assert(facilitySyncSource.includes('publicAccessStatus(tags,facility)'), 'Public facilities without a club must be retained when public access is evidenced');
 assert(appSource.includes('f.accessStatus'), 'Standalone facility details must explain public access conditions');
 assert(!appSource.includes('Členové v oddílu'), 'Multisport club cards must not display member counts');
+assert(!clubSyncSource.includes('membersBySport') && !clubSyncSource.includes('const members='), 'The club directory must not collect or store member counts');
 assert(appSource.includes("'/api/club-web?url='"), 'Multisport club profiles must load public metadata from their official website');
 assert(appSource.includes('const regionalPromise=') && appSource.includes('const footballMapPromise='), 'Initial map markers must not wait for large nationwide indexes');
 assert(appSource.includes('nejbližším fotbalovým klubem (do 1,5 km)'), 'Estimated football links must be visibly labelled as estimates');
