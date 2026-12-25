@@ -292,7 +292,6 @@ function mergeMultisportDirectory(records){
    existing.cusSource=true;
    existing.sports=[...new Set([...sportsForClub(existing),...(raw.sports||[])])];
    existing.disciplines=[...new Set([...(existing.disciplines||[]),...(raw.disciplines||[])])];
-   existing.membersBySport={...(existing.membersBySport||{}),...(raw.membersBySport||{})};
    if(!existing.address&&raw.address)existing.address=raw.address;
    if(!existing.venue&&raw.venue)existing.venue=raw.venue;
    if(raw.website&&(!existing.website||!existing.officialWebsite)){existing.website=raw.website;existing.officialWebsite=true}
