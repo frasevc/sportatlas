@@ -846,11 +846,15 @@ function createMap(){
  }
  map.on('style.load',()=>{
    syncTerrain();
-   try{initLayers();updateLighting()}
+   try{initLayers();updateLighting();bindMapInteractions()}
    catch(error){console.error('Map layer initialization failed:',error);$('#mapError').hidden=false;$('#mapError').textContent='Vrstvy mapy se nepodařilo načíst. Zkouším je obnovit.';setTimeout(()=>{try{if(map?.isStyleLoaded())initLayers()}catch(retryError){console.error('Map layer retry failed:',retryError)}},500)}
   });
  map.on('zoomend',()=>{syncTerrain();updateMarkers()});
- function selectVenuePoint(e){
+ let mapInteractionsBound=false;
+ function bindMapInteractions(){
+  if(mapInteractionsBound)return;
+  mapInteractionsBound=true;
+  function selectVenuePoint(e){
   let p=e.point,features=map.queryRenderedFeatures([[p.x-10,p.y-10],[p.x+10,p.y+10]],{layers:['venue-dot','venue-candidate']}),ids=[...new Set(features.map(f=>f.properties.id))];
   if(ids.length===1)select(ids[0]);else if(ids.length){modal('Stadiony v okolí',listButtons(ids.map(lookup).filter(Boolean)));wireList()}
  }
@@ -873,6 +877,7 @@ function createMap(){
  map.on('mouseenter','sport-facility-dot',()=>map.getCanvas().style.cursor='pointer');
  map.on('mouseleave','sport-facility-dot',()=>map.getCanvas().style.cursor='');
  map.on('mouseenter','venue-dot',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','venue-dot',()=>map.getCanvas().style.cursor='');
+ }
  map.on('moveend',()=>{if(!rotationActive){updateSettlement();setTimeout(updateSettlement,700)}});
  let walkRefresh;map.on('sourcedata',e=>{if(e.sourceId==='openmaptiles'&&e.isSourceLoaded){clearTimeout(walkRefresh);walkRefresh=setTimeout(()=>{updatePitch();updateStadium();updateSettlement()},300)}});
  map.on('moveend',()=>{if(!rotationActive){updatePitch();updateStadium()}});
