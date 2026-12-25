@@ -231,6 +231,23 @@ function isExcluded(tags){
  if(name==='antukove tenisove kurty sk ricany'||name==='sal pro stolni tenis sk ricany'||name==='mareckova louka')return true;
  return city==='ricany'&&(/antukove tenisove kurty sk ricany|sal pro stolni tenis sk ricany|mareckova louka/.test(name));
 }
+function publicAccessStatus(tags,facility){
+ const access=normalize(tags.access||'');
+ if(access==='public'||access==='yes')return 'Veřejně přístupné';
+ if(access==='permissive')return 'Přístup po dohodě se správcem nebo provozovatelem';
+ // Explicitly restricted access is rejected by isExcluded(). For untagged
+ // venues, only retain recognizable sports facilities with public-use signals.
+ const publicTypes=new Set(['pitch','track','sports_centre','stadium','sports_hall','ice_rink','swimming_pool','golf_course','fitness_centre','sports_hall']);
+ const publicAmenities=new Set(['gymnasium','ice_rink','sports_centre','sports_hall','shooting_range']);
+ const publicType=publicTypes.has(tags.leisure)||publicAmenities.has(tags.amenity)||
+  (tags.building==='sports_hall'||tags.building==='stadium');
+ const hasIdentity=!!(tags.name||tags.operator||tags.website||tags['contact:website']||
+  tags.opening_hours||tags.phone||tags['contact:phone']);
+ const hasSport=!!(tags.sport||facility.sport!=='unclassified');
+ if(publicType&&(hasIdentity||hasSport))
+  return 'Pravděpodobně veřejné nebo přístupné po dohodě – podmínky ověřte u provozovatele';
+ return null;
+}
 function distanceMeters(a,b){
  const rad=v=>v*Math.PI/180,R=6371000;
  const dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]);
@@ -358,12 +375,16 @@ for(const facility of allFacilities){
  const tags=elementTags.get(facility.id)||{};
  if(isExcluded(tags)){privateExcluded++;continue}
  const association=associateClubs(facility);
- if(!association.clubs.length){unlinkedExcluded++;continue}
+ const accessStatus=publicAccessStatus(tags,facility);
+ if(!association.clubs.length&&!accessStatus){unlinkedExcluded++;continue}
  facility.clubIds=association.clubs.map(club=>club.id);
- facility.clubId=facility.clubIds[0];
+ facility.clubId=facility.clubIds[0]||null;
  facility.clubNames=association.clubs.map(club=>club.name);
- facility.clubMatch=association.confidence;
+ facility.clubMatch=association.confidence||null;
  facility.publicAccess=true;
+ facility.accessStatus=accessStatus||(association.clubs.length
+  ?'Využití ověřte u klubu nebo provozovatele'
+  :'Dostupnost ověřte u provozovatele');
  if(facility.sport==='swimming'&&/baz[eé]n|plaveck/i.test(facility.type||''))facility.poolAccessEvidence=tags.access==='public'||tags.access==='yes'||tags.access==='permissive'?'explicit-public-access':'named-and-operated-public-pool';
  facilities.push(facility);
 }
@@ -407,13 +428,14 @@ const metadata={
  endpoint,
  fetchedAt:new Date().toISOString(),
  queryVersion:2,
- inclusionPolicy:'Only non-private facilities linked to a public sports club; adjacent facilities of the same sport/type are grouped.',
+ inclusionPolicy:'Non-private public or plausibly public sports facilities are retained with or without a linked club; access conditions are labelled. Adjacent facilities of the same sport/type are grouped.',
  facilities:facilities.length,
  sourceFacilities:allFacilities.length,
  groupedSourceFacilities:facilities.reduce((n,f)=>n+(f.facilityCount||1),0),
  excludedPrivate:privateExcluded,
- excludedWithoutVerifiedClub:unlinkedExcluded,
- linkedToClubs:facilities.length,
+ excludedWithoutPublicAccessEvidence:unlinkedExcluded,
+ linkedToClubs:facilities.filter(f=>(f.clubIds||[]).length>0).length,
+ withoutLinkedClub:facilities.filter(f=>(f.clubIds||[]).length===0).length,
  classified:facilities.filter(f=>f.sport!=='unclassified').length,
  unclassified:facilities.filter(f=>f.sport==='unclassified').length,
  bySport,
