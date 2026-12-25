@@ -158,7 +158,7 @@ function makeFacility(element,unknownTokens){
  for(const token of raw)if(!tokenToSport.has(token)&&unknownTokens.size<100)unknownTokens.add(token);
  const explicit=raw.length>0;
  const known=ids.length>0;
- const primary=ids[0]||'unclassified';
+ const primary=ids[0]||'other-facility';
  const sportLabels=ids.map(id=>sportById.get(id)?.label).filter(Boolean);
  let confidence=explicit&&known?'high':known?'medium':'low';
  let method=explicit&&known?'osm-sport-tag':known?'osm-facility-type':'unclassified';
@@ -172,7 +172,7 @@ function makeFacility(element,unknownTokens){
  const title=String(tags.name||fallbackName).trim();
  return {
   id,name:title,type,
-  sport:primary,sports:ids.length?ids:['unclassified'],
+  sport:primary,sports:ids.length?ids:['other-facility'],
   sportLabel:sportLabels.join(', ')||'Nezařazeno',
   coord,approximate:false,
   address:address(tags)||null,
@@ -215,7 +215,7 @@ const metadata={
  queryVersion:1,
  facilities:facilities.length,
  classified:facilities.filter(f=>f.sport!=='unclassified').length,
- unclassified:facilities.filter(f=>f.sport==='unclassified').length,
+ unclassified:facilities.filter(f=>f.sport==='other-facility').length,
  bySport,
  unknownSportTags:[...unknownTokens].sort()
 };
