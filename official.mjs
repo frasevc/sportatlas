@@ -326,7 +326,7 @@ export async function officialState(){
    // Venue verification is secondary: never delay standings and match data for it.
    const liveGames=games.filter(g=>g.status==='live');
    if(liveGames.length)Promise.all(liveGames.map(confirmVenue)).then(()=>{entry.games=games;}).catch(()=>{});
-  }catch{entry.gameAt=now;entry.gameError=true}
+  }catch(error){entry.gameAt=now;entry.gameError=true;entry.gameErrorMessage=error?.message||String(error)}
  }));
  return buildSnapshot();
 }
