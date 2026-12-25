@@ -1,4 +1,5 @@
 import {readFile,writeFile} from 'node:fs/promises';
+const clubDirectory=JSON.parse(await readFile(new URL('../multisport-clubs.json',import.meta.url),'utf8'));
 
 const sports=JSON.parse(await readFile(new URL('../sports.json',import.meta.url),'utf8'));
 const sportById=new Map(sports.map(s=>[s.id,s]));
@@ -193,8 +194,37 @@ function address(tags){
 function isExcluded(tags){
  const name=normalize(tags.name||'');
  const city=normalize(tags['addr:city']||tags['addr:town']||tags['addr:village']||'');
+ const access=normalize(tags.access||'');
+ if(['private','no','restricted','customers','members','permit'].includes(access))return true;
+ if(tags.location==='private')return true;
  if(name==='antukove tenisove kurty sk ricany'||name==='sal pro stolni tenis sk ricany'||name==='mareckova louka')return true;
  return city==='ricany'&&(/antukove tenisove kurty sk ricany|sal pro stolni tenis sk ricany|mareckova louka/.test(name));
+}
+function distanceMeters(a,b){
+ const rad=v=>v*Math.PI/180,R=6371000;
+ const dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]);
+ const x=Math.sin(dLat/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLon/2)**2;
+ return 2*R*Math.asin(Math.sqrt(x));
+}
+function clubSports(club){return [...new Set([...(club.sports||[]),...(club.sport?[club.sport]:[])])]}
+function associateClubs(facility){
+ const sports=new Set(facility.sports||[facility.sport]);
+ const name=normalize([facility.name,facility.operator].filter(Boolean).join(' '));
+ const sameSport=clubDirectory.filter(club=>clubSports(club).some(id=>sports.has(id)));
+ const named=sameSport.filter(club=>{
+  const clubName=normalize(club.name);
+  return clubName.length>5&&(name.includes(clubName)||clubName.includes(name));
+ });
+ if(named.length===1)return {clubs:named,confidence:'name-or-operator'};
+ const city=normalize(facility.city||'');
+ const sameCity=city?sameSport.filter(club=>normalize(club.city)===city):[];
+ if(sameCity.length===1)return {clubs:sameCity,confidence:'unique-club-in-municipality'};
+ const located=sameCity.length?sameCity:sameSport.filter(club=>Array.isArray(club.location?.coord));
+ const ranked=located.map(club=>({club,distance:club.location?.coord?distanceMeters(facility.coord,club.location.coord):Infinity}))
+  .filter(x=>x.distance<=1200).sort((a,b)=>a.distance-b.distance);
+ if(ranked.length&&(!ranked[1]||ranked[1].distance-ranked[0].distance>=250))
+  return {clubs:[ranked[0].club],confidence:'nearest-club'};
+ return {clubs:[],confidence:null};
 }
 function makeFacility(element,unknownTokens){
  const tags=element.tags||{};
@@ -239,6 +269,7 @@ function makeFacility(element,unknownTokens){
   operator:tags.operator||null,
   phone:tags.phone||tags['contact:phone']||null,
   openingHours:tags.opening_hours||null,
+  access:tags.access||null,
   source:'https://www.openstreetmap.org/'+osmType+'/'+element.id,
   classificationMethod:method,
   classificationConfidence:confidence,
@@ -251,9 +282,25 @@ for(const element of data.elements){
  const facility=makeFacility(element,unknownTokens);
  if(facility)byId.set(facility.id,facility);
 }
-const facilities=[...byId.values()].sort((a,b)=>
- (a.city||'').localeCompare(b.city||'','cs')||a.name.localeCompare(b.name,'cs')
-);
+const allFacilities=[...byId.values()];
+const elementTags=new Map(data.elements.map(element=>[
+ (element.type==='node'?'node':element.type==='way'?'way':'relation')+'-'+element.id,
+ element.tags||{}
+]));
+const facilities=[];
+let privateExcluded=0,unlinkedExcluded=0;
+for(const facility of allFacilities){
+ if(isExcluded(elementTags.get(facility.id)||{})){privateExcluded++;continue}
+ const association=associateClubs(facility);
+ if(!association.clubs.length){unlinkedExcluded++;continue}
+ facility.clubIds=association.clubs.map(club=>club.id);
+ facility.clubId=facility.clubIds[0];
+ facility.clubNames=association.clubs.map(club=>club.name);
+ facility.clubMatch=association.confidence;
+ facility.publicAccess=true;
+ facilities.push(facility);
+}
+facilities.sort((a,b)=>(a.city||'').localeCompare(b.city||'','cs')||a.name.localeCompare(b.name,'cs'));
 if(facilities.length<100)throw Error('Only '+facilities.length+' sport facilities were found; refusing to replace the current dataset with a likely incomplete extract.');
 const bySport={};
 for(const f of facilities)for(const id of f.sports)bySport[id]=(bySport[id]||0)+1;
@@ -262,8 +309,13 @@ const metadata={
  sourceUrl:'https://www.openstreetmap.org/copyright',
  endpoint,
  fetchedAt:new Date().toISOString(),
- queryVersion:1,
+ queryVersion:2,
+ inclusionPolicy:'Only non-private facilities with a defensible public club association; unlinked and private facilities are excluded.',
  facilities:facilities.length,
+ sourceFacilities:allFacilities.length,
+ excludedPrivate:privateExcluded,
+ excludedWithoutVerifiedClub:unlinkedExcluded,
+ linkedToClubs:facilities.length,
  classified:facilities.filter(f=>f.sport!=='unclassified').length,
  unclassified:facilities.filter(f=>f.sport==='unclassified').length,
  bySport,
