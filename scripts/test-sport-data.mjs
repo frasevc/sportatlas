@@ -18,10 +18,11 @@ assert(Array.isArray(sports) && sports.length >= 30, 'The multisport catalogue m
 assert(Array.isArray(multisportClubs), 'multisport-clubs.json must be an array');
 assert(new Set(sports.map(s => s.id)).size === sports.length, 'Sport IDs must be unique');
 const sportIds = new Set(sports.map(s => s.id));
-for (const required of ['martial-arts','dance','motorsport','water-sports','dog-sports','shooting','aviation-sports','curling','disc-golf','billiards','darts','boules']) assert(sportIds.has(required), 'Missing extended sport category: ' + required);
+for (const required of ['martial-arts','dance','motorsport','water-sports','dog-sports','shooting','aviation-sports','curling','disc-golf','billiards','darts','boules','aikido','kickboxing','muaythai','taekwondo','wushu','jitsu','wrestling','field-hockey','korfball','lacrosse','minigolf','cheerleading','racketlon','ricochet','speed-skating','powerlifting','weightlifting','automotive-sport','water-skiing','water-motor','underwater-sports','wakeboarding','flying-disc','metana','fire-sport','obstacle-sport','tug-of-war','teqball','tchoukball','dodgeball']) assert(sportIds.has(required), 'Missing extended sport category: ' + required);
 for (const sport of sports) {
   assert(sport.id && sport.label && /^#[0-9a-f]{6}$/i.test(sport.color), 'Every sport needs an ID, label and valid marker color');
   assert(['league','events','directory'].includes(sport.mode), 'Unknown mode for sport ' + sport.id);
+  if (sport.cusSportId) assert(sport.cusSportLabel, 'ČUS sport mapping needs the exact official label: ' + sport.id);
 }
 assert(clubs.some(c => c.id === 'supp-sk-ricany' && c.name === 'SK Říčany'), 'SK Říčany must be in the supplemental club directory');
 assert(footballMap.clubs.some(c => c.match === 'supp-sk-ricany' && Number(c.pitch) === 1602), 'SK Říčany must be linked to its mapped football pitch');
