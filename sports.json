@@ -493,6 +493,78 @@
     "federationUrl": ""
   },
   {
+    "id": "martial-arts",
+    "label": "Bojová umění",
+    "color": "#a65d72",
+    "mode": "directory"
+  },
+  {
+    "id": "dance",
+    "label": "Tanec",
+    "color": "#b86f9b",
+    "mode": "directory"
+  },
+  {
+    "id": "motorsport",
+    "label": "Motoristické sporty",
+    "color": "#647b8d",
+    "mode": "directory"
+  },
+  {
+    "id": "water-sports",
+    "label": "Vodní sporty",
+    "color": "#3c9caa",
+    "mode": "directory"
+  },
+  {
+    "id": "dog-sports",
+    "label": "Psí sporty",
+    "color": "#a07b4f",
+    "mode": "directory"
+  },
+  {
+    "id": "shooting",
+    "label": "Sportovní střelba",
+    "color": "#8b765d",
+    "mode": "directory"
+  },
+  {
+    "id": "aviation-sports",
+    "label": "Letecké sporty",
+    "color": "#6588b3",
+    "mode": "directory"
+  },
+  {
+    "id": "curling",
+    "label": "Curling",
+    "color": "#8d9da8",
+    "mode": "directory"
+  },
+  {
+    "id": "disc-golf",
+    "label": "Discgolf",
+    "color": "#739b63",
+    "mode": "directory"
+  },
+  {
+    "id": "billiards",
+    "label": "Kulečník",
+    "color": "#6f8c68",
+    "mode": "directory"
+  },
+  {
+    "id": "darts",
+    "label": "Šipky",
+    "color": "#b27a4b",
+    "mode": "directory"
+  },
+  {
+    "id": "boules",
+    "label": "Petanque a boules",
+    "color": "#9c8b62",
+    "mode": "directory"
+  },
+  {
     "id": "unclassified",
     "label": "Nezařazená sportoviště",
     "color": "#899195",
