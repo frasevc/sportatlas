@@ -65,7 +65,7 @@ http.createServer(async(req,res)=>{
    let d=await matchDetail(u.searchParams.get('url'));res.writeHead(d?200:404,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
   }
   let rel=decodeURIComponent(u.pathname);if(rel==='/')rel='/index.html';
-  if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
+  if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|supplemental-clubs\.json|sport-facilities\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
   let file=path.resolve(root,'.'+rel),bytes=await fs.readFile(file);
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(bytes);
  }catch(e){console.error(e.message);res.writeHead(503);res.end('Zdroj není dostupný')}
