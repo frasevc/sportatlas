@@ -6,6 +6,11 @@ const catalog = JSON.parse(await readFile(new URL('../facr-catalog.json', import
 const coverage = await denikCoverage(catalog);
 assert.ok(coverage.matched > 0, 'Expected Denik to cover current FAČR competitions');
 
+const missingIds = new Set(coverage.missingCompetitions.map(item => item.id));
+const men's = catalog.filter(item => String(item.type || '').startsWith('Muži'));
+const missingMen = men's.filter(item => missingIds.has(item.id));
+assert.ok(missingMen.length <= 3, 'Unexpected number of uncovered men's competitions: ' + missingMen.length);
+
 const targets = [
   { id: '892ada13-b455-4a08-9e83-9a094ace6f02', name: '5. liga · Olomoucký kraj', fixtures: false },
   { id: '1fa89a96-e5b2-4e0b-ad78-30e6659f6d27', name: '7. liga sk.A · Olomoucký kraj', fixtures: true },
