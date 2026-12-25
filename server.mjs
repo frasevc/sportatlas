@@ -47,7 +47,14 @@ http.createServer(async(req,res)=>{
   if(u.pathname==='/api/visit'&&req.method==='POST'){await collect(req,res);return}
   if(u.pathname==='/api/stats'){res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(statistics()));return}
   if(u.pathname==='/api/tickets'){let d=await ticketFor(u.searchParams.get('club'),u.searchParams.get('opponent'),u.searchParams.get('date'));res.writeHead(200,{'Content-Type':mime['.json']});res.end(JSON.stringify(d));return}
-  if(u.pathname==='/api/facr'){let c=facrCatalog.find(c=>c.id===u.searchParams.get('id'));if(!c){res.writeHead(404);res.end();return}let d;try{d=await facrState(c)}catch{d={id:c.id,error:true,rows:[],fixtures:[]}}res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return}
+  if(u.pathname==='/api/facr'||u.pathname==='/api/facr-fixtures'){
+   let competition=facrCatalog.find(c=>c.id===u.searchParams.get('id'));
+   if(!competition){res.writeHead(404);res.end();return}
+   let d;
+   try{d=u.pathname==='/api/facr-fixtures'?await facrFixtures(competition):await facrState(competition)}
+   catch(error){d={id:competition.id,error:true,rows:[],fixtures:[],message:error.message}}
+   res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
+  }
   if(u.pathname==='/api/state'){
    let d=state();res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
   }
