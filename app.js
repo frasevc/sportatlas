@@ -245,7 +245,7 @@ function updateMarkers(){
  if(!map?.getSource('venues'))return;
  let overview=map.getZoom()<9;
  if(map.getLayer('football-pitches'))map.setLayoutProperty('football-pitches','visibility',filter==='hockey'||overview?'none':'visible');
- let features=clubs.filter(c=>venues[c.id]?.coord&&(filter==='all'||c.sport===filter)&&(!overview||['F1','H1'].includes(c.league))).map(c=>({type:'Feature',geometry:{type:'Point',coordinates:venues[c.id].coord},properties:{id:c.id,sport:c.sport,selected:c.id===selected?.id,approximate:!!venues[c.id]?.approximate,live:!!verifiedLive(c)}}));
+ let features=clubs.filter(c=>venues[c.id]?.coord&&(filter==='all'||c.sport===filter)&&(!overview||['F1','F2','H1','H2','H3'].includes(c.league))).map(c=>({type:'Feature',geometry:{type:'Point',coordinates:venues[c.id].coord},properties:{id:c.id,sport:c.sport,selected:c.id===selected?.id,approximate:!!venues[c.id]?.approximate,live:!!verifiedLive(c)}}));
  map.getSource('venues').setData({type:'FeatureCollection',features});
 }
 function cameraHome(){
@@ -576,7 +576,7 @@ async function start(){
    if(c.sport!==other.sport||clubKey(c.name)!==clubKey(other.name))return false;
    return !!(c.city&&other.city&&norm(c.city)===norm(other.city))||c.name.length>=10&&norm(c.name)===norm(other.name);
   }
-  for(let l of Object.values(catalog)){if(l.sport!=='football'){delete catalog[l.id];continue}leagues[l.id]=l.title;for(let c of l.clubs){let existing=clubs.find(x=>sameClub(x,c));if(existing){(existing.aliases??=[]).push(c.id);continue}clubs.push(c);if(c.location)venues[c.id]=c.location}}
+  for(let l of Object.values(catalog)){leagues[l.id]=l.title;for(let c of l.clubs){let existing=clubs.find(x=>sameClub(x,c));if(existing){(existing.aliases??=[]).push(c.id);if(c.location&&!venues[existing.id])venues[existing.id]=c.location;continue}clubs.push(c);if(c.location)venues[c.id]=c.location}}
   for(let c of Object.values(cc)){
    let matches=clubs.filter(x=>sameClub(x,c)),existing=matches.length===1?matches[0]:null;
    if(existing){existing.facrId=c.id;continue}
@@ -605,6 +605,13 @@ async function start(){
    if(o.logo)c.logo=o.logo;if(o.location)venues[c.id]=o.location;
    if(o.ticketPortal)ticketPortals[c.id]={portal:o.ticketPortal};
    if(o.facrId&&facrCatalog[o.league]){c.facr=true;c.facrId=o.facrId;c.league=o.league;c.directoryOnly=false}
+  }
+  // Ensure lower-division hockey clubs are still discoverable on the map.
+  // If an exact arena coordinate is unavailable, use a clearly marked city-level fallback.
+  for(let c of clubs.filter(x=>x.sport==='hockey')){
+   if(venues[c.id]?.coord||!c.city||!cities[c.city])continue;
+   let coord=cities[c.city];
+   venues[c.id]={coord,label:c.venue||('Přibližná poloha · '+c.city),approximate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
   }
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
  }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
