@@ -207,7 +207,7 @@ async function biathlonEvents(){
    event.startFiles=[...new Map(event.startFiles.map(file=>[file.url,file])).values()];
    event.resultsUrl=event.resultsFiles[0]?.url||null;
    event.startListUrl=event.startFiles[0]?.url||null;
-   event.url=event.resultsUrl||event.startListUrl||sportInfo.biathlon.resultsUrl;
+   event.url=String(event.resultsUrl||event.startListUrl||sportInfo.biathlon.resultsUrl);
    event.raceCount=event.races.length;
    return event;
   }).sort((a,b)=>a.date.localeCompare(b.date));
