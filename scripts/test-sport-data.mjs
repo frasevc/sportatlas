@@ -45,6 +45,12 @@ for (const club of multisportClubs) {
 }
 if (multisportMeta.clubs != null) assert(multisportMeta.clubs === multisportClubs.length, 'Multisport metadata club count must match the directory');
 if (multisportClubs.length) assert(multisportMeta.clubs === multisportClubs.length, 'A non-empty multisport directory requires matching metadata');
+const coverageByCusId = new Map((multisportMeta.coverage || []).map(item => [String(item.cusSportId), item]));
+for (const sport of sports.filter(item => item.cusSportId)) {
+  const coverage = coverageByCusId.get(String(sport.cusSportId));
+  assert(coverage, 'ČUS directory coverage is missing for ' + sport.id);
+  assert(coverage.pagesFetched === coverage.pagesExpected, 'ČUS directory coverage is incomplete for ' + sport.id + ': ' + coverage.pagesFetched + '/' + coverage.pagesExpected);
+}
 assert(basketballData && typeof basketballData.clubPhases === 'object' && typeof basketballData.competitions === 'object', 'Basketball index must expose club and competition mappings');
 for (const [clubId, phaseIds] of Object.entries(basketballData.clubPhases)) {
   assert(clubId.startsWith('cus-') && Array.isArray(phaseIds), 'Basketball club mapping must use ČUS IDs');
