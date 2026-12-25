@@ -746,11 +746,12 @@ function showSportFacility(id){
  });
  const linkedClubs=[...new Map([...linkedById,...linkedByName].map(club=>[club.id,club])).values()];
  const sportLabel=f.sportLabel||(f.sports||[f.sport]).map(id=>sportConfig(id)?.label||id).join(', ');
- const classificationNote=f.classificationNote||
+ const classificationNote=(f.classificationNote||
   (f.classificationMethod==='osm-sport-tag'?'Sport je převzat z výslovného označení sport=* v OpenStreetMap.':
-   f.classificationMethod==='osm-name-hint'?'Sport je odvozen z názvu zařízení v OpenStreetMap; doporučujeme vizuální kontrolu na ortofotu.':
-    f.classificationMethod==='osm-facility-type'?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap, nikoli z fotografie.':
-   'Dostupné mapové údaje neupřesňují druh sportu.');
+   f.classificationMethod==='osm-name-hint'?'Sport je odvozen z názvu zařízení v OpenStreetMap.':
+    f.classificationMethod==='osm-facility-type'?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap.':
+   'Dostupné mapové údaje neupřesňují druh sportu.'))+
+  (f.aerialReviewStatus==='not-reviewed'?' Předběžné určení zatím nebylo ručně ověřeno na leteckém snímku.':'');
  const confidence=f.clubMatch==='name-or-operator'?'podle názvu nebo provozovatele':
   f.clubMatch==='unique-club-in-municipality'?'jediný klub daného sportu v obci':
   f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':f.clubMatch==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':f.clubMatch==='football-map-pitch'?'přesná poloha hřiště podle fotbalové mapy':f.clubMatch==='nearest-football-club-estimate'?'odhad podle nejbližšího fotbalového klubu (do 1,5 km)':f.clubMatch==='precise-nearest-club'?'přesná poloha klubu a sportoviště':'ověřená vazba';
