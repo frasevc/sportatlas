@@ -299,7 +299,7 @@ function mergeMultisportDirectory(records){
 }
 async function loadSportFacilities(){
  try{
-  const response=await fetch('/sport-facilities.json?v=2',{cache:'force-cache'});
+  const response=await fetch('/sport-facilities.json?v=3',{cache:'force-cache'});
   if(!response.ok)throw Error('Sportoviště nejsou dostupná.');
   const records=await response.json();
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
