@@ -52,7 +52,19 @@ const aliases={
  hiking:['hiking','walking','trail_running'],
  'water-polo':['water_polo'],
  nohejbal:['nohejbal'],
- kiting:['kitesurfing','kiteboarding','windsurfing']
+ kiting:['kitesurfing','kiteboarding','windsurfing'],
+ 'martial-arts':['aikido','jiu-jitsu','kickboxing','krav_maga','kung_fu','martial_arts','muay_thai','selfdefence','wrestling'],
+ dance:['dance','pole_dance','poledance'],
+ motorsport:['karting','motocross','motor','plochá_dráha'],
+ 'water-sports':['cliff_diving','e-foil','rafting','scuba_diving','wakeboard','wakeboarding','water_ski','water_sports'],
+ 'dog-sports':['dog','dog_agility'],
+ shooting:['shooting'],
+ 'aviation-sports':['free_flying','model_aerodrome','parachuting'],
+ curling:['curling','ice_stock'],
+ 'disc-golf':['disc_golf'],
+ billiards:['billiards'],
+ darts:['darts'],
+ boules:['boules','bowls']
 };
 const tokenToSport=new Map();
 for(const [id,tokens] of Object.entries(aliases))for(const token of tokens)tokenToSport.set(token,id);
@@ -69,7 +81,10 @@ const facilityTypes={
  miniature_golf:'Minigolf',
  fitness_centre:'Fitness centrum',
  horse_riding:'Jezdecký areál',
- bowling_alley:'Bowlingová herna'
+ bowling_alley:'Bowlingová herna',
+ shooting_range:'Střelnice',
+ disc_golf_course:'Discgolfové hřiště',
+ dojo:'Dojo'
 };
 const inherentSport={
  golf_course:'golf',
@@ -82,8 +97,8 @@ const inherentSport={
 const query=`[out:json][timeout:240];
 area["ISO3166-1"="CZ"]["admin_level"="2"]->.cz;
 (
-  nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley)$"](area.cz);
-  nwr["amenity"~"^(ice_rink|gymnasium)$"](area.cz);
+  nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley|shooting_range|disc_golf_course)$"](area.cz);
+  nwr["amenity"~"^(ice_rink|gymnasium|dojo)$"](area.cz);
 );
 out center tags;`;
 const endpoints=[
@@ -152,9 +167,14 @@ function makeFacility(element,unknownTokens){
  const leisure=tags.leisure||'',amenity=tags.amenity||'';
  let type=facilityTypes[leisure]||(amenity==='gymnasium'?'Sportovní tělocvična':amenity==='ice_rink'?'Ledová plocha':'Sportoviště');
  const {ids,raw}=sportIdsFor(tags);
- const pitchTypes={football:'Fotbalové hřiště',tennis:'Tenisový kurt',basketball:'Basketbalové hřiště',floorball:'Florbalové hřiště',volleyball:'Volejbalové hřiště',handball:'Házenkářské hřiště',baseball:'Baseballové hřiště',softball:'Softballové hřiště',nohejbal:'Nohejbalové hřiště',hockeyball:'Hokejbalové hřiště'};
+ const pitchTypes={football:'Fotbalové hřiště',tennis:'Tenisový kurt',basketball:'Basketbalové hřiště',floorball:'Florbalové hřiště',volleyball:'Volejbalové hřiště',handball:'Házenkářské hřiště',baseball:'Baseballové hřiště',softball:'Softballové hřiště',nohejbal:'Nohejbalové hřiště',hockeyball:'Hokejbalové hřiště',rugby:'Ragbystické hřiště','american-football':'Hřiště amerického fotbalu','disc-golf':'Discgolfové hřiště','roller-sports':'Hřiště pro kolečkové sporty'};
  if(leisure==='pitch'&&ids.length===1&&pitchTypes[ids[0]])type=pitchTypes[ids[0]];
  if(leisure==='track'&&ids.includes('athletics'))type='Atletická dráha';
+ if(leisure==='track'&&ids.includes('cycling'))type='Cyklistická dráha';
+ if(leisure==='track'&&ids.includes('skiing'))type='Lyžařská trať';
+ if(leisure==='shooting_range'||tags.amenity==='shooting_range')type='Střelnice';
+ if(leisure==='disc_golf_course')type='Discgolfové hřiště';
+ if(tags.amenity==='dojo')type='Dojo';
  for(const token of raw)if(!tokenToSport.has(token)&&unknownTokens.size<100)unknownTokens.add(token);
  const explicit=raw.length>0;
  const known=ids.length>0;
