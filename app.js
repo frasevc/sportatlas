@@ -295,7 +295,8 @@ function mergeMultisportDirectory(records){
    existing.membersBySport={...(existing.membersBySport||{}),...(raw.membersBySport||{})};
    if(!existing.address&&raw.address)existing.address=raw.address;
    if(!existing.venue&&raw.venue)existing.venue=raw.venue;
-   if(!existing.website&&raw.website){existing.website=raw.website;existing.officialWebsite=true}
+   if(raw.website&&(!existing.website||!existing.officialWebsite)){existing.website=raw.website;existing.officialWebsite=true}
+   else if(existing.website&&!/iscus\\.cz|cus\\.cz/i.test(existing.website))existing.officialWebsite=true;
    if(raw.location?.coord&&!venues[existing.id]?.coord)venues[existing.id]=raw.location;
    if(!['football','hockey'].includes(existing.sport)&&!existing.facr)existing.multisportOnly=true;
    if(raw.cusId)byCusId.set(raw.cusId,existing);
@@ -725,8 +726,9 @@ function showSportFacility(id){
   (f.phone?'<p><b>Telefon:</b> '+esc(f.phone)+'</p>':'')+
   (f.openingHours?'<p><b>Otevírací doba:</b> '+esc(f.openingHours)+'</p>':'')+
   (f.description?'<p>'+esc(f.description)+'</p>':'')+
+  (f.accessStatus?'<p class="approx-note"><b>Přístupnost:</b> '+esc(f.accessStatus)+'.</p>':'')+
   (f.clubMatch?'<p class="approx-note">Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
-  (linkedClubs.length?'<h3>Kluby a oddíly na sportovišti</h3>'+listButtons(linkedClubs):'<p>Klub se nepodařilo spolehlivě přiřadit. Sportoviště je přesto zobrazeno a lze ověřit jeho polohu na leteckém snímku.</p>')+
+  (linkedClubs.length?'<h3>Kluby a oddíly na sportovišti</h3>'+listButtons(linkedClubs):'<p><b>Veřejné sportoviště bez přiřazeného klubu.</b> Klub není v dostupných zdrojích spolehlivě doložen; sportoviště zůstává na mapě samostatně.</p>')+
   (f.website?'<p><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+
   (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">OpenStreetMap ↗</a></p>':'')+
   (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
