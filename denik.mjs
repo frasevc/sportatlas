@@ -264,3 +264,29 @@ export async function denikState(competition) {
 export async function denikFixtures(competition) {
   return fixturesFor(competition);
 }
+
+export async function denikCoverage(competitions) {
+  const catalog = await currentCompetitionCatalog();
+  const matched = [];
+  const missing = [];
+  for (const competition of competitions || []) {
+    const id = String(competition?.id || '').toLowerCase();
+    const entry = catalog.byUuid.get(id);
+    (entry ? matched : missing).push({
+      id: competition.id,
+      name: competition.name,
+      org: competition.org,
+      denikName: entry?.name || null,
+      slug: entry?.slug || null
+    });
+  }
+  return {
+    season: catalog.season.name,
+    catalogCompetitions: catalog.count,
+    suppliedCompetitions: (competitions || []).length,
+    matched: matched.length,
+    missing: missing.length,
+    matchedCompetitions: matched,
+    missingCompetitions: missing
+  };
+}
