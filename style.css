@@ -36,3 +36,5 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 
 /* Distinguish independent facilities from club grounds and identify other sports. */
 .legend-dot.independent{background:#919aa0}.legend-dot.tennis{background:#8c6abd}
+
+.legend-dot.table-tennis{background:#6f91b8}.legend-dot.multisport{background:#b58a57}
