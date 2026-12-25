@@ -5,15 +5,22 @@ const facrDirectory=JSON.parse(await readFile(new URL('../facr-clubs.json',impor
 const footballMap=JSON.parse(await readFile(new URL('../football-map.json',import.meta.url),'utf8'));
 const baseClubDirectory=[...multisportDirectory,...supplementalDirectory,
  ...Object.entries(facrDirectory).map(([id,club])=>({...club,id,sport:'football',sports:['football']}))];
-const footballDirectory=(footballMap.clubs||[]).map(entry=>{
+const baseClubById=new Map(baseClubDirectory.map(club=>[club.id,club]));
+const footballEntryClubById=new Map((footballMap.clubs||[]).map(entry=>{
  const mappedId=entry.match||entry.clubId||entry.id;
- const existing=baseClubDirectory.find(club=>club.id===mappedId||club.facrId===mappedId);
- return existing||{id:entry.id,name:entry.name,sport:'football',sports:['football'],city:entry.city||'',
+ const existing=baseClubById.get(mappedId)||baseClubDirectory.find(club=>club.facrId===mappedId);
+ const club=existing||{id:entry.id,name:entry.name,sport:'football',sports:['football'],city:entry.city||'',
   venue:entry.venueData?.label||'',website:entry.officialWebsite||entry.sportmap||entry.source||null,
   directoryOnly:true,footballMapId:entry.id,source:entry.source||null};
-});
+ return [entry.id,club];
+}));
+const footballDirectory=[...new Map([...footballEntryClubById.values()].map(club=>[club.id,club])).values()];
 const clubDirectory=[...baseClubDirectory,...footballDirectory];
 const clubById=new Map(clubDirectory.map(club=>[club.id,club]));
+const clubsBySport=new Map();
+for(const club of clubDirectory)for(const sport of new Set([...(club.sports||[]),...(club.sport?[club.sport]:[])])){
+ const bucket=clubsBySport.get(sport)||[];bucket.push(club);clubsBySport.set(sport,bucket);
+}
 
 const sports=JSON.parse(await readFile(new URL('../sports.json',import.meta.url),'utf8'));
 const sportById=new Map(sports.map(s=>[s.id,s]));
@@ -205,11 +212,12 @@ function address(tags){
  return [tags['addr:street'],tags['addr:housenumber'],tags['addr:postcode'],tags['addr:city']||tags['addr:town']||tags['addr:village']]
   .filter(Boolean).join(', ');
 }
+const RESIDENTIAL_BUILDINGS=new Set(['house','residential','detached','semidetached_house','bungalow','apartments','static_caravan']);
 function isExcluded(tags){
  const name=normalize(tags.name||'');
  const city=normalize(tags['addr:city']||tags['addr:town']||tags['addr:village']||'');
  const access=normalize(tags.access||'');
- const residentialBuildings=new Set(['house','residential','detached','semidetached_house','bungalow','apartments','static_caravan']);
+ const residentialBuildings=RESIDENTIAL_BUILDINGS;
  const residentialPool=tags.leisure==='swimming_pool'&&(
   tags.location==='private'||residentialBuildings.has(tags.building)||
   ['private','no','restricted','customers','members','permit'].includes(access)||
@@ -234,7 +242,7 @@ function clubNameKey(value){
 function associateClubs(facility){
  const sports=new Set(facility.sports||[facility.sport]);
  const name=clubNameKey([facility.name,facility.operator].filter(Boolean).join(' '));
- const sameSport=clubDirectory.filter(club=>clubSports(club).some(id=>sports.has(id)));
+ const sameSport=[...new Set([...sports].flatMap(id=>clubsBySport.get(id)||[]))];
  const named=sameSport.filter(club=>{
   const key=clubNameKey(club.name);
   return key.length>5&&(name.includes(key)||key.includes(name));
@@ -246,14 +254,7 @@ function associateClubs(facility){
  if(sports.has('swimming')&&/baz[eé]n|plaveck/i.test(facility.type||''))return {clubs:[],confidence:null};
  if(sports.has('football')){
   const resolveEntry=entry=>{
-   const ids=[entry.clubId,entry.match,entry.id].filter(Boolean);
-   for(const id of ids){const exact=clubById.get(id);if(exact&&clubSports(exact).includes('football'))return exact}
-   const key=clubNameKey(entry.name);
-   const matches=sameSport.filter(club=>{
-    const candidate=clubNameKey(club.name);
-    return candidate.length>4&&key.length>4&&(candidate===key||candidate.includes(key)||key.includes(candidate));
-   });
-   return matches.length===1?matches[0]:null;
+   return footballEntryClubById.get(entry.id)||clubById.get(entry.match)||clubById.get(entry.clubId)||clubById.get(entry.id)||null;
   };
   const nearby=(footballMap.clubs||[]).map(entry=>{
    const pitch=entry.pitch!=null&&Number.isInteger(Number(entry.pitch))?footballMap.pitches?.[Number(entry.pitch)]:null;
