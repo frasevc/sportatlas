@@ -315,8 +315,8 @@ async function loadSportFacilities(){
 async function loadMultisportDirectory(){
  try{
   const [records,meta]=await Promise.all([
-   fetch('/multisport-clubs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('multisport directory');return r.json()}),
-   fetch('/multisport-meta.json',{cache:'no-store'}).then(r=>r.ok?r.json():{})
+   fetch('/multisport-clubs.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error('multisport directory');return r.json()}),
+   fetch('/multisport-meta.json',{cache:'default'}).then(r=>r.ok?r.json():{})
   ]);
   multisportMeta=meta||{};
   mergeMultisportDirectory(records);
