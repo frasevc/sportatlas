@@ -165,6 +165,22 @@ async function confirmVenue(g){
  }catch{}
 }
 const cache={};
+function buildSnapshot(){
+ let standings={},matches={},tables={},status={},fixtures={};
+ for(let [league,e] of Object.entries(cache)){
+  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt};
+  tables[league]=e.tableError?[]:e.table;
+  for(let r of tables[league])if(r.clubId)standings[r.clubId]=r;
+  fixtures[league]=e.gameError?[]:e.games;
+  if(e.gameError)continue;
+  for(let g of e.games){
+   let ids=[g.homeId||g.clubId,g.awayId].filter(Boolean),pri={live:4,scheduled:3,unconfirmed:2,finished:1};
+   for(let id of ids){let old=matches[id];if(!old||pri[g.status]>pri[old.status]||pri[g.status]===pri[old.status]&&(g.status==='scheduled'?g.timestamp<old.timestamp:g.timestamp>old.timestamp))matches[id]=g;}
+  }
+ }
+ return {mode:'official',standings,matches,tables,fixtures,status,sources,checkedAt:now};
+}
+export function officialSnapshot(){return buildSnapshot();}
 export async function officialState(){
  let now=Date.now();
  await Promise.all(Object.entries(sources).map(async([league,urls])=>{
@@ -177,7 +193,7 @@ export async function officialState(){
    // Load later pages as well; otherwise the first page can leave the season stuck
    // on its opening September rounds.
    if(league[0]==='H'){
-    let extra=[],lastPage=league==='H3'?40:league==='H2'?24:21;
+    let extra=[],lastPage=league==='H3'?8:6;
     const seen=new Set(games.map(g=>g.url||[g.home,g.away,g.timestamp].join('|')));
     for(let first=2;first<=lastPage;first+=4){
      let count=Math.min(4,lastPage-first+1);
@@ -207,22 +223,12 @@ export async function officialState(){
     for(let g of games)if(g.status==='live'||!byUrl.has(g.url))byUrl.set(g.url,g);
     games=[...byUrl.values()];
    }
-   await Promise.all(games.filter(g=>g.status==='live').map(confirmVenue));
    entry.games=games;entry.gameAt=now;entry.gameError=false;
+   // Venue verification is secondary: never delay standings and match data for it.
+   const liveGames=games.filter(g=>g.status==='live');
+   if(liveGames.length)Promise.all(liveGames.map(confirmVenue)).then(()=>{entry.games=games;}).catch(()=>{});
   }catch{entry.gameAt=now;entry.gameError=true}
  }));
- let standings={},matches={},tables={},status={},fixtures={};
- for(let [league,e] of Object.entries(cache)){
-  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError};
-  tables[league]=e.tableError?[]:e.table;
-  for(let r of tables[league])if(r.clubId)standings[r.clubId]=r;
-  fixtures[league]=e.gameError?[]:e.games;
-  if(e.gameError)continue;
-  for(let g of e.games){
-   let ids=[g.homeId||g.clubId,g.awayId].filter(Boolean),pri={live:4,scheduled:3,unconfirmed:2,finished:1};
-   for(let id of ids){let old=matches[id];if(!old||pri[g.status]>pri[old.status]||pri[g.status]===pri[old.status]&&(g.status==='scheduled'?g.timestamp<old.timestamp:g.timestamp>old.timestamp))matches[id]=g;}
-  }
- }
- return {mode:'official',standings,matches,tables,fixtures,status,sources,checkedAt:now};
+ return buildSnapshot();
 }
 export const testParsers={table,footballGames,footballSchedule,hockeyGames};
