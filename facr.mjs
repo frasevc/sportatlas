@@ -42,7 +42,7 @@ async function fixturePages(url){
  let d=parse(await r.text()),games=[],seen=new Set();
  async function post(target){
   let form=new URLSearchParams();for(let n of find(d,n=>n.tagName==='input'&&at(n,'type')==='hidden'))form.set(at(n,'name'),at(n,'value'));
-  form.set('__EVENTTARGET',target);form.set('__EVENTARGUMENT','');await new Promise(resolve=>setTimeout(resolve,500));
+  form.set('__EVENTTARGET',target);form.set('__EVENTARGUMENT','');
   let response=await fetch(u,{method:'POST',headers:{cookie:[...cookies].map(([k,v])=>k+'='+v).join('; '),'content-type':'application/x-www-form-urlencoded'},body:form,signal:AbortSignal.timeout(20000)});store(response);
   if(!response.ok||response.redirected)throw Error('Stránka FAČR není dostupná');d=parse(await response.text());
  }
@@ -63,17 +63,50 @@ async function fixturePages(url){
  return [...new Map(games.map(g=>[g.url||g.homeId+'|'+g.timestamp,g])).values()];
 }
 const cache=new Map();
+
+async function refreshCompetition(competition){
+ let [games,table]=await Promise.all([
+  fixturePages(competition.url),
+  getFacr(competition.table)
+ ]);
+ let fixtures=games,rows=parseTable(table);
+ let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
+ let names=new Map();
+ for(let match of fixtures){
+  names.set(normalize(match.home),match.homeId);
+  names.set(normalize(match.away),match.awayId);
+ }
+ for(let row of rows)row.clubId=names.get(normalize(row.name));
+ return {id:competition.id,fixtures,rows,checkedAt:Date.now(),source:competition.table};
+}
+
 export async function facrState(competition){
- let old=cache.get(competition.id),now=Date.now();
- if(old?.pending)return old.pending;
- let near=old?.value?.fixtures?.some(m=>m.timestamp>=now-14400000&&m.timestamp<=now+300000);
- if(old&&now-old.at<(old.value?.error?300000:near?15000:60000))return old.value;
- let pending=(async()=>{
-  let [g,t]=await Promise.all([fixturePages(competition.url),getFacr(competition.table)]),fixtures=g,rows=parseTable(t);
-  let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-  let names=new Map();for(let m of fixtures){names.set(normalize(m.home),m.homeId);names.set(normalize(m.away),m.awayId)}
-  for(let r of rows)r.clubId=names.get(normalize(r.name));
-  return {id:competition.id,fixtures,rows,checkedAt:Date.now(),source:competition.table};
- })();cache.set(competition.id,{pending});
- try{let value=await pending;cache.set(competition.id,{at:Date.now(),value});return value}catch(e){let value={id:competition.id,error:true,rows:[],fixtures:[],checkedAt:Date.now()};cache.set(competition.id,{at:Date.now(),value});return value}
+ let id=competition.id,now=Date.now(),entry=cache.get(id);
+ let near=entry?.value?.fixtures?.some(match=>match.timestamp>=now-14400000&&match.timestamp<=now+300000);
+ let ttl=entry?.value?.error?30000:near?20000:90000;
+
+ if(entry?.value&&now-entry.at<ttl)return entry.value;
+ if(entry?.pending)return entry.value||entry.pending;
+
+ let pending=refreshCompetition(competition);
+ cache.set(id,{...entry,pending});
+
+ // Stale-while-revalidate: never make a returning visitor wait for a refresh
+ // when a usable snapshot is already available.
+ if(entry?.value){
+  pending.then(value=>cache.set(id,{at:Date.now(),value}),error=>{
+   cache.set(id,{at:Date.now(),value:entry.value,lastError:error.message});
+  });
+  return entry.value;
+ }
+
+ try{
+  let value=await pending;
+  cache.set(id,{at:Date.now(),value});
+  return value;
+ }catch(error){
+  let value={id,error:true,rows:[],fixtures:[],checkedAt:Date.now(),message:error.message};
+  cache.set(id,{at:Date.now(),value});
+  return value;
+ }
 }
