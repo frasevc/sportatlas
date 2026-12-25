@@ -312,6 +312,7 @@ function mergeMultisportDirectory(records){
   if(raw.location?.coord)venues[club.id]=raw.location;
   added++;
  }
+ anchorClubsToFacilities();
  if(added||merged){
   clubsDataVersion++;
   lastVenueDataKey='';
@@ -320,6 +321,26 @@ function mergeMultisportDirectory(records){
  }
  console.info('Multisport directory:',{added,merged,total:clubs.length});
 }
+function anchorClubsToFacilities(){
+ const facilityAnchors=new Map();
+ for(const facility of sportFacilities){
+  if(!Array.isArray(facility.coord)||!Array.isArray(facility.clubIds)||!facility.clubIds.length)continue;
+  for(const id of facility.clubIds){
+   const club=lookup(id);if(!club)continue;
+   const current=venues[club.id];
+   if(current?.coord&&!current.approximate&&!current.municipalityCentroid)continue;
+   const sports=sportsForClub(club),facilitySports=facility.sports||[facility.sport];
+   if(!sports.some(s=>facilitySports.includes(s)))continue;
+   const anchors=facilityAnchors.get(club.id)||[];
+   anchors.push(facility);facilityAnchors.set(club.id,anchors);
+  }
+ }
+ for(const [id,anchors] of facilityAnchors){
+  const preferred=anchors.find(f=>f.sport==='football')||anchors.find(f=>f.clubMatch==='name-or-operator')||anchors[0];
+  venues[id]={coord:preferred.coord,label:preferred.name||preferred.type||'Sportovní areál',
+   approximate:false,facilityDerived:true,source:preferred.source||null};
+ }
+}
 async function loadSportFacilities(){
  try{
   const response=await fetch('/sport-facilities.json?v=4',{cache:'no-cache'});
@@ -327,27 +348,7 @@ async function loadSportFacilities(){
   const records=await response.json();
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   sportFacilities=records;
-  // Prefer a mapped sports ground over a municipality-centre estimate for club markers.
-  // Keep the municipality centroid only when no linked facility is available.
-  const facilityAnchors=new Map();
-  for(const facility of records){
-   if(!Array.isArray(facility.coord)||!Array.isArray(facility.clubIds)||!facility.clubIds.length)continue;
-   for(const id of facility.clubIds){
-    const club=lookup(id);if(!club)continue;
-    const current=venues[club.id];
-    if(current?.coord&&!current.approximate&&!current.municipalityCentroid)continue;
-    const sports=sportsForClub(club),facilitySports=facility.sports||[facility.sport];
-    const sportMatch=sports.some(s=>facilitySports.includes(s));
-    if(!sportMatch)continue;
-    const anchors=facilityAnchors.get(club.id)||[];
-    anchors.push(facility);facilityAnchors.set(club.id,anchors);
-   }
-  }
-  for(const [id,anchors] of facilityAnchors){
-   const preferred=anchors.find(f=>f.sport==='football')||anchors.find(f=>f.clubMatch==='name-or-operator')||anchors[0];
-   venues[id]={coord:preferred.coord,label:preferred.name||preferred.type||'Sportovní areál',
-    approximate:false,facilityDerived:true,source:preferred.source||null};
-  }
+  anchorClubsToFacilities();
   lastFacilityDataKey='';
   updateMarkers();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
