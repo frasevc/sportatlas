@@ -495,7 +495,7 @@
   {
     "id": "unclassified",
     "label": "Nezařazená sportoviště",
-    "color": "#899195",
+    "color": "#899392",
     "mode": "directory",
     "federation": "",
     "federationUrl": ""
@@ -648,9 +648,17 @@
     "federation": "Požární sport"
   },
   {
-    "id": "other-facility",
-    "label": "Nezařazená sportoviště",
-    "color": "#899392",
+    "id": "yoga",
+    "label": "Jóga",
+    "color": "#8c78a8",
     "mode": "directory"
+  },
+  {
+    "id": "shooting",
+    "label": "Sportovní střelba",
+    "color": "#667d91",
+    "mode": "events",
+    "federation": "Český střelecký svaz",
+    "federationUrl": "https://www.shooting.cz/"
   }
 ]
