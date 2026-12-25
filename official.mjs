@@ -98,47 +98,58 @@ function dateParse(s){
  m=s.match(/(\d{2})\/(\d{2})\/(\d{2})[\s\S]*?(\d{1,2}):(\d{2})/);
  return m?pragueDate(2000+ +m[3],+m[2],+m[1],+m[4],+m[5]):null;
 }
+let hokejScoreboardCache=null,hokejScoreboardCacheAt=0,hokejScoreboardPending=null;
 async function hokejScoreboardGames(){
- const now=Date.now(),dates=[];
- for(let offset=0;offset<12;offset++){
-  const date=new Date(now-offset*86400000);
-  dates.push(date.toISOString().slice(0,10));
- }
- const pages=await Promise.all(dates.map(async date=>{
-  try{return await getJson('https://json.esports.cz/hokejcz/scoreboard/'+date+'.json')}
-  catch{return null}
- }));
- const out=new Map();
- for(const payload of pages){
-  if(!payload||typeof payload!=='object')continue;
-  for(const competition of Object.values(payload)){
-   for(const raw of competition?.matches||[]){
-    const matchDate=String(raw.date||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
-    const time=String(raw.time||'').match(/^(\d{1,2}):(\d{2})$/);
-    const home=String(raw.home?.name||''),away=String(raw.visitor?.name||'');
-    if(!matchDate||!time||!home||!away)continue;
-    const timestamp=pragueDate(+matchDate[3],+matchDate[2],+matchDate[1],+time[1],+time[2]);
-    const homeScore=Number(raw.score_home),awayScore=Number(raw.score_visitor);
-    const hasScore=raw.score_home!==null&&raw.score_home!==undefined&&raw.score_visitor!==null&&raw.score_visitor!==undefined&&Number.isFinite(homeScore)&&Number.isFinite(awayScore);
-    const statusText=String(raw.match_status||raw.match_actual_time_name||'').toLocaleLowerCase('cs');
-    const status=/prob[ií]h|tretin|třetin|p[aá]uza|live/.test(statusText)?'live':/po z[aá]pase|konec/.test(statusText)?'finished':hasScore&&timestamp<Date.now()-4*3600000?'finished':timestamp>Date.now()?'scheduled':'unconfirmed';
-    const homeClub=identify(home,'H1'),awayClub=identify(away,'H1');
-    const item={
-     id:String(raw.hokejcz_id||[home,away,timestamp].join('|')),
-     home,away,homeId:homeClub?.id,awayId:awayClub?.id,
-     homeCode:String(raw.home?.shortcut||''),awayCode:String(raw.visitor?.shortcut||''),
-     score:hasScore?[homeScore,awayScore]:null,status,timestamp,
-     start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(timestamp),
-     url:'https://www.hokej.cz/tipsport-extraliga',venueVerified:false,
-     sourceLabel:'Hokej.cz · oficiální scoreboard'
-    };
-    const key=[home.toLocaleLowerCase('cs'),away.toLocaleLowerCase('cs'),timestamp].join('|');
-    out.set(key,item);
+ if(hokejScoreboardCache&&Date.now()-hokejScoreboardCacheAt<60000)return hokejScoreboardCache;
+ if(hokejScoreboardPending)return hokejScoreboardPending;
+ hokejScoreboardPending=(async()=>{
+  const now=Date.now(),dates=[];
+  for(let offset=0;offset<12;offset++){
+   const date=new Date(now-offset*86400000);
+   dates.push(date.toISOString().slice(0,10));
+  }
+  const pages=await Promise.all(dates.map(async date=>{
+   try{return await getJson('https://json.esports.cz/hokejcz/scoreboard/'+date+'.json')}
+   catch{return null}
+  }));
+  const out=new Map();
+  for(const payload of pages){
+   if(!payload||typeof payload!=='object')continue;
+   for(const competition of Object.values(payload)){
+    for(const raw of competition?.matches||[]){
+     const matchDate=String(raw.date||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+     const time=String(raw.time||'').match(/^(\d{1,2}):(\d{2})$/);
+     const home=String(raw.home?.name||''),away=String(raw.visitor?.name||'');
+     if(!matchDate||!time||!home||!away)continue;
+     const timestamp=pragueDate(+matchDate[3],+matchDate[2],+matchDate[1],+time[1],+time[2]);
+     const homeScore=Number(raw.score_home),awayScore=Number(raw.score_visitor);
+     const hasScore=raw.score_home!==null&&raw.score_home!==undefined&&raw.score_visitor!==null&&raw.score_visitor!==undefined&&Number.isFinite(homeScore)&&Number.isFinite(awayScore);
+     const statusText=String(raw.match_status||raw.match_actual_time_name||'').toLocaleLowerCase('cs');
+     const status=/prob[ií]h|tretin|třetin|p[aá]uza|live/.test(statusText)?'live':/po z[aá]pase|konec/.test(statusText)?'finished':hasScore&&timestamp<Date.now()-4*3600000?'finished':timestamp>Date.now()?'scheduled':'unconfirmed';
+     const homeClub=identify(home,'H1'),awayClub=identify(away,'H1');
+     const item={
+      id:String(raw.hokejcz_id||[home,away,timestamp].join('|')),
+      home,away,homeId:homeClub?.id,awayId:awayClub?.id,
+      homeCode:String(raw.home?.shortcut||''),awayCode:String(raw.visitor?.shortcut||''),
+      score:hasScore?[homeScore,awayScore]:null,status,timestamp,
+      start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(timestamp),
+      url:'https://www.hokej.cz/tipsport-extraliga',venueVerified:false,
+      sourceLabel:'Hokej.cz · oficiální scoreboard'
+     };
+     const key=[home.toLocaleLowerCase('cs'),away.toLocaleLowerCase('cs'),timestamp].join('|');
+     out.set(key,item);
+    }
    }
   }
- }
- return [...out.values()].sort((a,b)=>a.timestamp-b.timestamp);
+  return [...out.values()].sort((a,b)=>a.timestamp-b.timestamp);
+ })();
+ try{
+  hokejScoreboardCache=await hokejScoreboardPending;
+  hokejScoreboardCacheAt=Date.now();
+  return hokejScoreboardCache;
+ }finally{hokejScoreboardPending=null}
 }
+
 function footballSchedule(doc){
  let out=[];
  for(let tr of byTag(doc,'tr').filter(n=>has(n,'game'))){
