@@ -881,7 +881,34 @@ function createMap(){
  map.on('moveend',()=>{if(!rotationActive){updateSettlement();setTimeout(updateSettlement,700)}});
  let walkRefresh;map.on('sourcedata',e=>{if(e.sourceId==='openmaptiles'&&e.isSourceLoaded){clearTimeout(walkRefresh);walkRefresh=setTimeout(()=>{updatePitch();updateStadium();updateSettlement()},300)}});
  map.on('moveend',()=>{if(!rotationActive){updatePitch();updateStadium()}});
- map.on('error',e=>{if(!map.loaded()&&e.error?.message){$('#mapError').hidden=false;$('#mapError').textContent='Mapové podklady se načítají ze sítě. Zkontrolujte připojení.'}});
+ let rasterFallbackActive=false;
+ function activateRasterFallback(reason){
+  if(rasterFallbackActive)return;
+  rasterFallbackActive=true;
+  console.warn('OpenFreeMap vector tiles unavailable; switching to OpenStreetMap raster fallback:',reason);
+  $('#mapError').hidden=false;
+  $('#mapError').textContent='Původní mapový zdroj není dostupný. Přepínám na záložní mapové podklady…';
+  map.setStyle({
+   version:8,
+   sources:{
+    'osm-raster':{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap contributors'},
+    dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15},
+    'fallback-empty':{type:'geojson',data:{type:'FeatureCollection',features:[]}}
+   },
+   layers:[
+    {id:'osm-raster-layer',type:'raster',source:'osm-raster',paint:{'raster-fade-duration':0}},
+    {id:'building-3d',type:'fill-extrusion',source:'fallback-empty',paint:{'fill-extrusion-height':0,'fill-extrusion-base':0,'fill-extrusion-opacity':0}}
+   ]
+  });
+ }
+ map.on('error',e=>{
+  const message=e.error?.message||'';
+  if(e.sourceId==='openmaptiles'&&!rasterFallbackActive){activateRasterFallback(message);return}
+  if(!map.loaded()&&!rasterFallbackActive&&message){
+   $('#mapError').hidden=false;
+   $('#mapError').textContent='Mapové podklady se nepodařilo načíst. Zkontrolujte případné blokování mapových služeb.';
+  }
+ });
  map.on('idle',()=>{$('#mapError').hidden=true});
 }
 $('#overview').onclick=cameraHome;$('#reset').onclick=cameraHome;$('#plus').onclick=()=>map?.zoomIn();
