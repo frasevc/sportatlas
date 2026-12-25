@@ -101,6 +101,8 @@ assert(!facilities.some(f => f.sport === 'swimming' && f.clubNames?.some(name =>
 assert(facilitySyncSource.includes('residentialBuildings.has(tags.building)'), 'Residential swimming pools must be excluded');
 assert(facilitySyncSource.includes('nearest-football-club-estimate') && facilitySyncSource.includes('football-map-pitch'), 'Lower-league football facilities must support mapped-pitch and explicitly labelled nearest-club fallback matching');
 assert(facilitySyncSource.includes('clubsBySport.get(id)'), 'Nationwide football matching must use prebuilt sport indexes rather than repeatedly scanning the full directory');
+assert(facilitySyncSource.includes('name.length>5&&key.length>5'), 'Empty facility names must never match arbitrary clubs');
+assert(appSource.includes('nejbližším fotbalovým klubem (do 1,5 km)'), 'Estimated football links must be visibly labelled as estimates');
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
   assert(sportIds.has(facility.sport), 'Unknown primary facility sport for ' + facility.id);
