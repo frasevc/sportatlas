@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 const clubs = await readJson('supplemental-clubs.json');
 const facilities = await readJson('sport-facilities.json');
+const facilityMeta = await readJson('sport-facilities-meta.json');
 const directory = await readJson('facr-clubs.json');
 const footballMap = await readJson('football-map.json');
 const catalog = await readJson('facr-catalog.json');
@@ -14,6 +15,9 @@ const basketballData = await readJson('basketball-data.json');
 
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
+assert(facilityMeta.facilities === facilities.length, 'Sport facility metadata count must match the facility dataset');
+assert(facilityMeta.classified + facilityMeta.unclassified === facilities.length, 'Classified and unclassified facilities must cover the entire dataset');
+assert(Object.values(facilityMeta.bySport || {}).reduce((sum, count) => sum + count, 0) === facilities.length, 'Per-sport facility counts must cover the entire dataset');
 assert(Array.isArray(sports) && sports.length >= 30, 'The multisport catalogue must contain at least 30 sports');
 assert(Array.isArray(multisportClubs), 'multisport-clubs.json must be an array');
 assert(new Set(sports.map(s => s.id)).size === sports.length, 'Sport IDs must be unique');
