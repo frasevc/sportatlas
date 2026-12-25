@@ -558,7 +558,10 @@ function renderMultisportDetail(c){
   if(events.length){
    eventSection='<section class="multisport-section"><h3>'+(events.some(event=>event.resultsFiles?.length)?'Závody a výsledky':'Nadcházející závody v ČR')+'</h3>'+
     '<p class="multisport-note">Zdroj: '+esc(eventsData?.source||'Oficiální svaz')+(eventsData?.season?' · sezóna '+esc(eventsData.season):'')+'. Jde o závody tohoto sportu, nikoli o potvrzenou účast klubu. Účast je potvrzená pouze tehdy, pokud ji uvádí přímo pořadatel nebo startovní listina.</p>'+
-    eventsHtml+(sourceUrl?'<p><a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Celý kalendář závodů ↗</a></p>':'')+'</section>';
+    eventsHtml+
+    (eventsData?.resultsUrl?'<p><a href="'+esc(eventsData.resultsUrl)+'" target="_blank" rel="noopener">Evidence výsledků ↗</a></p>':'')+
+    (eventsData?.resultsPage?'<p><a href="'+esc(eventsData.resultsPage)+'" target="_blank" rel="noopener">Oficiální výsledky svazu ↗</a></p>':'')+
+    (sourceUrl?'<p><a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Celý kalendář závodů ↗</a></p>':'')+'</section>';
   }else if(sourceUrl){
    eventSection='<section class="multisport-section"><h3>Závody a akce</h3><p class="multisport-note">'+
     (eventsData?.error?'Kalendář se nepodařilo načíst.':'Kalendář závodů není v tuto chvíli dostupný přímo v mapě.')+
