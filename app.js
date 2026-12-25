@@ -643,20 +643,25 @@ function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').in
 function showSportFacility(id){
  let f=sportFacilities.find(x=>x.id===id);if(!f)return;
  let club=f.clubId?lookup(f.clubId):null;
- let html='<p><b>Typ sportoviště:</b> '+esc(f.type||f.sportLabel||'Sportoviště')+'</p>'+
-  (f.sportLabel?'<p><b>Sport:</b> '+esc(f.sportLabel)+'</p>':'')+
+ const sportLabel=f.sportLabel||(f.sports||[f.sport]).map(id=>sportConfig(id)?.label||id).join(', ');
+ const classificationNote=f.classificationNote||
+  (f.classificationMethod==='osm-sport-tag'?'Sport je převzat z výslovného označení sport=* v OpenStreetMap.':
+   f.classificationMethod==='osm-facility-type'?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap, nikoli z fotografie.':
+   'Dostupné mapové údaje neupřesňují druh sportu. Zobrazeno jako nezařazené sportoviště.');
+ let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
+  (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
   (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')+
   (f.operator?'<p><b>Provozovatel:</b> '+esc(f.operator)+'</p>':'')+
   (f.phone?'<p><b>Telefon:</b> '+esc(f.phone)+'</p>':'')+
   (f.openingHours?'<p><b>Otevírací doba:</b> '+esc(f.openingHours)+'</p>':'')+
   (f.description?'<p>'+esc(f.description)+'</p>':'')+
   (f.classificationConfidence?'<p><b>Jistota určení:</b> '+(f.classificationConfidence==='high'?'vysoká':f.classificationConfidence==='medium'?'střední':'nízká')+'</p>':'')+
-  (f.classificationNote?'<p class="approx-note">'+esc(f.classificationNote)+'</p>':'')+
+  (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
   (f.aerialReviewStatus==='not-reviewed'?'<p class="approx-note">Letecký snímek je dostupný po zapnutí vrstvy Ortofoto; tento bod zatím nebyl vizuálně ověřen.</p>':'')+
   (f.locationNote?'<p class="approx-note">'+esc(f.locationNote)+'</p>':'')+
   (club?'<p><b>Provozující klub:</b> '+esc(club.name)+'</p>':'<p>Klub není v mapě přiřazen.</p>')+
   (f.website?'<p><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+
-  (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.sourceLabel||'Zdroj údajů')+' ↗</a></p>':'')+
+  (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">OpenStreetMap ↗</a></p>':'')+
   (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'')+
   (club?'<button class="secondary" id="openFacilityClub">Otevřít klub '+esc(club.name)+'</button>':'');
  modal(f.name,html);
@@ -676,7 +681,7 @@ function wireList(){$$('[data-id]').forEach(b=>b.onclick=()=>{$('#modal').close(
 $('#search').oninput=e=>{
  let q=norm(e.target.value.trim());if(!q){$('#results').innerHTML='';return}
  let clubHits=clubs.filter(c=>clubMatchesFilter(c)&&norm(c.name+' '+c.city+' '+c.venue+' '+(c.disciplines||[]).join(' ')).includes(q)).slice(0,80);
- let facilityHits=sportFacilities.filter(f=>(filter==='all'||(f.sports||[f.sport]).includes(filter))&&norm(f.name+' '+f.city+' '+f.address+' '+f.type+' '+f.sportLabel+' '+(f.disciplines||[]).join(' ')).includes(q)).slice(0,30);
+ let facilityHits=sportFacilities.filter(f=>(filter==='all'||(f.sports||[f.sport]).includes(filter))&&norm(f.name+' '+f.city+' '+f.address+' '+f.type+' '+(f.sportLabel||(f.sports||[f.sport]).map(id=>sportConfig(id)?.label||id).join(' '))+' '+(f.disciplines||[]).join(' ')).includes(q)).slice(0,30);
  $('#results').innerHTML=(clubHits.length?listButtons(clubHits):'')+(facilityHits.length?'<div class="results-list">'+facilityHits.map(f=>'<button data-facility="'+esc(f.id)+'"><b>'+esc(f.name)+'</b> · '+esc(f.type)+'<small>'+esc(f.city||'')+'</small></button>').join('')+'</div>':'');
  wireList();$$('[data-facility]').forEach(b=>b.onclick=()=>showSportFacility(b.dataset.facility));
 };
