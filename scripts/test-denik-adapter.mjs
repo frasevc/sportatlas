@@ -55,6 +55,7 @@ console.log(JSON.stringify({
   currentFacrCatalog: coverage.suppliedCompetitions,
   coveredByDenik: coverage.matched,
   notInDenik: coverage.missing,
+  missingCompetitions: coverage.missingCompetitions.map(item => ({ name: item.name, org: item.org, type: item.type })),
   coveragePercent: Number((coverage.matched / coverage.suppliedCompetitions * 100).toFixed(1)),
   sampledLeagues: results,
   brodek: {
