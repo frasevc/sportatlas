@@ -486,29 +486,37 @@
   },
   {
     "id": "fitness",
-    "label": "Fitness",
+    "label": "Fitness a kulturistika",
     "color": "#8c806f",
     "mode": "directory",
     "federation": "",
-    "federationUrl": ""
+    "federationUrl": "",
+    "cusSportId": "18",
+    "cusSportLabel": "Kulturistika a fitness"
   },
   {
     "id": "martial-arts",
-    "label": "Bojová umění",
+    "label": "Ostatní bojové sporty",
     "color": "#a65d72",
-    "mode": "directory"
+    "mode": "events",
+    "cusSportId": "82",
+    "cusSportLabel": "Ostatní bojové sporty"
   },
   {
     "id": "dance",
-    "label": "Tanec",
+    "label": "Taneční sporty",
     "color": "#b86f9b",
-    "mode": "directory"
+    "mode": "directory",
+    "cusSportId": "136",
+    "cusSportLabel": "Taneční sporty"
   },
   {
     "id": "motorsport",
-    "label": "Motoristické sporty",
+    "label": "Motocyklový sport",
     "color": "#647b8d",
-    "mode": "directory"
+    "mode": "events",
+    "cusSportId": "158",
+    "cusSportLabel": "Motocyklový sport"
   },
   {
     "id": "water-sports",
@@ -518,27 +526,35 @@
   },
   {
     "id": "dog-sports",
-    "label": "Psí sporty",
+    "label": "Kynologické sporty",
     "color": "#a07b4f",
-    "mode": "directory"
+    "mode": "directory",
+    "cusSportId": "142",
+    "cusSportLabel": "Kynologický sport"
   },
   {
     "id": "shooting",
     "label": "Sportovní střelba",
     "color": "#8b765d",
-    "mode": "directory"
+    "mode": "events",
+    "cusSportId": "96",
+    "cusSportLabel": "Střelecké sporty"
   },
   {
     "id": "aviation-sports",
     "label": "Letecké sporty",
     "color": "#6588b3",
-    "mode": "directory"
+    "mode": "events",
+    "cusSportId": "156",
+    "cusSportLabel": "Letecký sport"
   },
   {
     "id": "curling",
     "label": "Curling",
     "color": "#8d9da8",
-    "mode": "directory"
+    "mode": "events",
+    "cusSportId": "59",
+    "cusSportLabel": "Curling"
   },
   {
     "id": "disc-golf",
@@ -550,19 +566,265 @@
     "id": "billiards",
     "label": "Kulečník",
     "color": "#6f8c68",
-    "mode": "directory"
+    "mode": "directory",
+    "cusSportId": "61",
+    "cusSportLabel": "Billiardový sport"
   },
   {
     "id": "darts",
     "label": "Šipky",
     "color": "#b27a4b",
-    "mode": "directory"
+    "mode": "league",
+    "cusSportId": "117",
+    "cusSportLabel": "Šipkový sport"
   },
   {
     "id": "boules",
-    "label": "Petanque a boules",
+    "label": "Koulové sporty",
     "color": "#9c8b62",
+    "mode": "directory",
+    "cusSportId": "91",
+    "cusSportLabel": "Koulový sport"
+  },
+  {
+    "id": "aikido",
+    "label": "Aikido",
+    "color": "#a9653e",
+    "cusSportId": "143",
+    "cusSportLabel": "Aikido",
+    "mode": "events"
+  },
+  {
+    "id": "kickboxing",
+    "label": "Kickbox",
+    "color": "#bd4a45",
+    "cusSportId": "78",
+    "cusSportLabel": "Kickbox",
+    "mode": "events"
+  },
+  {
+    "id": "muaythai",
+    "label": "Muaythai",
+    "color": "#b65b63",
+    "cusSportId": "89",
+    "cusSportLabel": "Muaythai",
+    "mode": "events"
+  },
+  {
+    "id": "taekwondo",
+    "label": "Taekwondo",
+    "color": "#a07847",
+    "cusSportId": "60",
+    "cusSportLabel": "Taekwondo",
+    "mode": "events"
+  },
+  {
+    "id": "wushu",
+    "label": "Wushu",
+    "color": "#827b69",
+    "cusSportId": "170",
+    "cusSportLabel": "Wushu",
+    "mode": "events"
+  },
+  {
+    "id": "jitsu",
+    "label": "Jitsu",
+    "color": "#a16d51",
+    "cusSportId": "152",
+    "cusSportLabel": "Jitsu",
+    "mode": "events"
+  },
+  {
+    "id": "wrestling",
+    "label": "Zápas",
+    "color": "#9b5b4b",
+    "cusSportId": "44",
+    "cusSportLabel": "Zápas",
+    "mode": "events"
+  },
+  {
+    "id": "field-hockey",
+    "label": "Pozemní hokej",
+    "color": "#5b7c54",
+    "cusSportId": "29",
+    "cusSportLabel": "Pozemní hokej",
+    "mode": "league"
+  },
+  {
+    "id": "korfball",
+    "label": "Korfbal",
+    "color": "#7d9a51",
+    "cusSportId": "63",
+    "cusSportLabel": "Korfbal",
+    "mode": "league"
+  },
+  {
+    "id": "lacrosse",
+    "label": "Lakros",
+    "color": "#627caa",
+    "cusSportId": "97",
+    "cusSportLabel": "Lakros",
+    "mode": "league"
+  },
+  {
+    "id": "minigolf",
+    "label": "Minigolf",
+    "color": "#7d9a51",
+    "cusSportId": "8",
+    "cusSportLabel": "Minigolf",
     "mode": "directory"
+  },
+  {
+    "id": "cheerleading",
+    "label": "Cheerleading",
+    "color": "#b86f9b",
+    "cusSportId": "108",
+    "cusSportLabel": "Cheerleading",
+    "mode": "events"
+  },
+  {
+    "id": "racketlon",
+    "label": "Racketlon",
+    "color": "#6b9b45",
+    "cusSportId": "164",
+    "cusSportLabel": "Racketlon",
+    "mode": "events"
+  },
+  {
+    "id": "ricochet",
+    "label": "Ricochet",
+    "color": "#5682b5",
+    "cusSportId": "133",
+    "cusSportLabel": "Ricochet",
+    "mode": "league"
+  },
+  {
+    "id": "speed-skating",
+    "label": "Rychlobruslení",
+    "color": "#6393b7",
+    "cusSportId": "31",
+    "cusSportLabel": "Rychlobruslení",
+    "mode": "events"
+  },
+  {
+    "id": "powerlifting",
+    "label": "Silový trojboj",
+    "color": "#99744d",
+    "cusSportId": "69",
+    "cusSportLabel": "Silový trojboj",
+    "mode": "events"
+  },
+  {
+    "id": "weightlifting",
+    "label": "Vzpírání",
+    "color": "#a07847",
+    "cusSportId": "43",
+    "cusSportLabel": "Vzpírání",
+    "mode": "events"
+  },
+  {
+    "id": "automotive-sport",
+    "label": "Automobilový sport",
+    "color": "#647b8d",
+    "cusSportId": "145",
+    "cusSportLabel": "Automobilový sport",
+    "mode": "events"
+  },
+  {
+    "id": "water-skiing",
+    "label": "Vodní lyžování",
+    "color": "#3c9caa",
+    "cusSportId": "41",
+    "cusSportLabel": "Vodní lyžování",
+    "mode": "events"
+  },
+  {
+    "id": "water-motor",
+    "label": "Vodní motorismus",
+    "color": "#268a9b",
+    "cusSportId": "56",
+    "cusSportLabel": "Vodní motorismus",
+    "mode": "events"
+  },
+  {
+    "id": "underwater-sports",
+    "label": "Podvodní sporty",
+    "color": "#3995c4",
+    "cusSportId": "160",
+    "cusSportLabel": "Podvodní sporty",
+    "mode": "events"
+  },
+  {
+    "id": "wakeboarding",
+    "label": "Wakeboarding",
+    "color": "#3c9caa",
+    "cusSportId": "169",
+    "cusSportLabel": "Wakeboarding",
+    "mode": "events"
+  },
+  {
+    "id": "flying-disc",
+    "label": "Létající disk",
+    "color": "#739b63",
+    "cusSportId": "131",
+    "cusSportLabel": "Létající disk",
+    "mode": "events"
+  },
+  {
+    "id": "metana",
+    "label": "Metaná",
+    "color": "#9c8b62",
+    "cusSportId": "49",
+    "cusSportLabel": "Metaná",
+    "mode": "events"
+  },
+  {
+    "id": "fire-sport",
+    "label": "Požární sport",
+    "color": "#a65d72",
+    "cusSportId": "161",
+    "cusSportLabel": "Požární sport",
+    "mode": "events"
+  },
+  {
+    "id": "obstacle-sport",
+    "label": "Překážkový sport",
+    "color": "#8b765d",
+    "cusSportId": "162",
+    "cusSportLabel": "Překážkový sport",
+    "mode": "events"
+  },
+  {
+    "id": "tug-of-war",
+    "label": "Přetahování lanem",
+    "color": "#a07b4f",
+    "cusSportId": "163",
+    "cusSportLabel": "Přetahování lanem",
+    "mode": "events"
+  },
+  {
+    "id": "teqball",
+    "label": "Teqball",
+    "color": "#5682b5",
+    "cusSportId": "172",
+    "cusSportLabel": "Teqball",
+    "mode": "league"
+  },
+  {
+    "id": "tchoukball",
+    "label": "Tchoukball",
+    "color": "#6f8c68",
+    "cusSportId": "166",
+    "cusSportLabel": "Tchoukball",
+    "mode": "league"
+  },
+  {
+    "id": "dodgeball",
+    "label": "Vybíjená",
+    "color": "#9b5b4b",
+    "cusSportId": "168",
+    "cusSportLabel": "Vybíjená",
+    "mode": "league"
   },
   {
     "id": "unclassified",
