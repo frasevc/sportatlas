@@ -138,7 +138,7 @@ async function enrichProfile(c){
    if(!a)return [];let [,home,away,day,month,year,h,min]=a;
    let own=clubKey(c.name),isHome=clubKey(home).includes(own),isAway=clubKey(away).includes(own);if(!isHome&&!isAway)return [];
    let timestamp=new Date(+year,+month-1,+day,+h,+min).getTime();if(timestamp<=Date.now())return [];
-   return [{home,away,homeId:isHome?(c.facrId||c.id):null,awayId:isAway?(c.facrId||c.id):null,status:'scheduled',timestamp,start:day+'. '+month+'. '+year+' '+h+':'+min,competition:m.match_comp?.replace(/^Soutěž: /,''),url:p.source}];
+   return [{home,away,homeId:isHome?(c.facrId||c.id):null,awayId:isAway?(c.facrId||c.id):null,status:'scheduled',timestamp,start:day+'. '+month+'. '+year+' '+h+':'+min,competition:m.match_comp?.replace(/^Soutěž: /,''),url:p.source,sourceLabel:'Sportmap · neoficiální zdroj'}];
   });
   if(p.hint&&c.directoryOnly){
    let possible=suggestCompetitions(p.hint);
@@ -182,7 +182,11 @@ function standingFor(c){if(c.facr)return facrFeed[c.league]?.rows.find(r=>r.club
 function fixturesFor(c){
  let all=c.facr?facrFeed[c.league]?.fixtures:catalog[c.league]?regionalFeed[c.league]?.fixtures:feed?.fixtures?.[c.league];
  let id=c.facrId||c.id,primary=[...(all||[]),...europeFixtures].filter(m=>m.homeId===id||m.awayId===id||m.clubId===id||c.aliases?.includes(m.homeId)||c.aliases?.includes(m.awayId));
- return primary.length?primary:(profileFixtures[c.id]||[]);
+ // Supplement missing official fixtures with clearly labelled club-profile data.
+ // Do not discard an official last result merely because the secondary source
+ // only knows the next scheduled match.
+ let combined=[...primary,...(profileFixtures[c.id]||[])],seen=new Set();
+ return combined.filter(m=>{let key=m.url||[m.home,m.away,m.timestamp].join('|');if(seen.has(key))return false;seen.add(key);return true});
 }
 function stadiumGames(c){
  let point=venues[c.id]?.coord;if(!point||c.facr||venues[c.id]?.approximate)return [];
@@ -283,7 +287,7 @@ function renderDetail(){
  let photo=v?.photo?'<img id="venuePhoto" src="'+esc(v.photo)+'" alt="Fotografie stadionu '+esc(c.venue)+'">'+
  '<a class="photo-credit" href="'+esc(v.credit.page)+'" target="_blank" rel="noopener">Foto: '+esc(v.credit.author)+' · zdroj</a>':logo?'<div class="logo-fallback"><img id="clubLogo" src="'+esc(logo.url)+'" alt="Logo '+esc(c.name)+'"><a href="'+esc(logo.page)+'" target="_blank" rel="noopener">Zdroj loga ↗</a></div>':'<div class="photo-empty">Fotografie ani logo nejsou dostupné.</div>';
  let head=m?.status==='live'?(verifiedLive(c)?'Ověřený živý zápas':'Živý zápas · místo nepotvrzeno'):m?.status==='scheduled'?'Plánovaný zápas':m?.status==='finished'?'Poslední zápas':'Stav zápasu nepotvrzen';
- function matchCard(m,label){let ticket=matchDetails[m?.url]?.ticket;return m?'<div class="match '+(m.status==='live'?'live':'')+'"><div class="match-head">'+esc(label)+(m.competition?' · '+esc(m.competition):'')+'</div><div class="score-row"><span>'+esc(m.home)+'</span><b>'+esc(m.score?.join(' : ')||'–')+'</b><span>'+esc(m.away)+'</span></div><div class="match-note">'+esc(m.start)+(m.url?' · <a href="'+esc(m.url)+'" target="_blank" rel="noopener">Detail zápasu</a>':'')+(ticket?' · <a href="'+esc(ticket)+'" target="_blank" rel="noopener">Vstupenky ↗</a>':'')+'</div></div>':''}
+ function matchCard(m,label){let ticket=matchDetails[m?.url]?.ticket;return m?'<div class="match '+(m.status==='live'?'live':'')+'"><div class="match-head">'+esc(label)+(m.competition?' · '+esc(m.competition):'')+'</div><div class="score-row"><span>'+esc(m.home)+'</span><b>'+esc(m.score?.join(' : ')||'–')+'</b><span>'+esc(m.away)+'</span></div><div class="match-note">'+esc(m.start)+(m.url?' · <a href="'+esc(m.url)+'" target="_blank" rel="noopener">Detail zápasu</a>':'')+(m.sourceLabel?' · '+esc(m.sourceLabel):' · FAČR')+(ticket?' · <a href="'+esc(ticket)+'" target="_blank" rel="noopener">Vstupenky ↗</a>':'')+'</div></div>':''}
  let nextHome=all.filter(m=>m.status==='scheduled'&&m.homeId===(c.facrId||c.id)).sort((a,b)=>a.timestamp-b.timestamp)[0];
  let portal=ticketPortals[c.id]?.portal;
  let ticketBox=portal?'<a class="ticket-button" href="'+esc(portal)+'" target="_blank" rel="noopener">🎟 Oficiální vstupenky klubu ↗</a>':/^club-/.test(c.id)?'<div class="ticket-unavailable">Oficiální prodejní stránka není k dispozici.</div>':'';
