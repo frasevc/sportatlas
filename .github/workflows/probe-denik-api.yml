@@ -1,0 +1,21 @@
+name: Probe Denik football API
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/denik-fotbal-api-probe]
+    paths:
+      - "scripts/probe-denik-api.mjs"
+      - ".github/workflows/probe-denik-api.yml"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Probe documented FotbalAPI V2 endpoints
+        run: node scripts/probe-denik-api.mjs
