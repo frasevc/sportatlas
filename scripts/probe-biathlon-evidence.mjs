@@ -55,3 +55,16 @@ for(const path of [
  try{const r=await fetch(base+'rest/'+path,{headers:{...headers,'Accept':'application/json','x-lang':'cs'},signal:AbortSignal.timeout(15000)});const body=await r.text();let data;try{data=JSON.parse(body)}catch{};const rows=data?.data||[];console.log(JSON.stringify({endpoint:path,status:r.status,total:rows.length,first:rows.slice(0,2),last:rows.slice(-2),count:data?.data},null,2))}
  catch(e){console.log(JSON.stringify({endpoint:path,error:e.message}))}
 }
+
+const known={eventId:1,seasonId:20160,raceId:1,id:44};
+for(const method of ['GET','POST']){
+ for(const url of [
+  'race/1/20160/1',
+  'race/44/20160/1',
+  'race/1/1/20160',
+  'event/1/20160'
+ ]){
+  try{const r=await fetch(base+'rest/'+url,{method,headers:{...headers,'Accept':'application/json','Content-Type':'application/json','x-lang':'cs'},body:method==='POST'?JSON.stringify({}):undefined,signal:AbortSignal.timeout(12000)});const body=await r.text();console.log(JSON.stringify({method,url,status:r.status,length:body.length,head:body.slice(0,2500)},null,2))}
+  catch(e){console.log(JSON.stringify({method,url,error:e.message}))}
+ }
+}
