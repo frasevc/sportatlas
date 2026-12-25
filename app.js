@@ -540,19 +540,28 @@ function renderMultisportDetail(c){
  const eventsHtml=events.length?events.map(event=>{
   const dateStart=dateLabel(event.date||event.start);
   const date=dateStart+(event.endDate?'–'+dateLabel(event.endDate):'');
+  const raceLinks=(event.races||[]).filter(r=>r.resultsUrl||r.startListUrl).slice(0,8).map(r=>{
+   const url=r.resultsUrl||r.startListUrl;
+   return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.name||'Závod')+(r.resultsUrl?' · výsledky':' · startovní listina')+' ↗</a>';
+  }).join(' · ');
   return '<div class="multisport-event"><strong>'+esc(event.name||event.title||'Sportovní akce')+'</strong><small>'+
    (date?esc(date)+' · ':'')+esc(event.place||event.city||'Místo konání neuvedeno')+
+   (event.raceCount?' · '+esc(event.raceCount)+' závodů':'')+
+   (event.participants?' · max. '+esc(event.participants)+' závodníků':'')+
    (event.organizer?' · Pořadatel: '+esc(event.organizer):'')+
    (event.url?' · <a href="'+esc(event.url)+'" target="_blank" rel="noopener">Detail závodu ↗</a>':'')+
-   '</small></div>';
+   '</small>'+(raceLinks?'<small class="multisport-race-links">'+raceLinks+'</small>':'')+'</div>';
  }).join(''):'';
  let eventSection='';
  if(info?.mode==='events'){
   const sourceUrl=info.calendarUrl||info.competitionUrl||info.federationUrl;
   if(events.length){
-   eventSection='<section class="multisport-section"><h3>Nadcházející závody v ČR</h3>'+
-    '<p class="multisport-note">Jde o závody tohoto sportu, nikoli o potvrzenou účast klubu. Účast je potvrzená pouze tehdy, pokud ji uvádí přímo pořadatel nebo startovní listina.</p>'+
-    eventsHtml+(sourceUrl?'<p><a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Celý kalendář závodů ↗</a></p>':'')+'</section>';
+   eventSection='<section class="multisport-section"><h3>'+(events.some(event=>event.resultsFiles?.length)?'Závody a výsledky':'Nadcházející závody v ČR')+'</h3>'+
+    '<p class="multisport-note">Zdroj: '+esc(eventsData?.source||'Oficiální svaz')+(eventsData?.season?' · sezóna '+esc(eventsData.season):'')+'. Jde o závody tohoto sportu, nikoli o potvrzenou účast klubu. Účast je potvrzená pouze tehdy, pokud ji uvádí přímo pořadatel nebo startovní listina.</p>'+
+    eventsHtml+
+    (eventsData?.resultsUrl?'<p><a href="'+esc(eventsData.resultsUrl)+'" target="_blank" rel="noopener">Evidence výsledků ↗</a></p>':'')+
+    (eventsData?.resultsPage?'<p><a href="'+esc(eventsData.resultsPage)+'" target="_blank" rel="noopener">Oficiální výsledky svazu ↗</a></p>':'')+
+    (sourceUrl?'<p><a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Celý kalendář závodů ↗</a></p>':'')+'</section>';
   }else if(sourceUrl){
    eventSection='<section class="multisport-section"><h3>Závody a akce</h3><p class="multisport-note">'+
     (eventsData?.error?'Kalendář se nepodařilo načíst.':'Kalendář závodů není v tuto chvíli dostupný přímo v mapě.')+

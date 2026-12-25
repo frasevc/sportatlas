@@ -1,0 +1,22 @@
+name: Validate official hockey source
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: ['fix/**']
+permissions:
+  contents: read
+jobs:
+  hockey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check official source integration
+        run: |
+          node --check official.mjs
+          node scripts/test-official-hockey-source.mjs

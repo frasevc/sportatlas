@@ -38,7 +38,34 @@ async function get(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
  if(!r.ok)throw Error('HTTP '+r.status);return parse(await r.text());
 }
+async function getJson(url){
+ let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Accept':'application/json','Cache-Control':'no-cache'},signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ return r.json();
+}
+function hokejCzTable(doc){
+ const result=[];
+ for(const t of byTag(doc,'table')){
+  const trs=byTag(t,'tr');
+  const headers=byTag(trs[0],'th').map(txt).map(norm);
+  const idx=(patterns,fallback)=>{const i=headers.findIndex(h=>patterns.some(p=>p.test(h)));return i>=0?i:fallback};
+  const rankI=idx([/^(por|poř)/],0),teamI=idx([/klub|tym/],2),playedI=idx([/^z$|odehr/],3),scoreI=idx([/skore/],4),pointsI=idx([/^b(?: |$)|body|bodu/],5);
+  for(const tr of trs.slice(1)){
+   const cells=byTag(tr,'td').map(txt);
+   if(cells.length<6)continue;
+   const rank=Number(String(cells[rankI]||'').replace(/[^0-9]/g,'')),name=cells[teamI]||'';
+   const played=Number(cells[playedI]),points=Number(cells[pointsI]);
+   const score=String(cells[scoreI]||'').match(/(\d+)\s*[:–-]\s*(\d+)/);
+   if(!rank||!name||!Number.isFinite(played)||!Number.isFinite(points)||!score)continue;
+   const club=identify(name,'H1');
+   result.push({rank,name,played,points,clubId:club?.id,stats:{score:score[0],goalsFor:Number(score[1]),goalsAgainst:Number(score[2])}});
+  }
+  if(result.length)return result;
+ }
+ return [];
+}
 function table(doc,league){
+ if(league==='H1'){const rows=hokejCzTable(doc);if(rows.length)return rows;}
  let tables=byTag(doc,'table'),selected=league==='H3'?tables.filter(t=>has(t,'table-count')):[league[0]==='F'?tables.at(-1):tables.find(t=>has(t,'table-count'))].filter(Boolean);
  if(!selected.length)return [];
  let rows=selected.flatMap(t=>byTag(t,'tr')).map(r=>byTag(r,'td').map(txt)).filter(a=>a.length>=9),result=[];
@@ -71,6 +98,58 @@ function dateParse(s){
  m=s.match(/(\d{2})\/(\d{2})\/(\d{2})[\s\S]*?(\d{1,2}):(\d{2})/);
  return m?pragueDate(2000+ +m[3],+m[2],+m[1],+m[4],+m[5]):null;
 }
+let hokejScoreboardCache=null,hokejScoreboardCacheAt=0,hokejScoreboardPending=null;
+async function hokejScoreboardGames(){
+ if(hokejScoreboardCache&&Date.now()-hokejScoreboardCacheAt<300000)return hokejScoreboardCache;
+ if(hokejScoreboardPending)return hokejScoreboardPending;
+ hokejScoreboardPending=(async()=>{
+  const now=Date.now(),dates=[];
+  for(let offset=0;offset<12;offset++){
+   const date=new Date(now-offset*86400000);
+   dates.push(date.toISOString().slice(0,10));
+  }
+  const pages=await Promise.all(dates.map(async date=>{
+   try{return await getJson('https://json.esports.cz/hokejcz/scoreboard/'+date+'.json')}
+   catch{return null}
+  }));
+  const out=new Map();
+  for(const payload of pages){
+   if(!payload||typeof payload!=='object')continue;
+   for(const competition of Object.values(payload)){
+    for(const raw of competition?.matches||[]){
+     const matchDate=String(raw.date||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+     const time=String(raw.time||'').match(/^(\d{1,2}):(\d{2})$/);
+     const home=String(raw.home?.name||''),away=String(raw.visitor?.name||'');
+     if(!matchDate||!time||!home||!away)continue;
+     const timestamp=pragueDate(+matchDate[3],+matchDate[2],+matchDate[1],+time[1],+time[2]);
+     const homeScore=Number(raw.score_home),awayScore=Number(raw.score_visitor);
+     const hasScore=raw.score_home!==null&&raw.score_home!==undefined&&raw.score_visitor!==null&&raw.score_visitor!==undefined&&Number.isFinite(homeScore)&&Number.isFinite(awayScore);
+     const statusText=String(raw.match_status||raw.match_actual_time_name||'').toLocaleLowerCase('cs');
+     const status=/prob[ií]h|tretin|třetin|p[aá]uza|live/.test(statusText)?'live':/po z[aá]pase|konec/.test(statusText)?'finished':hasScore&&timestamp<Date.now()-4*3600000?'finished':timestamp>Date.now()?'scheduled':'unconfirmed';
+     const homeClub=identify(home,'H1'),awayClub=identify(away,'H1');
+     const item={
+      id:String(raw.hokejcz_id||[home,away,timestamp].join('|')),
+      home,away,homeId:homeClub?.id,awayId:awayClub?.id,
+      homeCode:String(raw.home?.shortcut||''),awayCode:String(raw.visitor?.shortcut||''),
+      score:hasScore?[homeScore,awayScore]:null,status,timestamp,
+      start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(timestamp),
+      url:'https://www.hokej.cz/tipsport-extraliga',venueVerified:false,
+      sourceLabel:'Hokej.cz · oficiální scoreboard'
+     };
+     const key=[home.toLocaleLowerCase('cs'),away.toLocaleLowerCase('cs'),timestamp].join('|');
+     out.set(key,item);
+    }
+   }
+  }
+  return [...out.values()].sort((a,b)=>a.timestamp-b.timestamp);
+ })();
+ try{
+  hokejScoreboardCache=await hokejScoreboardPending;
+  hokejScoreboardCacheAt=Date.now();
+  return hokejScoreboardCache;
+ }finally{hokejScoreboardPending=null}
+}
+
 function footballSchedule(doc){
  let out=[];
  for(let tr of byTag(doc,'tr').filter(n=>has(n,'game'))){
@@ -169,7 +248,7 @@ function buildSnapshot(){
  let now=Date.now();
  let standings={},matches={},tables={},status={},fixtures={};
  for(let [league,e] of Object.entries(cache)){
-  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt};
+  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt,tableSource:e.tableSource||null,gamesSource:e.gameSource||null,tableError:e.tableErrorMessage||null,gameError:e.gameErrorMessage||null};
   tables[league]=e.table||[];
   for(let r of tables[league])if(r.clubId)standings[r.clubId]=r;
   fixtures[league]=e.games||[];
@@ -186,14 +265,34 @@ export async function officialState(){
  let now=Date.now();
  await Promise.all(Object.entries(sources).map(async([league,urls])=>{
   let entry=cache[league]??={table:[],games:[],tableAt:0,gameAt:0};cache[league]=entry;
-  if(now-entry.tableAt>300000)try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false}catch{entry.tableAt=now;entry.tableError=true}
+  if(now-entry.tableAt>300000){
+   let lastError=null,loaded=false;
+   try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false;entry.tableSource=league[0]==='H'?'Český hokej':'oficiální zdroj';loaded=true}
+   catch(error){lastError=error}
+   if(!loaded){entry.tableAt=now;entry.tableError=true;entry.tableErrorMessage=lastError?.message||'Tabulku se nepodařilo načíst'}
+  }
   let gameRefresh=league==='H1'?60000:league[0]==='H'?120000:15000;
   if(now-entry.gameAt>gameRefresh)try{
-   let d=await get(urls.games),games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);
+   let games=[],gameSource=null,lastGameError=null;
+   try{const d=await get(urls.games);games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);if(!games.length)throw Error('Oficiální svaz nevrátil rozpoznatelné zápasy');gameSource='Český hokej'}
+   catch(error){lastGameError=error}
+   if(league==='H1'){
+    try{
+     const scoreboard=await hokejScoreboardGames();
+     if(scoreboard.length){
+      const combined=new Map(games.map(g=>[[String(g.home||'').toLocaleLowerCase('cs'),String(g.away||'').toLocaleLowerCase('cs'),g.timestamp].join('|'),g]));
+      for(const match of scoreboard)combined.set([[match.home.toLocaleLowerCase('cs'),match.away.toLocaleLowerCase('cs'),match.timestamp].join('|'),match]);
+      games=[...combined.values()].sort((a,b)=>a.timestamp-b.timestamp);
+      gameSource='Hokej.cz scoreboard + Český hokej rozpis';
+     }
+    }catch{}
+   }
+   if(!gameSource)throw lastGameError||Error('Rozpis se nepodařilo načíst');
+   games=games.filter(g=>g&&g.home&&g.away&&Number.isFinite(g.timestamp));
    // Czech Hockey uses the same paginated game-list widget for the senior leagues.
    // Load later pages as well; otherwise the first page can leave the season stuck
    // on its opening September rounds.
-   if(league[0]==='H'){
+   if(league[0]==='H'&&urls.games.includes('czehockey.cz')){
     let extra=[],lastPage=league==='H3'?8:6;
     const seen=new Set(games.map(g=>g.url||[g.home,g.away,g.timestamp].join('|')));
     for(let first=2;first<=lastPage;first+=4){
@@ -224,12 +323,12 @@ export async function officialState(){
     for(let g of games)if(g.status==='live'||!byUrl.has(g.url))byUrl.set(g.url,g);
     games=[...byUrl.values()];
    }
-   entry.games=games;entry.gameAt=now;entry.gameError=false;
+   entry.games=games;entry.gameAt=now;entry.gameError=false;entry.gameSource=gameSource;
    // Venue verification is secondary: never delay standings and match data for it.
    const liveGames=games.filter(g=>g.status==='live');
    if(liveGames.length)Promise.all(liveGames.map(confirmVenue)).then(()=>{entry.games=games;}).catch(()=>{});
-  }catch{entry.gameAt=now;entry.gameError=true}
+  }catch(error){entry.gameAt=now;entry.gameError=true;entry.gameErrorMessage=error?.message||String(error)}
  }));
  return buildSnapshot();
 }
-export const testParsers={table,footballGames,footballSchedule,hockeyGames};
+export const testParsers={table,footballGames,footballSchedule,hockeyGames,hokejCzTable,hokejScoreboardGames};
