@@ -113,24 +113,25 @@ function hockeyGames(doc,league){
  if(out.length)return [...new Map(out.map(g=>[[g.home,g.away,g.timestamp].join('|'),g])).values()];
 
  // Newer Czech Hockey pages render schedule rows/cards with different class names.
- let teamNames=clubs.filter(c=>c.league===league).flatMap(c=>[c.name,...(aliases[clubs.indexOf(c)]||[])]);
- if(league==='H3')teamNames.push(...secondLeagueTeams);
- teamNames=[...new Set(teamNames)];
+ let teamEntries=clubs.filter(c=>c.league===league).map(c=>({names:[c.name,...(aliases[clubs.indexOf(c)]||[])]}));
+ if(league==='H3')teamEntries.push(...secondLeagueTeams.map(name=>({names:[name]})));
+ const matchedTeams=value=>{
+  let normalized=norm(value);
+  return teamEntries.map(team=>({name:team.names.filter(name=>normalized.includes(norm(name))).sort((a,b)=>b.length-a.length)[0]})).filter(x=>x.name);
+ };
  const isMatchNode=n=>{
   if(!n?.tagName)return false;
   let value=txt(n);
   if(!/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/.test(value))return false;
-  let normalized=norm(value);
-  return teamNames.filter(name=>normalized.includes(norm(name))).length===2;
+  return matchedTeams(value).length===2;
  };
  let candidates=find(doc,n=>n.tagName&&(/game|match|fixture|schedule|event/i.test(attr(n,'class'))||n.tagName==='tr')).filter(isMatchNode);
  if(!candidates.length)candidates=find(doc,n=>n.tagName&&n.tagName!=='html'&&n.tagName!=='body'&&isMatchNode(n));
  let seen=new Set();
  for(let n of candidates){
-  let value=txt(n),normalized=norm(value);
-  let matched=teamNames.filter(name=>normalized.includes(norm(name))).sort((a,b)=>b.length-a.length);
+  let value=txt(n),matched=matchedTeams(value);
   if(matched.length!==2)continue;
-  let low=value.toLocaleLowerCase('cs'),positions=[matched[0],matched[1]].map(name=>({name,pos:low.indexOf(name.toLocaleLowerCase('cs'))})).sort((a,b)=>a.pos-b.pos);
+  let low=value.toLocaleLowerCase('cs'),positions=matched.map(x=>({name:x.name,pos:low.indexOf(x.name.toLocaleLowerCase('cs'))})).sort((a,b)=>a.pos-b.pos);
   let home=positions[0].name,away=positions[1].name;
   let dateMatch=value.match(/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}(?:[^\d]+\d{1,2}:\d{2})?/);
   if(!dateMatch)continue;
