@@ -343,7 +343,7 @@ function anchorClubsToFacilities(){
 }
 async function loadSportFacilities(){
  try{
-  const response=await fetch('/sport-facilities.json?v=4',{cache:'no-cache'});
+  const response=await fetch('/sport-facilities.json?v=5',{cache:'no-cache'});
   if(!response.ok)throw Error('Sportoviště nejsou dostupná.');
   const records=await response.json();
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
@@ -756,6 +756,7 @@ function showSportFacility(id){
   f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':f.clubMatch==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':f.clubMatch==='football-map-pitch'?'přesná poloha hřiště podle fotbalové mapy':f.clubMatch==='nearest-football-club-estimate'?'odhad podle nejbližšího fotbalového klubu (do 1,5 km)':f.clubMatch==='precise-nearest-club'?'přesná poloha klubu a sportoviště':'ověřená vazba';
  let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
   (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
+  (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
   (f.facilityCount>1?'<p><b>Počet '+esc(f.facilityUnit||'částí areálu')+':</b> '+f.facilityCount+'</p>':'')+
   (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')+
   (f.operator?'<p><b>Provozovatel:</b> '+esc(f.operator)+'</p>':'')+
