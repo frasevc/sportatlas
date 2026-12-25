@@ -7,9 +7,9 @@ const coverage = await denikCoverage(catalog);
 assert.ok(coverage.matched > 0, 'Expected Denik to cover current FAČR competitions');
 
 const missingIds = new Set(coverage.missingCompetitions.map(item => item.id));
-const men's = catalog.filter(item => String(item.type || '').startsWith('Muži'));
-const missingMen = men's.filter(item => missingIds.has(item.id));
-assert.ok(missingMen.length <= 3, 'Unexpected number of uncovered men's competitions: ' + missingMen.length);
+const menCompetitions = catalog.filter(item => String(item.type || '').startsWith('Muži'));
+const missingMen = menCompetitions.filter(item => missingIds.has(item.id));
+assert.ok(missingMen.length <= 3, 'Unexpected number of uncovered menCompetitions competitions: ' + missingMen.length);
 
 const targets = [
   { id: '892ada13-b455-4a08-9e83-9a094ace6f02', name: '5. liga · Olomoucký kraj', fixtures: false },
