@@ -12,7 +12,7 @@ const sportInfo={
  orienteering:{calendarUrl:'https://oris.ceskyorientak.cz/',label:'Orientační sporty'},
  triathlon:{calendarUrl:'https://cts.triatlon.cz/Race/List',label:'Triatlon'},
  athletics:{calendarUrl:'https://online.atletika.cz/kalendar/',label:'Atletika'},
- biathlon:{calendarUrl:'https://www.biatlon.cz/wp-content/uploads/2026/06/2026-27-Terminovka-CSB-IBU.pdf',label:'Biatlon'}
+ biathlon:{calendarUrl:'https://www.biatlon.cz/wp-content/uploads/2026/06/2026-27-Terminovka-CSB-IBU.pdf',resultsUrl:'https://evidence.biatlon.cz/',resultsPage:'https://www.biatlon.cz/domaci/vysledky/biatlon/',label:'Biatlon'}
 };
 
 const todayISO=()=>new Date().toISOString().slice(0,10);
@@ -136,12 +136,15 @@ const biathlonSchedule=[
 async function biathlonEvents(){
  const from=todayISO();
  const events=biathlonSchedule.filter(event=>(event.endDate||event.date)>=from).map(event=>({
-  ...event,organizer:'Český svaz biatlonu',url:sportInfo.biathlon.calendarUrl
+  ...event,organizer:'Český svaz biatlonu',url:sportInfo.biathlon.resultsUrl,
+  calendarUrl:sportInfo.biathlon.calendarUrl,resultsUrl:sportInfo.biathlon.resultsUrl
  }));
  return {
   sport:'biathlon',
   calendarUrl:sportInfo.biathlon.calendarUrl,
-  source:'ČSB · Termínovka 2026/27',
+  resultsUrl:sportInfo.biathlon.resultsUrl,
+  resultsPage:sportInfo.biathlon.resultsPage,
+  source:'ČSB · oficiální termínovka + Evidence',
   season:'2026/27',
   fetchedAt:new Date().toISOString(),
   events
