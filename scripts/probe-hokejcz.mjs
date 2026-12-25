@@ -21,3 +21,10 @@ for(const url of [
  try{const r=await fetch(url,{headers:{'User-Agent':'Sportatlas public-source compatibility check/1.0','Accept':'application/json,application/xml,*/*'},signal:AbortSignal.timeout(20000)});const body=await r.text();console.log(JSON.stringify({url,status:r.status,length:body.length,head:body.slice(0,3500)},null,2))}
  catch(e){console.log(JSON.stringify({url,error:e.message}))}
 }
+
+try{
+ const url='https://s3-eu-west-1.amazonaws.com/hokej.cz/match/2026/full/2928255.json';
+ const r=await fetch(url,{headers:{'User-Agent':'Sportatlas public-source compatibility check/1.0','Accept':'application/json'},signal:AbortSignal.timeout(20000)});
+ const body=await r.text();let data;try{data=JSON.parse(body)}catch{}
+ console.log(JSON.stringify({url,status:r.status,length:body.length,keys:data&&Object.keys(data),sample:data||body.slice(0,2000)},null,2));
+}catch(e){console.log(JSON.stringify({sampleMatchError:e.message}))}
