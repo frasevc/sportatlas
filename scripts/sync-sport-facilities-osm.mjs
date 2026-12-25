@@ -92,6 +92,10 @@ const tokenToSport=new Map();
 for(const [id,tokens] of Object.entries(aliases))for(const token of tokens)tokenToSport.set(token,id);
 for(const sport of sports)tokenToSport.set(sport.id,sport.id);
 const facilityTypes={
+ playground:'Veřejné sportovní hřiště',
+ skatepark:'Skatepark',
+ fitness_station:'Venkovní fitness',
+ bmx_track:'BMX dráha',
  pitch:'Sportovní hřiště',
  sports_centre:'Sportovní areál',
  sports_hall:'Sportovní hala',
@@ -122,7 +126,8 @@ const inherentSport={
 const query=`[out:json][timeout:240];
 area["ISO3166-1"="CZ"]["admin_level"="2"]->.cz;
 (
-  nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley|shooting_range|disc_golf_course)$"](area.cz);
+  nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley|shooting_range|disc_golf_course|skatepark|fitness_station|bmx_track)$"](area.cz);
+  nwr["leisure"="playground"]["sport"](area.cz);
   nwr["amenity"~"^(ice_rink|gymnasium|dojo|shooting_range)$"](area.cz);
 );
 out center tags;`;
@@ -237,7 +242,7 @@ function publicAccessStatus(tags,facility){
  if(access==='permissive')return 'Přístup po dohodě se správcem nebo provozovatelem';
  // Explicitly restricted access is rejected by isExcluded(). For untagged
  // venues, only retain recognizable sports facilities with public-use signals.
- const publicTypes=new Set(['pitch','track','sports_centre','stadium','sports_hall','ice_rink','swimming_pool','golf_course','fitness_centre','sports_hall']);
+ const publicTypes=new Set(['pitch','playground','skatepark','fitness_station','bmx_track','track','sports_centre','stadium','sports_hall','ice_rink','swimming_pool','golf_course','fitness_centre']);
  const publicAmenities=new Set(['gymnasium','ice_rink','sports_centre','sports_hall','shooting_range']);
  const publicType=publicTypes.has(tags.leisure)||publicAmenities.has(tags.amenity)||
   (tags.building==='sports_hall'||tags.building==='stadium');
@@ -342,7 +347,7 @@ function makeFacility(element,unknownTokens){
   ?'Sport je převzat z výslovného označení sport=* v OpenStreetMap.'
   :nameHint?'Sport je odvozen z názvu zařízení v OpenStreetMap. Doporučujeme vizuální kontrolu na ortofotu.'
   :known?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap, nikoli z fotografie.'
-  :'Dostupné mapové údaje neupřesňují druh sportu. Zobrazeno jako nezařazené sportoviště.';
+  :'Dostupné mapové údaje neupřesňují druh sportu. Jde o orientační zařazení podle typu a popisu objektu; ověř si jeho využití na leteckém snímku.';
  const fallbackName=known&&sportLabels.length?type+' · '+sportLabels.join(', '):type+' · druh sportu neurčen';
  const id='osm-'+element.type+'-'+element.id;
  const osmType=element.type==='node'?'node':element.type==='way'?'way':'relation';
@@ -435,7 +440,7 @@ const metadata={
  endpoint,
  fetchedAt:new Date().toISOString(),
  queryVersion:2,
- inclusionPolicy:'Non-private public or plausibly public sports facilities are retained with or without a linked club; access conditions are labelled. Adjacent facilities of the same sport/type are grouped.',
+ inclusionPolicy:'Retain public or plausibly public non-private facilities with or without a linked club; include tagged public recreation/sports areas, label access conditions, and group adjacent facilities.',
  facilities:facilities.length,
  sourceFacilities:allFacilities.length,
  groupedSourceFacilities:facilities.reduce((n,f)=>n+(f.facilityCount||1),0),
