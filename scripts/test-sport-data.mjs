@@ -40,7 +40,7 @@ assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("source:'ven
 assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
-const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id)]);
+const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id), ...(footballMap.clubs || []).map(c => c.id)]);
 const brodekClub = multisportClubs.find(c => c.id === 'cus-3709014');
 assert(brodekClub, 'TJ Sokol Brodek u Prostějova must exist in the ČUS directory');
 const brodekGround = facilities.find(f => f.sport === 'football' && Array.isArray(f.coord) &&
@@ -94,6 +94,10 @@ for (const club of clubs) {
   }
 }
 assert(facilities.some(f => f.facilityCount > 1), 'Adjacent courts or fields must be grouped into a single map point');
+assert(appSource.includes("(f.address?'<p><b>Adresa:</b> '" ) && appSource.includes("</p>':'')+\n  (f.operator?"), 'Sport facility detail must concatenate address and operator sections safely');
+assert(appSource.includes("sport-facilities.json?v=4"), 'Sport facility data must use the refreshed cache version');
+assert(facilities.filter(f => f.sport === 'swimming' && /baz[eé]n|plaveck/i.test(f.type || '')).every(f => !!f.poolAccessEvidence), 'Every published swimming pool must carry public-access evidence');
+assert(!facilities.some(f => f.sport === 'swimming' && f.clubNames?.some(name => /tenis|tennis/i.test(name))), 'Swimming pools must not be assigned to tennis clubs');
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
   assert(sportIds.has(facility.sport), 'Unknown primary facility sport for ' + facility.id);
