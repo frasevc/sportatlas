@@ -665,13 +665,17 @@ function renderDetail(){
 function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;if(!$('#modal').open)$('#modal').showModal()}
 function showSportFacility(id){
  let f=sportFacilities.find(x=>x.id===id);if(!f)return;
- let club=f.clubId?lookup(f.clubId):null;
+ const linkedIds=[...new Set([...(f.clubIds||[]),...(f.clubId?[f.clubId]:[])])];
+ const linkedClubs=linkedIds.map(lookup).filter(Boolean);
  const sportLabel=f.sportLabel||(f.sports||[f.sport]).map(id=>sportConfig(id)?.label||id).join(', ');
  const classificationNote=f.classificationNote||
   (f.classificationMethod==='osm-sport-tag'?'Sport je převzat z výslovného označení sport=* v OpenStreetMap.':
    f.classificationMethod==='osm-name-hint'?'Sport je odvozen z názvu zařízení v OpenStreetMap; doporučujeme vizuální kontrolu na ortofotu.':
     f.classificationMethod==='osm-facility-type'?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap, nikoli z fotografie.':
-   'Dostupné mapové údaje neupřesňují druh sportu. Zobrazeno jako nezařazené sportoviště.');
+   'Dostupné mapové údaje neupřesňují druh sportu.');
+ const confidence=f.clubMatch==='name-or-operator'?'podle názvu nebo provozovatele':
+  f.clubMatch==='unique-club-in-municipality'?'jediný klub daného sportu v obci':
+  f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':'ověřená vazba';
  let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
   (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
   (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')+
@@ -679,17 +683,12 @@ function showSportFacility(id){
   (f.phone?'<p><b>Telefon:</b> '+esc(f.phone)+'</p>':'')+
   (f.openingHours?'<p><b>Otevírací doba:</b> '+esc(f.openingHours)+'</p>':'')+
   (f.description?'<p>'+esc(f.description)+'</p>':'')+
-  (f.classificationConfidence?'<p><b>Jistota určení:</b> '+(f.classificationConfidence==='high'?'vysoká':f.classificationConfidence==='medium'?'střední':'nízká')+'</p>':'')+
-  (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
-  (f.aerialReviewStatus==='not-reviewed'?'<p class="approx-note">Letecký snímek je dostupný po zapnutí vrstvy Ortofoto; tento bod zatím nebyl vizuálně ověřen.</p>':'')+
-  (f.locationNote?'<p class="approx-note">'+esc(f.locationNote)+'</p>':'')+
-  (club?'<p><b>Provozující klub:</b> '+esc(club.name)+'</p>':'<p>Klub není v mapě přiřazen.</p>')+
+  (f.clubMatch?'<p class="approx-note">Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
+  (linkedClubs.length?'<h3>Kluby a oddíly na sportovišti</h3>'+listButtons(linkedClubs):'<p>Klub se nepodařilo spolehlivě přiřadit.</p>')+
   (f.website?'<p><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+
   (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">OpenStreetMap ↗</a></p>':'')+
-  (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'')+
-  (club?'<button class="secondary" id="openFacilityClub">Otevřít klub '+esc(club.name)+'</button>':'');
- modal(f.name,html);
- $('#openFacilityClub')?.addEventListener('click',()=>{$('#modal').close();select(club.id)});
+  (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
+ modal(f.name,html);wireList();
  $('#showFacilityOrtho')?.addEventListener('click',()=>{
   orthophotoVisible=true;
   if(map?.getLayer('cuzk-ortho-layer'))map.setLayoutProperty('cuzk-ortho-layer','visibility','visible');
