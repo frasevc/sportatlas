@@ -1,80 +1,52 @@
 const base = 'https://fotbalapi.denik.cz/api/front/2';
 const headers = { accept: 'application/json', 'user-agent': 'Sportatlas/1.0 (+https://sportatlas.onrender.com)' };
-
 async function get(path) {
-  const url = path.startsWith('http') ? path : base + path;
-  const response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
-  const body = await response.text();
-  if (!response.ok) throw new Error('HTTP ' + response.status + ': ' + body.slice(0, 250));
-  try { return JSON.parse(body); }
-  catch { throw new Error('Not JSON: ' + body.slice(0, 250)); }
+  const r = await fetch(base + path, { headers, signal: AbortSignal.timeout(20000) });
+  const body = await r.text();
+  if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + body.slice(0, 250));
+  try { return JSON.parse(body); } catch { throw new Error('Not JSON: ' + body.slice(0, 250)); }
 }
-function items(data) {
-  if (Array.isArray(data)) return data;
-  for (const key of ['results', 'data', 'items', 'competitions']) if (Array.isArray(data?.[key])) return data[key];
-  return [];
+function list(d) { return Array.isArray(d) ? d : d?.results || d?.data || d?.items || []; }
+function compact(v, depth=0) {
+  if (depth>3 || v==null) return v;
+  if (Array.isArray(v)) return {length:v.length,sample:v.slice(0,2).map(x=>compact(x,depth+1))};
+  if (typeof v==='object') return Object.fromEntries(Object.entries(v).slice(0,35).map(([k,x])=>[k,compact(x,depth+1)]));
+  return v;
 }
-function summarize(value, depth = 0) {
-  if (depth > 4 || value == null) return value;
-  if (Array.isArray(value)) return { type: 'array', length: value.length, sample: value.slice(0, 2).map(x => summarize(x, depth + 1)) };
-  if (typeof value === 'object') return Object.fromEntries(Object.entries(value).slice(0, 45).map(([k, v]) => [k, summarize(v, depth + 1)]));
-  return value;
-}
-const result = { checkedAt: new Date().toISOString(), probes: {}, candidateDetails: [] };
-const paths = [
-  '/competitions',
-  '/competitions?year=2026',
-  '/competitions?competitionYear=13',
-  '/competitions?competitionYearId=13',
-  '/competitions?current=true',
-  '/competitions?limit=500',
-  '/competitions?perPage=500',
-  '/competitions?per_page=500',
-  '/competitions?page=1&limit=500',
-  '/competitions/types',
-  '/competitions/grades',
-  '/competitions/categories',
-  '/competition-years',
-  '/competition-years/current',
-  '/competition-year'
+const output={checkedAt:new Date().toISOString(),requests:{},competitions:[],details:[]};
+const paths=[
+ '/competition-years/current','/competition-years','/competition-year?year=2026','/competition-year?yearId=13',
+ '/competitions?year=2026','/competitions?year=2026&limit=500','/competitions?year=2026&limit=1000',
+ '/competitions?yearId=13&limit=500','/competitions?limit=500&offset=500','/competitions?limit=500&page=2',
+ '/competitions?year=2026&limit=500&offset=500','/competitions?year=2026&limit=500&page=2',
+ '/competitions?year=2026&limit=500&organizationUnit=Olomouc'
 ];
-for (const path of paths) {
-  try {
-    const data = await get(path);
-    const list = items(data);
-    result.probes[path] = {
-      ok: true,
-      structure: summarize(data),
-      count: list.length,
-      relevant: list.filter(x => /7\\.?\\s*liga|Brodek|Olomouc|okresn/i.test(JSON.stringify(x))).slice(0, 25)
-    };
-  } catch (error) {
-    result.probes[path] = { ok: false, error: error.message };
-  }
+const raw={};
+for(const p of paths){
+ try{
+  const d=await get(p);raw[p]=d;
+  const arr=list(d);
+  output.requests[p]={ok:true,total:d?.total??null,count:arr.length,first:arr[0]?.name||null,last:arr.at(-1)?.name||null,
+   relevant:arr.filter(x=>/7\\.?\\s*liga|Brodek|Olomouc|Prost[eě]jov/i.test(JSON.stringify(x))).map(x=>({
+    name:x.name,slug:x.slug,year:x.competitionYear?.year,yearId:x.competitionYear?.id,
+    org:x.organizationUnit?.name,grade:x.grade?.name,type:x.type?.name,category:x.category?.name
+   })).slice(0,40)};
+ }catch(e){output.requests[p]={ok:false,error:e.message};}
 }
-const candidates = new Map();
-for (const [path, probe] of Object.entries(result.probes)) {
-  if (!probe.ok) continue;
-  for (const c of items(probe.structure)) {
-    const slug = c?.slug;
-    const name = c?.name || c?.originName || '';
-    if (slug && /7\\.?\\s*liga|Olomouc|Prost[eě]jov|okresn/i.test(name + ' ' + JSON.stringify(c))) candidates.set(slug, c);
-  }
+const current=raw['/competitions?year=2026&limit=500']||raw['/competitions?year=2026'];
+output.competitions=list(current).filter(x=>/7\\.?\\s*liga|Brodek|Olomouc|Prost[eě]jov/i.test(JSON.stringify(x)));
+const target=output.competitions.filter(x=>x.slug);
+for(const c of target.slice(0,10)){
+ for(const [kind,path] of [
+  ['competition', '/competition/'+encodeURIComponent(c.slug)+'/2026'],
+  ['standing','/standing/'+encodeURIComponent(c.slug)+'/2026'],
+  ['matches','/matches/get-matches-in-round/'+encodeURIComponent(c.slug)+'/2026'],
+  ['rounds','/round-score/'+encodeURIComponent(c.slug)+'/2026'],
+  ['seasons','/seasons/'+encodeURIComponent(c.slug)+'/2026']
+ ]){
+  try{const d=await get(path);output.details.push({name:c.name,slug:c.slug,kind,ok:true,shape:compact(d)});}
+  catch(e){output.details.push({name:c.name,slug:c.slug,kind,ok:false,error:e.message});}
+ }
 }
-for (const c of candidates.values()) {
-  const slug = encodeURIComponent(c.slug);
-  for (const [kind, path] of [
-    ['competition', '/competition/' + slug + '/2026'],
-    ['standing', '/standing/' + slug + '/2026'],
-    ['matches', '/matches/get-matches-in-round/' + slug + '/2026']
-  ]) {
-    try {
-      const data = await get(path);
-      result.candidateDetails.push({ name: c.name, slug: c.slug, kind, ok: true, structure: summarize(data) });
-    } catch (error) {
-      result.candidateDetails.push({ name: c.name, slug: c.slug, kind, ok: false, error: error.message });
-    }
-  }
-}
-console.log(JSON.stringify(result, null, 2));
-if (!result.probes['/competitions']?.ok || !result.probes['/competition-years/current']?.ok) process.exitCode = 1;
+console.log(JSON.stringify(output,null,2));
+if(!raw['/competition-years/current']||!current)process.exitCode=1;
