@@ -165,10 +165,10 @@ async function biathlonEvents(){
   const starts=[];
   for(let start=first;start<total;start+=pageSize)starts.push(start);
   const pages=await Promise.all(starts.map(start=>evidenceRaceRows(start,pageSize)));
-  const today=todayISO(),cutoff=new Date(Date.now()-540*86400000).toISOString().slice(0,10);
+  const today=todayISO(),cutoff=new Date(Date.now()-60*86400000).toISOString().slice(0,10),futureLimit=new Date(Date.now()+370*86400000).toISOString().slice(0,10);
   const rows=[...new Map(pages.flat().map(row=>[row.id,row])).values()]
    .filter(row=>row&&!row.isCancel&&row.eventTitle&&row.eventLocation)
-   .filter(row=>(row.eventDateTo||row.dateFrom||'')>=cutoff&&(row.dateFrom||'')<='2099-12-31');
+   .filter(row=>(row.eventDateTo||row.dateFrom||'')>=cutoff&&(row.dateFrom||'')<=futureLimit);
   const grouped=new Map();
   for(const row of rows){
    const key=String(row.eventId||row.id)+'|'+String(row.seasonId||'');
