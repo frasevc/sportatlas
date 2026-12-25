@@ -297,6 +297,21 @@ function mergeMultisportDirectory(records){
  }
  console.info('Multisport directory:',{added,merged,total:clubs.length});
 }
+async function loadSportFacilities(){
+ try{
+  const response=await fetch('/sport-facilities.json',{cache:'force-cache'});
+  if(!response.ok)throw Error('Sportoviště nejsou dostupná.');
+  const records=await response.json();
+  if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
+  sportFacilities=records;
+  lastFacilityDataKey='';
+  updateMarkers();
+  if($('#search')?.value)$('#search').oninput({target:$('#search')});
+  console.info('Sport facilities loaded:',sportFacilities.length);
+ }catch(error){
+  console.warn('Sport facilities could not be loaded:',error.message);
+ }
+}
 async function loadMultisportDirectory(){
  try{
   const [records,meta]=await Promise.all([
@@ -921,7 +936,7 @@ async function start(){
   }catch{}
   renderDetail();
   createMap();
-  let [regions,fc,cc,fm,tp,si,overrides,extraClubs,extraFacilities,sportsCatalogue]=await Promise.all([
+  let [regions,fc,cc,fm,tp,si,overrides,extraClubs,sportsCatalogue]=await Promise.all([
    fetch('/regional.json').then(r=>r.json()),
    fetch('/facr-catalog.json').then(r=>r.json()),
    fetch('/facr-clubs.json').then(r=>r.json()),
@@ -930,10 +945,9 @@ async function start(){
    fetch('/sportmap-index.json').then(r=>r.json()),
    fetch('/club-overrides.json').then(r=>r.json()),
    fetch('/supplemental-clubs.json').then(r=>r.json()),
-   fetch('/sport-facilities.json').then(r=>r.json()),
    fetch('/sports.json').then(r=>r.json())
   ]);
-  ticketPortals=tp;sportmapIndex=si;sportFacilities=Array.isArray(extraFacilities)?extraFacilities:[];sportTypes=Array.isArray(sportsCatalogue)?sportsCatalogue:[];updateSportFilterOptions();
+  ticketPortals=tp;sportmapIndex=si;sportFacilities=[];sportTypes=Array.isArray(sportsCatalogue)?sportsCatalogue:[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
@@ -1004,6 +1018,8 @@ async function start(){
   }
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
   loadMultisportDirectory();
+  // Keep the first map render independent of the nationwide 50k+ facility dataset.
+  setTimeout(()=>loadSportFacilities(),900);
  }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
 }
 start();
