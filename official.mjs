@@ -170,16 +170,17 @@ export async function officialState(){
  await Promise.all(Object.entries(sources).map(async([league,urls])=>{
   let entry=cache[league]??={table:[],games:[],tableAt:0,gameAt:0};cache[league]=entry;
   if(now-entry.tableAt>300000)try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false}catch{entry.tableError=true}
-  if(now-entry.gameAt>(league[0]==='H'?60000:15000))try{
+  let gameRefresh=league==='H1'?60000:league[0]==='H'?120000:15000;
+  if(now-entry.gameAt>gameRefresh)try{
    let d=await get(urls.games),games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);
-   // The Extraliga overview is paginated. Also fetch Kometa's complete club-filtered
-   // schedule so later rounds are not omitted from the club profile.
-   if(league==='H1'){
-    let extra=[];
-    // Pages are independent GET requests, so fetch them in small parallel batches.
-    // This preserves the full season while avoiding twenty serial network round-trips.
-    for(let first=2;first<=21;first+=4){
-     let batch=await Promise.all(Array.from({length:Math.min(4,22-first)},async(_,i)=>{
+   // Czech Hockey uses the same paginated game-list widget for the senior leagues.
+   // Load later pages as well; otherwise the first page can leave the season stuck
+   // on its opening September rounds.
+   if(league[0]==='H'){
+    let extra=[],lastPage=league==='H3'?40:league==='H2'?24:21;
+    for(let first=2;first<=lastPage;first+=4){
+     let count=Math.min(4,lastPage-first+1);
+     let batch=await Promise.all(Array.from({length:count},async(_,i)=>{
       let u=new URL(urls.games);
       u.searchParams.set('gameListWidget-page',String(first+i));
       try{return hockeyGames(await get(u.href),league)}catch{return []}
