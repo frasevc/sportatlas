@@ -50,8 +50,6 @@ jobs:
           node --check scripts/probe-event-sources.mjs
           node --check scripts/probe-basketball-api.mjs
           node --check scripts/probe-cus-sport-options.mjs
-      - name: Import nationwide sport facilities from OpenStreetMap
-        run: node scripts/sync-sport-facilities-osm.mjs
       - name: Validate downloaded sports data
         run: node scripts/test-sport-data.mjs
       - name: Probe public sports calendars and CBF XML
