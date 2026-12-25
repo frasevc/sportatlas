@@ -211,6 +211,6 @@ const metadata={
  unknownSportTags:[...unknownTokens].sort()
 };
 const compactFacilities=facilities.map(f=>Object.fromEntries(Object.entries(f).filter(([,value])=>value!==null&&value!==undefined&&value!=='')));
-await writeFile(new URL('../sport-facilities.json',import.meta.url),JSON.stringify(compactFacilities)+'\\n');
+await writeFile(new URL('../sport-facilities.json',import.meta.url),JSON.stringify(compactFacilities)+'\n');
 await writeFile(new URL('../sport-facilities-meta.json',import.meta.url),JSON.stringify(metadata,null,2)+'\n');
 console.log(JSON.stringify(metadata,null,2));
