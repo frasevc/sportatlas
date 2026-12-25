@@ -1,0 +1,19 @@
+[
+  {
+    "id": "cus-13120",
+    "name": "Antukové kurty SK Říčany u Brna",
+    "type": "Tenisové kurty",
+    "sport": "tennis",
+    "sportLabel": "Tenis",
+    "city": "Říčany u Brna",
+    "address": "U Koupaliště 490, 664 82 Říčany u Brna",
+    "coord": [16.38334, 49.21986],
+    "approximate": true,
+    "locationNote": "Orientační poloha podle adresy; přesné umístění kurtů není v podkladu uvedeno.",
+    "clubId": "supp-sk-ricany",
+    "description": "Jeden antukový tenisový kurt.",
+    "source": "https://iscus.cz/web/pasport/13120",
+    "sourceLabel": "ČUS · pasport sportovišť",
+    "website": "https://www.skricany.cz/tenis/"
+  }
+]
