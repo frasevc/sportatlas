@@ -99,30 +99,30 @@ export function parseTable(doc){
 }
 
 export function parseNewTable(doc){
- // The current Fotbal.cz competition pages render standings as ordinary HTML
- // tables. The first section is "Celkem"; later sections are home/away splits.
+ // New Fotbal.cz standings are rendered as ordinary HTML tables.
+ // Prefer the "Celkem" section; home/away tables are not substitutes.
  const sections=find(doc,n=>n.tagName==='section');
  const overall=sections.find(section=>find(section,n=>n.tagName==='h2').some(h=>tx(h).toLocaleLowerCase('cs-CZ')==='celkem'));
- const candidates=find(overall||doc,n=>n.tagName==='table');
- for(const table of candidates){
+ const tables=find(overall||doc,n=>n.tagName==='table');
+ for(const table of tables){
   const rows=[];
   for(const tr of find(table,n=>n.tagName==='tr')){
    const cells=find(tr,n=>n.tagName==='td');
    if(cells.length<8)continue;
-   const values=cells.map(tx);
-   const rankText=values[0]||'';
-   if(!/^\d{1,2}\\.?$/.test(rankText))continue;
+   const values=cells.map(tx),rankText=values[0]||'';
+   if(!/^\d{1,2}\.?$/.test(rankText))continue;
    const link=find(cells[1],n=>n.tagName==='a'&&tx(n))[0];
    const name=tx(link)||values[1];
    if(!name)continue;
    const played=Number(values[2]),wins=Number(values[3]),draws=Number(values[4]),losses=Number(values[5]);
-   const scoreMatch=(values[6]||'').match(/^(\d+)\\s*[:–-]\\s*(\d+)$/);
+   const scoreMatch=(values[6]||'').match(/^(\d+)\s*[:–-]\s*(\d+)$/);
    const points=Number(values[7]);
    if(![played,wins,draws,losses,points].every(Number.isFinite)||!scoreMatch)continue;
    const href=at(link,'href');
+   const clubMatch=href.match(/\/souteze\/club\/club\/([0-9a-f-]{36})/i);
+   const clubId=clubMatch?.[1]||directoryClubIds.get(clubKey(name))||undefined;
    rows.push({
-    rank:Number(rankText.replace('.','')),name,played,points,
-    clubId:directoryClubIds.get(clubKey(name))||undefined,
+    rank:Number(rankText.replace('.','')),name,played,points,clubId,
     stats:{wins,draws,losses,score:values[6],goalsFor:Number(scoreMatch[1]),goalsAgainst:Number(scoreMatch[2])},
     teamUrl:href?new URL(href,'https://www.fotbal.cz').href:null
    });
@@ -130,6 +130,41 @@ export function parseNewTable(doc){
   if(rows.length)return rows;
  }
  return [];
+}
+function parseNewFixtures(doc){
+ const games=[];
+ const uuid=/\/souteze\/club\/club\/([0-9a-f-]{36})/i;
+ const datePattern=/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}(?:\s*(?:v\s*)?\d{1,2}:\d{2})?/;
+ for(const tr of find(doc,n=>n.tagName==='tr')){
+  const cells=find(tr,n=>n.tagName==='td');
+  if(cells.length<3)continue;
+  const rowText=tx(tr),dateText=rowText.match(datePattern)?.[0];
+  if(!dateText)continue;
+  const teams=[],seen=new Set();
+  for(const a of find(tr,n=>n.tagName==='a'&&tx(n))){
+   const href=at(a,'href'),id=href.match(uuid)?.[1];
+   if(id&&!seen.has(id)){teams.push({id,name:tx(a)});seen.add(id)}
+  }
+  if(teams.length<2)continue;
+  const scoreMatch=rowText.match(/(?:^|\s)(\d{1,2})\s*[:–-]\s*(\d{1,2})(?:\s|$)/);
+  const score=scoreMatch?[Number(scoreMatch[1]),Number(scoreMatch[2])]:null;
+  const ts=timestamp(dateText);
+  if(!ts)continue;
+  const canceled=/odložen|odloženo|zrušen|zrušeno|kontum/i.test(rowText);
+  const live=/probíhá|právě|živě|live/i.test(rowText);
+  const status=canceled?'unconfirmed':live?'live':score&&ts<=Date.now()?'finished':ts>Date.now()?'scheduled':'unconfirmed';
+  const venueCell=cells.map(tx).find(v=>/hřiště|stadion|arena/i.test(v))||'';
+  const links=find(tr,n=>n.tagName==='a'&&at(n,'href').includes('/souteze/turnaje/'));
+  const detailHref=at(links[0],'href');
+  games.push({
+   home:teams[0].name,away:teams[1].name,homeId:teams[0].id,awayId:teams[1].id,
+   homeCode:teams[0].id,awayCode:teams[1].id,score,status,timestamp:ts,
+   start:displayStart(dateText,ts),venue:venueCell,
+   url:detailHref?new URL(detailHref,'https://www.fotbal.cz').href:null,
+   venueVerified:!!venueCell
+  });
+ }
+ return [...new Map(games.map(g=>[g.url||g.homeId+'|'+g.awayId+'|'+g.timestamp,g])).values()];
 }
 
 // Follow the public pagination controls when the competition page is available.
@@ -176,19 +211,22 @@ function mapTableRows(rows,fixtures){
  for(let row of rows)row.clubId=names.get(normalize(row.name))||directoryClubIds.get(clubKey(row.name))||undefined;
  return rows;
 }
+async function fetchNewCompetitionPage(url,label){
+ const u=new URL(url);
+ if(u.origin!=='https://www.fotbal.cz'||!/^\/souteze\/turnaje\/(table|zapas)\/[0-9a-f-]{36}$/i.test(u.pathname))throw Error('Neplatná URL nové soutěže FAČR');
+ const response=await fetch(u,{signal:AbortSignal.timeout(25000),headers:{'User-Agent':'Mozilla/5.0 (compatible; SportovniAtlas/3.0)','Accept':'text/html,application/xhtml+xml','Accept-Language':'cs-CZ,cs;q=0.9'}});
+ if(!response.ok)throw Error(label+' Fotbal.cz není dostupná (HTTP '+response.status+')');
+ if(response.redirected&&new URL(response.url).origin!=='https://www.fotbal.cz')throw Error(label+' FAČR přesměrovala na jiný web');
+ return parse(await response.text());
+}
 async function loadCompetitionTable(competition){
- // Since December 2026, public standings are available on the new Fotbal.cz
- // competition pages. Keep the legacy IS FAČR parser as a fallback.
  const currentUrl='https://www.fotbal.cz/souteze/turnaje/table/'+encodeURIComponent(competition.id);
  let currentError=null;
  try{
-  const u=new URL(currentUrl);
-  if(u.origin!=='https://www.fotbal.cz'||u.pathname!=='/souteze/turnaje/table/'+competition.id)throw Error('Neplatný zdroj nové tabulky FAČR');
-  const response=await fetch(u,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'Mozilla/5.0 (compatible; SportovniAtlas/3.0)','Accept':'text/html,application/xhtml+xml','Accept-Language':'cs-CZ,cs;q=0.9'}});
-  if(!response.ok)throw Error('Nová tabulka Fotbal.cz není dostupná (HTTP '+response.status+')');
-  const doc=parse(await response.text()),rows=parseNewTable(doc);
+  const doc=await fetchNewCompetitionPage(currentUrl,'Tabulka');
+  const rows=parseNewTable(doc);
   if(rows.length)return rows;
-  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelnou tabulku');
+  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelnou celkovou tabulku');
  }catch(error){currentError=error}
  try{
   const doc=await getFacr(competition.table),rows=parseTable(doc);
@@ -199,7 +237,22 @@ async function loadCompetitionTable(competition){
  throw Error('FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
 }
 async function loadCompetitionFixtures(competition){
- return fixturePages(competition.url);
+ const currentUrl='https://www.fotbal.cz/souteze/turnaje/zapas/'+encodeURIComponent(competition.id);
+ let currentError=null;
+ try{
+  const doc=await fetchNewCompetitionPage(currentUrl,'Rozpis zápasů');
+  const games=parseNewFixtures(doc);
+  if(games.length)return games;
+  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelné řádky zápasů');
+ }catch(error){currentError=error}
+ try{
+  const games=await fixturePages(competition.url);
+  if(games.length)return games;
+ }catch(error){
+  throw Error('Nový rozpis: '+(currentError?.message||'nedostupný')+'; starý zdroj: '+error.message);
+ }
+ if(currentError)throw currentError;
+ return [];
 }
 function getEntry(id){
  let entry=cache.get(id);
