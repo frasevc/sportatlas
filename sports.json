@@ -2,7 +2,7 @@
   {
     "id": "football",
     "label": "Fotbal",
-    "color": "#c64b48",
+    "color": "#2f9e44",
     "cusSportId": "7",
     "mode": "league",
     "federation": "FAČR",
@@ -12,7 +12,7 @@
   {
     "id": "hockey",
     "label": "Lední hokej",
-    "color": "#397fa3",
+    "color": "#173f6f",
     "cusSportId": "20",
     "mode": "league",
     "federation": "Český hokej",
@@ -76,7 +76,7 @@
   {
     "id": "athletics",
     "label": "Atletika",
-    "color": "#db7540",
+    "color": "#e64980",
     "cusSportId": "1",
     "mode": "events",
     "federation": "Český atletický svaz",
