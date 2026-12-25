@@ -266,7 +266,14 @@ function associateClubs(facility){
   const key=clubNameKey(club.name);
   return name.length>5&&key.length>5&&(name.includes(key)||key.includes(name));
  });
- if(named.length===1)return {clubs:named,confidence:'name-or-operator'};
+ if(named.length){
+  const sameNamedClub=[...new Map(named.map(club=>[clubNameKey(club.name),club])).values()];
+  if(sameNamedClub.length===1){
+   const candidates=named.filter(club=>clubNameKey(club.name)===clubNameKey(sameNamedClub[0].name));
+   const preferred=candidates.find(club=>club.website)||candidates.find(club=>club.id.startsWith('cus-'))||candidates[0];
+   return {clubs:[preferred],confidence:'name-or-operator'};
+  }
+ }
  // Swimming pools need stronger evidence than a club merely being the only
  // same-sport entry in town. This avoids assigning public pools to tennis
  // clubs and residential pools to unrelated swimming clubs.
