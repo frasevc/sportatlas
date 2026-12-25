@@ -295,7 +295,7 @@ function mergeMultisportDirectory(records){
    if(!existing.address&&raw.address)existing.address=raw.address;
    if(!existing.venue&&raw.venue)existing.venue=raw.venue;
    if(raw.website&&(!existing.website||!existing.officialWebsite)){existing.website=raw.website;existing.officialWebsite=true}
-   else if(existing.website&&!/iscus\\.cz|cus\\.cz/i.test(existing.website))existing.officialWebsite=true;
+   else if(existing.website&&!/(iscus\\.cz|cus\\.cz|fotbal\\.cz|chanceliga\\.cz|chnliga\\.cz|czehockey\\.cz|ceskyhokej\\.cz|hokej\\.cz|cbf\\.cz|biatlon\\.cz|cz\\.basketball)/i.test(existing.website))existing.officialWebsite=true;
    if(raw.location?.coord&&!venues[existing.id]?.coord)venues[existing.id]=raw.location;
    if(!['football','hockey'].includes(existing.sport)&&!existing.facr)existing.multisportOnly=true;
    if(raw.cusId)byCusId.set(raw.cusId,existing);
