@@ -8,7 +8,6 @@ assert.match(data.source,/Evidence ČSB.*REST API/,'Biathlon must use the offici
 assert.ok(data.events.every(event=>Array.isArray(event.races)&&event.races.length>0),'Each event must include its official race list.');
 assert.ok(data.events.some(event=>event.resultsFiles?.length>0),'Expected official results PDFs in the Evidence feed.');
 const badUrls=data.events.filter(event=>!String(event.url||'').startsWith('https://evidence.biatlon.cz/'));
-console.log('Biathlon event URL sample:',data.events.slice(0,3).map(event=>({url:event.url,type:typeof event.url,results:event.resultsFiles?.length})));
 assert.equal(badUrls.length,0,'Biathlon event links must point to official Evidence resources.');
 
 console.log(JSON.stringify({
