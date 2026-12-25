@@ -98,6 +98,8 @@ assert(appSource.includes("(f.address?'<p><b>Adresa:</b> '" ) && appSource.inclu
 assert(appSource.includes("sport-facilities.json?v=4"), 'Sport facility data must use the refreshed cache version');
 assert(facilities.filter(f => f.sport === 'swimming' && /baz[eé]n|plaveck/i.test(f.type || '')).every(f => !!f.poolAccessEvidence), 'Every published swimming pool must carry public-access evidence');
 assert(!facilities.some(f => f.sport === 'swimming' && f.clubNames?.some(name => /tenis|tennis/i.test(name))), 'Swimming pools must not be assigned to tennis clubs');
+assert(facilitySyncSource.includes('residentialBuildings.has(tags.building)'), 'Residential swimming pools must be excluded');
+assert(facilitySyncSource.includes('nearest-football-club-estimate') && facilitySyncSource.includes('football-map-pitch'), 'Lower-league football facilities must support mapped-pitch and explicitly labelled nearest-club fallback matching');
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
   assert(sportIds.has(facility.sport), 'Unknown primary facility sport for ' + facility.id);
