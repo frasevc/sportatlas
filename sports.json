@@ -499,5 +499,158 @@
     "mode": "directory",
     "federation": "",
     "federationUrl": ""
+  },
+  {
+    "id": "aerobics",
+    "label": "Aerobik",
+    "color": "#b36b8c",
+    "mode": "events",
+    "cusSportId": "92"
+  },
+  {
+    "id": "aikido",
+    "label": "Aikidó",
+    "color": "#7a8aa8",
+    "mode": "events",
+    "cusSportId": "143",
+    "federationUrl": "https://www.czech-aikido.cz/",
+    "federation": "Aikidó"
+  },
+  {
+    "id": "armwrestling",
+    "label": "Páka / armwrestling",
+    "color": "#a65b55",
+    "mode": "events",
+    "cusSportId": "144",
+    "federationUrl": "https://www.armwrestling.cz/",
+    "federation": "Páka / armwrestling"
+  },
+  {
+    "id": "motorsport",
+    "label": "Automobilový sport",
+    "color": "#596b8c",
+    "mode": "events",
+    "cusSportId": "145",
+    "federationUrl": "https://www.autoklub.cz/",
+    "federation": "Automobilový sport"
+  },
+  {
+    "id": "bandy",
+    "label": "Bandy",
+    "color": "#5d8eac",
+    "mode": "directory",
+    "cusSportId": "146"
+  },
+  {
+    "id": "billiards",
+    "label": "Billiardový sport",
+    "color": "#977e57",
+    "mode": "directory",
+    "cusSportId": "61"
+  },
+  {
+    "id": "bobsleigh",
+    "label": "Bobový a skeletonový sport",
+    "color": "#6996ad",
+    "mode": "events",
+    "cusSportId": "4"
+  },
+  {
+    "id": "boccia",
+    "label": "Boccia",
+    "color": "#8d89a8",
+    "mode": "events",
+    "cusSportId": "132"
+  },
+  {
+    "id": "curling",
+    "label": "Curling",
+    "color": "#4b9eae",
+    "mode": "events",
+    "cusSportId": "59"
+  },
+  {
+    "id": "cheerleading",
+    "label": "Cheerleading",
+    "color": "#c66e9e",
+    "mode": "events",
+    "cusSportId": "108"
+  },
+  {
+    "id": "flying-disc",
+    "label": "Létající disk (ultimate, discgolf)",
+    "color": "#5d9d65",
+    "mode": "events",
+    "cusSportId": "131",
+    "federationUrl": "https://www.cald.cz/",
+    "federation": "Létající disk (ultimate, discgolf)"
+  },
+  {
+    "id": "korfball",
+    "label": "Korfbal",
+    "color": "#7b8b45",
+    "mode": "league",
+    "cusSportId": "63"
+  },
+  {
+    "id": "lacrosse",
+    "label": "Lakros",
+    "color": "#a56b44",
+    "mode": "league",
+    "cusSportId": "97",
+    "federationUrl": "https://www.lakros.cz/",
+    "federation": "Lakros"
+  },
+  {
+    "id": "kickboxing",
+    "label": "Kickbox",
+    "color": "#a94d4d",
+    "mode": "events",
+    "cusSportId": "78"
+  },
+  {
+    "id": "powerlifting",
+    "label": "Silový trojboj",
+    "color": "#906d4e",
+    "mode": "events",
+    "cusSportId": "69"
+  },
+  {
+    "id": "taekwondo",
+    "label": "Taekwondo",
+    "color": "#9b5b69",
+    "mode": "events",
+    "cusSportId": "60"
+  },
+  {
+    "id": "weightlifting",
+    "label": "Vzpírání",
+    "color": "#6c7f54",
+    "mode": "events",
+    "cusSportId": "43",
+    "federationUrl": "https://www.vzpirani.cz/",
+    "federation": "Vzpírání"
+  },
+  {
+    "id": "wrestling",
+    "label": "Zápas",
+    "color": "#835b55",
+    "mode": "events",
+    "cusSportId": "44"
+  },
+  {
+    "id": "fire-sport",
+    "label": "Požární sport",
+    "color": "#bd6548",
+    "mode": "events",
+    "cusSportId": "161",
+    "federationUrl": "https://www.dh.cz/",
+    "federation": "Požární sport"
+  },
+  {
+    "id": "other-facility",
+    "label": "Nezařazená sportoviště",
+    "color": "#899392",
+    "mode": "directory"
   }
 ]
