@@ -93,6 +93,7 @@ for (const club of clubs) {
     assert(catalog.some(c => c.id === league), 'Unknown competition ' + league + ' for ' + club.id);
   }
 }
+assert(facilities.some(f => f.facilityCount > 1), 'Adjacent courts or fields must be grouped into a single map point');
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
   assert(sportIds.has(facility.sport), 'Unknown primary facility sport for ' + facility.id);
