@@ -34,10 +34,10 @@ export function parseTable(doc){
    let teamCell=cells.find(n=>cl(n,'tab-item-druzstvo')),link=find(teamCell||cells[1],n=>n.tagName==='a')[0];
    if(rank&&name)return [{rank,name,played,points,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')}];
    // Fallback for alternate FAČR table markup: rank, club, played, score, points.
-   let values=cells.map(tx),ri=values.findIndex(v=>/^\d{1,2}\\.?$/.test(v));
+   let values=cells.map(tx),ri=values.findIndex(v=>/^\d{1,2}\.?$/.test(v));
    if(ri<0||!values[ri+1])return [];
    let following=values.slice(ri+2),playedText=following.find(v=>/^\d{1,3}$/.test(v));
-   let score=following.find(v=>/^\d{1,3}\\s*[:–-]\\s*\d{1,3}$/.test(v));
+   let score=following.find(v=>/^\d{1,3}\s*[:–-]\s*\d{1,3}$/.test(v));
    let nums=following.filter(v=>/^\d{1,3}$/.test(v)),pointsText=nums.at(-1),teamLink=find(cells[ri+1],n=>n.tagName==='a')[0];
    if(!playedText||!pointsText)return [];
    return [{rank:Number(values[ri].replace('.','')),name:values[ri+1],played:Number(playedText),points:Number(pointsText),stats:{score:score||''},teamUrl:at(teamLink,'href')}];
