@@ -1,4 +1,4 @@
-import http from 'node:http';import fs from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
+import http from 'node:http';import fs from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';import {gzip} from 'node:zlib';import {promisify} from 'node:util';
 import {officialState,officialSnapshot,sources} from './official.mjs';
 import{facrState,facrFixtures}from './facr.mjs';import{european}from './europe.mjs';import{ticketFor}from './tickets.mjs';import{collect,statistics}from './analytics.mjs';
 import {regionalState,regionalSnapshot,regionalIds,matchDetail} from './regional.mjs';
@@ -6,6 +6,7 @@ import {clubProfile} from './profiles.mjs';
 import {multisportEventsFor} from './multisport.mjs';
 import {basketballCompetitionsFor} from './basketball.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.PORT||4173);
+const gzipAsync=promisify(gzip),gzipCache=new Map();
 const facrCatalog=JSON.parse(await fs.readFile(path.join(root,'facr-catalog.json'),'utf8'));
 let snapshot=null,pending=null,snapshotFetchedAt=0,retryAfter=0;
 async function refreshState(){
@@ -95,6 +96,23 @@ http.createServer(async(req,res)=>{
   let rel=decodeURIComponent(u.pathname);if(rel==='/')rel='/index.html';
   if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|sports\.json|multisport-clubs\.json|multisport-meta\.json|supplemental-clubs\.json|sport-facilities\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
   let file=path.resolve(root,'.'+rel),bytes=await fs.readFile(file);
-  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(bytes);
+  const contentType=mime[path.extname(file)]||'application/octet-stream';
+  if(path.extname(file)==='.json'&&bytes.length>100000&&/\\bgzip\\b/i.test(req.headers['accept-encoding']||'')){
+   const modified=(await fs.stat(file)).mtimeMs;
+   let packed=gzipCache.get(file);
+   if(!packed||packed.modified!==modified){
+    packed={modified,bytes:await gzipAsync(bytes,{level:6})};
+    gzipCache.set(file,packed);
+   }
+   res.writeHead(200,{
+    'Content-Type':contentType,
+    'Content-Encoding':'gzip',
+    'Vary':'Accept-Encoding',
+    'Cache-Control':'public, max-age=300',
+    'Content-Length':packed.bytes.length
+   });
+   res.end(packed.bytes);return;
+  }
+  res.writeHead(200,{'Content-Type':contentType,'Cache-Control':'public, max-age=300'});res.end(bytes);
  }catch(e){console.error(e.message);res.writeHead(503);res.end('Zdroj není dostupný')}
 }).listen(port,process.env.HOST||'0.0.0.0',()=>console.log('Sportovní atlas listening on '+(process.env.HOST||'0.0.0.0')+':'+port));
