@@ -603,8 +603,22 @@ async function start(){
   for(let l of Object.values(catalog)){leagues[l.id]=l.title;for(let c of l.clubs){let existing=clubs.find(x=>sameClub(x,c));if(existing){(existing.aliases??=[]).push(c.id);if(c.location&&!venues[existing.id])venues[existing.id]=c.location;continue}clubs.push(c);if(c.location)venues[c.id]=c.location}}
   for(let c of Object.values(cc)){
    let matches=clubs.filter(x=>sameClub(x,c)),existing=matches.length===1?matches[0]:null;
-   if(existing){existing.facrId=c.id;continue}
-   c.facr=true;c.league=c.leagues[0];c.website=facrCatalog[c.league]?.url||'https://is.fotbal.cz/public/';clubs.push(c);if(c.location)venues[c.id]=c.location
+   if(existing){
+    // A matched map club must inherit its FAČR competition, not only its old ID.
+    // Without these flags select() never starts the official table/match loaders.
+    existing.facr=true;existing.directoryOnly=false;
+    existing.facrId=c.facrId||c.id;
+    existing.league=c.leagues?.[0]||existing.league;
+    existing.leagues=[...new Set([...(existing.leagues||[]),...(c.leagues||[])])];
+    if(!existing.officialWebsite)existing.website=facrCatalog[existing.league]?.url||c.website||'https://www.fotbal.cz/souteze';
+    if(!existing.city&&c.city)existing.city=c.city;
+    if(!existing.venue&&c.venue)existing.venue=c.venue;
+    if(c.location&&!venues[existing.id])venues[existing.id]=c.location;
+    continue;
+   }
+   c.facr=true;c.league=c.leagues?.[0];c.facrId=c.facrId||c.id;
+   c.website=facrCatalog[c.league]?.url||'https://www.fotbal.cz/souteze';
+   clubs.push(c);if(c.location)venues[c.id]=c.location
   }
   for(let f of footballMap.clubs){
    let candidates=clubs.filter(x=>x.sport==='football'&&clubKey(x.name)===clubKey(f.name)&&((x.city&&norm(x.city)===norm(f.city))||norm(x.name)===norm(f.name)&&x.name.length>=10));
