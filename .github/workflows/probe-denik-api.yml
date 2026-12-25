@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [feature/denik-fotbal-api-probe]
 permissions:
