@@ -218,10 +218,12 @@ function isExcluded(tags){
  const city=normalize(tags['addr:city']||tags['addr:town']||tags['addr:village']||'');
  const access=normalize(tags.access||'');
  const residentialBuildings=RESIDENTIAL_BUILDINGS;
+ const publicPoolAccess=['public','yes','permissive'].includes(access);
  const residentialPool=tags.leisure==='swimming_pool'&&(
   tags.location==='private'||residentialBuildings.has(tags.building)||
   ['private','no','restricted','customers','members','permit'].includes(access)||
-  (!['public','yes','permissive'].includes(access)&&tags.sport!=='swimming'&&!(tags.name&&tags.operator))
+  (!publicPoolAccess&&tags.sport!=='swimming'&&!(tags.name&&tags.operator))||
+  (publicPoolAccess&&!tags.name&&!tags.operator&&tags.sport!=='swimming')
  );
  if(residentialPool)return true;
  if(['private','no','restricted','customers','members','permit'].includes(access))return true;
@@ -258,9 +260,11 @@ function associateClubs(facility){
   };
   const nearby=(footballMap.clubs||[]).map(entry=>{
    const pitch=entry.pitch!=null&&Number.isInteger(Number(entry.pitch))?footballMap.pitches?.[Number(entry.pitch)]:null;
-   const hasPitch=Array.isArray(pitch)&&pitch.length===2;
-   const anchor=hasPitch?pitch:entry.seat;
-   return {entry,club:resolveEntry(entry),anchor,hasPitch,distance:Array.isArray(anchor)?distanceMeters(facility.coord,anchor):Infinity};
+   const pitchValid=Array.isArray(pitch)&&pitch.length===2;
+   const pitchDistance=pitchValid?distanceMeters(facility.coord,pitch):Infinity;
+   const usePitch=pitchValid&&pitchDistance<=650;
+   const anchor=usePitch?pitch:entry.seat;
+   return {entry,club:resolveEntry(entry),anchor,hasPitch:usePitch,distance:Array.isArray(anchor)?distanceMeters(facility.coord,anchor):Infinity};
   }).filter(item=>item.club&&item.distance<=(item.hasPitch?650:1500))
    .sort((a,b)=>(a.hasPitch===b.hasPitch?0:a.hasPitch?-1:1)||a.distance-b.distance);
   const pitchCandidates=nearby.filter(x=>x.hasPitch&&x.distance<=650);
