@@ -611,7 +611,7 @@ async function start(){
   for(let c of clubs.filter(x=>x.sport==='hockey')){
    if(venues[c.id]?.coord||!c.city||!cities[c.city])continue;
    let coord=cities[c.city];
-   venues[c.id]={coord,label:c.venue||('Přibližná poloha · '+c.city),approximate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
+   venues[c.id]={coord,label:'Přibližná poloha · '+c.city,approximate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
   }
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
  }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
