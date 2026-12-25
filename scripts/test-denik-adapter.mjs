@@ -17,6 +17,43 @@ const targets = [
 const results = [];
 
 const nameSearches = {};
+
+const vsetinId = 'a15eb129-072b-45c3-b501-e49932bd19bf';
+const vsetinUrls = [
+  'https://www.fotbal.cz/souteze/turnaje/table/' + vsetinId,
+  'https://www.fotbal.cz/souteze/turnaje/zapas/' + vsetinId,
+  'https://is1.fotbal.cz/souteze/detail-souteze.aspx?req=' + vsetinId + '&sport=fotbal',
+  'https://is1.fotbal.cz/souteze/tabulky-souteze.aspx?req=' + vsetinId + '&sport=fotbal',
+  'https://is1.fotbal.cz/public/souteze/souteze-detail/?req=' + vsetinId + '&sport=fotbal',
+  'https://is.fotbal.cz/public/souteze/souteze-detail/?req=' + vsetinId + '&sport=fotbal',
+  'https://is.fotbal.cz/public/souteze/souteze-tabulky/?req=' + vsetinId + '&sport=fotbal'
+];
+const facrProbes = {};
+for (const url of vsetinUrls) {
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36',
+        accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'accept-language': 'cs-CZ,cs;q=0.9'
+      },
+      signal: AbortSignal.timeout(15000)
+    });
+    const body = await response.text();
+    facrProbes[url] = {
+      status: response.status,
+      ok: response.ok,
+      redirected: response.redirected,
+      finalUrl: response.url,
+      contentType: response.headers.get('content-type'),
+      length: body.length,
+      preview: body.slice(0, 180).replace(/\\s+/g, ' ')
+    };
+  } catch (error) {
+    facrProbes[url] = { error: error.message };
+  }
+}
+
 for (const term of ['GOLDEN', 'SILVER', 'BRONZE', '9.liga', 'Vsetín']) {
   const url = 'https://fotbalapi.denik.cz/api/front/2/competitions?year=2026&yearId=13&limit=100&name=' + encodeURIComponent(term);
   try {
@@ -78,6 +115,7 @@ console.log(JSON.stringify({
   coveragePercent: Number((coverage.matched / coverage.suppliedCompetitions * 100).toFixed(1)),
   sampledLeagues: results,
   nameSearches,
+  facrProbes,
   brodek: {
     rank: brodekRow.rank,
     played: brodekRow.played,
