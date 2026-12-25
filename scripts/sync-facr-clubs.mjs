@@ -68,6 +68,7 @@ async function rowsFor(competition){
 
 function mapLocation(mapClub){
  if(!mapClub)return null;
+ if(Array.isArray(mapClub.venueData?.coord))return {...mapClub.venueData};
  const pitchIndex=Number(mapClub.pitch);
  const pitch=Number.isInteger(pitchIndex)&&pitchIndex>=0?footballMap.pitches?.[pitchIndex]:null;
  if(Array.isArray(pitch)&&pitch.length===2){
@@ -138,11 +139,11 @@ async function worker(){
    failed++;
    if(errors.length<30)errors.push({competition:competition.name,org:competition.org,error:error.message});
   }
-  await delay(350);
+  await delay(500);
  }
 }
 
-await Promise.all(Array.from({length:3},()=>worker()));
+await Promise.all(Array.from({length:2},()=>worker()));
 if(successful<100){
  console.error(JSON.stringify({successful,empty,failed,denikSuccessful,fallbackSuccessful,denikUnavailable,errors},null,2));
  throw Error('Too few competition tables were indexed; refusing to write a partial club directory.');
