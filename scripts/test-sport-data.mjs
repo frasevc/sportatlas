@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 const clubs = await readJson('supplemental-clubs.json');
 const facilities = await readJson('sport-facilities.json');
+const facilityMeta = await readJson('sport-facilities-meta.json');
 const directory = await readJson('facr-clubs.json');
 const footballMap = await readJson('football-map.json');
 const catalog = await readJson('facr-catalog.json');
@@ -14,13 +15,18 @@ const basketballData = await readJson('basketball-data.json');
 
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
+assert(facilityMeta.facilities === facilities.length, 'Sport facility metadata count must match the facility dataset');
+assert(facilityMeta.classified + facilityMeta.unclassified === facilities.length, 'Classified and unclassified facilities must cover the entire dataset');
+assert(Object.values(facilityMeta.bySport || {}).reduce((sum, count) => sum + count, 0) >= facilities.length, 'Per-sport facility counts must cover the entire dataset');
 assert(Array.isArray(sports) && sports.length >= 30, 'The multisport catalogue must contain at least 30 sports');
 assert(Array.isArray(multisportClubs), 'multisport-clubs.json must be an array');
 assert(new Set(sports.map(s => s.id)).size === sports.length, 'Sport IDs must be unique');
 const sportIds = new Set(sports.map(s => s.id));
+for (const required of ['martial-arts','dance','motorsport','water-sports','dog-sports','shooting','aviation-sports','curling','disc-golf','billiards','darts','boules','aikido','kickboxing','muaythai','taekwondo','wushu','jitsu','wrestling','field-hockey','korfball','lacrosse','minigolf','cheerleading','racketlon','ricochet','speed-skating','powerlifting','weightlifting','automotive-sport','water-skiing','water-motor','underwater-sports','wakeboarding','flying-disc','metana','fire-sport','obstacle-sport','tug-of-war','teqball','tchoukball','dodgeball','aerobics','armwrestling','bandy','bobsleigh','boccia','crossminton','footgolf','chanbara','jump-rope','scootering']) assert(sportIds.has(required), 'Missing extended sport category: ' + required);
 for (const sport of sports) {
   assert(sport.id && sport.label && /^#[0-9a-f]{6}$/i.test(sport.color), 'Every sport needs an ID, label and valid marker color');
   assert(['league','events','directory'].includes(sport.mode), 'Unknown mode for sport ' + sport.id);
+  if (sport.cusSportLabel) assert(typeof sport.cusSportLabel === 'string' && sport.cusSportLabel.length > 0, 'ČUS official label must be non-empty: ' + sport.id);
 }
 assert(clubs.some(c => c.id === 'supp-sk-ricany' && c.name === 'SK Říčany'), 'SK Říčany must be in the supplemental club directory');
 assert(footballMap.clubs.some(c => c.match === 'supp-sk-ricany' && Number(c.pitch) === 1602), 'SK Říčany must be linked to its mapped football pitch');
@@ -43,6 +49,12 @@ for (const club of multisportClubs) {
 }
 if (multisportMeta.clubs != null) assert(multisportMeta.clubs === multisportClubs.length, 'Multisport metadata club count must match the directory');
 if (multisportClubs.length) assert(multisportMeta.clubs === multisportClubs.length, 'A non-empty multisport directory requires matching metadata');
+const coverageByCusId = new Map((multisportMeta.coverage || []).map(item => [String(item.cusSportId), item]));
+for (const sport of sports.filter(item => item.cusSportId)) {
+  const coverage = coverageByCusId.get(String(sport.cusSportId));
+  assert(coverage, 'ČUS directory coverage is missing for ' + sport.id);
+  assert(coverage.pagesFetched === coverage.pagesExpected, 'ČUS directory coverage is incomplete for ' + sport.id + ': ' + coverage.pagesFetched + '/' + coverage.pagesExpected);
+}
 assert(basketballData && typeof basketballData.clubPhases === 'object' && typeof basketballData.competitions === 'object', 'Basketball index must expose club and competition mappings');
 for (const [clubId, phaseIds] of Object.entries(basketballData.clubPhases)) {
   assert(clubId.startsWith('cus-') && Array.isArray(phaseIds), 'Basketball club mapping must use ČUS IDs');
@@ -78,7 +90,8 @@ for (const facility of facilities) {
   }
   if (facility.source?.includes('openstreetmap.org')) {
     assert(['high','medium','low'].includes(facility.classificationConfidence), 'OSM facility needs a confidence level: ' + facility.id);
-    assert(facility.classificationMethod && facility.aerialReviewStatus === 'not-reviewed', 'OSM facility needs provenance and aerial-review status: ' + facility.id);
+    assert(facility.classificationMethod && facility.aerialReviewStatus, 'OSM facility needs provenance and aerial-review status: ' + facility.id);
+    if (facility.aerialReviewStatus === 'verified') assert(facility.classificationMethod === 'aerial-image-review', 'Only a documented aerial-image review may mark a facility verified: ' + facility.id);
   }
   if (facility.clubId) assert(knownClubs.has(facility.clubId), 'Unknown parent club for ' + facility.id);
 }

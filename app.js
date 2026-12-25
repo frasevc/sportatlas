@@ -299,7 +299,7 @@ function mergeMultisportDirectory(records){
 }
 async function loadSportFacilities(){
  try{
-  const response=await fetch('/sport-facilities.json?v=2',{cache:'force-cache'});
+  const response=await fetch('/sport-facilities.json?v=3',{cache:'force-cache'});
   if(!response.ok)throw Error('Sportoviště nejsou dostupná.');
   const records=await response.json();
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
@@ -315,8 +315,8 @@ async function loadSportFacilities(){
 async function loadMultisportDirectory(){
  try{
   const [records,meta]=await Promise.all([
-   fetch('/multisport-clubs.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('multisport directory');return r.json()}),
-   fetch('/multisport-meta.json',{cache:'no-store'}).then(r=>r.ok?r.json():{})
+   fetch('/multisport-clubs.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error('multisport directory');return r.json()}),
+   fetch('/multisport-meta.json',{cache:'default'}).then(r=>r.ok?r.json():{})
   ]);
   multisportMeta=meta||{};
   mergeMultisportDirectory(records);

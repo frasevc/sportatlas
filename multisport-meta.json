@@ -1,10 +1,10 @@
 {
   "source": "ČUS – sportovní kluby a tělovýchovné jednoty",
   "sourceUrl": "https://iscus.cz/web/sportovni-subjekty/?is_map_active=0",
-  "fetchedAt": "2026-12-25T21:29:38.889Z",
-  "clubs": 6443,
-  "located": 6442,
-  "successfulPages": 509,
+  "fetchedAt": "2026-12-25T21:44:01.846Z",
+  "clubs": 6780,
+  "located": 6778,
+  "successfulPages": 538,
   "failedPages": 0,
   "coverage": [
     {
@@ -355,6 +355,363 @@
       "pagesExpected": 1,
       "pagesFetched": 1,
       "records": 17,
+      "error": null
+    },
+    {
+      "cusSportId": "18",
+      "pagesExpected": 6,
+      "pagesFetched": 6,
+      "records": 113,
+      "error": null
+    },
+    {
+      "cusSportId": "82",
+      "pagesExpected": 4,
+      "pagesFetched": 4,
+      "records": 72,
+      "error": null
+    },
+    {
+      "cusSportId": "136",
+      "pagesExpected": 6,
+      "pagesFetched": 6,
+      "records": 101,
+      "error": null
+    },
+    {
+      "cusSportId": "158",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 4,
+      "error": null
+    },
+    {
+      "cusSportId": "142",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 5,
+      "error": null
+    },
+    {
+      "cusSportId": "96",
+      "pagesExpected": 2,
+      "pagesFetched": 2,
+      "records": 36,
+      "error": null
+    },
+    {
+      "cusSportId": "156",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 1,
+      "error": null
+    },
+    {
+      "cusSportId": "59",
+      "pagesExpected": 2,
+      "pagesFetched": 2,
+      "records": 21,
+      "error": null
+    },
+    {
+      "cusSportId": "61",
+      "pagesExpected": 2,
+      "pagesFetched": 2,
+      "records": 27,
+      "error": null
+    },
+    {
+      "cusSportId": "117",
+      "pagesExpected": 2,
+      "pagesFetched": 2,
+      "records": 24,
+      "error": null
+    },
+    {
+      "cusSportId": "91",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 14,
+      "error": null
+    },
+    {
+      "cusSportId": "143",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 15,
+      "error": null
+    },
+    {
+      "cusSportId": "78",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 19,
+      "error": null
+    },
+    {
+      "cusSportId": "89",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 18,
+      "error": null
+    },
+    {
+      "cusSportId": "60",
+      "pagesExpected": 3,
+      "pagesFetched": 3,
+      "records": 45,
+      "error": null
+    },
+    {
+      "cusSportId": "170",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 1,
+      "error": null
+    },
+    {
+      "cusSportId": "152",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 2,
+      "error": null
+    },
+    {
+      "cusSportId": "44",
+      "pagesExpected": 2,
+      "pagesFetched": 2,
+      "records": 31,
+      "error": null
+    },
+    {
+      "cusSportId": "29",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 13,
+      "error": null
+    },
+    {
+      "cusSportId": "63",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 11,
+      "error": null
+    },
+    {
+      "cusSportId": "97",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 6,
+      "error": null
+    },
+    {
+      "cusSportId": "8",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 19,
+      "error": null
+    },
+    {
+      "cusSportId": "108",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 12,
+      "error": null
+    },
+    {
+      "cusSportId": "164",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 0,
+      "error": null
+    },
+    {
+      "cusSportId": "133",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 0,
+      "error": null
+    },
+    {
+      "cusSportId": "31",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 11,
+      "error": null
+    },
+    {
+      "cusSportId": "69",
+      "pagesExpected": 3,
+      "pagesFetched": 3,
+      "records": 47,
+      "error": null
+    },
+    {
+      "cusSportId": "43",
+      "pagesExpected": 2,
+      "pagesFetched": 2,
+      "records": 32,
+      "error": null
+    },
+    {
+      "cusSportId": "145",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 1,
+      "error": null
+    },
+    {
+      "cusSportId": "41",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 5,
+      "error": null
+    },
+    {
+      "cusSportId": "56",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 16,
+      "error": null
+    },
+    {
+      "cusSportId": "160",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 3,
+      "error": null
+    },
+    {
+      "cusSportId": "169",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 0,
+      "error": null
+    },
+    {
+      "cusSportId": "131",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 8,
+      "error": null
+    },
+    {
+      "cusSportId": "49",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 12,
+      "error": null
+    },
+    {
+      "cusSportId": "161",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 3,
+      "error": null
+    },
+    {
+      "cusSportId": "162",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 9,
+      "error": null
+    },
+    {
+      "cusSportId": "163",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 1,
+      "error": null
+    },
+    {
+      "cusSportId": "172",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 1,
+      "error": null
+    },
+    {
+      "cusSportId": "166",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 0,
+      "error": null
+    },
+    {
+      "cusSportId": "168",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 2,
+      "error": null
+    },
+    {
+      "cusSportId": "92",
+      "pagesExpected": 7,
+      "pagesFetched": 7,
+      "records": 124,
+      "error": null
+    },
+    {
+      "cusSportId": "144",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 1,
+      "error": null
+    },
+    {
+      "cusSportId": "146",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 0,
+      "error": null
+    },
+    {
+      "cusSportId": "4",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 5,
+      "error": null
+    },
+    {
+      "cusSportId": "132",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 3,
+      "error": null
+    },
+    {
+      "cusSportId": "149",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 2,
+      "error": null
+    },
+    {
+      "cusSportId": "151",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 1,
+      "error": null
+    },
+    {
+      "cusSportId": "148",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 1,
+      "error": null
+    },
+    {
+      "cusSportId": "139",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 9,
+      "error": null
+    },
+    {
+      "cusSportId": "100",
+      "pagesExpected": 1,
+      "pagesFetched": 1,
+      "records": 8,
       "error": null
     }
   ],
