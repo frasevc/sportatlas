@@ -133,7 +133,7 @@ const biathlonSchedule=[
  {id:'csb-2027-03-05-cp-vrchlabi',name:'3. ČP Vrchlabí · klasicky',date:'2027-03-05',endDate:'2027-03-07',place:'Vrchlabí'},
  {id:'csb-2027-03-11-mcr-nmnm',name:'MČR NMNM · AMČR',date:'2027-03-11',endDate:'2027-03-14',place:'Nové Město na Moravě'}
 ];
-async function evidenceFileUrl(file){
+function evidenceFileUrl(file){
  if(!file?.guid||!file?.fileName)return null;
  return 'https://evidence.biatlon.cz/download/'+encodeURIComponent(file.fileName)+'?guid='+encodeURIComponent(file.guid)+'&inline=1';
 }
