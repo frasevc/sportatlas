@@ -215,7 +215,7 @@ async function biathlonEvents(){
    sport:'biathlon',calendarUrl:sportInfo.biathlon.calendarUrl,
    resultsUrl:sportInfo.biathlon.resultsUrl,resultsPage:sportInfo.biathlon.resultsPage,
    source:'Evidence ČSB · REST API (závody, startovní listiny a výsledkové PDF)',
-   season:'2026/27',fetchedAt:new Date().toISOString(),totalRaces:total,events
+   season:'2025/26–2026/27',fetchedAt:new Date().toISOString(),totalRaces:total,events
   };
  }catch(error){
   const data=fallback();
