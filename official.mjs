@@ -49,13 +49,13 @@ function hokejCzTable(doc){
   const trs=byTag(t,'tr');
   const headers=byTag(trs[0],'th').map(txt).map(norm);
   const idx=(patterns,fallback)=>{const i=headers.findIndex(h=>patterns.some(p=>p.test(h)));return i>=0?i:fallback};
-  const rankI=idx([/^(por|poř)/],0),teamI=idx([/klub|tym/],2),playedI=idx([/^z$|odehr/],3),scoreI=idx([/skore/],4),pointsI=idx([/^b$|body/],5);
+  const rankI=idx([/^(por|poř)/],0),teamI=idx([/klub|tym/],2),playedI=idx([/^z$|odehr/],3),scoreI=idx([/skore/],4),pointsI=idx([/^b(?:\\s|$)|body|bodu/],5);
   for(const tr of trs.slice(1)){
    const cells=byTag(tr,'td').map(txt);
    if(cells.length<6)continue;
    const rank=Number(String(cells[rankI]||'').replace(/[^0-9]/g,'')),name=cells[teamI]||'';
    const played=Number(cells[playedI]),points=Number(cells[pointsI]);
-   const score=String(cells[scoreI]||'').match(/(\\d+)\\s*[:–-]\\s*(\\d+)/);
+   const score=String(cells[scoreI]||'').match(/(\d+)\s*[:–-]\s*(\d+)/);
    if(!rank||!name||!Number.isFinite(played)||!Number.isFinite(points)||!score)continue;
    const club=identify(name,'H1');
    result.push({rank,name,played,points,clubId:club?.id,stats:{score:score[0],goalsFor:Number(score[1]),goalsAgainst:Number(score[2])}});
