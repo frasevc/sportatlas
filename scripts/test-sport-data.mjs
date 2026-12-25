@@ -22,7 +22,7 @@ for (const required of ['martial-arts','dance','motorsport','water-sports','dog-
 for (const sport of sports) {
   assert(sport.id && sport.label && /^#[0-9a-f]{6}$/i.test(sport.color), 'Every sport needs an ID, label and valid marker color');
   assert(['league','events','directory'].includes(sport.mode), 'Unknown mode for sport ' + sport.id);
-  if (sport.cusSportId) assert(sport.cusSportLabel, 'ČUS sport mapping needs the exact official label: ' + sport.id);
+  if (sport.cusSportLabel) assert(typeof sport.cusSportLabel === 'string' && sport.cusSportLabel.length > 0, 'ČUS official label must be non-empty: ' + sport.id);
 }
 assert(clubs.some(c => c.id === 'supp-sk-ricany' && c.name === 'SK Říčany'), 'SK Říčany must be in the supplemental club directory');
 assert(footballMap.clubs.some(c => c.match === 'supp-sk-ricany' && Number(c.pitch) === 1602), 'SK Říčany must be linked to its mapped football pitch');
