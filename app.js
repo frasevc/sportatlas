@@ -18,13 +18,18 @@ async function loadFacr(id){
  if(selected?.facr&&selected.league===id)renderDetail();updateMarkers();
 }
 function bindFacrClubs(league,data){
- const key=s=>norm(s).replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const key=s=>norm(s).replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
  for(let row of data.rows||[]){
-  if(!row.clubId||lookup(row.clubId))continue;
-  let k=key(row.name),matches=clubs.filter(c=>c.directoryOnly&&!c.facrId&&key(c.name)===k);
-  if(matches.length===1){let c=matches[0];c.facr=true;c.directoryOnly=false;c.facrId=row.clubId;c.league=league;c.leagues=[league];if(!c.officialWebsite)c.website=facrCatalog[league].url;continue}
-  let home=data.fixtures.find(m=>m.homeId===row.clubId&&m.venue);
-  clubs.push({id:row.clubId,name:row.name,sport:'football',facr:true,league,leagues:[league],city:'',venue:home?.venue||'',website:facrCatalog[league].url});
+  if(!row.clubId)continue;
+  let existing=lookup(row.clubId);
+  if(existing){existing.facr=true;existing.directoryOnly=false;existing.league=league;existing.leagues=[...new Set([...(existing.leagues||[]),league])];continue}
+  let k=key(row.name),matches=clubs.filter(c=>c.sport==='football'&&key(c.name)===k);
+  if(matches.length===1){
+   let c=matches[0];c.facr=true;c.directoryOnly=false;c.facrId=row.clubId;c.aliases=[...new Set([...(c.aliases||[]),row.clubId])];c.league=league;c.leagues=[...new Set([...(c.leagues||[]),league])];
+   if(!c.officialWebsite)c.website=facrCatalog[league]?.url||'https://www.fotbal.cz/souteze';continue;
+  }
+  let home=data.fixtures.find(m=>(m.homeId===row.clubId||m.awayId===row.clubId)&&m.venue);
+  clubs.push({id:row.clubId,name:row.name,sport:'football',facr:true,league,leagues:[league],city:'',venue:home?.venue||'',website:facrCatalog[league]?.url||'https://www.fotbal.cz/souteze'});
  }
 }
 function requestTicket(c,m){
@@ -609,19 +614,26 @@ function showCompetitionTable(id){
  draw();loadFacr(id).then(draw);
 }
 function showClubCompetition(c){
- let hint=c.competitionHint||'',org=Object.keys(districts).flatMap(r=>[r,...districts[r].split('|')]).sort((a,b)=>b.length-a.length).find(o=>norm(hint).startsWith(norm(o)+' '));
- let choices=org?Object.values(facrCatalog).filter(x=>norm(x.org)===norm(org)&&x.type.startsWith('Muži')):[];
- modal('Najít soutěž · '+c.name,'<p>'+(hint?'Neoficiální profil uvádí: '+esc(hint)+'. Příslušnost ověřte v aktuální tabulce.':'Vyberte kraj nebo okres v rozcestníku a ověřte klub v tabulce.')+'</p>'+
- (choices.length?'<div class="directory-list">'+choices.map(x=>'<button data-choice="'+esc(x.id)+'"><b>'+esc(x.name)+'</b><small>'+esc(x.org+' · '+x.type)+'</small></button>').join('')+'</div>':'')+
- '<button class="secondary" id="openExplorer">Otevřít celý rozcestník</button>');
- $$('[data-choice]').forEach(b=>b.onclick=()=>showCompetitionTable(b.dataset.choice));$('#openExplorer').onclick=showCompetitionExplorer;
+ let hint=c.competitionHint||'',known=(c.leagues||[]).map(id=>facrCatalog[id]).filter(Boolean);
+ let inferred=known.length?known:suggestCompetitions(hint);
+ let choices=[...new Map(inferred.map(x=>[x.id,x])).values()];
+ modal('Najít soutěž · '+c.name,'<p>'+(known.length?'Soutěže propojené s klubem podle evidence FAČR.':'Návrhy podle dostupných údajů; správnost ověřte v oficiální tabulce.')+'</p>'+
+ (choices.length?'<div class="directory-list">'+choices.map(x=>'<button data-choice="'+esc(x.id)+'"><b>'+esc(x.name)+'</b><small>'+esc(x.org+' · '+x.type)+'</small></button>').join('')+'</div>':'<p>Automatické přiřazení zatím není ověřeno. Vyhledejte klub v oficiálním rozcestníku FAČR.</p>')+
+ '<p><a href="https://www.fotbal.cz/souteze" target="_blank" rel="noopener">Oficiální rozcestník soutěží FAČR ↗</a></p>'+
+ '<button class="secondary" id="openExplorer">Otevřít celý rozcestník atlasu</button>');
+ $('[data-choice]').forEach(b=>b.onclick=()=>showCompetitionTable(b.dataset.choice));$('#openExplorer').onclick=showCompetitionExplorer;
 }
 function suggestCompetitions(hint){
- let org=Object.keys(districts).flatMap(r=>[r,...districts[r].split('|')]).sort((a,b)=>b.length-a.length).find(o=>norm(hint).startsWith(norm(o)+' '));
- let level=hint.match(/\b(IV|III|II|I)\.\s*třída/i)?.[1]?.toUpperCase();
- let number={I:1,II:2,III:3,IV:4}[level];
- if(!org||!number)return [];
- return Object.values(facrCatalog).filter(c=>norm(c.org)===norm(org)&&c.type.startsWith('Muži '+number+'. třída'));
+ let h=norm(hint),org=Object.keys(districts).flatMap(r=>[r,...districts[r].split('|')]).sort((a,b)=>b.length-a.length).find(o=>h.includes(norm(o)));
+ if(!org)return [];
+ let level=null;
+ if(/1\s*\.\s*b\s*tr|1\s*b\s*tr|1\s*b\s*trida/.test(h))level='Muži 1. B třída';
+ else if(/1\s*\.\s*a\s*tr|1\s*a\s*tr|1\s*a\s*trida/.test(h))level='Muži 1. A třída';
+ else if(/3\s*\.\s*tr|iii\s*\.\s*tr|iii\s*tr/.test(h))level='Muži 3. třída';
+ else if(/4\s*\.\s*tr|iv\s*\.\s*tr|iv\s*tr/.test(h))level='Muži 4. třída';
+ else if(/ii\s*\.\s*tr|2\s*\.\s*tr/.test(h))level='Muži 2. třída';
+ if(!level)return [];
+ return Object.values(facrCatalog).filter(c=>norm(c.org)===norm(org)&&c.type.startsWith(level));
 }
 $('#leagueBtn').onclick=showCompetitionExplorer;$('#facrBtn').onclick=showCompetitionExplorer;
 $('#contactBtn').onclick=()=>modal('Kontakt','<div class="contact-card"><b>Sportovní atlas</b><p>Poznatky, návrhy na zlepšení a stížnosti můžete poslat na</p><a href="mailto:sportovniatlas@seznam.cz?subject=Sportovní%20atlas">sportovniatlas@seznam.cz</a></div>');
