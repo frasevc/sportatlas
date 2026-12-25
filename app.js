@@ -406,7 +406,7 @@ function setTheme(next){
 function initLayers(){
  if(!map.getSource('cuzk-ortho'))map.addSource('cuzk-ortho',{type:'raster',tiles:['https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Ortofoto © ČÚZK'});
  if(!map.getLayer('cuzk-ortho-layer')){
-  const firstOverlay=map.getStyle().layers.find(layer=>layer.type!=='background')?.id;
+  const firstOverlay=map.getStyle().layers.find(layer=>layer.type!=='background'&&layer.type!=='raster')?.id;
   map.addLayer({id:'cuzk-ortho-layer',type:'raster',source:'cuzk-ortho',layout:{visibility:orthophotoVisible?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':0}},firstOverlay);
  }
  if(!map.getSource('cz-border'))map.addSource('cz-border',{type:'geojson',data:'/assets/czech-border.json'});
@@ -846,6 +846,8 @@ function createMap(){
  }
  map.on('style.load',()=>{
    syncTerrain();
+   // setStyle() replaces style layers and drops layer-scoped handlers; bind them again.
+   mapInteractionsBound=false;
    try{initLayers();updateLighting();bindMapInteractions()}
    catch(error){console.error('Map layer initialization failed:',error);$('#mapError').hidden=false;$('#mapError').textContent='Vrstvy mapy se nepodařilo načíst. Zkouším je obnovit.';setTimeout(()=>{try{if(map?.isStyleLoaded())initLayers()}catch(retryError){console.error('Map layer retry failed:',retryError)}},500)}
   });
