@@ -1109,9 +1109,10 @@ async function start(){
    venues[c.id]={coord,label:'Přibližná poloha · '+c.city,approximate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
   }
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
-  loadMultisportDirectory();
-  // Keep the first map render independent of the nationwide 50k+ facility dataset.
-  setTimeout(()=>loadSportFacilities(),900);
+  // Hydrate the large nationwide directories only after the first map paint.
+  const hydrateDirectories=()=>{loadMultisportDirectory();loadSportFacilities()};
+  if('requestIdleCallback' in window)requestIdleCallback(hydrateDirectories,{timeout:2500});
+  else setTimeout(hydrateDirectories,1800);
  }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
 }
 start();
