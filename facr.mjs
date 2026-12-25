@@ -12,9 +12,16 @@ const find=(n,p)=>{let a=[];function visit(x){if(!x)return;if(p(x))a.push(x);for
 const cl=(n,c)=>at(n,'class').split(/\s+/).includes(c);
 const cls=(n,c)=>find(n,x=>cl(x,c));
 function timestamp(s){
- let m=s.match(/(\d{1,2})\.\s*(\d{1,2})\.(?:\s*)?(\d{4})\s*(\d{1,2}):(\d{2})/);if(!m)return null;
- let target=Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5]),guess=target;
+ let m=String(s||'').match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})(?:\s*(\d{1,2}):(\d{2}))?/);if(!m)return null;
+ // Date-only FAČR entries get an internal noon timestamp for sorting. The
+ // visible label still makes clear that the kick-off time is not published.
+ let hour=m[4]===undefined?12:+m[4],minute=m[5]===undefined?0:+m[5];
+ let target=Date.UTC(+m[3],+m[2]-1,+m[1],hour,minute),guess=target;
  for(let i=0;i<2;i++){let p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess)).map(x=>[x.type,x.value]));guess+=target-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)}return guess;
+}
+function displayStart(raw,ts){
+ let hasTime=/\d{1,2}:\d{2}/.test(String(raw||''));
+ return new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',...(hasTime?{hour:'2-digit',minute:'2-digit'}:{})}).format(ts)+(hasTime?'':' · čas neurčen');
 }
 export async function getFacr(url){
  let u=new URL(url);if(u.origin!=='https://is.fotbal.cz'||!/^\/public\/souteze\/souteze-(detail|tabulky)\/$/.test(u.pathname)||!/^[-a-f0-9]{36}$/.test(u.searchParams.get('req')||''))throw Error('Neplatný zdroj');
@@ -28,12 +35,12 @@ export function parseFixtures(doc){
   if(teams.length!==2||!ts||!teams.every(t=>/^\d+$/.test(t.code)))continue;
   let status=/odlož|zruš|kontumac/i.test(state)?'unconfirmed':/ukončen|konec/i.test(state)&&s?'finished':/právě|probíhá|živě|live/i.test(state)&&s?'live':ts>Date.now()?'scheduled':'unconfirmed';
   let report=find(tr,n=>n.tagName==='a'&&at(n,'href').includes('zapis-o-utkani-report'))[0],href=at(report,'href');
-  games.push({home:teams[0].name,away:teams[1].name,homeCode:teams[0].code,awayCode:teams[1].code,homeId:'facr-'+teams[0].code,awayId:'facr-'+teams[1].code,score:s?[+s[1],+s[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(ts),venue:tx(cls(tr,'col-hriste')[0]),url:href?new URL(href,'https://is.fotbal.cz').href:null,venueVerified:!!tx(cls(tr,'col-hriste')[0])});
+  games.push({home:teams[0].name,away:teams[1].name,homeCode:teams[0].code,awayCode:teams[1].code,homeId:'facr-'+teams[0].code,awayId:'facr-'+teams[1].code,score:s?[+s[1],+s[2]]:null,status,timestamp:ts,start:displayStart(date,ts),venue:tx(cls(tr,'col-hriste')[0]),url:href?new URL(href,'https://is.fotbal.cz').href:null,venueVerified:!!tx(cls(tr,'col-hriste')[0])});
  }
  // FAČR occasionally changes the presentation classes. If the known match
  // rows are absent, fall back to ordinary table rows and identify club cells
  // by their stable IDs in the local FAČR directory.
- if(!games.length){
+ {
   for(let tr of find(doc,n=>n.tagName==='tr')){
    let cells=find(tr,n=>n.tagName==='td');if(cells.length<3)continue;
    let values=cells.map(tx),teams=[],seen=new Set();
@@ -42,7 +49,7 @@ export function parseFixtures(doc){
     if(id&&!seen.has(id)){teams.push({id,name:value});seen.add(id)}
    }
    if(teams.length!==2)continue;
-   let date=values.find(v=>/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/.test(v))||tx(tr),ts=timestamp(date);
+   let date=values.find(v=>/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}(?:\s+\d{1,2}:\d{2})?/.test(v))||tx(tr),ts=timestamp(date);
    if(!ts)continue;
    let scoreText=values.find(v=>/\d+\s*[:–-]\s*\d+/.test(v))||'',s=scoreText.match(/(\d+)\s*[:–-]\s*(\d+)/),state=tx(tr);
    let status=/odlož|zruš|kontumac/i.test(state)?'unconfirmed':/právě|probíhá|živě|live/i.test(state)&&s?'live':s&&ts<Date.now()-14400000?'finished':ts>Date.now()?'scheduled':'unconfirmed';
@@ -54,22 +61,38 @@ export function parseFixtures(doc){
 }
 export function parseTable(doc){
  let preferred=cls(doc,'vysledky-tabulky').at(-1);
- let tables=preferred?[preferred]:find(doc,n=>n.tagName==='table');
+ let tables=preferred?find(preferred,n=>n.tagName==='table'):find(doc,n=>n.tagName==='table');
+ if(!tables.length)tables=find(doc,n=>n.tagName==='table');
  for(let table of tables){
-  let rows=find(table,n=>n.tagName==='tr').flatMap(tr=>{
-   let cells=find(tr,n=>n.tagName==='td');if(!cells.length)return [];
-   let by=c=>tx(cells.find(n=>cl(n,c))),rank=Number(by('tab-item-cislo')),name=by('tab-item-druzstvo'),played=Number(by('tab-item-zapasu')),points=Number(by('tab-item-body'));
-   let teamCell=cells.find(n=>cl(n,'tab-item-druzstvo')),link=find(teamCell||cells[1],n=>n.tagName==='a')[0];
-   if(rank&&name)return [{rank,name,played,points,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')}];
-   // Fallback for alternate FAČR table markup: rank, club, played, score, points.
-   let values=cells.map(tx),ri=values.findIndex(v=>/^\d{1,2}\.?$/.test(v));
-   if(ri<0||!values[ri+1])return [];
-   let following=values.slice(ri+2),playedText=following.find(v=>/^\d{1,3}$/.test(v));
+  let rows=[];
+  for(let tr of find(table,n=>n.tagName==='tr')){
+   let cells=find(tr,n=>n.tagName==='td');if(!cells.length)continue;
+   let by=c=>tx(cells.find(n=>cl(n,c))),classRank=Number(by('tab-item-cislo')),className=by('tab-item-druzstvo');
+   if(classRank&&className){
+    let teamCell=cells.find(n=>cl(n,'tab-item-druzstvo')),link=find(teamCell||cells[1],n=>n.tagName==='a'&&tx(n))[0];
+    let playedText=by('tab-item-zapasu'),pointsText=by('tab-item-body'),played=Number(playedText),points=Number(pointsText);
+    if(playedText!==''&&pointsText!==''&&Number.isFinite(played)&&Number.isFinite(points)){
+     rows.push({rank:classRank,name:className,played,points,clubId:directoryClubIds.get(clubKey(className))||undefined,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')});
+     continue;
+    }
+   }
+   // Structural fallback for alternative FAČR table markup.
+   let values=cells.map(tx),rankIndex=values.findIndex(v=>/^\d{1,2}\.?$/.test(v));
+   if(rankIndex<0)continue;
+   let teamIndex=-1,teamLink=null;
+   for(let i=rankIndex+1;i<cells.length;i++){
+    let link=find(cells[i],n=>n.tagName==='a'&&tx(n))[0];
+    if(link){teamIndex=i;teamLink=link;break}
+   }
+   if(teamIndex<0)teamIndex=values.findIndex((v,i)=>i>rankIndex&&/[A-Za-zÀ-ž]/.test(v)&&!/^\d/.test(v));
+   if(teamIndex<0||!values[teamIndex])continue;
+   let name=values[teamIndex],following=values.slice(teamIndex+1);
+   let playedText=following.find(v=>/^\d{1,3}$/.test(v));
    let score=following.find(v=>/^\d{1,3}\s*[:–-]\s*\d{1,3}$/.test(v));
-   let nums=following.filter(v=>/^\d{1,3}$/.test(v)),pointsText=nums.at(-1),teamLink=find(cells[ri+1],n=>n.tagName==='a')[0];
-   if(!playedText||!pointsText)return [];
-   return [{rank:Number(values[ri].replace('.','')),name:values[ri+1],played:Number(playedText),points:Number(pointsText),stats:{score:score||''},teamUrl:at(teamLink,'href')}];
-  });
+   let nums=following.filter(v=>/^\d{1,3}$/.test(v)),pointsText=nums.at(-1);
+   if(!playedText||!pointsText)continue;
+   rows.push({rank:Number(values[rankIndex].replace('.','')),name,played:Number(playedText),points:Number(pointsText),clubId:directoryClubIds.get(clubKey(name))||undefined,stats:{score:score||''},teamUrl:at(teamLink,'href')});
+  }
   if(rows.length)return rows;
  }
  return [];
@@ -78,7 +101,7 @@ export function parseTable(doc){
 async function fixturePages(url){
  let u=new URL(url);if(u.origin!=='https://is.fotbal.cz'||u.pathname!=='/public/souteze/souteze-detail/')throw Error('Neplatný zdroj');
  let cookies=new Map();
- function store(r){for(let v of r.headers.getSetCookie()){let [k,...a]=v.split(';')[0].split('=');cookies.set(k,a.join('='))}}
+ function store(r){for(let v of (r.headers.getSetCookie?.()||[r.headers.get('set-cookie')].filter(Boolean))){let [k,...a]=v.split(';')[0].split('=');cookies.set(k,a.join('='))}}
  let r=await fetch(u,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'SportovniAtlas/3.0'}});store(r);
  if(!r.ok||r.redirected)throw Error('FAČR detail není veřejně dostupný');
  let d=parse(await r.text()),games=[],seen=new Set();
@@ -89,7 +112,7 @@ async function fixturePages(url){
   if(!response.ok||response.redirected)throw Error('Stránka FAČR není dostupná');d=parse(await response.text());
  }
  async function collectPages(resultMode=false){
-  for(let page=1;page<=2;page++){
+  for(let page=1;page<=4;page++){
    if(!cls(d,'utkani-list').length&&!find(d,n=>n.tagName==='table').length)throw Error('FAČR neposkytla rozpis');
    let rows=parseFixtures(d);if(resultMode)for(let row of rows)if(row.score&&row.status==='unconfirmed'&&row.timestamp<Date.now()-14400000)row.status='finished';
    let key=rows.map(x=>x.url||x.homeId+x.timestamp).join('|');if(!rows.length||seen.has(key))break;seen.add(key);games.push(...rows);

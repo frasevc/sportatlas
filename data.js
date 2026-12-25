@@ -1,6 +1,6 @@
 export const cities={
 'Praha':[14.43,50.09],'Plzeň':[13.38,49.75],'Ostrava':[18.26,49.82],'Brno':[16.61,49.20],'Olomouc':[17.25,49.59],'Liberec':[15.06,50.77],'Jablonec nad Nisou':[15.17,50.72],'Mladá Boleslav':[14.90,50.41],'Hradec Králové':[15.83,50.21],'Pardubice':[15.78,50.04],'Teplice':[13.82,50.64],'Zlín':[17.66,49.23],'Uherské Hradiště':[17.46,49.07],'Karviná':[18.54,49.85],'Opava':[17.90,49.94],'Jihlava':[15.59,49.40],'Příbram':[14.01,49.69],'Ústí nad Labem':[14.04,50.66],'Třinec':[18.67,49.68],'Kladno':[14.10,50.15],'Prostějov':[17.11,49.47],'Kroměříž':[17.39,49.30],'Česká Lípa':[14.54,50.69],'Tábor':[14.66,49.41],'Vlašim':[14.90,49.70],'Karlovy Vary':[12.87,50.23],'České Budějovice':[14.47,48.97],'Litvínov':[13.61,50.60],'Chomutov':[13.42,50.46],'Sokolov':[12.64,50.18],'Litoměřice':[14.13,50.54],'Přerov':[17.45,49.46],'Třebíč':[15.88,49.21],'Vsetín':[18.00,49.34],'Havířov':[18.44,49.78],'Frýdek-Místek':[18.35,49.68],'Kolín':[15.20,50.03],'Viktoria Žižkov':[14.45,50.08]
-};
+,'Havlíčkův Brod':[15.58,49.61],'Šumperk':[16.97,49.97],'Benátky nad Jizerou':[14.82,50.29],'Valašské Meziříčí':[17.97,49.47],'Děčín':[14.21,50.78],'Kopřivnice':[18.14,49.60],'Milevsko':[14.36,49.45],'Znojmo':[16.06,48.86],'Uherský Brod':[17.65,49.03],'Cheb':[12.37,50.08],'Vrchlabí':[15.61,50.63],'Velké Meziříčí':[16.01,49.36],'Kralupy nad Vltavou':[14.31,50.24],'Nový Jičín':[18.01,49.59],'Písek':[14.15,49.31],'Most':[13.64,50.50],'Hodonín':[17.13,48.85],'Kadaň':[13.27,50.38],'Žďár nad Sázavou':[15.94,49.56]};
 // club | city | venue | league | website | colour
 const rows=`
 AC Sparta Praha|Praha|epet ARENA|F1|sparta.cz|#b73838
@@ -63,6 +63,34 @@ VHK ROBE Vsetín|Vsetín|Zimní stadion Na Lapači|H2|hc-vsetin.cz|#397a59
 SK Horácká Slavia Třebíč|Třebíč|Stadion TJ Spartak|H2|hkhorackaslavia.cz|#3d6d9a
 AZ Havířov|Havířov|Havířovská aréna|H2|azhokej.cz|#3d6d9a
 SC Marimex Kolín|Kolín|Zimní stadion Kolín|H2|sckolin.cz|#397298
+BK Havlíčkův Brod|Havlíčkův Brod|Zimní stadion Kotlina|H3|czehockey.cz|#397298
+DRACI PARS ŠUMPERK|Šumperk|Zimní stadion Šumperk|H3|czehockey.cz|#397298
+HC Benátky n.J.|Benátky nad Jizerou|Zimní stadion Benátky|H3|czehockey.cz|#397298
+HC Bobři Val. Meziříčí|Valašské Meziříčí|Zimní stadion Valašské Meziříčí|H3|czehockey.cz|#397298
+HC Děčín|Děčín|Zimní stadion Děčín|H3|czehockey.cz|#397298
+HC Kobra Praha|Praha|Zimní stadion Kobra|H3|czehockey.cz|#397298
+HC Kopřivnice|Kopřivnice|Zimní stadion Kopřivnice|H3|czehockey.cz|#397298
+HC Milevsko 1934|Milevsko|Zimní stadion Milevsko|H3|czehockey.cz|#397298
+HC Orli Znojmo|Znojmo|Nevoga aréna|H3|czehockey.cz|#397298
+HC Příbram|Příbram|Zimní stadion Příbram|H3|czehockey.cz|#397298
+HC RT TORAX PORUBA 2011|Ostrava|RT TORAX ARENA|H3|czehockey.cz|#397298
+HC Slezan Opava s.r.o.|Opava|Zimní stadion Opava|H3|czehockey.cz|#397298
+HC SPARTAK Uherský Brod|Uherský Brod|Zimní stadion Uherský Brod|H3|czehockey.cz|#397298
+HC Stadion Cheb|Cheb|Zimní stadion Cheb|H3|czehockey.cz|#397298
+HC Stadion Vrchlabí|Vrchlabí|Zimní stadion Vrchlabí|H3|czehockey.cz|#397298
+HHK Velké Meziříčí|Velké Meziříčí|Zimní stadion Velké Meziříčí|H3|czehockey.cz|#397298
+HK Kralupy n.Vltavou|Kralupy nad Vltavou|Zimní stadion Kralupy|H3|czehockey.cz|#397298
+HK Kroměříž|Kroměříž|Zimní stadion Kroměříž|H3|czehockey.cz|#397298
+HK Nový Jičín|Nový Jičín|Zimní stadion Nový Jičín|H3|czehockey.cz|#397298
+IHC Králové Písek|Písek|Zimní stadion Písek|H3|czehockey.cz|#397298
+LHK Jestřábi Prostějov|Prostějov|Zimní stadion Prostějov|H3|czehockey.cz|#397298
+MOSTEČTÍ LVI|Most|A-Benet Arena|H3|czehockey.cz|#397298
+SHKM Hodonín|Hodonín|Zimní stadion Václava Nedomanského|H3|czehockey.cz|#397298
+SK Kadaň|Kadaň|Zimní stadion Kadaň|H3|czehockey.cz|#397298
+SK Prostějov 1913|Prostějov|Zimní stadion Prostějov|H3|czehockey.cz|#397298
+SKLH Žďár n. Sázavou|Žďár nad Sázavou|Zimní stadion Žďár nad Sázavou|H3|czehockey.cz|#397298
+Slovan Ústí n.Labem|Ústí nad Labem|Zimní stadion Ústí nad Labem|H3|czehockey.cz|#397298
+TECHNIKA HOCKEY BRNO|Brno|Hokejová hala dětí a mládeže|H3|czehockey.cz|#397298
 `;
 export const clubs=rows.trim().split('\n').map((r,i)=>{let [name,city,venue,league,website,color]=r.split('|');return {id:'club-'+i,name,city,venue,league,website:'https://'+website,color,sport:league[0]==='F'?'football':'hockey'}});
 export const leagues={F1:'1. fotbalová liga',F2:'2. fotbalová liga',H1:'Tipsport extraliga',H2:'Maxa liga (1. hokejová liga)',H3:'2. hokejová liga'};
