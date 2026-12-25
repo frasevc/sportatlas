@@ -271,4 +271,4 @@ export async function officialState(){
  }));
  return buildSnapshot();
 }
-export const testParsers={table,footballGames,footballSchedule,hockeyGames};
+export const testParsers={table,footballGames,footballSchedule,hockeyGames,hokejCzTable};
