@@ -1,5 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 const clubDirectory=JSON.parse(await readFile(new URL('../multisport-clubs.json',import.meta.url),'utf8'));
+const footballMap=JSON.parse(await readFile(new URL('../football-map.json',import.meta.url),'utf8'));
 
 const sports=JSON.parse(await readFile(new URL('../sports.json',import.meta.url),'utf8'));
 const sportById=new Map(sports.map(s=>[s.id,s]));
@@ -207,23 +208,57 @@ function distanceMeters(a,b){
  return 2*R*Math.asin(Math.sqrt(x));
 }
 function clubSports(club){return [...new Set([...(club.sports||[]),...(club.sport?[club.sport]:[])])]}
+function clubNameKey(value){
+ return normalize(value).replace(/\\b(zs|spolek|zapsany|zapsana|oddil|fotbalovy|fotbalova|klub)\\b/g,' ').replace(/\\s+/g,' ').trim();
+}
 function associateClubs(facility){
  const sports=new Set(facility.sports||[facility.sport]);
- const name=normalize([facility.name,facility.operator].filter(Boolean).join(' '));
+ const name=clubNameKey([facility.name,facility.operator].filter(Boolean).join(' '));
  const sameSport=clubDirectory.filter(club=>clubSports(club).some(id=>sports.has(id)));
  const named=sameSport.filter(club=>{
-  const clubName=normalize(club.name);
-  return clubName.length>5&&(name.includes(clubName)||clubName.includes(name));
+  const key=clubNameKey(club.name);
+  return key.length>5&&(name.includes(key)||key.includes(name));
  });
  if(named.length===1)return {clubs:named,confidence:'name-or-operator'};
+ // Football has a dedicated verified pitch-to-club directory. Its seat/pitch
+ // coordinates are materially more precise than the ČUS municipality centroid.
+ if(sports.has('football')){
+  const nearby=(footballMap.clubs||[]).filter(entry=>Array.isArray(entry.seat)&&distanceMeters(facility.coord,entry.seat)<=450)
+   .map(entry=>({entry,distance:distanceMeters(facility.coord,entry.seat)}))
+   .sort((x,y)=>x.distance-y.distance);
+  if(nearby.length){
+   const best=nearby[0],second=nearby[1];
+   const sameSite=nearby.filter(x=>x.distance<=best.distance+100);
+   const mapped=sameSite.map(({entry})=>{
+    const key=clubNameKey(entry.name);
+    const matches=sameSport.filter(club=>{
+     const candidate=clubNameKey(club.name);
+     return candidate===key||candidate.includes(key)||key.includes(candidate);
+    });
+    return matches.length===1?matches[0]:null;
+   }).filter(Boolean);
+   const unique=[...new Map(mapped.map(club=>[club.id,club])).values()];
+   if(unique.length)return {clubs:unique,confidence:'football-map-home-ground'};
+   if(!second||second.distance-best.distance>=250){
+    const key=clubNameKey(best.entry.name);
+    const matches=sameSport.filter(club=>{
+     const candidate=clubNameKey(club.name);
+     return candidate===key||candidate.includes(key)||key.includes(candidate);
+    });
+    if(matches.length===1)return {clubs:matches,confidence:'football-map-home-ground'};
+   }
+  }
+ }
  const city=normalize(facility.city||'');
  const sameCity=city?sameSport.filter(club=>normalize(club.city)===city):[];
- if(sameCity.length===1&&!/bazen|plavecky/.test(normalize(facility.type||'')))return {clubs:sameCity,confidence:'unique-club-in-municipality'};
- const located=/bazen|plavecky/.test(normalize(facility.type||''))?[]:(sameCity.length?sameCity:sameSport.filter(club=>Array.isArray(club.location?.coord)));
- const ranked=located.map(club=>({club,distance:club.location?.coord?distanceMeters(facility.coord,club.location.coord):Infinity}))
-  .filter(x=>x.distance<=1200).sort((a,b)=>a.distance-b.distance);
- if(ranked.length&&(!ranked[1]||ranked[1].distance-ranked[0].distance>=250))
-  return {clubs:[ranked[0].club],confidence:'nearest-club'};
+ if(sameCity.length===1)return {clubs:sameCity,confidence:'unique-club-in-municipality'};
+ // Only use genuinely precise club coordinates. ČUS municipality centroids are
+ // deliberately ignored: several clubs in one town otherwise collapse together.
+ const precise=sameSport.filter(club=>Array.isArray(club.location?.coord)&&!club.location?.approximate&&club.locationAccuracy!=='municipality-centroid');
+ const ranked=precise.map(club=>({club,distance:distanceMeters(facility.coord,club.location.coord)}))
+  .filter(x=>x.distance<=350).sort((x,y)=>x.distance-y.distance);
+ if(ranked.length&&(!ranked[1]||ranked[1].distance-ranked[0].distance>=100))
+  return {clubs:[ranked[0].club],confidence:'precise-nearest-club'};
  return {clubs:[],confidence:null};
 }
 function makeFacility(element,unknownTokens){
@@ -294,12 +329,6 @@ for(const facility of allFacilities){
  if(isExcluded(tags)){privateExcluded++;continue}
  const association=associateClubs(facility);
  if(!association.clubs.length){unlinkedExcluded++;continue}
- const access=normalize(tags.access||'');
- const explicitPublic=['public','yes','permissive'].includes(access);
- const namedPublicVenue=!!(tags.name&&(tags.website||tags.operator||tags.phone||tags.opening_hours));
- const isPool=/bazen|plavecky/.test(normalize(facility.type||''));
- if(!explicitPublic&&!namedPublicVenue){unlinkedExcluded++;continue}
- if(isPool&&!explicitPublic&&association.confidence!=='name-or-operator'){unlinkedExcluded++;continue}
  facility.clubIds=association.clubs.map(club=>club.id);
  facility.clubId=facility.clubIds[0];
  facility.clubNames=association.clubs.map(club=>club.name);
@@ -307,6 +336,36 @@ for(const facility of allFacilities){
  facility.publicAccess=true;
  facilities.push(facility);
 }
+// Collapse adjacent courts/fields of the same sport into one map point.
+function groupNearbyFacilities(records){
+ const remaining=new Set(records.map((_,i)=>i)),groups=[];
+ const unitFor=type=>/kurt|tenis|padel|squash|badminton/i.test(type)?'kurtů':
+  /baz[eé]n/i.test(type)?'bazénů':
+  /dráh|dráha/i.test(type)?'dráhy':
+  /hřišt|hřiště/i.test(type)?'hřišť':'částí areálu';
+ while(remaining.size){
+  const first=remaining.values().next().value,queue=[first],members=[];
+  remaining.delete(first);
+  while(queue.length){
+   const i=queue.pop(),current=records[i];members.push(current);
+   for(const j of [...remaining]){
+    const candidate=records[j];
+    if(current.sport===candidate.sport&&current.type===candidate.type&&distanceMeters(current.coord,candidate.coord)<=35){
+     remaining.delete(j);queue.push(j);
+    }
+   }
+  }
+  const base=members[0],uniqueClubs=[...new Map(members.flatMap(x=>x.clubIds||[]).map(id=>[id,clubDirectory.find(c=>c.id===id)]).filter(([,c])=>c).map(([id,c])=>[id,c])).values()];
+  const count=members.length;
+  const coord=[members.reduce((n,x)=>n+x.coord[0],0)/count,members.reduce((n,x)=>n+x.coord[1],0)/count];
+  groups.push({...base,coord,facilityCount:count,facilityUnit:unitFor(base.type),
+   clubIds:uniqueClubs.map(c=>c.id),clubId:uniqueClubs[0]?.id||null,clubNames:uniqueClubs.map(c=>c.name),
+   groupedFacilityIds:members.map(x=>x.id)});
+ }
+ return groups;
+}
+const groupedFacilities=groupNearbyFacilities(facilities);
+facilities.length=0;facilities.push(...groupedFacilities);
 facilities.sort((a,b)=>(a.city||'').localeCompare(b.city||'','cs')||a.name.localeCompare(b.name,'cs'));
 if(facilities.length<100)throw Error('Only '+facilities.length+' sport facilities were found; refusing to replace the current dataset with a likely incomplete extract.');
 const bySport={};
@@ -317,9 +376,10 @@ const metadata={
  endpoint,
  fetchedAt:new Date().toISOString(),
  queryVersion:2,
- inclusionPolicy:'Only non-private facilities with a defensible public club association; unlinked and private facilities are excluded.',
+ inclusionPolicy:'Only non-private facilities linked to a public sports club; adjacent facilities of the same sport/type are grouped.',
  facilities:facilities.length,
  sourceFacilities:allFacilities.length,
+ groupedSourceFacilities:facilities.reduce((n,f)=>n+(f.facilityCount||1),0),
  excludedPrivate:privateExcluded,
  excludedWithoutVerifiedClub:unlinkedExcluded,
  linkedToClubs:facilities.length,
