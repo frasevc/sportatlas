@@ -38,12 +38,27 @@ const aliases={
  gymnastics:['gymnastics'],
  chess:['chess'],
  squash:['squash'],
- 'table-football':['table_football','foosball'],
+ 'table-football':['table_football','foosball','table_soccer'],
+ 'flying-disc':['flying_disc','ultimate','ultimate_frisbee','disc_golf','frisbee','disc_golf_course'],
+ yoga:['yoga'],
+ shooting:['shooting','sport_shooting','target_shooting'],
+ fitness:['fitness','gym','bodybuilding','crossfit','exercise','workout','weight_training'],
+ aerobics:['aerobics','aerobic'],
+ motorsport:['motorsport','motor_racing','motocross','karting','kart_racing','speedway'],
+ curling:['curling'],
+ boccia:['boccia'],
+ korfball:['korfball'],
+ lacrosse:['lacrosse'],
+ armwrestling:['armwrestling','arm_wrestling'],
+ powerlifting:['powerlifting','power_lifting'],
+ taekwondo:['taekwondo','tae_kwon_do'],
+ kickboxing:['kickboxing','kick_boxing'],
+ wrestling:['wrestling','greco_roman_wrestling','freestyle_wrestling'],
  'american-football':['american_football'],
  hockeyball:['field_hockey','roller_hockey','inline_hockey','hockeyball'],
  'roller-sports':['roller_skating','skateboarding','speed_skating'],
  'dog-sled':['dog_sled'],
- 'paddle-surf':['surfing','stand_up_paddling','sup'],
+ 'paddle-surf':['surfing','stand_up_paddling','sup','wakeboarding','wakeboard','waterskiing'],
  parkour:['parkour'],
  padel:['padel'],
  pickleball:['pickleball'],
@@ -158,7 +173,7 @@ function makeFacility(element,unknownTokens){
  for(const token of raw)if(!tokenToSport.has(token)&&unknownTokens.size<100)unknownTokens.add(token);
  const explicit=raw.length>0;
  const known=ids.length>0;
- const primary=ids[0]||'other-facility';
+ const primary=ids[0]||'unclassified';
  const sportLabels=ids.map(id=>sportById.get(id)?.label).filter(Boolean);
  let confidence=explicit&&known?'high':known?'medium':'low';
  let method=explicit&&known?'osm-sport-tag':known?'osm-facility-type':'unclassified';
@@ -172,7 +187,7 @@ function makeFacility(element,unknownTokens){
  const title=String(tags.name||fallbackName).trim();
  return {
   id,name:title,type,
-  sport:primary,sports:ids.length?ids:['other-facility'],
+  sport:primary,sports:ids.length?ids:['unclassified'],
   sportLabel:sportLabels.join(', ')||'Nezařazeno',
   coord,approximate:false,
   address:address(tags)||null,
@@ -188,11 +203,7 @@ function makeFacility(element,unknownTokens){
   classificationConfidence:confidence,
   classificationNote,
   aerialReviewStatus:'not-reviewed',
-  osmTags:{
-   leisure:tags.leisure||null,amenity:tags.amenity||null,
-   sport:tags.sport||null,surface:tags.surface||null,
-   access:tags.access||null
-  }
+  access:tags.access||null
  };
 }
 const {data,endpoint}=await fetchOverpass();
@@ -201,7 +212,10 @@ for(const element of data.elements){
  const facility=makeFacility(element,unknownTokens);
  if(facility)byId.set(facility.id,facility);
 }
-const facilities=[...byId.values()].sort((a,b)=>
+const compactFacility=facility=>Object.fromEntries(Object.entries(facility).filter(([key,value])=>
+ value!==null&&value!==undefined&&!(typeof value==='string'&&!value.trim())&&!(Array.isArray(value)&&!value.length)
+));
+const facilities=[...byId.values()].map(compactFacility).sort((a,b)=>
  (a.city||'').localeCompare(b.city||'','cs')||a.name.localeCompare(b.name,'cs')
 );
 if(facilities.length<100)throw Error('Only '+facilities.length+' sport facilities were found; refusing to replace the current dataset with a likely incomplete extract.');
@@ -215,10 +229,10 @@ const metadata={
  queryVersion:1,
  facilities:facilities.length,
  classified:facilities.filter(f=>f.sport!=='unclassified').length,
- unclassified:facilities.filter(f=>f.sport==='other-facility').length,
+ unclassified:facilities.filter(f=>f.sport==='unclassified').length,
  bySport,
  unknownSportTags:[...unknownTokens].sort()
 };
-await writeFile(new URL('../sport-facilities.json',import.meta.url),JSON.stringify(facilities,null,2)+'\n');
+await writeFile(new URL('../sport-facilities.json',import.meta.url),JSON.stringify(facilities)+'\n');
 await writeFile(new URL('../sport-facilities-meta.json',import.meta.url),JSON.stringify(metadata,null,2)+'\n');
 console.log(JSON.stringify(metadata,null,2));
