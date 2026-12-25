@@ -2,7 +2,7 @@
   "season": "2026/2027",
   "source": "Česká basketbalová federace · oficiální XML export",
   "sourceUrl": "https://www.cbf.cz/xml-exporty/p58",
-  "fetchedAt": "2026-12-25T22:09:22.858Z",
+  "fetchedAt": "2026-12-25T22:35:27.277Z",
   "summary": {
     "divisions": 330,
     "publicPhases": 380,
@@ -72,8 +72,8 @@
     "cus-3814321": [
       "10320",
       "10243",
-      "10196",
       "10153",
+      "10196",
       "10146",
       "10197",
       "10303",
@@ -121,17 +121,6 @@
       "10555",
       "10247"
     ],
-    "cus-3814903": [
-      "10210",
-      "10535",
-      "10219"
-    ],
-    "cus-3403065": [
-      "10210"
-    ],
-    "cus-3814893": [
-      "10210"
-    ],
     "cus-3814475": [
       "10506",
       "10208",
@@ -150,6 +139,17 @@
       "10268",
       "10558"
     ],
+    "cus-3814903": [
+      "10210",
+      "10535",
+      "10219"
+    ],
+    "cus-3403065": [
+      "10210"
+    ],
+    "cus-3814893": [
+      "10210"
+    ],
     "cus-3708022": [
       "10227",
       "10506",
@@ -164,9 +164,6 @@
       "10256",
       "10555"
     ],
-    "cus-3606014": [
-      "10226"
-    ],
     "cus-3814615": [
       "10207",
       "10156",
@@ -180,12 +177,18 @@
       "10561",
       "10267"
     ],
+    "cus-3606014": [
+      "10226"
+    ],
     "cus-3602069": [
       "10354",
       "10344"
     ],
     "cus-3606004": [
       "10354"
+    ],
+    "cus-3110077": [
+      "10475"
     ],
     "cus-3211161": [
       "10322",
@@ -194,8 +197,10 @@
       "10396",
       "10368"
     ],
-    "cus-3110077": [
-      "10475"
+    "cus-3403084": [
+      "10212",
+      "10535",
+      "10215"
     ],
     "cus-3811176": [
       "10505",
@@ -208,11 +213,6 @@
       "10274",
       "10561",
       "10267"
-    ],
-    "cus-3403084": [
-      "10212",
-      "10535",
-      "10215"
     ],
     "cus-3506043": [
       "10235",
@@ -185552,50 +185552,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "11713",
-          "teamName": "TJ Start Havířov",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "658",
-          "teamName": "SKB FASTAV Zlín",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "8188",
-          "teamName": "TJ Slavia Kroměříž",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
-          "teamId": "14004",
-          "teamName": "BK Opava",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 5,
           "teamId": "350",
           "teamName": "BK Snakes Ostrava",
           "played": 0,
@@ -185606,7 +185562,7 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 2,
           "teamId": "15667",
           "teamName": "BK Jeseník",
           "played": 0,
@@ -185617,9 +185573,53 @@
           "conceded": 0
         },
         {
-          "position": 7,
+          "position": 3,
           "teamId": "11714",
           "teamName": "BK Příbor",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 4,
+          "teamId": "11713",
+          "teamName": "TJ Start Havířov",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "658",
+          "teamName": "SKB FASTAV Zlín",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "8188",
+          "teamName": "TJ Slavia Kroměříž",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 7,
+          "teamId": "14004",
+          "teamName": "BK Opava",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -188953,28 +188953,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "9463",
-          "teamName": "Basket Ostrava",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "8161",
-          "teamName": "BK Havířov",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
           "teamId": "725",
           "teamName": "SBŠ Ostrava B",
           "played": 0,
@@ -188985,7 +188963,7 @@
           "conceded": 0
         },
         {
-          "position": 4,
+          "position": 2,
           "teamId": "892",
           "teamName": "BK Frýdek-Místek",
           "played": 0,
@@ -188996,7 +188974,7 @@
           "conceded": 0
         },
         {
-          "position": 5,
+          "position": 3,
           "teamId": "371",
           "teamName": "OSK Olomouc",
           "played": 0,
@@ -189007,9 +188985,31 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 4,
           "teamId": "13768",
           "teamName": "BK START Ostrava",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "9463",
+          "teamName": "Basket Ostrava",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "8161",
+          "teamName": "BK Havířov",
           "played": 0,
           "wins": 0,
           "losses": 0,
