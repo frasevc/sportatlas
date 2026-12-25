@@ -668,7 +668,8 @@ function showSportFacility(id){
  const linkedIds=[...new Set([...(f.clubIds||[]),...(f.clubId?[f.clubId]:[])])];
  const linkedById=linkedIds.map(lookup).filter(Boolean);
  const linkedByName=(f.clubNames||[]).flatMap(name=>{
-  const matches=clubs.filter(club=>clubKey(club.name)===clubKey(name));
+  let matches=clubs.filter(club=>clubKey(club.name)===clubKey(name));
+  if(matches.length>1&&f.city){const local=matches.filter(club=>norm(club.city)===norm(f.city));if(local.length)matches=local}
   return matches.length===1?matches:[];
  });
  const linkedClubs=[...new Map([...linkedById,...linkedByName].map(club=>[club.id,club])).values()];
