@@ -54,7 +54,7 @@ const aliases={
  nohejbal:['nohejbal','futnet'],
  kiting:['kitesurfing','kiteboarding','windsurfing'],
  'martial-arts':['martial_arts','other_martial_arts','fighting','selfdefence','krav_maga','kung_fu','shaolin_kempo','jiu-jitsu','ju-jitsu'], aikido:['aikido'], kickboxing:['kickboxing','kick_boxing'], muaythai:['muaythai','muay_thai'], taekwondo:['taekwondo'], wushu:['wushu'], jitsu:['jitsu','jiu_jitsu'], wrestling:['wrestling'],
- dance:['dance','pole_dance','poledance','dance_sport'],
+ dance:['dance','pole_dance','poledance','dance_sport'], aerobics:['aerobic','aerobik'], armwrestling:['armwrestling'], bandy:['bandy'], bobsleigh:['bobsleigh','skeleton'], boccia:['boccia'], crossminton:['crossminton'], footgolf:['footgolf'], chanbara:['chanbara'], 'jump-rope':['jump_rope'], scootering:['scooter','scootering'],
  motorsport:['motocross','motorcycle_racing','motorcycle_sport','speedway','motor','plochá_dráha','karting'], 'automotive-sport':['auto_racing','automobile_racing','motorsport'],
  'water-sports':['rafting','water_sports'], 'water-skiing':['water_skiing','water_ski'], 'water-motor':['powerboating','water_motor'], 'underwater-sports':['scuba_diving','underwater_hockey','underwater_sports'], wakeboarding:['wakeboard','wakeboarding'],
  'dog-sports':['dog','dog_agility','canicross','kynology','dog_racing'], fitness:['aerobic','aerobik','bodybuilding','crossfit','gym','exercise','exercise_ball','fitbox','spinning','tabata','trx','workout','yoga','pilates','zumba','healthy_movement'],
