@@ -681,7 +681,7 @@ function showCompetitionTable(id,focusClubId=null){
   if(!focusClubId)$('#backCompetition').onclick=showCompetitionExplorer;
   $$('[data-team]').forEach(b=>b.onclick=()=>{let x=lookup(b.dataset.team);if(x){if(x.facr)x.league=id;$('#modal').close();select(x.id)}});
  }
- draw();loadFacr(id).then(draw);
+ const request=loadFacr(id);draw();request.then(draw);
 }
 function showClubCompetition(c){
  let hint=c.competitionHint||'',known=(c.leagues||[]).map(id=>facrCatalog[id]).filter(Boolean);
