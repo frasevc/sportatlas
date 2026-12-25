@@ -1,3 +1,4 @@
+import {denikState,denikFixtures} from './denik.mjs';
 import {createRequire} from 'node:module';import{readFile}from'node:fs/promises';const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
 const clubDirectory=JSON.parse(await readFile(new URL('./facr-clubs.json',import.meta.url),'utf8'));
 const clubKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek)\b/g,'').replace(/\s+/g,' ').trim();
@@ -221,6 +222,12 @@ async function fetchNewCompetitionPage(url,label){
  return parse(await response.text());
 }
 async function loadCompetitionTable(competition){
+ let denikError=null;
+ try{
+  const rows=await denikState(competition);
+  if(rows.length)return rows;
+  throw Error('Deník neposkytl tabulku');
+ }catch(error){denikError=error}
  const currentUrl='https://www.fotbal.cz/souteze/turnaje/table/'+encodeURIComponent(competition.id);
  let currentError=null;
  try{
@@ -233,11 +240,17 @@ async function loadCompetitionTable(competition){
   const doc=await getFacr(competition.table),rows=parseTable(doc);
   if(rows.length)return rows;
  }catch(error){
-  throw Error('Nová tabulka: '+(currentError?.message||'nedostupná')+'; starý zdroj: '+error.message);
+  throw Error('Deník: '+denikError.message+'; nová tabulka: '+(currentError?.message||'nedostupná')+'; starý zdroj: '+error.message);
  }
- throw Error('FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
+ throw Error('Deník: '+denikError.message+'; FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
 }
 async function loadCompetitionFixtures(competition){
+ let denikError=null;
+ try{
+  const games=await denikFixtures(competition);
+  if(games.length)return games;
+  throw Error('Deník neposkytl zápasy této soutěže');
+ }catch(error){denikError=error}
  const currentUrl='https://www.fotbal.cz/souteze/turnaje/zapas/'+encodeURIComponent(competition.id);
  let currentError=null;
  try{
@@ -250,9 +263,9 @@ async function loadCompetitionFixtures(competition){
   const games=await fixturePages(competition.url);
   if(games.length)return games;
  }catch(error){
-  throw Error('Nový rozpis: '+(currentError?.message||'nedostupný')+'; starý zdroj: '+error.message);
+  throw Error('Deník: '+denikError.message+'; nový rozpis: '+(currentError?.message||'nedostupný')+'; starý zdroj: '+error.message);
  }
- if(currentError)throw currentError;
+ if(currentError)throw Error('Deník: '+denikError.message+'; '+currentError.message);
  return [];
 }
 function getEntry(id){
@@ -272,7 +285,7 @@ function refreshEntry(competition,entry){
  let tableTtl=entry.tableError?30000:300000,fixturesTtl=entry.fixturesError?30000:near?20000:90000;
  if(!entry.tablePending&&now-entry.tableAt>=tableTtl){
   entry.tablePending=loadCompetitionTable(competition).then(rows=>{
-   entry.value={...entry.value,rows:mapTableRows(rows,entry.value.fixtures),source:competition.table,checkedAt:Date.now()};
+   entry.value={...entry.value,rows:mapTableRows(rows,entry.value.fixtures),source:competition.dataSource||competition.table,checkedAt:Date.now()};
    entry.tableAt=Date.now();entry.tableError=null;
   }).catch(error=>{
    entry.tableAt=Date.now();entry.tableError=error.message;
@@ -280,7 +293,7 @@ function refreshEntry(competition,entry){
  }
  if(!entry.fixturesPending&&now-entry.fixturesAt>=fixturesTtl){
   entry.fixturesPending=loadCompetitionFixtures(competition).then(fixtures=>{
-   entry.value={...entry.value,fixtures,rows:mapTableRows(entry.value.rows||[],fixtures),source:competition.table,checkedAt:Date.now()};
+   entry.value={...entry.value,fixtures,rows:mapTableRows(entry.value.rows||[],fixtures),source:competition.dataSource||competition.table,checkedAt:Date.now()};
    entry.fixturesAt=Date.now();entry.fixturesError=null;
   }).catch(error=>{
    entry.fixturesAt=Date.now();entry.fixturesError=error.message;
