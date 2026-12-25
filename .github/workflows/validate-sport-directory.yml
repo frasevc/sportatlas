@@ -20,7 +20,7 @@ on:
       - ".github/workflows/validate-sport-directory.yml"
 
 concurrency:
-  group: multisport-directory-pr-${{ github.event.pull_request.number || github.ref }}
+  group: multisport-directory-pr-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 permissions:
