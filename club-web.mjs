@@ -22,8 +22,8 @@ function validInput(value){
   /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host))return null;
  return url;
 }
-function collectEvents(value,out=[]){
- if(Array.isArray(value)){for(const item of value)collectEvents(item,out);return out}
+function collectEvents(value,out=[],base='https://example.invalid'){
+ if(Array.isArray(value)){for(const item of value)collectEvents(item,out,base);return out}
  if(!value||typeof value!=='object')return out;
  const types=Array.isArray(value['@type'])?value['@type']:[value['@type']];
  if(types.some(type=>/event$/i.test(String(type||'')))&&value.name&&value.startDate){
@@ -31,10 +31,10 @@ function collectEvents(value,out=[]){
   if(Number.isFinite(timestamp)){
    const location=typeof value.location==='string'?value.location:value.location?.name||value.location?.address?.addressLocality||'';
    out.push({name:String(value.name).slice(0,180),timestamp,dateLabel:new Intl.DateTimeFormat('cs-CZ',{dateStyle:'medium',timeStyle:'short'}).format(timestamp),
-    location:String(location).slice(0,140),url:safeUrl(value.url||'','https://example.invalid',true)});
+    location:String(location).slice(0,140),url:safeUrl(value.url||'',base,true)});
   }
  }
- for(const [key,item] of Object.entries(value))if(key!=='@context')collectEvents(item,out);
+ for(const [key,item] of Object.entries(value))if(key!=='@context')collectEvents(item,out,base);
  return out;
 }
 export async function clubWebProfile(input){
@@ -57,7 +57,7 @@ export async function clubWebProfile(input){
  }
  const scripts=find(doc,node=>node.tagName==='script'&&/ld\+json/i.test(attr(node,'type')));
  const events=[];
- for(const script of scripts){try{collectEvents(JSON.parse(text(script)),events)}catch{}}
+ for(const script of scripts){try{collectEvents(JSON.parse(text(script)),events,finalUrl.href)}catch{}}
  const unique=[...new Map(events.map(event=>[event.name+'|'+event.timestamp,event])).values()].sort((a,b)=>a.timestamp-b.timestamp);
  const findLink=(pattern,external=false)=>{
   for(const node of links){const label=text(node),href=attr(node,'href');if(!href||!pattern.test(label+' '+href))continue;
