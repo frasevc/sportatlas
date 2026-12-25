@@ -222,53 +222,72 @@ async function fetchNewCompetitionPage(url,label){
  return parse(await response.text());
 }
 async function loadCompetitionTable(competition){
+ let denikError=null;
+ try{
+  // FotbalAPI Deníku is the primary football source. It aggregates FAČR
+  // competitions and provides standings independently of Fotbal.cz HTML.
+  const rows=await denikState(competition);
+  if(rows.length){
+   competition.dataSource='Deník FotbalAPI V2 · primární zdroj';
+   return rows;
+  }
+  throw Error('Deník neposkytl tabulku');
+ }catch(error){denikError=error}
  let currentError=null;
  try{
-  // Prefer the current public Fotbal.cz table and its official club UUIDs.
-  // Deník remains the fallback when Fotbal.cz blocks server-side requests.
   const currentUrl='https://www.fotbal.cz/souteze/turnaje/table/'+encodeURIComponent(competition.id);
   const doc=await fetchNewCompetitionPage(currentUrl,'Tabulka');
   const rows=parseNewTable(doc);
-  if(rows.length)return rows;
-  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelnou celkovou tabulku');
+  if(rows.length){
+   competition.dataSource='Fotbal.cz · záložní zdroj';
+   return rows;
+  }
+  throw Error('Stránka Fotbal.cz neobsahuje rozpoznatelnou celkovou tabulku');
  }catch(error){currentError=error}
- let denikError=null;
- try{
-  const rows=await denikState(competition);
-  if(rows.length)return rows;
-  throw Error('Deník neposkytl tabulku');
- }catch(error){denikError=error}
  try{
   const doc=await getFacr(competition.table),rows=parseTable(doc);
-  if(rows.length)return rows;
+  if(rows.length){
+   competition.dataSource='IS FAČR · poslední záloha';
+   return rows;
+  }
  }catch(error){
-  throw Error('Fotbal.cz: '+currentError.message+'; Deník: '+denikError.message+'; starý zdroj: '+error.message);
+  throw Error('Primární zdroj Deník FotbalAPI: '+denikError.message+'; záložní zdroj Fotbal.cz: '+currentError.message+'; starý zdroj: '+error.message);
  }
- throw Error('Fotbal.cz: '+currentError.message+'; Deník: '+denikError.message+'; starý zdroj neobsahuje rozpoznatelnou tabulku');
+ throw Error('Primární zdroj Deník FotbalAPI: '+denikError.message+'; záložní zdroj Fotbal.cz: '+currentError.message+'; starý zdroj neobsahuje rozpoznatelnou tabulku');
 }
 async function loadCompetitionFixtures(competition){
+ let denikError=null;
+ try{
+  const games=await denikFixtures(competition);
+  if(games.length){
+   competition.dataSource='Deník FotbalAPI V2 · primární zdroj';
+   return games;
+  }
+  throw Error('Deník neposkytl zápasy této soutěže');
+ }catch(error){denikError=error}
  let currentError=null;
  try{
   const currentUrl='https://www.fotbal.cz/souteze/turnaje/zapas/'+encodeURIComponent(competition.id);
   const doc=await fetchNewCompetitionPage(currentUrl,'Rozpis zápasů');
   const games=parseNewFixtures(doc);
-  if(games.length)return games;
-  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelné řádky zápasů');
+  if(games.length){
+   competition.dataSource='Fotbal.cz · záložní zdroj';
+   return games;
+  }
+  throw Error('Stránka Fotbal.cz neobsahuje rozpoznatelné řádky zápasů');
  }catch(error){currentError=error}
- let denikError=null;
- try{
-  const games=await denikFixtures(competition);
-  if(games.length)return games;
-  throw Error('Deník neposkytl zápasy této soutěže');
- }catch(error){denikError=error}
  try{
   const games=await fixturePages(competition.url);
-  if(games.length)return games;
+  if(games.length){
+   competition.dataSource='IS FAČR · poslední záloha';
+   return games;
+  }
  }catch(error){
-  throw Error('Fotbal.cz: '+currentError.message+'; Deník: '+denikError.message+'; starý zdroj: '+error.message);
+  throw Error('Primární zdroj Deník FotbalAPI: '+denikError.message+'; záložní zdroj Fotbal.cz: '+currentError.message+'; starý zdroj: '+error.message);
  }
- throw Error('Fotbal.cz: '+currentError.message+'; Deník: '+denikError.message+'; starý zdroj neposkytl rozpis');
+ throw Error('Primární zdroj Deník FotbalAPI: '+denikError.message+'; záložní zdroj Fotbal.cz: '+currentError.message+'; starý zdroj neposkytl rozpis');
 }
+
 function getEntry(id){
  let entry=cache.get(id);
  if(!entry){entry={id,value:{id,rows:[],fixtures:[],checkedAt:0},tableAt:0,fixturesAt:0,tablePending:null,fixturesPending:null,tableError:null,fixturesError:null};cache.set(id,entry)}
