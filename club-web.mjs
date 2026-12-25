@@ -5,6 +5,7 @@ const attr=(node,key)=>node?.attrs?.find(item=>item.name===key)?.value||'';
 const text=node=>node?.nodeName==='#text'?node.value||'':(node?.childNodes||[]).map(text).join(' ').replace(/\\s+/g,' ').trim();
 function find(node,p,out=[]){if(!node)return out;if(p(node))out.push(node);for(const child of node.childNodes||[])find(child,p,out);return out}
 function safeUrl(value,base,allowExternal=false){
+ if(!value)return null;
  try{
   const url=new URL(value,base);
   if(url.protocol!=='https:'||url.username||url.password)return null;
