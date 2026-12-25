@@ -327,6 +327,27 @@ async function loadSportFacilities(){
   const records=await response.json();
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   sportFacilities=records;
+  // Prefer a mapped sports ground over a municipality-centre estimate for club markers.
+  // Keep the municipality centroid only when no linked facility is available.
+  const facilityAnchors=new Map();
+  for(const facility of records){
+   if(!Array.isArray(facility.coord)||!Array.isArray(facility.clubIds)||!facility.clubIds.length)continue;
+   for(const id of facility.clubIds){
+    const club=lookup(id);if(!club)continue;
+    const current=venues[club.id];
+    if(current?.coord&&!current.approximate&&!current.municipalityCentroid)continue;
+    const sports=sportsForClub(club),facilitySports=facility.sports||[facility.sport];
+    const sportMatch=sports.some(s=>facilitySports.includes(s));
+    if(!sportMatch)continue;
+    const anchors=facilityAnchors.get(club.id)||[];
+    anchors.push(facility);facilityAnchors.set(club.id,anchors);
+   }
+  }
+  for(const [id,anchors] of facilityAnchors){
+   const preferred=anchors.find(f=>f.sport==='football')||anchors.find(f=>f.clubMatch==='name-or-operator')||anchors[0];
+   venues[id]={coord:preferred.coord,label:preferred.name||preferred.type||'Sportovní areál',
+    approximate:false,facilityDerived:true,source:preferred.source||null};
+  }
   lastFacilityDataKey='';
   updateMarkers();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
@@ -633,7 +654,7 @@ function renderMultisportDetail(c){
  if(info?.competitionUrl&&info?.mode!=='league')sources.push('<a href="'+esc(info.competitionUrl)+'" target="_blank" rel="noopener">Soutěže ↗</a>');
  if(info?.calendarUrl&&info?.mode!=='events')sources.push('<a href="'+esc(info.calendarUrl)+'" target="_blank" rel="noopener">Kalendář ↗</a>');
  const locationText=c.address||c.venue||c.city||'Adresa není v adresáři uvedena';
- const approximation=venue?.approximate?'<p class="approx-note">Orientační poloha sídla klubu podle adresy obce. Nejde o přesné zaměření sportoviště.</p>':'';
+ const approximation=venue?.facilityDerived?'<p class="approx-note">Bod na mapě je umístěn na evidovaném sportovišti přiřazeném ke klubu.</p>':venue?.approximate?'<p class="approx-note">Klub nemá dohledané konkrétní sportoviště; bod je proto umístěn přibližně do středu obce.</p>':'';
 
  const placeButton=venue?.coord?'<button class="primary" id="fly">Přiblížit polohu</button>':'';
  const clubImage=webProfile?.image||c.logo?.url||null;
