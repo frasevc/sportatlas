@@ -26,3 +26,29 @@ jobs:
           node --check europe.mjs
           node --check tickets.mjs
           node --check analytics.mjs
+
+      - name: Smoke-test server startup and HTTP routes
+        shell: bash
+        run: |
+          PORT=4173 npm start > /tmp/sportatlas-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          READY=0
+          for attempt in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:4173/ -o /tmp/sportatlas-index.html; then
+              READY=1
+              break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              cat /tmp/sportatlas-server.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$READY" -ne 1 ]; then
+            cat /tmp/sportatlas-server.log
+            exit 1
+          fi
+          grep -qi '<html' /tmp/sportatlas-index.html
+          curl --silent --show-error --fail http://127.0.0.1:4173/api/state -o /tmp/sportatlas-state.json
+          node -e "const fs=require('node:fs');const d=JSON.parse(fs.readFileSync('/tmp/sportatlas-state.json','utf8'));if(!d||typeof d!=='object')process.exit(1);console.log('HTTP startup smoke test passed')"
