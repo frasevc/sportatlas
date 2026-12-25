@@ -2,7 +2,7 @@ import {clubs,leagues,cities} from './data.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const clubKey=s=>norm(s).replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek)\b/g,'').replace(/\s+/g,' ').trim();
 let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0;
 let lookup=id=>clubs.find(c=>c.id===id||c.facrId===id||c.aliases?.includes(id));
 const randomId=()=>globalThis.crypto?.randomUUID?.()||('atlas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
@@ -18,7 +18,7 @@ async function loadFacr(id){
  if(selected?.facr&&selected.league===id)renderDetail();updateMarkers();
 }
 function bindFacrClubs(league,data){
- const key=s=>norm(s).replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const key=s=>clubKey(s);
  for(let row of data.rows||[]){
   if(!row.clubId)continue;
   let existing=lookup(row.clubId);
