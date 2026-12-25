@@ -173,8 +173,7 @@ function makeFacility(element,unknownTokens){
  return {
   id,name:title,type,
   sport:primary,sports:ids.length?ids:['unclassified'],
-  sportLabel:sportLabels.join(', ')||'Nezařazeno',
-  coord,approximate:false,
+  coord,
   address:address(tags)||null,
   city:tags['addr:city']||tags['addr:town']||tags['addr:village']||null,
   website:validHttp(tags.website||tags['contact:website']),
@@ -182,17 +181,9 @@ function makeFacility(element,unknownTokens){
   phone:tags.phone||tags['contact:phone']||null,
   openingHours:tags.opening_hours||null,
   source:'https://www.openstreetmap.org/'+osmType+'/'+element.id,
-  sourceLabel:'OpenStreetMap',
-  osmId:String(element.id),osmType,
   classificationMethod:method,
   classificationConfidence:confidence,
-  classificationNote,
-  aerialReviewStatus:'not-reviewed',
-  osmTags:{
-   leisure:tags.leisure||null,amenity:tags.amenity||null,
-   sport:tags.sport||null,surface:tags.surface||null,
-   access:tags.access||null
-  }
+  aerialReviewStatus:'not-reviewed'
  };
 }
 const {data,endpoint}=await fetchOverpass();
@@ -219,6 +210,7 @@ const metadata={
  bySport,
  unknownSportTags:[...unknownTokens].sort()
 };
-await writeFile(new URL('../sport-facilities.json',import.meta.url),JSON.stringify(facilities,null,2)+'\n');
+const compactFacilities=facilities.map(f=>Object.fromEntries(Object.entries(f).filter(([,value])=>value!==null&&value!==undefined&&value!=='')));
+await writeFile(new URL('../sport-facilities.json',import.meta.url),JSON.stringify(compactFacilities)+'\\n');
 await writeFile(new URL('../sport-facilities-meta.json',import.meta.url),JSON.stringify(metadata,null,2)+'\n');
 console.log(JSON.stringify(metadata,null,2));
