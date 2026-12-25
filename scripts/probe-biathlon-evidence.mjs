@@ -18,6 +18,6 @@ for(const url of scripts){
   out.apiCandidates.push(...candidates.map(value=>({script:url,value})));
  }catch(error){out.scripts.push({url,error:error.message})}
 }
-const urls=[...new Set([...html.body.matchAll(/https?:\\/\\/[^"'\\s<>]+/g)].map(m=>m[0]).filter(x=>/api|evidence|biatlon/i.test(x)))];
+const urls=[];
 out.htmlUrls=urls.slice(0,60);
 console.log(JSON.stringify(out,null,2));
