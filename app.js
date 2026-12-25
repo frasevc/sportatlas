@@ -206,6 +206,9 @@ const empty=()=>({type:'FeatureCollection',features:[]});
 function sportConfig(id){return sportTypes.find(s=>s.id===id)||null}
 function sportsForClub(c){return [...new Set([...(c.sports||[]),...(c.sport?[c.sport]:[])])].filter(Boolean)}
 function sportColorExpression(){
+ // style.load can fire before sports.json finishes downloading. An empty
+ // match expression is invalid MapLibre syntax and aborts all marker layers.
+ if(!sportTypes.length)return '#81908f';
  const e=['match',['get','sport']];
  for(const s of sportTypes)e.push(s.id,s.color);
  e.push('#81908f');return e;
@@ -264,10 +267,24 @@ function setSportFilter(value){
 function mergeMultisportDirectory(records){
  if(!Array.isArray(records)||!records.length)return;
  let added=0,merged=0;
+ // Build lookup indexes once; avoid scanning thousands of clubs for every
+ // directory record, which previously blocked the browser during startup.
+ const byId=new Map(),byCusId=new Map(),byNameCity=new Map();
+ const indexClub=c=>{
+  if(c.id)byId.set(c.id,c);
+  if(c.cusId)byCusId.set(c.cusId,c);
+  if(c.name&&c.city){
+   const key=clubKey(c.name)+'|'+norm(c.city),bucket=byNameCity.get(key)||[];
+   if(!bucket.includes(c))bucket.push(c);
+   byNameCity.set(key,bucket);
+  }
+ };
+ for(const c of clubs)indexClub(c);
  for(const raw of records){
   if(!raw?.id||!raw.name)continue;
-  const matches=clubs.filter(c=>clubKey(c.name)===clubKey(raw.name)&&c.city&&raw.city&&norm(c.city)===norm(raw.city));
-  const existing=clubs.find(c=>c.cusId===raw.cusId||c.id===raw.id)||(matches.length===1?matches[0]:null);
+  const key=raw.city?clubKey(raw.name)+'|'+norm(raw.city):'';
+  const matches=key?byNameCity.get(key)||[]:[];
+  const existing=byCusId.get(raw.cusId)||byId.get(raw.id)||(matches.length===1?matches[0]:null);
   if(existing){
    existing.cusId=raw.cusId||existing.cusId||String(raw.id).replace(/^cus-/,'');
    existing.cusDirectoryId=raw.id;
@@ -281,6 +298,8 @@ function mergeMultisportDirectory(records){
    if(!existing.website&&raw.website){existing.website=raw.website;existing.officialWebsite=true}
    if(raw.location?.coord&&!venues[existing.id]?.coord)venues[existing.id]=raw.location;
    if(!['football','hockey'].includes(existing.sport)&&!existing.facr)existing.multisportOnly=true;
+   if(raw.cusId)byCusId.set(raw.cusId,existing);
+   byId.set(raw.id,existing);
    merged++;
    continue;
   }
@@ -289,7 +308,7 @@ function mergeMultisportDirectory(records){
   const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:raw.city||'',venue:raw.venue||raw.address||'',
    address:raw.address||'',website:raw.website||raw.profileUrl||'',officialWebsite:!!raw.website,
    directoryOnly:true,multisportOnly:true,cusSource:true,cusProfileUrl:raw.profileUrl};
-  clubs.push(club);
+  clubs.push(club);indexClub(club);
   if(raw.location?.coord)venues[club.id]=raw.location;
   added++;
  }
@@ -766,7 +785,11 @@ function createMap(){
   if(map.getZoom()>=12&&map.getTerrain())map.setTerrain(null);
   else if(map.getZoom()<12&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:1.15});
  }
- map.on('style.load',()=>{syncTerrain();initLayers();updateLighting();});
+ map.on('style.load',()=>{
+   syncTerrain();
+   try{initLayers();updateLighting()}
+   catch(error){console.error('Map layer initialization failed:',error);$('#mapError').hidden=false;$('#mapError').textContent='Vrstvy mapy se nepodařilo načíst. Zkouším je obnovit.';setTimeout(()=>{try{if(map?.isStyleLoaded())initLayers()}catch(retryError){console.error('Map layer retry failed:',retryError)}},500)}
+  });
  map.on('zoomend',()=>{syncTerrain();updateMarkers()});
  function selectVenuePoint(e){
   let p=e.point,features=map.queryRenderedFeatures([[p.x-10,p.y-10],[p.x+10,p.y+10]],{layers:['venue-dot','venue-candidate']}),ids=[...new Set(features.map(f=>f.properties.id))];
@@ -935,11 +958,12 @@ async function start(){
  try{
   // Only the two map-critical files block the first visible map. Competition
   // catalogues and club metadata are loaded afterwards without holding up it.
-  let [v,s]=await Promise.all([
+  let [v,s,initialSports]=await Promise.all([
    fetch('/venues.json').then(r=>{if(!r.ok)throw Error('venues');return r.json()}),
-   fetch('/assets/base-style.json').then(r=>{if(!r.ok)throw Error('style');return r.json()})
+   fetch('/assets/base-style.json').then(r=>{if(!r.ok)throw Error('style');return r.json()}),
+   fetch('/sports.json').then(r=>{if(!r.ok)throw Error('sports');return r.json()})
   ]);
-  venues=v;baseStyle=s;
+  venues=v;baseStyle=s;sportTypes=Array.isArray(initialSports)?initialSports:[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
@@ -954,10 +978,9 @@ async function start(){
    fetch('/ticket-portals.json').then(r=>r.json()),
    fetch('/sportmap-index.json').then(r=>r.json()),
    fetch('/club-overrides.json').then(r=>r.json()),
-   fetch('/supplemental-clubs.json').then(r=>r.json()),
-   fetch('/sports.json').then(r=>r.json())
+   fetch('/supplemental-clubs.json').then(r=>r.json())
   ]);
-  ticketPortals=tp;sportmapIndex=si;sportFacilities=[];sportTypes=Array.isArray(sportsCatalogue)?sportsCatalogue:[];updateSportFilterOptions();
+  ticketPortals=tp;sportmapIndex=si;sportFacilities=[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
