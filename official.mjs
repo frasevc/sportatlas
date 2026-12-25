@@ -169,7 +169,7 @@ export async function officialState(){
  let now=Date.now();
  await Promise.all(Object.entries(sources).map(async([league,urls])=>{
   let entry=cache[league]??={table:[],games:[],tableAt:0,gameAt:0};cache[league]=entry;
-  if(now-entry.tableAt>300000)try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false}catch{entry.tableError=true}
+  if(now-entry.tableAt>300000)try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false}catch{entry.tableAt=now;entry.tableError=true}
   let gameRefresh=league==='H1'?60000:league[0]==='H'?120000:15000;
   if(now-entry.gameAt>gameRefresh)try{
    let d=await get(urls.games),games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);
@@ -178,6 +178,7 @@ export async function officialState(){
    // on its opening September rounds.
    if(league[0]==='H'){
     let extra=[],lastPage=league==='H3'?40:league==='H2'?24:21;
+    const seen=new Set(games.map(g=>g.url||[g.home,g.away,g.timestamp].join('|')));
     for(let first=2;first<=lastPage;first+=4){
      let count=Math.min(4,lastPage-first+1);
      let batch=await Promise.all(Array.from({length:count},async(_,i)=>{
@@ -185,9 +186,14 @@ export async function officialState(){
       u.searchParams.set('gameListWidget-page',String(first+i));
       try{return hockeyGames(await get(u.href),league)}catch{return []}
      }));
-     let found=batch.flat();
-     if(!found.length)break;
-     extra.push(...found);
+     let fresh=batch.flat().filter(g=>{
+      let key=g.url||[g.home,g.away,g.timestamp].join('|');
+      if(seen.has(key))return false;
+      seen.add(key);return true;
+     });
+     // Stop if the source ignores pagination and repeats already loaded matches.
+     if(!fresh.length)break;
+     extra.push(...fresh);
     }
     let merged=new Map([...games,...extra].map(g=>[g.url||[g.home,g.away,g.timestamp].join('|'),g]));
     games=[...merged.values()];
@@ -203,7 +209,7 @@ export async function officialState(){
    }
    await Promise.all(games.filter(g=>g.status==='live').map(confirmVenue));
    entry.games=games;entry.gameAt=now;entry.gameError=false;
-  }catch{entry.gameError=true}
+  }catch{entry.gameAt=now;entry.gameError=true}
  }));
  let standings={},matches={},tables={},status={},fixtures={};
  for(let [league,e] of Object.entries(cache)){
