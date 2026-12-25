@@ -44,3 +44,14 @@ for(const path of [
  try{const r=await fetch(base+'rest/'+path,{headers:{...headers,'Accept':'application/json','x-lang':'cs'},signal:AbortSignal.timeout(15000)});const body=await r.text();console.log(JSON.stringify({endpoint:path,status:r.status,length:body.length,head:body.slice(0,4000)},null,2))}
  catch(e){console.log(JSON.stringify({endpoint:path,error:e.message}))}
 }
+
+for(const path of [
+ 'race/list?start=1100&rows=100',
+ 'race/list?start=0&rows=100&seasonId=20260',
+ 'race/list?start=0&rows=100&dateFrom=2026-01-01&dateTo=2027-12-31',
+ 'race/list?start=0&rows=100&dateFrom=2026-12-01&dateTo=2027-01-31',
+ 'race/count?dateFrom=2026-01-01&dateTo=2027-12-31'
+]){
+ try{const r=await fetch(base+'rest/'+path,{headers:{...headers,'Accept':'application/json','x-lang':'cs'},signal:AbortSignal.timeout(15000)});const body=await r.text();let data;try{data=JSON.parse(body)}catch{};const rows=data?.data||[];console.log(JSON.stringify({endpoint:path,status:r.status,total:rows.length,first:rows.slice(0,2),last:rows.slice(-2),count:data?.data},null,2))}
+ catch(e){console.log(JSON.stringify({endpoint:path,error:e.message}))}
+}
