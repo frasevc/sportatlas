@@ -28,6 +28,12 @@ Rozcestník obsahuje soutěže z veřejného přehledu FAČR pro ročník 2026. 
 
 FAČR při ověřování po části požadavků přesměrovávala detaily na ověření přístupu. Rozpisy a tabulky z tohoto zdroje se proto nemusejí načíst. Aplikace nabízí oficiální odkazy a nedostupná skóre nevymýšlí. Dostupné profesionální, MSFL a vybrané jihočeské soutěže mají samostatné zdroje. Výsledky UEFA pocházejí z publikovaných přehledů ligové fáze, které se kontrolují přibližně po deseti minutách. Pokrytí vyřazovacích fází a kvalifikace vyžaduje další zdroje. Údaje z domácích soutěží se kontrolují přibližně po 15 sekundách podle dostupnosti zdroje.
 
+## Multisportovní adresář
+
+Katalog sportů je veden v `sports.json`. Kluby a tělovýchovné jednoty se pravidelně synchronizují z veřejného adresáře ČUS do `multisport-clubs.json`; stav synchronizace a pokrytí jednotlivých sportů je v `multisport-meta.json`. Jeden klub může být zařazen do více sportů. Poloha odvozená z adresy obce je pouze orientační a nesmí být zaměňována za přesné umístění sportoviště.
+
+Sportoviště se importují z OpenStreetMap do `sport-facilities.json`. Typ a sport se určují podle explicitních značek `sport=*` a specializovaného typu zařízení. Nejednoznačné objekty zůstávají nezařazené; aplikace jejich sport nehádá. V detailu sportoviště lze zobrazit ortofoto ČÚZK, ale samotné zobrazení snímku neznamená, že objekt byl letecky ověřen. Stav letecké kontroly je evidován samostatně.
+
 ## Návštěvnost
 
 Server ukládá statistiky do `var/visits.json`. Tento adresář musí být na hostingu zapisovatelný a trvalý. Prohlížeč si ukládá náhodný identifikátor pro rozlišení návštěvníků. Server ukládá jeho hash, souhrny návštěv a počty otevření klubů. Aktivní relace se počítají po dobu 90 sekund od posledního signálu. Statistiky jsou veřejně dostupné na `/navstevnost.html`. Pro více instancí serveru je potřeba společné úložiště.
