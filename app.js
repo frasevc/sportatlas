@@ -261,7 +261,7 @@ function showLeague(initial='F1',focusClubId=null){
  let current=initial;openLeague=current;
  function draw(){
   let region=catalog[current],data=regionalFeed[current],rows=region?(data?.rows||[]):(feed?.tables?.[current]||[]);
-  $('#modalBody').innerHTML+(focusClubId?'':'<label class="league-picker">Soutěž <select id="leagueSelect">'+Object.entries(leagues).map(([k,v])=>'<option value="'+esc(k)+'" '+(k===current?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>')+
+  $('#modalBody').innerHTML=(focusClubId?'':'<label class="league-picker">Soutěž <select id="leagueSelect">'+Object.entries(leagues).map(([k,v])=>'<option value="'+esc(k)+'" '+(k===current?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>')+
   (region&&!data?'<p>Načítám tabulku…</p>':'')+
   (rows.length?'<div class="table-wrap"><table class="standings"><thead><tr><th>Místo</th><th>Klub</th><th>Z</th><th>Body</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(focusClubId&&(r.clubId===focusClubId||lookup(focusClubId)?.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(lookup(focusClubId)?.name))?' class="focus-team"':'')+'><td>'+esc(r.rank)+'</td><td>'+(r.clubId?'<button data-id="'+r.clubId+'">'+esc(r.name)+'</button>':esc(r.name))+'</td><td>'+esc(r.played)+'</td><td>'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>':'<p>Tabulka není dostupná.</p>')+
   '<p><a href="'+esc(region?.source||feed?.sources?.[current]?.table||'#')+'" target="_blank" rel="noopener">Zdroj soutěže ↗</a></p><p><a href="https://www.fotbal.cz/souteze" target="_blank" rel="noopener">Další fotbalové soutěže v systému FAČR ↗</a></p>';
@@ -604,7 +604,7 @@ function showCompetitionTable(id,focusClubId=null){
  function draw(){
   if(!$('#modal').open||$('#modalTitle').textContent!==c.name)return;
   let d=facrFeed[id],rows=d?.rows||[];
-  $('#modalBody').innerHTML+(focusClubId?'':'<button class="secondary" id="backCompetition">← Rozcestník soutěží</button>')+'<p>'+esc(c.org+' · '+c.type)+'</p>'+
+  $('#modalBody').innerHTML=(focusClubId?'':'<button class="secondary" id="backCompetition">← Rozcestník soutěží</button>')+'<p>'+esc(c.org+' · '+c.type)+'</p>'+
   (!d||d.pending?'<p>Načítám tabulku…</p>':d.error?'<p>FAČR nyní neposkytla dostupnou tabulku. Otevřete oficiální zdroj.</p>':'')+
   (rows.length?'<div class="table-wrap"><table class="standings"><thead><tr><th>Pořadí</th><th>Klub</th><th>Z</th><th>Skóre</th><th>B</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(focusClubId&&(r.clubId===focusClubId||lookup(focusClubId)?.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(lookup(focusClubId)?.name))?' class="focus-team"':'')+'><td>'+esc(r.rank)+'</td><td>'+(r.clubId?'<button data-team="'+esc(r.clubId)+'">'+esc(r.name)+'</button>':esc(r.name))+'</td><td>'+esc(r.played)+'</td><td>'+esc(r.stats?.score||'–')+'</td><td>'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>':'')+
   '<p><a href="'+esc(c.table)+'" target="_blank" rel="noopener">Oficiální tabulka FAČR ↗</a> · <a href="'+esc(c.url)+'" target="_blank" rel="noopener">Rozpis a výsledky ↗</a></p>';
