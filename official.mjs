@@ -170,10 +170,10 @@ function buildSnapshot(){
  let standings={},matches={},tables={},status={},fixtures={};
  for(let [league,e] of Object.entries(cache)){
   status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt};
-  tables[league]=e.tableError?[]:e.table;
+  tables[league]=e.table||[];
   for(let r of tables[league])if(r.clubId)standings[r.clubId]=r;
-  fixtures[league]=e.gameError?[]:e.games;
-  if(e.gameError)continue;
+  fixtures[league]=e.games||[];
+  // Keep the last successful matches visible if a background refresh fails.
   for(let g of e.games){
    let ids=[g.homeId||g.clubId,g.awayId].filter(Boolean),pri={live:4,scheduled:3,unconfirmed:2,finished:1};
    for(let id of ids){let old=matches[id];if(!old||pri[g.status]>pri[old.status]||pri[g.status]===pri[old.status]&&(g.status==='scheduled'?g.timestamp<old.timestamp:g.timestamp>old.timestamp))matches[id]=g;}
