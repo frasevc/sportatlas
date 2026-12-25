@@ -64,7 +64,7 @@ const aliases={
  'disc-golf':['disc_golf'], 'flying-disc':['flying_disc','ultimate'],
  billiards:['billiards','pool','snooker'],
  darts:['darts','darts_sport'],
- boules:['boules','bowls','petanque'], dance:['dance','pole_dance','poledance','dance_sport'], 'field-hockey':['field_hockey'], korfball:['korfball'], lacrosse:['lacrosse'], minigolf:['miniature_golf','minigolf'], cheerleading:['cheerleading'], racketlon:['racketlon'], ricochet:['ricochet'], 'speed-skating':['speed_skating'], powerlifting:['powerlifting'], weightlifting:['weightlifting'], metana:['ice_stock','metana'], 'fire-sport':['firefighting_sport','firefighting'], 'obstacle-sport':['obstacle_course'], 'tug-of-war':['tug_of_war'], teqball:['teqball'], tchoukball:['tchoukball'], dodgeball:['dodgeball']
+ boules:['boules','bowls','petanque'], korfball:['korfball'], lacrosse:['lacrosse'], minigolf:['miniature_golf','minigolf'], cheerleading:['cheerleading'], racketlon:['racketlon'], ricochet:['ricochet'], 'speed-skating':['speed_skating'], powerlifting:['powerlifting'], weightlifting:['weightlifting'], metana:['ice_stock','metana'], 'fire-sport':['firefighting_sport','firefighting'], 'obstacle-sport':['obstacle_course'], 'tug-of-war':['tug_of_war'], teqball:['teqball'], tchoukball:['tchoukball'], dodgeball:['dodgeball']
 };
 const tokenToSport=new Map();
 for(const [id,tokens] of Object.entries(aliases))for(const token of tokens)tokenToSport.set(token,id);
@@ -89,7 +89,7 @@ const facilityTypes={
 };
 const inherentSport={
  golf_course:'golf',
- miniature_golf:'golf',
+ miniature_golf:'minigolf',
  fitness_centre:'fitness',
  swimming_pool:'swimming',
  horse_riding:'equestrian',
