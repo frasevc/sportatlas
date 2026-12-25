@@ -288,6 +288,7 @@ export async function officialState(){
     }catch{}
    }
    if(!gameSource)throw lastGameError||Error('Rozpis se nepodařilo načíst');
+   games=games.filter(g=>g&&g.home&&g.away&&Number.isFinite(g.timestamp));
    // Czech Hockey uses the same paginated game-list widget for the senior leagues.
    // Load later pages as well; otherwise the first page can leave the season stuck
    // on its opening September rounds.
