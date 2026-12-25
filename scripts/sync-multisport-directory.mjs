@@ -41,7 +41,7 @@ function buildMunicipalityIndexes(csv){
  }
  return {byPostcode,byName};
 }
-async function fetchText(url,attempts=3){
+async function fetchText(url,attempts=6){
  let last;
  for(let n=0;n<attempts;n++){
   try{
@@ -49,10 +49,13 @@ async function fetchText(url,attempts=3){
     'User-Agent':'Sportatlas multisport directory/1.0',
     'Accept':'text/html,application/json,text/csv;q=0.9,*/*;q=0.8',
     'Accept-Language':'cs-CZ,cs;q=0.9'
-   },signal:AbortSignal.timeout(18000)});
+   },signal:AbortSignal.timeout(25000)});
    if(!r.ok)throw Error('HTTP '+r.status);
    return await r.text();
-  }catch(e){last=e;if(n+1<attempts)await sleep(600*(n+1))}
+  }catch(e){
+   last=e;
+   if(n+1<attempts)await sleep(Math.min(12000,1500*Math.pow(2,n)));
+  }
  }
  throw last||Error('request failed');
 }
@@ -101,7 +104,7 @@ await Promise.all(Array.from({length:4},async()=>{
    const html=await fetchText(url);
    firstPages[index]={sport,html,maxPages:paginationCount(html),clubs:parseClubPage(html,sport),error:null};
   }catch(error){firstPages[index]={sport,html:'',maxPages:0,clubs:[],error:error.message}}
-  await sleep(120);
+  await sleep(250);
  }
 }));
 
@@ -137,7 +140,7 @@ async function worker(){
   const task=queue[cursor++];if(!task)return;
   try{
    const url=source+'?is_map_active=0&sport='+encodeURIComponent(task.sport.cusSportId)+'&page='+task.page;
-   const html=await fetchText(url,2);
+   const html=await fetchText(url,4);
    const clubs=parseClubPage(html,task.sport);
    for(const raw of clubs){
     let club=byId.get(raw.id);
