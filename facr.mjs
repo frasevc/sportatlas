@@ -1,4 +1,11 @@
-import {createRequire} from 'node:module';const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
+import {createRequire} from 'node:module';import{readFile}from'node:fs/promises';const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
+const clubDirectory=JSON.parse(await readFile(new URL('./facr-clubs.json',import.meta.url),'utf8'));
+const clubKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek)\b/g,'').replace(/\s+/g,' ').trim();
+const directoryClubIds=new Map();
+for(const [id,club]of Object.entries(clubDirectory)){
+ const key=clubKey(club.name);if(!key)continue;
+ if(directoryClubIds.has(key))directoryClubIds.set(key,null);else directoryClubIds.set(key,id);
+}
 const at=(n,k)=>n?.attrs?.find(x=>x.name===k)?.value||'';
 const tx=n=>['script','style'].includes(n?.tagName)?'':(n?.value||(n?.childNodes||[]).map(tx).join('')).replace(/\s+/g,' ').trim();
 const find=(n,p)=>{let a=[];function visit(x){if(!x)return;if(p(x))a.push(x);for(let y of x.childNodes||[])visit(y)}visit(n);return a};
@@ -61,7 +68,7 @@ async function fixturePages(url){
   if(!response.ok||response.redirected)throw Error('Stránka FAČR není dostupná');d=parse(await response.text());
  }
  async function collectPages(resultMode=false){
-  for(let page=1;page<=20;page++){
+  for(let page=1;page<=4;page++){
    if(!cls(d,'utkani-list').length)throw Error('FAČR neposkytla rozpis');
    let rows=parseFixtures(d);if(resultMode)for(let row of rows)if(row.score&&row.status==='unconfirmed'&&row.timestamp<Date.now()-14400000)row.status='finished';
    let key=rows.map(x=>x.url||x.homeId+x.timestamp).join('|');if(!rows.length||seen.has(key))break;seen.add(key);games.push(...rows);
@@ -70,7 +77,7 @@ async function fixturePages(url){
    await post(target);
   }
  }
- await collectPages();
+ try{await collectPages()}catch{}
  let results=find(d,n=>n.tagName==='a'&&at(n,'href').includes('btnVysledky'))[0];
  let target=at(results,'href').match(/__doPostBack\('([^']+)'/)?.[1];
  if(target)try{await post(target);await collectPages(true)}catch{}
@@ -95,7 +102,9 @@ async function refreshCompetition(competition){
   names.set(normalize(match.home),match.homeId);
   names.set(normalize(match.away),match.awayId);
  }
- for(let row of rows)row.clubId=names.get(normalize(row.name));
+ // Also map teams from the local FAČR club directory, so standings remain
+ // linked even when the match list is unavailable or only partly parsed.
+ for(let row of rows)row.clubId=names.get(normalize(row.name))||directoryClubIds.get(clubKey(row.name))||undefined;
  return {id:competition.id,fixtures,rows,checkedAt:Date.now(),source:competition.table,fixturesError:fixturesResult.status==='rejected'?fixturesResult.reason.message:null};
 }
 
