@@ -60,13 +60,23 @@ export function parseFixtures(doc){
  return [...new Map(games.map(g=>[g.url||g.homeId+'|'+g.awayId+'|'+g.timestamp,g])).values()];
 }
 export function parseTable(doc){
- let tables=find(doc,n=>n.tagName==='table');
- let preferred=tables.filter(t=>cl(t,'vysledky-tabulky'));
- if(preferred.length)tables=[...preferred,...tables.filter(t=>!preferred.includes(t))];
+ let preferred=cls(doc,'vysledky-tabulky').at(-1);
+ let tables=preferred?find(preferred,n=>n.tagName==='table'):find(doc,n=>n.tagName==='table');
+ if(!tables.length)tables=find(doc,n=>n.tagName==='table');
  for(let table of tables){
   let rows=[];
   for(let tr of find(table,n=>n.tagName==='tr')){
-   let cells=find(tr,n=>n.tagName==='td');if(cells.length<3)continue;
+   let cells=find(tr,n=>n.tagName==='td');if(!cells.length)continue;
+   let by=c=>tx(cells.find(n=>cl(n,c))),classRank=Number(by('tab-item-cislo')),className=by('tab-item-druzstvo');
+   if(classRank&&className){
+    let teamCell=cells.find(n=>cl(n,'tab-item-druzstvo')),link=find(teamCell||cells[1],n=>n.tagName==='a'&&tx(n))[0];
+    let played=Number(by('tab-item-zapasu')),points=Number(by('tab-item-body'));
+    if(Number.isFinite(played)&&Number.isFinite(points)){
+     rows.push({rank:classRank,name:className,played,points,clubId:directoryClubIds.get(clubKey(className))||undefined,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')});
+     continue;
+    }
+   }
+   // Structural fallback for alternative FAČR table markup.
    let values=cells.map(tx),rankIndex=values.findIndex(v=>/^\d{1,2}\.?$/.test(v));
    if(rankIndex<0)continue;
    let teamIndex=-1,teamLink=null;
@@ -91,7 +101,7 @@ export function parseTable(doc){
 async function fixturePages(url){
  let u=new URL(url);if(u.origin!=='https://is.fotbal.cz'||u.pathname!=='/public/souteze/souteze-detail/')throw Error('Neplatný zdroj');
  let cookies=new Map();
- function store(r){for(let v of r.headers.getSetCookie()){let [k,...a]=v.split(';')[0].split('=');cookies.set(k,a.join('='))}}
+ function store(r){for(let v of (r.headers.getSetCookie?.()||[r.headers.get('set-cookie')].filter(Boolean))){let [k,...a]=v.split(';')[0].split('=');cookies.set(k,a.join('='))}}
  let r=await fetch(u,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'SportovniAtlas/3.0'}});store(r);
  if(!r.ok||r.redirected)throw Error('FAČR detail není veřejně dostupný');
  let d=parse(await r.text()),games=[],seen=new Set();
