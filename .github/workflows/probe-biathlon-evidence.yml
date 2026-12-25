@@ -1,0 +1,22 @@
+name: Probe Czech Biathlon Evidence portal
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: ['fix/**']
+permissions:
+  contents: read
+jobs:
+  biathlon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate biathlon source mapping
+        run: node scripts/test-biathlon-source.mjs
+      - name: Inspect public Evidence application endpoints
+        run: node scripts/probe-biathlon-evidence.mjs
