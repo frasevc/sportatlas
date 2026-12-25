@@ -73,7 +73,13 @@ function parseClubPage(html,sport){
   if(!id)continue;
   const address=text(cells[1]).replace(/\s+/g,' ').trim();
   const links=find(row,n=>n.tagName==='a').map(a=>attr(a,'href')).filter(Boolean);
-  const external=links.find(h=>/^https?:\/\//i.test(h)&&!/^https?:\/\/(?:www\.)?iscus\.cz\//i.test(h))||null;
+  const external=links.find(h=>{
+   if(!/^https?:\/\//i.test(h)||/^https?:\/\/(?:www\.)?iscus\.cz\//i.test(h))return false;
+   try{
+    const host=new URL(h).hostname.toLowerCase().replace(/^www\\./,'');
+    return !/(^|\\.)(facebook|instagram|youtube|youtu|tiktok|x|twitter|linkedin|wikipedia|mapy|google)\\./.test(host);
+   }catch{return false}
+  })||null;
   const countText=text(cells[3]||cells[cells.length-1]).trim().replace(/[^0-9]/g,'');
   const members=countText?Number(countText):null;
   const psc=address.match(/\b(\d{3})\s?(\d{2})\b/)?.slice(1).join('')||null;
