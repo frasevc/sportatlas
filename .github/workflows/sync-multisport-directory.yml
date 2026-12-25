@@ -9,6 +9,7 @@ on:
       - "scripts/sync-sport-facilities-osm.mjs"
       - "scripts/sync-basketball-data.mjs"
       - "basketball.mjs"
+      - "multisport.mjs"
       - "sports.json"
       - ".github/workflows/sync-multisport-directory.yml"
   schedule:
