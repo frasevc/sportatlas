@@ -67,7 +67,7 @@ async function loadFacr(id){
   }else{
    facrFeed[id]={...(stale||{}),...fresh,pending:false,
     rows:Array.isArray(fresh.rows)?fresh.rows:(stale?.rows||[]),
-    fixtures:Array.isArray(fresh.fixtures)&&fresh.fixtures.length?fresh.fixtures:(stale?.fixtures||[]),
+    fixtures:fresh.fixturesPending?(stale?.fixtures||[]):(Array.isArray(fresh.fixtures)?fresh.fixtures:(stale?.fixtures||[])),
     fixturesCheckedAt:fresh.fixturesPending?0:(fresh.checkedAt||Date.now())};
    bindFacrClubs(id,facrFeed[id]);
    try{let saved=JSON.stringify(facrFeed[id]);if(saved.length<750000)localStorage.setItem('sportatlas-facr-'+id,saved)}catch{}
