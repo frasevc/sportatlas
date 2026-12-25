@@ -11,7 +11,7 @@ function timestamp(s){
 }
 export async function getFacr(url){
  let u=new URL(url);if(u.origin!=='https://is.fotbal.cz'||!/^\/public\/souteze\/souteze-(detail|tabulky)\/$/.test(u.pathname)||!/^[-a-f0-9]{36}$/.test(u.searchParams.get('req')||''))throw Error('Neplatný zdroj');
- let r=await fetch(u,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'SportovniAtlas/3.0'}});if(!r.ok||r.redirected||new URL(r.url).pathname!==u.pathname)throw Error('FAČR detail není veřejně dostupný');let doc=parse(await r.text());if(!cls(doc,u.pathname.includes('tabulky')?'vysledky-tabulky':'utkani-list').length)throw Error('FAČR neposkytla data');return doc;
+ let r=await fetch(u,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'SportovniAtlas/3.0'}});if(!r.ok||r.redirected||new URL(r.url).pathname!==u.pathname)throw Error('FAČR detail není veřejně dostupný');let doc=parse(await r.text());if(!find(doc,n=>n.tagName==='table').length)throw Error('FAČR stránka neobsahuje tabulku');return doc;
 }
 export function parseFixtures(doc){
  let games=[];
@@ -25,12 +25,26 @@ export function parseFixtures(doc){
  }return games;
 }
 export function parseTable(doc){
- let table=cls(doc,'vysledky-tabulky').at(-1);if(!table)return [];
- return find(table,n=>n.tagName==='tr').flatMap(tr=>{
-  let cell=find(tr,n=>n.tagName==='td'),by=c=>tx(cell.find(n=>cl(n,c))),rank=+by('tab-item-cislo'),name=by('tab-item-druzstvo'),played=+by('tab-item-zapasu'),points=+by('tab-item-body');
-  if(!rank||!name)return [];let link=find(cell.find(n=>cl(n,'tab-item-druzstvo')),n=>n.tagName==='a')[0];
-  return [{rank,name,played,points,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')}];
- });
+ let preferred=cls(doc,'vysledky-tabulky').at(-1);
+ let tables=preferred?[preferred]:find(doc,n=>n.tagName==='table');
+ for(let table of tables){
+  let rows=find(table,n=>n.tagName==='tr').flatMap(tr=>{
+   let cells=find(tr,n=>n.tagName==='td');if(!cells.length)return [];
+   let by=c=>tx(cells.find(n=>cl(n,c))),rank=Number(by('tab-item-cislo')),name=by('tab-item-druzstvo'),played=Number(by('tab-item-zapasu')),points=Number(by('tab-item-body'));
+   let teamCell=cells.find(n=>cl(n,'tab-item-druzstvo')),link=find(teamCell||cells[1],n=>n.tagName==='a')[0];
+   if(rank&&name)return [{rank,name,played,points,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')}];
+   // Fallback for alternate FAČR table markup: rank, club, played, score, points.
+   let values=cells.map(tx),ri=values.findIndex(v=>/^\d{1,2}\.?$/.test(v));
+   if(ri<0||!values[ri+1])return [];
+   let following=values.slice(ri+2),playedText=following.find(v=>/^\d{1,3}$/.test(v));
+   let score=following.find(v=>/^\d{1,3}\s*[:–-]\s*\d{1,3}$/.test(v));
+   let nums=following.filter(v=>/^\d{1,3}$/.test(v)),pointsText=nums.at(-1),teamLink=find(cells[ri+1],n=>n.tagName==='a')[0];
+   if(!playedText||!pointsText)return [];
+   return [{rank:Number(values[ri].replace('.','')),name:values[ri+1],played:Number(playedText),points:Number(pointsText),stats:{score:score||''},teamUrl:at(teamLink,'href')}];
+  });
+  if(rows.length)return rows;
+ }
+ return [];
 }
 // Follow the public pagination controls when the competition page is available.
 async function fixturePages(url){
@@ -65,11 +79,16 @@ async function fixturePages(url){
 const cache=new Map();
 
 async function refreshCompetition(competition){
- let [games,table]=await Promise.all([
-  fixturePages(competition.url),
-  getFacr(competition.table)
+ // Standings and fixtures are separate FAČR views. A match-page failure
+ // must not hide a standings table that loaded successfully.
+ let [tableResult,fixturesResult]=await Promise.allSettled([
+  getFacr(competition.table),
+  fixturePages(competition.url)
  ]);
- let fixtures=games,rows=parseTable(table);
+ if(tableResult.status==='rejected')throw tableResult.reason;
+ let rows=parseTable(tableResult.value);
+ if(!rows.length)throw Error('FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
+ let fixtures=fixturesResult.status==='fulfilled'?fixturesResult.value:[];
  let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
  let names=new Map();
  for(let match of fixtures){
@@ -77,7 +96,7 @@ async function refreshCompetition(competition){
   names.set(normalize(match.away),match.awayId);
  }
  for(let row of rows)row.clubId=names.get(normalize(row.name));
- return {id:competition.id,fixtures,rows,checkedAt:Date.now(),source:competition.table};
+ return {id:competition.id,fixtures,rows,checkedAt:Date.now(),source:competition.table,fixturesError:fixturesResult.status==='rejected'?fixturesResult.reason.message:null};
 }
 
 export async function facrState(competition){
