@@ -53,18 +53,18 @@ const aliases={
  'water-polo':['water_polo'],
  nohejbal:['nohejbal'],
  kiting:['kitesurfing','kiteboarding','windsurfing'],
- 'martial-arts':['aikido','jiu-jitsu','kickboxing','krav_maga','kung_fu','martial_arts','muay_thai','selfdefence','wrestling'],
- dance:['dance','pole_dance','poledance'],
- motorsport:['karting','motocross','motor','plochá_dráha'],
- 'water-sports':['cliff_diving','e-foil','rafting','scuba_diving','wakeboard','wakeboarding','water_ski','water_sports'],
- 'dog-sports':['dog','dog_agility'],
+ 'martial-arts':['martial_arts','other_martial_arts'], aikido:['aikido'], kickboxing:['kickboxing','kick_boxing'], muaythai:['muaythai','muay_thai'], taekwondo:['taekwondo'], wushu:['wushu'], jitsu:['jitsu','jiu_jitsu'], wrestling:['wrestling'],
+ dance:['dance','pole_dance','poledance','dance_sport'],
+ motorsport:['motocross','motorcycle_racing','motorcycle_sport','speedway'], 'automotive-sport':['auto_racing','automobile_racing','motorsport'],
+ 'water-sports':['rafting','water_sports'], 'water-skiing':['water_skiing'], 'water-motor':['powerboating','water_motor'], 'underwater-sports':['scuba_diving','underwater_hockey','underwater_sports'], wakeboarding:['wakeboard','wakeboarding'],
+ 'dog-sports':['dog','dog_agility','canicross','kynology'],
  shooting:['shooting'],
- 'aviation-sports':['free_flying','model_aerodrome','parachuting'],
+ 'aviation-sports':['free_flying','model_aerodrome','parachuting','air_sports'],
  curling:['curling','ice_stock'],
- 'disc-golf':['disc_golf'],
- billiards:['billiards'],
- darts:['darts'],
- boules:['boules','bowls']
+ 'disc-golf':['disc_golf'], 'flying-disc':['flying_disc','ultimate'],
+ billiards:['billiards','pool','snooker'],
+ darts:['darts','darts_sport'],
+ boules:['boules','bowls','petanque'], dance:['dance','pole_dance','poledance','dance_sport'], 'field-hockey':['field_hockey'], korfball:['korfball'], lacrosse:['lacrosse'], minigolf:['miniature_golf','minigolf'], cheerleading:['cheerleading'], racketlon:['racketlon'], ricochet:['ricochet'], 'speed-skating':['speed_skating'], powerlifting:['powerlifting'], weightlifting:['weightlifting'], metana:['ice_stock','metana'], 'fire-sport':['firefighting_sport'], 'obstacle-sport':['obstacle_course'], 'tug-of-war':['tug_of_war'], teqball:['teqball'], tchoukball:['tchoukball'], dodgeball:['dodgeball']
 };
 const tokenToSport=new Map();
 for(const [id,tokens] of Object.entries(aliases))for(const token of tokens)tokenToSport.set(token,id);
@@ -83,6 +83,7 @@ const facilityTypes={
  horse_riding:'Jezdecký areál',
  bowling_alley:'Bowlingová herna',
  shooting_range:'Střelnice',
+ miniature_golf:'Minigolfové hřiště',
  disc_golf_course:'Discgolfové hřiště',
  dojo:'Dojo'
 };
@@ -98,7 +99,7 @@ const query=`[out:json][timeout:240];
 area["ISO3166-1"="CZ"]["admin_level"="2"]->.cz;
 (
   nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley|shooting_range|disc_golf_course)$"](area.cz);
-  nwr["amenity"~"^(ice_rink|gymnasium|dojo)$"](area.cz);
+  nwr["amenity"~"^(ice_rink|gymnasium|dojo|shooting_range)$"](area.cz);
 );
 out center tags;`;
 const endpoints=[
@@ -175,6 +176,7 @@ function makeFacility(element,unknownTokens){
  if(leisure==='shooting_range'||tags.amenity==='shooting_range')type='Střelnice';
  if(leisure==='disc_golf_course')type='Discgolfové hřiště';
  if(tags.amenity==='dojo')type='Dojo';
+ if(leisure==='miniature_golf')type='Minigolfové hřiště';
  for(const token of raw)if(!tokenToSport.has(token)&&unknownTokens.size<100)unknownTokens.add(token);
  const explicit=raw.length>0;
  const known=ids.length>0;
