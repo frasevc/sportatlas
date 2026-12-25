@@ -183,7 +183,7 @@ async function loadCompetitionTable(competition){
  let currentError=null;
  try{
   const u=new URL(currentUrl);
-  if(u.origin!=='https://www.fotbal.cz'||!/^\\/souteze\\/turnaje\\/table\\/[-a-f0-9]{36}$/.test(u.pathname))throw Error('Neplatný zdroj nové tabulky FAČR');
+  if(u.origin!=='https://www.fotbal.cz'||u.pathname!=='/souteze/turnaje/table/'+competition.id)throw Error('Neplatný zdroj nové tabulky FAČR');
   const response=await fetch(u,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'Mozilla/5.0 (compatible; SportovniAtlas/3.0)','Accept':'text/html,application/xhtml+xml','Accept-Language':'cs-CZ,cs;q=0.9'}});
   if(!response.ok)throw Error('Nová tabulka Fotbal.cz není dostupná (HTTP '+response.status+')');
   const doc=parse(await response.text()),rows=parseNewTable(doc);
