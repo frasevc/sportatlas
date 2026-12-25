@@ -247,7 +247,6 @@ async function fixturesFor(competition) {
     if (!fixtures.length) throw new Error('Deník API neposkytlo žádné zápasy této soutěže.');
     const expectedTeams = teams.length;
     const teamsWithMatches = results.filter(list => list.length > 0).length;
-    if (!fixtures.length) throw new Error('Deník API neposkytlo žádné zápasy této soutěže.');
     fixtureCache.set(key, { at: Date.now(), fixtures, partial: teamsWithMatches < expectedTeams });
     competition.dataSource = teamsWithMatches < expectedTeams
       ? 'Deník FotbalAPI V2 · částečný rozpis (' + teamsWithMatches + '/' + expectedTeams + ' týmů)'
