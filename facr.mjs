@@ -52,6 +52,28 @@ export function parseFixtures(doc){
  }
  return [...new Map(games.map(g=>[g.url||g.homeId+'|'+g.awayId+'|'+g.timestamp,g])).values()];
 }
+export function parseTable(doc){
+ let preferred=cls(doc,'vysledky-tabulky').at(-1);
+ let tables=preferred?[preferred]:find(doc,n=>n.tagName==='table');
+ for(let table of tables){
+  let rows=find(table,n=>n.tagName==='tr').flatMap(tr=>{
+   let cells=find(tr,n=>n.tagName==='td');if(!cells.length)return [];
+   let by=c=>tx(cells.find(n=>cl(n,c))),rank=Number(by('tab-item-cislo')),name=by('tab-item-druzstvo'),played=Number(by('tab-item-zapasu')),points=Number(by('tab-item-body'));
+   let teamCell=cells.find(n=>cl(n,'tab-item-druzstvo')),link=find(teamCell||cells[1],n=>n.tagName==='a')[0];
+   if(rank&&name)return [{rank,name,played,points,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')}];
+   // Fallback for alternate FAČR table markup: rank, club, played, score, points.
+   let values=cells.map(tx),ri=values.findIndex(v=>/^\d{1,2}\.?$/.test(v));
+   if(ri<0||!values[ri+1])return [];
+   let following=values.slice(ri+2),playedText=following.find(v=>/^\d{1,3}$/.test(v));
+   let score=following.find(v=>/^\d{1,3}\s*[:–-]\s*\d{1,3}$/.test(v));
+   let nums=following.filter(v=>/^\d{1,3}$/.test(v)),pointsText=nums.at(-1),teamLink=find(cells[ri+1],n=>n.tagName==='a')[0];
+   if(!playedText||!pointsText)return [];
+   return [{rank:Number(values[ri].replace('.','')),name:values[ri+1],played:Number(playedText),points:Number(pointsText),stats:{score:score||''},teamUrl:at(teamLink,'href')}];
+  });
+  if(rows.length)return rows;
+ }
+ return [];
+}
 // Follow the public pagination controls when the competition page is available.
 async function fixturePages(url){
  let u=new URL(url);if(u.origin!=='https://is.fotbal.cz'||u.pathname!=='/public/souteze/souteze-detail/')throw Error('Neplatný zdroj');
