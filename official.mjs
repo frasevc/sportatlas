@@ -49,7 +49,7 @@ function hokejCzTable(doc){
   const trs=byTag(t,'tr');
   const headers=byTag(trs[0],'th').map(txt).map(norm);
   const idx=(patterns,fallback)=>{const i=headers.findIndex(h=>patterns.some(p=>p.test(h)));return i>=0?i:fallback};
-  const rankI=idx([/^(por|poř)/],0),teamI=idx([/klub|tym/],2),playedI=idx([/^z$|odehr/],3),scoreI=idx([/skore/],4),pointsI=idx([/^b(?:\\s|$)|body|bodu/],5);
+  const rankI=idx([/^(por|poř)/],0),teamI=idx([/klub|tym/],2),playedI=idx([/^z$|odehr/],3),scoreI=idx([/skore/],4),pointsI=idx([/^b(?: |$)|body|bodu/],5);
   for(const tr of trs.slice(1)){
    const cells=byTag(tr,'td').map(txt);
    if(cells.length<6)continue;
