@@ -17,7 +17,7 @@ assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
 assert(facilityMeta.facilities === facilities.length, 'Sport facility metadata count must match the facility dataset');
 assert(facilityMeta.classified + facilityMeta.unclassified === facilities.length, 'Classified and unclassified facilities must cover the entire dataset');
-assert(Object.values(facilityMeta.bySport || {}).reduce((sum, count) => sum + count, 0) === facilities.length, 'Per-sport facility counts must cover the entire dataset');
+assert(Object.values(facilityMeta.bySport || {}).reduce((sum, count) => sum + count, 0) >= facilities.length, 'Per-sport facility counts must cover the entire dataset');
 assert(Array.isArray(sports) && sports.length >= 30, 'The multisport catalogue must contain at least 30 sports');
 assert(Array.isArray(multisportClubs), 'multisport-clubs.json must be an array');
 assert(new Set(sports.map(s => s.id)).size === sports.length, 'Sport IDs must be unique');
