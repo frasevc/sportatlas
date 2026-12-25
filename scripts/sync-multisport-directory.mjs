@@ -76,8 +76,8 @@ function parseClubPage(html,sport){
   const external=links.find(h=>{
    if(!/^https?:\/\//i.test(h)||/^https?:\/\/(?:www\.)?iscus\.cz\//i.test(h))return false;
    try{
-    const host=new URL(h).hostname.toLowerCase().replace(/^www\\./,'');
-    return !/(^|\\.)(facebook|instagram|youtube|youtu|tiktok|x|twitter|linkedin|wikipedia|mapy|google)\\./.test(host);
+    const host=new URL(h).hostname.toLowerCase().replace(/^www\./,'');
+    return !/(^|\.)(facebook|instagram|youtube|youtu|tiktok|x|twitter|linkedin|wikipedia|mapy|google)\./.test(host);
    }catch{return false}
   })||null;
   const countText=text(cells[3]||cells[cells.length-1]).trim().replace(/[^0-9]/g,'');
