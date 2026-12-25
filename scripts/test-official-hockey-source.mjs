@@ -7,6 +7,7 @@ const data = await officialState();
 const status = data.status?.H1;
 const table = data.tables?.H1 || [];
 const games = data.fixtures?.H1 || [];
+console.log('H1 feed status:', JSON.stringify(status), 'fixtures:', games.length);
 
 assert.ok(table.length >= 10, 'Hokej.cz must provide a populated Extraliga standings table.');
 assert.equal(status?.tableSource, 'Český hokej', 'Extraliga standings must use the official federation source.');
