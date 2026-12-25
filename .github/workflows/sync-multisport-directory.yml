@@ -1,0 +1,51 @@
+name: Sync multisport club directory
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sync-multisport-directory.mjs"
+      - "scripts/sync-sport-facilities-osm.mjs"
+      - "scripts/sync-basketball-data.mjs"
+      - "basketball.mjs"
+      - "sports.json"
+      - ".github/workflows/sync-multisport-directory.yml"
+  schedule:
+    - cron: "15 4 * * 2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-multisport-directory
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch ČUS sport-specific club directories
+        run: node scripts/sync-multisport-directory.mjs
+      - name: Fetch nationwide sport facilities from OpenStreetMap
+        run: node scripts/sync-sport-facilities-osm.mjs
+      - name: Fetch ČBF basketball tables and fixtures
+        run: node scripts/sync-basketball-data.mjs
+      - name: Validate downloaded multisport directory
+        run: node scripts/test-sport-data.mjs
+      - name: Commit refreshed directory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add multisport-clubs.json multisport-meta.json basketball-data.json sport-facilities.json sport-facilities-meta.json
+          if git diff --cached --quiet; then
+            echo "Multisport directory is already current."
+          else
+            git commit -m "Sync public multisport club directory"
+            git push
+          fi

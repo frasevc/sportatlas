@@ -38,3 +38,30 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 .legend-dot.independent{background:#919aa0}.legend-dot.tennis{background:#8c6abd}
 
 .legend-dot.table-tennis{background:#6f91b8}.legend-dot.multisport{background:#b58a57}
+
+/* Compact multisport selector */
+.sport-filter{display:grid;gap:6px;margin-top:10px;padding:10px 11px;background:#eef0e5;border:1px solid #dfe1d3;border-radius:10px}
+.sport-filter>label{font-size:9px;letter-spacing:1.35px;font-weight:800;color:#68756b}
+.sport-select-wrap{display:flex;align-items:center;gap:9px;min-width:0}
+.sport-filter-color{display:block;flex:0 0 11px;width:11px;height:11px;border-radius:50%;background:#7d8b8b;border:1px solid #ffffff;box-shadow:0 0 0 1px #9ca99e}
+.sport-select-wrap select{width:100%;min-width:0;padding:9px 31px 9px 10px;border:1px solid #cbd1c4;border-radius:8px;background:#fffef6;color:#233b3d;font:inherit;font-weight:650;font-size:13px}
+.sport-filter small{font-size:10px;color:#6b786d;line-height:1.35}
+.sport-club-tags{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+.sport-club-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:99px;background:#eef1eb;border:1px solid #e0e5dc;font-size:10px;color:#334a49}
+.sport-club-tag i{width:7px;height:7px;display:inline-block;border-radius:50%}
+.multisport-section{margin:12px 0;padding-top:10px;border-top:1px solid var(--line)}
+.multisport-section h3{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#69756a;margin:0 0 8px}
+.multisport-event{padding:9px 0;border-bottom:1px solid var(--line)}
+.multisport-event:last-child{border-bottom:0}
+.multisport-event strong{display:block;font-size:13px;line-height:1.35}
+.multisport-event small{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+.multisport-note{font-size:11px;line-height:1.45;color:#64736c;background:#f0f2e9;border-radius:8px;padding:8px 9px;margin:8px 0}
+.multisport-sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.multisport-sources a{font-size:11px}
+.venue-cluster-count{font-size:11px;font-weight:750;color:#ffffff;text-shadow:0 1px 2px #24353b}
+@media(max-width:700px){.sport-filter{margin-top:7px;padding:8px 9px}.sport-filter small{display:block!important}.sport-select-wrap select{font-size:12px;padding:8px 28px 8px 8px}.sport-club-tags{margin:7px 0}.multisport-section{margin:9px 0}}
+
+.legend-dot.sport{background:#82918b}.legend-dot.cluster{background:#344e54}
+
+.map-pill.selected{background:#263f43;color:#fff4d6;border-color:#263f43}.map-pill{white-space:nowrap}
+@media(max-width:700px){.map-tools{gap:4px}.map-pill{padding:6px 7px;font-size:11px}}

@@ -8,10 +8,20 @@ on:
       - "server.mjs"
       - "index.html"
       - "style.css"
+      - "sports.json"
+      - "multisport.mjs"
+      - "basketball.mjs"
+      - "basketball-data.json"
+      - "multisport-clubs.json"
+      - "multisport-meta.json"
       - "supplemental-clubs.json"
       - "sport-facilities.json"
       - "scripts/**"
       - ".github/workflows/validate-sport-directory.yml"
+
+concurrency:
+  group: multisport-directory-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -28,9 +38,24 @@ jobs:
         run: |
           node --check app.js
           node --check server.mjs
+          node --check multisport.mjs
+          node --check basketball.mjs
           node --check facr.mjs
           node --check denik.mjs
           node --check scripts/sync-facr-clubs.mjs
           node --check scripts/test-sport-data.mjs
-      - name: Validate supplemental sports data
+          node --check scripts/sync-multisport-directory.mjs
+          node --check scripts/sync-basketball-data.mjs
+          node --check scripts/sync-sport-facilities-osm.mjs
+          node --check scripts/probe-event-sources.mjs
+          node --check scripts/probe-basketball-api.mjs
+          node --check scripts/probe-cus-sport-options.mjs
+      - name: Import nationwide sport facilities from OpenStreetMap
+        run: node scripts/sync-sport-facilities-osm.mjs
+      - name: Validate downloaded sports data
         run: node scripts/test-sport-data.mjs
+      - name: Probe public sports calendars and CBF XML
+        run: |
+          node scripts/probe-event-sources.mjs
+          node scripts/probe-basketball-api.mjs
+          node scripts/probe-cus-sport-options.mjs

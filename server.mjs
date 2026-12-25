@@ -3,6 +3,8 @@ import {officialState,officialSnapshot,sources} from './official.mjs';
 import{facrState,facrFixtures}from './facr.mjs';import{european}from './europe.mjs';import{ticketFor}from './tickets.mjs';import{collect,statistics}from './analytics.mjs';
 import {regionalState,regionalSnapshot,regionalIds,matchDetail} from './regional.mjs';
 import {clubProfile} from './profiles.mjs';
+import {multisportEventsFor} from './multisport.mjs';
+import {basketballCompetitionsFor} from './basketball.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.PORT||4173);
 const facrCatalog=JSON.parse(await fs.readFile(path.join(root,'facr-catalog.json'),'utf8'));
 let snapshot=null,pending=null,snapshotFetchedAt=0,retryAfter=0;
@@ -44,6 +46,32 @@ http.createServer(async(req,res)=>{
   let u=new URL(req.url,'http://localhost');
   if(['/ticket-portals.json','/sportmap-index.json','/club-overrides.json'].includes(u.pathname)){let b=await fs.readFile(path.join(root,u.pathname.slice(1)));res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(b);return}
   if(u.pathname==='/api/profile'){let d=await clubProfile(u.searchParams.get('slug'));res.writeHead(d?200:404,{'Content-Type':mime['.json']});res.end(JSON.stringify(d));return}
+  if(u.pathname==='/api/multisport/events'){
+   const sport=u.searchParams.get('sport');
+   if(!sport){res.writeHead(400,{'Content-Type':mime['.json']});res.end(JSON.stringify({error:'Missing sport'}));return}
+   try{
+    const data=await multisportEventsFor(sport);
+    res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=300'});
+    res.end(JSON.stringify(data));
+   }catch(error){
+    res.writeHead(503,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});
+    res.end(JSON.stringify({sport,events:[],error:error.message}));
+   }
+   return;
+  }
+  if(u.pathname==='/api/multisport/basketball'){
+   const clubId=u.searchParams.get('clubId');
+   if(!clubId){res.writeHead(400,{'Content-Type':mime['.json']});res.end(JSON.stringify({error:'Missing clubId'}));return}
+   try{
+    const data=await basketballCompetitionsFor(clubId);
+    res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=300'});
+    res.end(JSON.stringify(data));
+   }catch(error){
+    res.writeHead(503,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});
+    res.end(JSON.stringify({clubId,competitions:[],error:error.message}));
+   }
+   return;
+  }
   if(u.pathname==='/api/visit'&&req.method==='POST'){await collect(req,res);return}
   if(u.pathname==='/api/stats'){res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(statistics()));return}
   if(u.pathname==='/api/tickets'){let d=await ticketFor(u.searchParams.get('club'),u.searchParams.get('opponent'),u.searchParams.get('date'));res.writeHead(200,{'Content-Type':mime['.json']});res.end(JSON.stringify(d));return}
@@ -65,7 +93,7 @@ http.createServer(async(req,res)=>{
    let d=await matchDetail(u.searchParams.get('url'));res.writeHead(d?200:404,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
   }
   let rel=decodeURIComponent(u.pathname);if(rel==='/')rel='/index.html';
-  if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|supplemental-clubs\.json|sport-facilities\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
+  if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|sports\.json|multisport-clubs\.json|multisport-meta\.json|supplemental-clubs\.json|sport-facilities\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
   let file=path.resolve(root,'.'+rel),bytes=await fs.readFile(file);
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(bytes);
  }catch(e){console.error(e.message);res.writeHead(503);res.end('Zdroj není dostupný')}

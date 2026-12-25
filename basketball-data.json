@@ -1,0 +1,17 @@
+{
+  "season": "2026/27",
+  "source": "Česká basketbalová federace · oficiální XML export",
+  "fetchedAt": null,
+  "summary": {
+    "divisions": 0,
+    "publicPhases": 0,
+    "successfulPhases": 0,
+    "failedPhases": 0,
+    "mappedPhases": 0,
+    "clubsMapped": 0,
+    "competitions": 0
+  },
+  "clubPhases": {},
+  "competitions": {},
+  "errors": []
+}

@@ -1,0 +1,22 @@
+name: Probe multisport public sources
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/multisport-directory-2026-12-25]
+    paths:
+      - "scripts/probe-multisport-sources.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/probe-multisport-sources.mjs
