@@ -2,7 +2,7 @@ import {clubs,leagues,cities} from './data.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const clubKey=s=>norm(s).replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const clubKey=s=>norm(s).replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0;
 let lookup=id=>clubs.find(c=>c.id===id||c.facrId===id||c.aliases?.includes(id));
 const randomId=()=>globalThis.crypto?.randomUUID?.()||('atlas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
@@ -100,7 +100,7 @@ async function loadRegion(id){
  finally{delete regionRequests[id];document.dispatchEvent(new Event('league-data'))}
  })();
 }
-function standingFor(c){if(c.facr)return facrFeed[c.league]?.rows.find(r=>r.clubId===(c.facrId||c.id)||norm(r.name)===norm(c.name));return catalog[c.league]?regionalFeed[c.league]?.rows.find(r=>r.clubId===c.id):feed?.standings?.[c.id]}
+function standingFor(c){if(c.facr)return facrFeed[c.league]?.rows.find(r=>r.clubId===(c.facrId||c.id)||c.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(c.name));return catalog[c.league]?regionalFeed[c.league]?.rows.find(r=>r.clubId===c.id):feed?.standings?.[c.id]}
 function fixturesFor(c){
  let all=c.facr?facrFeed[c.league]?.fixtures:catalog[c.league]?regionalFeed[c.league]?.fixtures:feed?.fixtures?.[c.league];
  let id=c.facrId||c.id,primary=[...(all||[]),...europeFixtures].filter(m=>m.homeId===id||m.awayId===id||m.clubId===id||c.aliases?.includes(m.homeId)||c.aliases?.includes(m.awayId));
