@@ -26,6 +26,7 @@ jobs:
           node --check europe.mjs
           node --check tickets.mjs
           node --check analytics.mjs
+          node --check club-web.mjs
 
       - name: Smoke-test server startup and HTTP routes
         shell: bash

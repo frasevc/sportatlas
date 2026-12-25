@@ -92,6 +92,10 @@ const tokenToSport=new Map();
 for(const [id,tokens] of Object.entries(aliases))for(const token of tokens)tokenToSport.set(token,id);
 for(const sport of sports)tokenToSport.set(sport.id,sport.id);
 const facilityTypes={
+ playground:'Veřejné sportovní hřiště',
+ skatepark:'Skatepark',
+ fitness_station:'Venkovní fitness',
+ bmx_track:'BMX dráha',
  pitch:'Sportovní hřiště',
  sports_centre:'Sportovní areál',
  sports_hall:'Sportovní hala',
@@ -122,7 +126,8 @@ const inherentSport={
 const query=`[out:json][timeout:240];
 area["ISO3166-1"="CZ"]["admin_level"="2"]->.cz;
 (
-  nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley|shooting_range|disc_golf_course)$"](area.cz);
+  nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley|shooting_range|disc_golf_course|skatepark|fitness_station|bmx_track)$"](area.cz);
+  nwr["leisure"="playground"]["sport"](area.cz);
   nwr["amenity"~"^(ice_rink|gymnasium|dojo|shooting_range)$"](area.cz);
 );
 out center tags;`;
@@ -231,6 +236,23 @@ function isExcluded(tags){
  if(name==='antukove tenisove kurty sk ricany'||name==='sal pro stolni tenis sk ricany'||name==='mareckova louka')return true;
  return city==='ricany'&&(/antukove tenisove kurty sk ricany|sal pro stolni tenis sk ricany|mareckova louka/.test(name));
 }
+function publicAccessStatus(tags,facility){
+ const access=normalize(tags.access||'');
+ if(access==='public'||access==='yes')return 'Veřejně přístupné';
+ if(access==='permissive')return 'Přístup po dohodě se správcem nebo provozovatelem';
+ // Explicitly restricted access is rejected by isExcluded(). For untagged
+ // venues, only retain recognizable sports facilities with public-use signals.
+ const publicTypes=new Set(['pitch','playground','skatepark','fitness_station','bmx_track','track','sports_centre','stadium','sports_hall','ice_rink','swimming_pool','golf_course','fitness_centre']);
+ const publicAmenities=new Set(['gymnasium','ice_rink','sports_centre','sports_hall','shooting_range']);
+ const publicType=publicTypes.has(tags.leisure)||publicAmenities.has(tags.amenity)||
+  (tags.building==='sports_hall'||tags.building==='stadium');
+ const hasIdentity=!!(tags.name||tags.operator||tags.website||tags['contact:website']||
+  tags.opening_hours||tags.phone||tags['contact:phone']);
+ const hasSport=!!(tags.sport||facility.sport!=='unclassified');
+ if(publicType&&(hasIdentity||hasSport))
+  return 'Pravděpodobně veřejné nebo přístupné po dohodě – podmínky ověřte u provozovatele';
+ return null;
+}
 function distanceMeters(a,b){
  const rad=v=>v*Math.PI/180,R=6371000;
  const dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]);
@@ -249,7 +271,14 @@ function associateClubs(facility){
   const key=clubNameKey(club.name);
   return name.length>5&&key.length>5&&(name.includes(key)||key.includes(name));
  });
- if(named.length===1)return {clubs:named,confidence:'name-or-operator'};
+ if(named.length){
+  const sameNamedClub=[...new Map(named.map(club=>[clubNameKey(club.name),club])).values()];
+  if(sameNamedClub.length===1){
+   const candidates=named.filter(club=>clubNameKey(club.name)===clubNameKey(sameNamedClub[0].name));
+   const preferred=candidates.find(club=>club.website)||candidates.find(club=>club.id.startsWith('cus-'))||candidates[0];
+   return {clubs:[preferred],confidence:'name-or-operator'};
+  }
+ }
  // Swimming pools need stronger evidence than a club merely being the only
  // same-sport entry in town. This avoids assigning public pools to tennis
  // clubs and residential pools to unrelated swimming clubs.
@@ -318,7 +347,7 @@ function makeFacility(element,unknownTokens){
   ?'Sport je převzat z výslovného označení sport=* v OpenStreetMap.'
   :nameHint?'Sport je odvozen z názvu zařízení v OpenStreetMap. Doporučujeme vizuální kontrolu na ortofotu.'
   :known?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap, nikoli z fotografie.'
-  :'Dostupné mapové údaje neupřesňují druh sportu. Zobrazeno jako nezařazené sportoviště.';
+  :'Dostupné mapové údaje neupřesňují druh sportu. Jde o orientační zařazení podle typu a popisu objektu; ověř si jeho využití na leteckém snímku.';
  const fallbackName=known&&sportLabels.length?type+' · '+sportLabels.join(', '):type+' · druh sportu neurčen';
  const id='osm-'+element.type+'-'+element.id;
  const osmType=element.type==='node'?'node':element.type==='way'?'way':'relation';
@@ -358,12 +387,16 @@ for(const facility of allFacilities){
  const tags=elementTags.get(facility.id)||{};
  if(isExcluded(tags)){privateExcluded++;continue}
  const association=associateClubs(facility);
- if(!association.clubs.length){unlinkedExcluded++;continue}
+ const accessStatus=publicAccessStatus(tags,facility);
+ if(!association.clubs.length&&!accessStatus){unlinkedExcluded++;continue}
  facility.clubIds=association.clubs.map(club=>club.id);
- facility.clubId=facility.clubIds[0];
+ facility.clubId=facility.clubIds[0]||null;
  facility.clubNames=association.clubs.map(club=>club.name);
- facility.clubMatch=association.confidence;
+ facility.clubMatch=association.confidence||null;
  facility.publicAccess=true;
+ facility.accessStatus=accessStatus||(association.clubs.length
+  ?'Využití ověřte u klubu nebo provozovatele'
+  :'Dostupnost ověřte u provozovatele');
  if(facility.sport==='swimming'&&/baz[eé]n|plaveck/i.test(facility.type||''))facility.poolAccessEvidence=tags.access==='public'||tags.access==='yes'||tags.access==='permissive'?'explicit-public-access':'named-and-operated-public-pool';
  facilities.push(facility);
 }
@@ -407,13 +440,14 @@ const metadata={
  endpoint,
  fetchedAt:new Date().toISOString(),
  queryVersion:2,
- inclusionPolicy:'Only non-private facilities linked to a public sports club; adjacent facilities of the same sport/type are grouped.',
+ inclusionPolicy:'Retain public or plausibly public non-private facilities with or without a linked club; include tagged public recreation/sports areas, label access conditions, and group adjacent facilities.',
  facilities:facilities.length,
  sourceFacilities:allFacilities.length,
  groupedSourceFacilities:facilities.reduce((n,f)=>n+(f.facilityCount||1),0),
  excludedPrivate:privateExcluded,
- excludedWithoutVerifiedClub:unlinkedExcluded,
- linkedToClubs:facilities.length,
+ excludedWithoutPublicAccessEvidence:unlinkedExcluded,
+ linkedToClubs:facilities.filter(f=>(f.clubIds||[]).length>0).length,
+ withoutLinkedClub:facilities.filter(f=>(f.clubIds||[]).length===0).length,
  classified:facilities.filter(f=>f.sport!=='unclassified').length,
  unclassified:facilities.filter(f=>f.sport==='unclassified').length,
  bySport,

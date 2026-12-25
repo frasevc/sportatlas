@@ -73,12 +73,16 @@ function parseClubPage(html,sport){
   if(!id)continue;
   const address=text(cells[1]).replace(/\s+/g,' ').trim();
   const links=find(row,n=>n.tagName==='a').map(a=>attr(a,'href')).filter(Boolean);
-  const external=links.find(h=>/^https?:\/\//i.test(h)&&!/^https?:\/\/(?:www\.)?iscus\.cz\//i.test(h))||null;
-  const countText=text(cells[3]||cells[cells.length-1]).trim().replace(/[^0-9]/g,'');
-  const members=countText?Number(countText):null;
+  const external=links.find(h=>{
+   if(!/^https?:\/\//i.test(h)||/^https?:\/\/(?:www\.)?iscus\.cz\//i.test(h))return false;
+   try{
+    const host=new URL(h).hostname.toLowerCase().replace(/^www\./,'');
+    return !/(^|\.)(facebook|instagram|youtube|youtu|tiktok|x|twitter|linkedin|wikipedia|mapy|google)\./.test(host);
+   }catch{return false}
+  })||null;
   const psc=address.match(/\b(\d{3})\s?(\d{2})\b/)?.slice(1).join('')||null;
   clubs.push({id:'cus-'+id,cusId:id,name,address,website:external,profileUrl:new URL(profile,'https://iscus.cz').href,
-   members,sport:sport.id,sportLabel:sport.label,psc});
+   sport:sport.id,sportLabel:sport.label,psc});
  }
  return clubs;
 }
@@ -115,13 +119,12 @@ for(const item of firstPages){
   let club=byId.get(raw.id);
   if(!club){
    club={id:raw.id,name:raw.name,sport:raw.sport,sports:[],disciplines:[],city:'',address:raw.address,
-    venue:raw.address,website:raw.website||null,profileUrl:raw.profileUrl,source:'ČUS',membersBySport:{},
+    venue:raw.address,website:raw.website||null,profileUrl:raw.profileUrl,source:'ČUS',
     location:null,locationAccuracy:'municipality-centroid'};
    byId.set(raw.id,club);
   }
   if(!club.sports.includes(raw.sport))club.sports.push(raw.sport);
   club.disciplines=[...new Set([...club.disciplines,raw.sportLabel])];
-  if(raw.members!=null)club.membersBySport[raw.sport]=raw.members;
   if(!club.website&&raw.website)club.website=raw.website;
   if(!club.address&&raw.address)club.address=raw.address;
   sportCoverage[raw.sport].records++;
@@ -146,13 +149,12 @@ async function worker(){
     let club=byId.get(raw.id);
     if(!club){
      club={id:raw.id,name:raw.name,sport:raw.sport,sports:[],disciplines:[],city:'',address:raw.address,
-      venue:raw.address,website:raw.website||null,profileUrl:raw.profileUrl,source:'ČUS',membersBySport:{},
+      venue:raw.address,website:raw.website||null,profileUrl:raw.profileUrl,source:'ČUS',
       location:null,locationAccuracy:'municipality-centroid'};
      byId.set(raw.id,club);
     }
     if(!club.sports.includes(raw.sport))club.sports.push(raw.sport);
     club.disciplines=[...new Set([...club.disciplines,raw.sportLabel])];
-    if(raw.members!=null)club.membersBySport[raw.sport]=raw.members;
     if(!club.website&&raw.website)club.website=raw.website;
     if(!club.address&&raw.address)club.address=raw.address;
    }
@@ -181,7 +183,7 @@ for(const club of byId.values()){
  }else{
   club.city=String(club.address||'').split(',').at(-1)?.trim()||'';
  }
- club.sports=[...new Set(club.sports)].sort((a,b)=>(club.membersBySport[b]||0)-(club.membersBySport[a]||0));
+ club.sports=[...new Set(club.sports)];
  club.sport=club.sports[0]||club.sport;
  club.disciplines=[...new Set(club.disciplines)];
 }
