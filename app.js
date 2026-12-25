@@ -123,7 +123,7 @@ function requestTicket(c,m){
 function ticketKey(c,m){return c.id+'|'+m.timestamp+'|'+m.home+'|'+m.away}
 
 let footballMap={pitches:[],clubs:[]};
-let ticketPortals={},sportmapIndex={},profileRequests={},profileFixtures={};
+let ticketPortals={},sportmapIndex={},profileRequests={},profileFixtures={},clubWebProfiles={},clubWebRequests={};
 async function enrichProfile(c){
  if(c.sport!=='football'||!c.directoryOnly&&!c.facr||profileRequests[c.id])return;
  let key=clubKey(c.name).replaceAll(' ','-'),slugs=sportmapIndex[key]||[];
@@ -306,7 +306,7 @@ function mergeMultisportDirectory(records){
   const sports=[...new Set(raw.sports||[raw.sport])].filter(Boolean);
   const primary=raw.sport||sports[0]||'other';
   const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:raw.city||'',venue:raw.venue||raw.address||'',
-   address:raw.address||'',website:raw.website||raw.profileUrl||'',officialWebsite:!!raw.website,
+   address:raw.address||'',website:raw.website||'',officialWebsite:!!raw.website,
    directoryOnly:true,multisportOnly:true,cusSource:true,cusProfileUrl:raw.profileUrl};
   clubs.push(club);indexClub(club);
   if(raw.location?.coord)venues[club.id]=raw.location;
@@ -522,12 +522,26 @@ function basketballCompetitionHtml(comp,index){
   (comp.scheduleUrl?'<p><a href="'+esc(comp.scheduleUrl)+'" target="_blank" rel="noopener">Oficiální rozpis ↗</a>'+(comp.tableUrl?' · <a href="'+esc(comp.tableUrl)+'" target="_blank" rel="noopener">Oficiální tabulka ↗</a>':'')+'</p>':'')+
   '</details>';
 }
+async function loadClubWebProfile(c){
+ if(!c?.website||!/^https:\/\//i.test(c.website)||!c.officialWebsite||clubWebProfiles[c.id]||clubWebRequests[c.id])return;
+ clubWebRequests[c.id]=true;
+ try{
+  const response=await fetch('/api/club-web?url='+encodeURIComponent(c.website),{cache:'no-store'});
+  if(!response.ok)throw Error('Oficiální web klubu neposkytl veřejná metadata.');
+  const profile=await response.json();
+  clubWebProfiles[c.id]=profile;
+  if(profile.image&&!c.logo)c.logo={url:profile.image,page:profile.website||c.website};
+  if(selected===c)renderDetail();
+ }catch(error){clubWebProfiles[c.id]={error:error.message}}
+ finally{delete clubWebRequests[c.id]}
+}
 function renderMultisportDetail(c){
  const available=sportsForClub(c);
  const active=filter!=='all'&&available.includes(filter)?filter:(c.sport||available[0]);
  const info=sportConfig(active)||sportTypes.find(s=>available.includes(s.id));
  const venue=venues[c.id];
- const memberCount=c.membersBySport?.[active];
+ const webProfile=clubWebProfiles[c.id];
+ if(c.officialWebsite&&!webProfile&&!clubWebRequests[c.id])loadClubWebProfile(c);
  const tags=available.map(id=>{
   const s=sportConfig(id);return s?'<span class="sport-club-tag"><i style="background:'+s.color+'"></i>'+esc(s.label)+'</span>':'';
  }).join('');
@@ -593,24 +607,36 @@ function renderMultisportDetail(c){
     (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Oficiální soutěže a výsledky ↗</a>':'')+'</section>';
   }
   const sources=[];
- if(c.website&&/^https?:\/\//i.test(c.website))sources.push('<a href="'+esc(c.website)+'" target="_blank" rel="noopener">Web klubu ↗</a>');
- if(c.cusProfileUrl)sources.push('<a href="'+esc(c.cusProfileUrl)+'" target="_blank" rel="noopener">Profil klubu v ČUS ↗</a>');
- else if(c.profileUrl)sources.push('<a href="'+esc(c.profileUrl)+'" target="_blank" rel="noopener">Profil klubu v ČUS ↗</a>');
+ if(c.website&&c.officialWebsite&&/^https:\/\//i.test(c.website))sources.push('<a href="'+esc(c.website)+'" target="_blank" rel="noopener">Oficiální web klubu ↗</a>');
+ if(!c.officialWebsite){
+  const fallback=c.cusProfileUrl||c.profileUrl;
+  if(fallback)sources.push('<a href="'+esc(fallback)+'" target="_blank" rel="noopener">Doplňující profil v ČUS ↗</a>');
+ }
+ if(webProfile?.tickets)sources.push('<a href="'+esc(webProfile.tickets)+'" target="_blank" rel="noopener">Prodej vstupenek ↗</a>');
+ if(webProfile?.calendar)sources.push('<a href="'+esc(webProfile.calendar)+'" target="_blank" rel="noopener">Kalendář klubu ↗</a>');
  if(info?.federationUrl)sources.push('<a href="'+esc(info.federationUrl)+'" target="_blank" rel="noopener">Web svazu ↗</a>');
  if(info?.competitionUrl&&info?.mode!=='league')sources.push('<a href="'+esc(info.competitionUrl)+'" target="_blank" rel="noopener">Soutěže ↗</a>');
  if(info?.calendarUrl&&info?.mode!=='events')sources.push('<a href="'+esc(info.calendarUrl)+'" target="_blank" rel="noopener">Kalendář ↗</a>');
  const locationText=c.address||c.venue||c.city||'Adresa není v adresáři uvedena';
  const approximation=venue?.approximate?'<p class="approx-note">Orientační poloha sídla klubu podle adresy obce. Nejde o přesné zaměření sportoviště.</p>':'';
- const members=Number.isFinite(Number(memberCount))?'<div class="facts"><div class="rank-badge">'+esc(memberCount)+'</div><div><div class="fact-label">Členové v oddílu '+esc(info?.label||'')+'</div><div class="match-note">Údaj převzatý z veřejného adresáře ČUS.</div></div></div>':'';
+
  const placeButton=venue?.coord?'<button class="primary" id="fly">Přiblížit polohu</button>':'';
- $('#detail').innerHTML='<div class="detail-content"><div class="detail-kicker">'+esc(c.city||'Sportovní klub')+'</div><h2>'+esc(c.name)+'</h2>'+
+ const clubImage=webProfile?.image||c.logo?.url||null;
+ const clubImageHtml=clubImage?'<div class="hero"><img src="'+esc(clubImage)+'" alt="Logo nebo fotografie klubu '+esc(c.name)+'" loading="lazy"></div>':'';
+ const clubEvents=Array.isArray(webProfile?.events)?webProfile.events:[];
+ const pastClubEvent=clubEvents.filter(e=>e.timestamp&&e.timestamp<Date.now()).sort((a,b)=>b.timestamp-a.timestamp)[0];
+ const nextClubEvent=clubEvents.filter(e=>e.timestamp&&e.timestamp>=Date.now()).sort((a,b)=>a.timestamp-b.timestamp)[0];
+ const clubEventCard=(event,label)=>event?'<div class="multisport-event"><strong>'+esc(label)+': '+esc(event.name)+'</strong><small>'+esc(event.dateLabel||'')+(event.location?' · '+esc(event.location):'')+(event.url?' · <a href="'+esc(event.url)+'" target="_blank" rel="noopener">Detail ↗</a>':'')+'</small></div>':'';
+ const clubEventSection=(pastClubEvent||nextClubEvent)?'<section class="multisport-section"><h3>Akce klubu</h3>'+clubEventCard(pastClubEvent,'Poslední akce')+clubEventCard(nextClubEvent,'Nadcházející akce')+'<p class="multisport-note">Údaje převzaté z veřejných informací na oficiálním webu klubu.</p></section>':'';
+ $('#detail').innerHTML=clubImageHtml+'<div class="detail-content"><div class="detail-kicker">'+esc(c.city||'Sportovní klub')+'</div><h2>'+esc(c.name)+'</h2>'+
   '<div class="venue">'+esc(locationText)+'</div>'+approximation+
-  '<div class="sport-club-tags">'+tags+'</div>'+members+
+  '<div class="sport-club-tags">'+tags+'</div>'+
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
-  competitionSection+eventSection+
+  clubEventSection+competitionSection+eventSection+
+  (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
   '<div class="detail-actions">'+placeButton+'</div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
-  '<div class="source-note">Zdroj klubu: veřejný adresář ČUS. Údaje a umístění mohou být orientační.</div></div>';
+  '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
  $('#fly')?.addEventListener('click',()=>{if(venue?.coord)map?.flyTo({center:venue.coord,zoom:Math.max(14,map.getZoom()),duration:650})});
 }
 function renderDetail(){
