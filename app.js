@@ -140,9 +140,12 @@ async function enrichProfile(c){
    let timestamp=new Date(+year,+month-1,+day,+h,+min).getTime();if(timestamp<=Date.now())return [];
    return [{home,away,homeId:isHome?(c.facrId||c.id):null,awayId:isAway?(c.facrId||c.id):null,status:'scheduled',timestamp,start:day+'. '+month+'. '+year+' '+h+':'+min,competition:m.match_comp?.replace(/^Soutěž: /,''),url:p.source,sourceLabel:'Sportmap · neoficiální zdroj'}];
   });
-  if(p.hint&&c.directoryOnly){
-   let possible=suggestCompetitions(p.hint);
+  if(c.directoryOnly||c.facr){
+   const hints=[p.hint,...(p.matches||[]).map(m=>m.match_comp||'')].filter(Boolean);
+   const possible=[...new Map(hints.flatMap(suggestCompetitions).map(x=>[x.id,x])).values()];
    if(possible.length===1){
+    c.league=possible[0].id;c.leagues=[...new Set([...(c.leagues||[]),c.league])];
+    c.facr=true;c.directoryOnly=false;
     await loadFacr(possible[0].id);
     if(selected===c)renderDetail();
    }
@@ -782,13 +785,23 @@ function suggestCompetitions(hint){
  let h=norm(hint),org=Object.keys(districts).flatMap(r=>[r,...districts[r].split('|')]).sort((a,b)=>b.length-a.length).find(o=>h.includes(norm(o)));
  if(!org)return [];
  let level=null;
- if(/1\s*\.\s*b\s*tr|1\s*b\s*tr|1\s*b\s*trida/.test(h))level='Muži 1. B třída';
- else if(/1\s*\.\s*a\s*tr|1\s*a\s*tr|1\s*a\s*trida/.test(h))level='Muži 1. A třída';
- else if(/3\s*\.\s*tr|iii\s*\.\s*tr|iii\s*tr/.test(h))level='Muži 3. třída';
- else if(/4\s*\.\s*tr|iv\s*\.\s*tr|iv\s*tr/.test(h))level='Muži 4. třída';
- else if(/ii\s*\.\s*tr|2\s*\.\s*tr/.test(h))level='Muži 2. třída';
+ if(/\b5\s*\.?\s*liga\b/.test(h)||/krajsky prebor/.test(h))level=5;
+ else if(/\b6\s*\.?\s*liga\b/.test(h)||/1\s*\.?\s*a\s*\.?\s*tr|i\s*\.?\s*a\s*\.?\s*tr/.test(h))level=6;
+ else if(/\b7\s*\.?\s*liga\b/.test(h)||/1\s*\.?\s*b\s*\.?\s*tr|i\s*\.?\s*b\s*\.?\s*tr/.test(h))level=7;
+ else if(/\b8\s*\.?\s*liga\b/.test(h)||/okresni prebor/.test(h))level=8;
+ else if(/\b9\s*\.?\s*liga\b/.test(h)||/2\s*\.?\s*tr|ii\s*\.?\s*tr/.test(h))level=9;
+ else if(/\b10\s*\.?\s*liga\b/.test(h)||/3\s*\.?\s*tr|iii\s*\.?\s*tr/.test(h))level=10;
+ else if(/4\s*\.?\s*tr|iv\s*\.?\s*tr/.test(h))level=11;
  if(!level)return [];
- return Object.values(facrCatalog).filter(c=>norm(c.org)===norm(org)&&c.type.startsWith(level));
+ const group=h.match(/sk(?:upina)?\s*\.?\s*([a-z])/i)?.[1]?.toUpperCase();
+ return Object.values(facrCatalog).filter(c=>{
+  if(norm(c.org)!==norm(org))return false;
+  const name=norm(c.name),type=norm(c.type);
+  const number=Number(name.match(/^(\d+)/)?.[1]||0);
+  if(number!==level)return false;
+  if(group&&!new RegExp('(?:sk\\\\.?\\\\s*'+group+'\\\\b|skupina\\\\s*'+group+'\\\\b)','i').test(c.name+' '+c.type))return false;
+  return true;
+ });
 }
 $('#leagueBtn').onclick=showCompetitionExplorer;
 $('#contactBtn').onclick=()=>modal('Kontakt','<div class="contact-card"><b>Sportovní atlas</b><p>Poznatky, návrhy na zlepšení a stížnosti můžete poslat na</p><a href="mailto:sportovniatlas@seznam.cz?subject=Sportovní%20atlas">sportovniatlas@seznam.cz</a></div>');
