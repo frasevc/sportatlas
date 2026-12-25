@@ -100,7 +100,7 @@ function dateParse(s){
 }
 let hokejScoreboardCache=null,hokejScoreboardCacheAt=0,hokejScoreboardPending=null;
 async function hokejScoreboardGames(){
- if(hokejScoreboardCache&&Date.now()-hokejScoreboardCacheAt<60000)return hokejScoreboardCache;
+ if(hokejScoreboardCache&&Date.now()-hokejScoreboardCacheAt<300000)return hokejScoreboardCache;
  if(hokejScoreboardPending)return hokejScoreboardPending;
  hokejScoreboardPending=(async()=>{
   const now=Date.now(),dates=[];
