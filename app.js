@@ -6,7 +6,7 @@ const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|fk|sk|tj|afc|
 const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
 let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
-let lookup=id=>clubs.find(c=>c.id===id||c.facrId===id||c.aliases?.includes(id));
+let lookup=id=>clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||c.aliases?.includes(id));
 let stateWarmupTimer=null,stateWarmupStartedAt=Date.now();
 const randomId=()=>globalThis.crypto?.randomUUID?.()||('atlas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
 let visitor,session=randomId();
@@ -412,7 +412,7 @@ function initLayers(){
  if(!map.getSource('cz-border'))map.addSource('cz-border',{type:'geojson',data:'/assets/czech-border.json'});
  if(!map.getLayer('cz-border'))map.addLayer({id:'cz-border',type:'line',source:'cz-border',maxzoom:11,paint:{'line-color':night?'#e7c889':'#94754d','line-width':['interpolate',['linear'],['zoom'],5,1.1,9,2.1],'line-opacity':.8,'line-dasharray':[3,2]}});
  const linkedPitches=new Set((footballMap.clubs||[]).filter(c=>c.pitch!=null).map(c=>Number(c.pitch)));
- if(!map.getSource('football-pitches'))map.addSource('football-pitches',{type:'geojson',cluster:true,clusterRadius:40,clusterMaxZoom:9,data:{type:'FeatureCollection',features:footballMap.pitches.map((p,i)=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{index:i,clubLinked:linkedPitches.has(i),sport:'football',facilityType:'Fotbalové hřiště'}}))}});
+ if(!map.getSource('football-pitches'))map.addSource('football-pitches',{type:'geojson',cluster:true,clusterRadius:40,clusterMaxZoom:9,data:{type:'FeatureCollection',features:footballMap.pitches.map((p,i)=>({p,i})).filter(x=>linkedPitches.has(x.i)).map(({p,i})=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{index:i,clubLinked:true,sport:'football',facilityType:'Fotbalové hřiště'}}))}});
  if(!map.getSource('sport-facilities'))map.addSource('sport-facilities',{type:'geojson',cluster:true,clusterRadius:40,clusterMaxZoom:10,data:empty()});
  if(!map.getLayer('football-pitch-clusters'))map.addLayer({id:'football-pitch-clusters',type:'circle',source:'football-pitches',filter:['has','point_count'],paint:{'circle-radius':['step',['get','point_count'],9,10,13,35,18,100,23],'circle-color':sportConfig('football')?.color||'#c64b48','circle-stroke-color':'#f4f3e8','circle-stroke-width':1.4,'circle-opacity':.88}});
  if(!map.getLayer('football-pitch-cluster-count'))map.addLayer({id:'football-pitch-cluster-count',type:'symbol',source:'football-pitches',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-size':10,'text-font':['Open Sans Bold','Arial Unicode MS Bold'],'text-allow-overlap':true},paint:{'text-color':'#fffdf3'}});
@@ -440,7 +440,7 @@ function updateMarkers(){
  for(const layer of ['football-pitches','football-pitch-clusters','football-pitch-cluster-count'])if(map.getLayer(layer))map.setLayoutProperty(layer,'visibility',showFootballGrounds?'visible':'none');
  if(!footballPitchDataLoaded&&map.getSource('football-pitches')&&(footballMap.pitches||[]).length){
   const linkedPitches=new Set((footballMap.clubs||[]).filter(c=>c.pitch!=null).map(c=>Number(c.pitch)));
-  map.getSource('football-pitches').setData({type:'FeatureCollection',features:footballMap.pitches.map((p,i)=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{index:i,clubLinked:linkedPitches.has(i),sport:'football',facilityType:'Fotbalové hřiště'}}))});
+  map.getSource('football-pitches').setData({type:'FeatureCollection',features:footballMap.pitches.map((p,i)=>({p,i})).filter(x=>linkedPitches.has(x.i)).map(({p,i})=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{index:i,clubLinked:true,sport:'football',facilityType:'Fotbalové hřiště'}}))});
   footballPitchDataLoaded=true;
  }
  const venueKey=[filter,clubsDataVersion,clubs.length].join('|');
@@ -665,31 +665,31 @@ function renderDetail(){
 function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;if(!$('#modal').open)$('#modal').showModal()}
 function showSportFacility(id){
  let f=sportFacilities.find(x=>x.id===id);if(!f)return;
- let club=f.clubId?lookup(f.clubId):null;
+ const linkedIds=[...new Set([...(f.clubIds||[]),...(f.clubId?[f.clubId]:[])])];
+ const linkedClubs=linkedIds.map(lookup).filter(Boolean);
  const sportLabel=f.sportLabel||(f.sports||[f.sport]).map(id=>sportConfig(id)?.label||id).join(', ');
  const classificationNote=f.classificationNote||
   (f.classificationMethod==='osm-sport-tag'?'Sport je převzat z výslovného označení sport=* v OpenStreetMap.':
    f.classificationMethod==='osm-name-hint'?'Sport je odvozen z názvu zařízení v OpenStreetMap; doporučujeme vizuální kontrolu na ortofotu.':
     f.classificationMethod==='osm-facility-type'?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap, nikoli z fotografie.':
-   'Dostupné mapové údaje neupřesňují druh sportu. Zobrazeno jako nezařazené sportoviště.');
+   'Dostupné mapové údaje neupřesňují druh sportu.');
+ const confidence=f.clubMatch==='name-or-operator'?'podle názvu nebo provozovatele':
+  f.clubMatch==='unique-club-in-municipality'?'jediný klub daného sportu v obci':
+  f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':f.clubMatch==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':f.clubMatch==='precise-nearest-club'?'přesná poloha klubu a sportoviště':'ověřená vazba';
  let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
   (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
-  (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')+
+  (f.facilityCount>1?'<p><b>Počet '+esc(f.facilityUnit||'částí areálu')+':</b> '+f.facilityCount+'</p>':'')+
+  (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')
   (f.operator?'<p><b>Provozovatel:</b> '+esc(f.operator)+'</p>':'')+
   (f.phone?'<p><b>Telefon:</b> '+esc(f.phone)+'</p>':'')+
   (f.openingHours?'<p><b>Otevírací doba:</b> '+esc(f.openingHours)+'</p>':'')+
   (f.description?'<p>'+esc(f.description)+'</p>':'')+
-  (f.classificationConfidence?'<p><b>Jistota určení:</b> '+(f.classificationConfidence==='high'?'vysoká':f.classificationConfidence==='medium'?'střední':'nízká')+'</p>':'')+
-  (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
-  (f.aerialReviewStatus==='not-reviewed'?'<p class="approx-note">Letecký snímek je dostupný po zapnutí vrstvy Ortofoto; tento bod zatím nebyl vizuálně ověřen.</p>':'')+
-  (f.locationNote?'<p class="approx-note">'+esc(f.locationNote)+'</p>':'')+
-  (club?'<p><b>Provozující klub:</b> '+esc(club.name)+'</p>':'<p>Klub není v mapě přiřazen.</p>')+
+  (f.clubMatch?'<p class="approx-note">Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
+  (linkedClubs.length?'<h3>Kluby a oddíly na sportovišti</h3>'+listButtons(linkedClubs):'<p>Klub se nepodařilo spolehlivě přiřadit.</p>')+
   (f.website?'<p><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+
   (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">OpenStreetMap ↗</a></p>':'')+
-  (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'')+
-  (club?'<button class="secondary" id="openFacilityClub">Otevřít klub '+esc(club.name)+'</button>':'');
- modal(f.name,html);
- $('#openFacilityClub')?.addEventListener('click',()=>{$('#modal').close();select(club.id)});
+  (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
+ modal(f.name,html);wireList();
  $('#showFacilityOrtho')?.addEventListener('click',()=>{
   orthophotoVisible=true;
   if(map?.getLayer('cuzk-ortho-layer'))map.setLayoutProperty('cuzk-ortho-layer','visibility','visible');
@@ -805,7 +805,7 @@ function createMap(){
  }
  map.on('click','football-pitches',e=>{
   let p=e.point;if(map.queryRenderedFeatures([[p.x-9,p.y-9],[p.x+9,p.y+9]],{layers:['venue-dot','venue-candidate']}).length)return;
-  let index=Number(e.features[0].properties.index),coord=footballMap.pitches[index],candidates=footballMap.clubs.filter(c=>Number(c.pitch)===index).map(c=>lookup(c.clubId)).filter(Boolean);
+  let index=Number(e.features[0].properties.index),coord=footballMap.pitches[index],candidates=footballMap.clubs.filter(c=>Number(c.pitch)===index).map(entry=>lookup(entry.clubId||entry.match||entry.id)||clubs.find(club=>club.sport==='football'&&clubKey(club.name)===clubKey(entry.name))).filter(Boolean);
   let title=candidates.length?'Fotbalové hřiště s přiřazeným klubem':'Samostatné sportoviště';
   let note=candidates.length?'Přiřazení ke klubu vychází z fotbalového adresáře a může být orientační.':'V dostupném klubovém adresáři k tomuto hřišti není přiřazený klub.';
   modal(title,'<p><b>Typ sportoviště:</b> Fotbalové hřiště</p><p>'+note+'</p>'+(candidates.length?listButtons(candidates):'')+'<p><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+coord[1]+'&amp;mlon='+coord[0]+'#map=17/'+coord[1]+'/'+coord[0]+'">Otevřít polohu v OpenStreetMap ↗</a></p>');wireList();

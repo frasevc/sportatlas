@@ -40,7 +40,14 @@ assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("source:'ven
 assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
-const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id)]);
+const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id)]);
+const brodekClub = multisportClubs.find(c => c.id === 'cus-3709014');
+assert(brodekClub, 'TJ Sokol Brodek u Prostějova must exist in the ČUS directory');
+const brodekGround = facilities.find(f => f.sport === 'football' && Array.isArray(f.coord) &&
+  Math.abs(f.coord[0] - 17.08624) < 0.003 && Math.abs(f.coord[1] - 49.37059) < 0.003);
+assert(brodekGround, 'Brodek u Prostějova football ground must be present in the facility dataset');
+assert([...(brodekGround.clubIds || []), brodekGround.clubId].includes(brodekClub.id),
+  'Brodek u Prostějova football ground must link to TJ Sokol Brodek u Prostějova');
 const multisportIds = new Set();
 for (const club of multisportClubs) {
   assert(club.id && club.name && Array.isArray(club.sports) && club.sports.length, 'Every ČUS club needs an ID, name and at least one sport');
@@ -86,6 +93,7 @@ for (const club of clubs) {
     assert(catalog.some(c => c.id === league), 'Unknown competition ' + league + ' for ' + club.id);
   }
 }
+assert(facilities.some(f => f.facilityCount > 1), 'Adjacent courts or fields must be grouped into a single map point');
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
   assert(sportIds.has(facility.sport), 'Unknown primary facility sport for ' + facility.id);
@@ -102,7 +110,10 @@ for (const facility of facilities) {
     assert(facility.classificationMethod && facility.aerialReviewStatus, 'OSM facility needs provenance and aerial-review status: ' + facility.id);
     if (facility.aerialReviewStatus === 'verified') assert(facility.classificationMethod === 'aerial-image-review', 'Only a documented aerial-image review may mark a facility verified: ' + facility.id);
   }
-  if (facility.clubId) assert(knownClubs.has(facility.clubId), 'Unknown parent club for ' + facility.id);
+  const linkedClubIds = [...new Set([...(facility.clubIds || []), ...(facility.clubId ? [facility.clubId] : [])])];
+  assert(linkedClubIds.length > 0, 'Every public sport facility must be linked to a club: ' + facility.id);
+  for (const clubId of linkedClubIds) assert(knownClubs.has(clubId), 'Unknown parent club ' + clubId + ' for ' + facility.id);
+  if (facility.facilityCount != null) assert(Number.isInteger(facility.facilityCount) && facility.facilityCount >= 1, 'Invalid grouped facility count for ' + facility.id);
 }
 
 const linkedPitches = new Set((footballMap.clubs || []).filter(c => c.pitch != null).map(c => Number(c.pitch)));
