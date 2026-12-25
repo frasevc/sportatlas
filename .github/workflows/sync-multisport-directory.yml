@@ -47,5 +47,7 @@ jobs:
             echo "Multisport directory is already current."
           else
             git commit -m "Sync public multisport club directory"
-            git push
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
