@@ -12,7 +12,7 @@ const find=(n,p)=>{let a=[];function visit(x){if(!x)return;if(p(x))a.push(x);for
 const cl=(n,c)=>at(n,'class').split(/\s+/).includes(c);
 const cls=(n,c)=>find(n,x=>cl(x,c));
 function timestamp(s){
- let m=s.match(/(\d{2})\.(\d{2})\.(\d{4})\s*(\d{1,2}):(\d{2})/);if(!m)return null;
+ let m=s.match(/(\d{1,2})\.\s*(\d{1,2})\.(?:\s*)?(\d{4})\s*(\d{1,2}):(\d{2})/);if(!m)return null;
  let target=Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5]),guess=target;
  for(let i=0;i<2;i++){let p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess)).map(x=>[x.type,x.value]));guess+=target-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)}return guess;
 }
@@ -67,7 +67,7 @@ async function fixturePages(url){
   if(!response.ok||response.redirected)throw Error('Stránka FAČR není dostupná');d=parse(await response.text());
  }
  async function collectPages(resultMode=false){
-  for(let page=1;page<=4;page++){
+  for(let page=1;page<=2;page++){
    if(!cls(d,'utkani-list').length&&!find(d,n=>n.tagName==='table').length)throw Error('FAČR neposkytla rozpis');
    let rows=parseFixtures(d);if(resultMode)for(let row of rows)if(row.score&&row.status==='unconfirmed'&&row.timestamp<Date.now()-14400000)row.status='finished';
    let key=rows.map(x=>x.url||x.homeId+x.timestamp).join('|');if(!rows.length||seen.has(key))break;seen.add(key);games.push(...rows);
@@ -84,56 +84,69 @@ async function fixturePages(url){
 }
 const cache=new Map();
 
-async function refreshCompetition(competition){
- // Standings and fixtures are separate FAČR views. A match-page failure
- // must not hide a standings table that loaded successfully.
- let [tableResult,fixturesResult]=await Promise.allSettled([
-  getFacr(competition.table),
-  fixturePages(competition.url)
- ]);
- if(tableResult.status==='rejected')throw tableResult.reason;
- let rows=parseTable(tableResult.value);
- if(!rows.length)throw Error('FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
- let fixtures=fixturesResult.status==='fulfilled'?fixturesResult.value:[];
- let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function mapTableRows(rows,fixtures){
+ let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
  let names=new Map();
- for(let match of fixtures){
+ for(let match of fixtures||[]){
   names.set(normalize(match.home),match.homeId);
   names.set(normalize(match.away),match.awayId);
  }
  // Also map teams from the local FAČR club directory, so standings remain
  // linked even when the match list is unavailable or only partly parsed.
  for(let row of rows)row.clubId=names.get(normalize(row.name))||directoryClubIds.get(clubKey(row.name))||undefined;
- return {id:competition.id,fixtures,rows,checkedAt:Date.now(),source:competition.table,fixturesError:fixturesResult.status==='rejected'?fixturesResult.reason.message:null};
+ return rows;
 }
-
+async function loadCompetitionTable(competition){
+ let doc=await getFacr(competition.table),rows=parseTable(doc);
+ if(!rows.length)throw Error('FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
+ return rows;
+}
+async function loadCompetitionFixtures(competition){
+ return fixturePages(competition.url);
+}
+function getEntry(id){
+ let entry=cache.get(id);
+ if(!entry){entry={id,value:{id,rows:[],fixtures:[],checkedAt:0},tableAt:0,fixturesAt:0,tablePending:null,fixturesPending:null,tableError:null,fixturesError:null};cache.set(id,entry)}
+ return entry;
+}
+function snapshot(entry){
+ return {...entry.value,id:entry.id,rows:entry.value.rows||[],fixtures:entry.value.fixtures||[],
+  error:!!entry.tableError&&!entry.value.rows?.length,
+  message:entry.tableError||entry.value.message||null,
+  tablePending:!!entry.tablePending,fixturesPending:!!entry.fixturesPending,
+  fixturesError:entry.fixturesError||null,checkedAt:entry.value.checkedAt||0};
+}
+function refreshEntry(competition,entry){
+ let now=Date.now(),near=entry.value.fixtures?.some(m=>m.timestamp>=now-14400000&&m.timestamp<=now+300000);
+ let tableTtl=entry.tableError?30000:300000,fixturesTtl=entry.fixturesError?30000:near?20000:90000;
+ if(!entry.tablePending&&now-entry.tableAt>=tableTtl){
+  entry.tablePending=loadCompetitionTable(competition).then(rows=>{
+   entry.value={...entry.value,rows:mapTableRows(rows,entry.value.fixtures),source:competition.table,checkedAt:Date.now()};
+   entry.tableAt=Date.now();entry.tableError=null;
+  }).catch(error=>{
+   entry.tableAt=Date.now();entry.tableError=error.message;
+  }).finally(()=>{entry.tablePending=null});
+ }
+ if(!entry.fixturesPending&&now-entry.fixturesAt>=fixturesTtl){
+  entry.fixturesPending=loadCompetitionFixtures(competition).then(fixtures=>{
+   entry.value={...entry.value,fixtures,rows:mapTableRows(entry.value.rows||[],fixtures),source:competition.table,checkedAt:Date.now()};
+   entry.fixturesAt=Date.now();entry.fixturesError=null;
+  }).catch(error=>{
+   entry.fixturesAt=Date.now();entry.fixturesError=error.message;
+  }).finally(()=>{entry.fixturesPending=null});
+ }
+}
 export async function facrState(competition){
- let id=competition.id,now=Date.now(),entry=cache.get(id);
- let near=entry?.value?.fixtures?.some(match=>match.timestamp>=now-14400000&&match.timestamp<=now+300000);
- let ttl=entry?.value?.error?30000:near?20000:90000;
-
- if(entry?.value&&now-entry.at<ttl)return entry.value;
- if(entry?.pending)return entry.value||entry.pending;
-
- let pending=refreshCompetition(competition);
- cache.set(id,{...entry,pending});
-
- // Stale-while-revalidate: never make a returning visitor wait for a refresh
- // when a usable snapshot is already available.
- if(entry?.value){
-  pending.then(value=>cache.set(id,{at:Date.now(),value}),error=>{
-   cache.set(id,{at:Date.now(),value:entry.value,lastError:error.message});
-  });
-  return entry.value;
- }
-
- try{
-  let value=await pending;
-  cache.set(id,{at:Date.now(),value});
-  return value;
- }catch(error){
-  let value={id,error:true,rows:[],fixtures:[],checkedAt:Date.now(),message:error.message};
-  cache.set(id,{at:Date.now(),value});
-  return value;
- }
+ let entry=getEntry(competition.id);
+ refreshEntry(competition,entry);
+ // The table request is independent from the match-list request. Return as
+ // soon as standings are ready; never make the table wait for pagination.
+ if(entry.tablePending)await entry.tablePending;
+ return snapshot(entry);
+}
+export async function facrFixtures(competition){
+ let entry=getEntry(competition.id);
+ refreshEntry(competition,entry);
+ if(entry.fixturesPending)await entry.fixturesPending;
+ return snapshot(entry);
 }
