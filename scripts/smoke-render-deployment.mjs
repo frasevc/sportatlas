@@ -23,7 +23,18 @@ async function fetchJson(path, attempts = 4) {
 }
 
 // Wake a sleeping free Render instance before requesting the data endpoints.
-const home = await fetchJson('/', 3).catch(error => ({ wakeError: error.message }));
+let home = 'not checked';
+for (let attempt = 1; attempt <= 3; attempt++) {
+  try {
+    const response = await fetch(origin + '/', { headers, signal: AbortSignal.timeout(90000) });
+    if (response.ok) home = 'responded';
+    else home = 'HTTP ' + response.status;
+    break;
+  } catch (error) {
+    home = error.message;
+    if (attempt < 3) await wait(attempt * 10000);
+  }
+}
 const fixtures = await fetchJson('/api/facr-fixtures?id=' + competitionId);
 const state = await fetchJson('/api/facr?id=' + competitionId);
 
@@ -45,7 +56,7 @@ if (!brodekMatches.some(match => match.status === 'scheduled')) throw new Error(
 
 console.log(JSON.stringify({
   production: origin,
-  homepageWake: home.wakeError ? 'not checked' : 'responded',
+  homepageWake: home,
   source: state.source,
   tableTeams: state.rows.length,
   fixtures: fixtures.fixtures.length,
