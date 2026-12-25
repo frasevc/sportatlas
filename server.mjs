@@ -5,17 +5,37 @@ import {regionalState,regionalSnapshot,regionalIds,matchDetail} from './regional
 import {clubProfile} from './profiles.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.PORT||4173);
 const facrCatalog=JSON.parse(await fs.readFile(path.join(root,'facr-catalog.json'),'utf8'));
-let snapshot=null,pending=null;
+let snapshot=null,pending=null,snapshotFetchedAt=0,retryAfter=0;
 const footballRegionalIds=regionalIds.filter(id=>id==='M'||id.startsWith('J'));
 let lastVisitor=0,regionIndex=0;
 setInterval(()=>{
  if(Date.now()-lastVisitor>120000)return;
  let id=footballRegionalIds[regionIndex++%footballRegionalIds.length];regionalState(id).catch(()=>{});
 },3000).unref();
-async function state(){
- if(snapshot&&Date.now()-snapshot.checkedAt<10000)return snapshot;
+async function refreshState(){
  if(pending)return pending;
- pending=Promise.all([officialState(),european()]).then(([d,e])=>(d.europe=e,snapshot=d,d)).finally(()=>pending=null);return pending;
+ pending=Promise.all([officialState(),european()])
+  .then(([d,e])=>{
+   d.europe=e;
+   snapshot=d;
+   snapshotFetchedAt=Date.now();
+   retryAfter=0;
+   return d;
+  })
+  .catch(error=>{
+   retryAfter=Date.now()+15000;
+   if(snapshot)return snapshot;
+   throw error;
+  })
+  .finally(()=>pending=null);
+ return pending;
+}
+async function state(){
+ if(!snapshot)return refreshState();
+ if(Date.now()-snapshotFetchedAt>=10000&&Date.now()>=retryAfter&&!pending){
+  refreshState().catch(error=>console.error('Background state refresh failed:',error.message));
+ }
+ return snapshot;
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.ogg':'audio/ogg','.flac':'audio/flac','.webm':'video/webm','.txt':'text/plain; charset=utf-8'};
 http.createServer(async(req,res)=>{
