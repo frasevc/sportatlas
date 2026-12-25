@@ -314,6 +314,8 @@ function renderDetail(){
  if(c.sport==='football'&&(c.facr||c.directoryOnly)){
   if(!next)match+='<div class="match"><div class="match-head">Nadcházející zápas</div><div class="match-note">Potvrzený termín není dostupný.</div></div>';
   if(!last)match+='<div class="match"><div class="match-head">Poslední zápas</div><div class="match-note">Potvrzený výsledek není dostupný.</div></div>';
+  const issue=c.facr?facrFeed[c.league]?.fixturesError:null;
+  if(issue)match+='<p class="approx-note">Rozpis FAČR se nepodařilo načíst: '+esc(issue)+'. Údaje nejsou nahrazeny odhadem.</p>';
  }
  let atGround=stadiumGames(c),groundNext=atGround.filter(x=>x.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0],groundLast=atGround.filter(x=>x.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0];
  if(groundNext&&groundNext.url!==next?.url&&venueMatches(groundNext,c))match+=matchCard(groundNext,'Příští zápas na stadionu');
