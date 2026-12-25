@@ -18,5 +18,3 @@ jobs:
           node-version: 22
       - name: Validate biathlon source mapping
         run: node scripts/test-biathlon-source.mjs
-      - name: Inspect public Evidence application endpoints
-        run: node scripts/probe-biathlon-evidence.mjs
