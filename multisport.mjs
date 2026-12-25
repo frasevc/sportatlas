@@ -237,7 +237,8 @@ const providers={
 export async function multisportEventsFor(sportId){
  if(!sportId||typeof sportId!=='string')throw Error('Chybí identifikátor sportu.');
  const cached=cache.get(sportId);
- if(cached&&Date.now()-cached.at<CACHE_TTL)return cached.data;
+ const ttl=sportId==='biathlon'?10*60*1000:CACHE_TTL;
+ if(cached&&Date.now()-cached.at<ttl)return cached.data;
  if(pending.has(sportId))return pending.get(sportId);
  const task=(async()=>{
   const provider=providers[sportId];
