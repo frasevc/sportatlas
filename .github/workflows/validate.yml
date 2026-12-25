@@ -1,0 +1,25 @@
+name: Validate Node syntax
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript and Node modules
+        run: |
+          node --check app.js
+          node --check data.js
+          node --check server.mjs
+          node --check official.mjs
+          node --check facr.mjs
+          node --check regional.mjs
+          node --check profiles.mjs
+          node --check europe.mjs
+          node --check tickets.mjs
+          node --check analytics.mjs

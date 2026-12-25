@@ -1,17 +1,11 @@
 import http from 'node:http';import fs from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {officialState,sources} from './official.mjs';
-import{facrState}from './facr.mjs';import{european}from './europe.mjs';import{ticketFor}from './tickets.mjs';import{collect,statistics}from './analytics.mjs';
+import {officialState,officialSnapshot,sources} from './official.mjs';
+import{facrState,facrFixtures}from './facr.mjs';import{european}from './europe.mjs';import{ticketFor}from './tickets.mjs';import{collect,statistics}from './analytics.mjs';
 import {regionalState,regionalSnapshot,regionalIds,matchDetail} from './regional.mjs';
 import {clubProfile} from './profiles.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.PORT||4173);
 const facrCatalog=JSON.parse(await fs.readFile(path.join(root,'facr-catalog.json'),'utf8'));
 let snapshot=null,pending=null,snapshotFetchedAt=0,retryAfter=0;
-const footballRegionalIds=regionalIds.filter(id=>id==='M'||id.startsWith('J'));
-let lastVisitor=0,regionIndex=0;
-setInterval(()=>{
- if(Date.now()-lastVisitor>120000)return;
- let id=footballRegionalIds[regionIndex++%footballRegionalIds.length];regionalState(id).catch(()=>{});
-},3000).unref();
 async function refreshState(){
  if(pending)return pending;
  pending=Promise.all([officialState(),european()])
@@ -30,13 +24,20 @@ async function refreshState(){
   .finally(()=>pending=null);
  return pending;
 }
-async function state(){
- if(!snapshot)return refreshState();
- if(Date.now()-snapshotFetchedAt>=10000&&Date.now()>=retryAfter&&!pending){
+function state(){
+ const now=Date.now();
+ if(!pending&&now>=retryAfter&&(!snapshot||now-snapshotFetchedAt>=10000)){
   refreshState().catch(error=>console.error('Background state refresh failed:',error.message));
  }
- return snapshot;
+ // Return whatever is already in memory. Individual leagues become visible
+ // as soon as their own requests finish; slow feeds never block the homepage.
+ const current=officialSnapshot();
+ current.europe=snapshot?.europe||[];
+ if(snapshot?.checkedAt)current.checkedAt=snapshot.checkedAt;
+ return current;
 }
+// Start warming feeds without holding up HTTP responses or the first page render.
+setTimeout(()=>refreshState().catch(error=>console.error('Initial feed refresh failed:',error.message)),0).unref();
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.ogg':'audio/ogg','.flac':'audio/flac','.webm':'video/webm','.txt':'text/plain; charset=utf-8'};
 http.createServer(async(req,res)=>{
  try{
@@ -46,10 +47,16 @@ http.createServer(async(req,res)=>{
   if(u.pathname==='/api/visit'&&req.method==='POST'){await collect(req,res);return}
   if(u.pathname==='/api/stats'){res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(statistics()));return}
   if(u.pathname==='/api/tickets'){let d=await ticketFor(u.searchParams.get('club'),u.searchParams.get('opponent'),u.searchParams.get('date'));res.writeHead(200,{'Content-Type':mime['.json']});res.end(JSON.stringify(d));return}
-  if(u.pathname==='/api/facr'){let c=facrCatalog.find(c=>c.id===u.searchParams.get('id'));if(!c){res.writeHead(404);res.end();return}let d;try{d=await facrState(c)}catch{d={id:c.id,error:true,rows:[],fixtures:[]}}res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return}
+  if(u.pathname==='/api/facr'||u.pathname==='/api/facr-fixtures'){
+   let competition=facrCatalog.find(c=>c.id===u.searchParams.get('id'));
+   if(!competition){res.writeHead(404);res.end();return}
+   let d;
+   try{d=u.pathname==='/api/facr-fixtures'?await facrFixtures(competition):await facrState(competition)}
+   catch(error){d={id:competition.id,error:true,rows:[],fixtures:[],message:error.message}}
+   res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
+  }
   if(u.pathname==='/api/state'){
-   lastVisitor=Date.now();
-   let d=await state();res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
+   let d=state();res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
   }
   if(u.pathname==='/api/regional'){
    let id=u.searchParams.get('id'),d=id?await regionalState(id):regionalSnapshot();res.writeHead(d?200:404,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;

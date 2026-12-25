@@ -5,17 +5,80 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek)\b/g,'').replace(/\s+/g,' ').trim();
 let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0;
 let lookup=id=>clubs.find(c=>c.id===id||c.facrId===id||c.aliases?.includes(id));
+let stateWarmupTimer=null,stateWarmupStartedAt=Date.now();
 const randomId=()=>globalThis.crypto?.randomUUID?.()||('atlas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
 let visitor,session=randomId();
 try{visitor=localStorage.getItem('atlasVisitor')||randomId();localStorage.setItem('atlasVisitor',visitor)}catch{visitor=randomId()}
 function metric(event,c){fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitor,session,event,club:c?.id,name:c?.name}),keepalive:true}).catch(()=>{})}
 metric('visit');setInterval(()=>metric('heartbeat'),30000);
+let facrFixtureRequests={};
+async function loadFacrFixtures(id){
+ if(!facrCatalog[id]||facrFixtureRequests[id])return;
+ let current=facrFeed[id]||{};
+ if(Date.now()-(current.fixturesCheckedAt||0)<15000)return;
+ facrFixtureRequests[id]=true;
+ facrFeed[id]={...current,fixturesPending:true,fixtures:current.fixtures||[],rows:current.rows||[]};
+ try{
+  let r=await fetch('/api/facr-fixtures?id='+encodeURIComponent(id),{cache:'no-store'});
+  if(!r.ok)throw Error();
+  let fresh=await r.json(),old=facrFeed[id]||current;
+  facrFeed[id]={...old,rows:fresh.rows?.length?fresh.rows:(old.rows||[]),
+   fixtures:Array.isArray(fresh.fixtures)?fresh.fixtures:(old.fixtures||[]),
+   fixturesError:fresh.fixturesError||null,fixturesPending:false,
+   fixturesCheckedAt:Date.now(),checkedAt:fresh.checkedAt||old.checkedAt||Date.now()};
+  if(!facrFeed[id].error)bindFacrClubs(id,facrFeed[id]);
+  try{let saved=JSON.stringify(facrFeed[id]);if(saved.length<750000)localStorage.setItem('sportatlas-facr-'+id,saved)}catch{}
+ }catch{
+  let old=facrFeed[id]||current;
+  facrFeed[id]={...old,fixturesPending:false,fixturesCheckedAt:Date.now()};
+ }finally{
+  delete facrFixtureRequests[id];
+  if(selected?.facr&&selected.league===id)renderDetail();
+  updateMarkers();
+ }
+}
 async function loadFacr(id){
- if(!facrCatalog[id]||facrFeed[id]?.pending||Date.now()-(facrFeed[id]?.checkedAt||0)<(facrFeed[id]?.error?300000:15000))return;
- facrFeed[id]={pending:true};
- try{let r=await fetch('/api/facr?id='+encodeURIComponent(id));if(!r.ok)throw Error();facrFeed[id]=await r.json();if(facrFeed[id].error)facrFeed[id].checkedAt=Date.now();if(!facrFeed[id].error)bindFacrClubs(id,facrFeed[id])}
- catch{facrFeed[id]={error:true,rows:[],fixtures:[],checkedAt:Date.now()}}
- if(selected?.facr&&selected.league===id)renderDetail();updateMarkers();
+ if(!facrCatalog[id])return;
+ // Reuse the last successful response from this browser immediately, even
+ // after the free hosting instance has gone to sleep and lost its memory cache.
+ if(!facrFeed[id]){
+  try{
+   let saved=JSON.parse(localStorage.getItem('sportatlas-facr-'+id)||'null');
+   if(saved&&Array.isArray(saved.rows)&&Array.isArray(saved.fixtures)){
+    facrFeed[id]=saved;bindFacrClubs(id,saved);
+    if(selected?.facr&&selected.league===id)renderDetail();
+   }
+  }catch{}
+ }
+ if(facrFeed[id]?.pending)return;
+ let age=Date.now()-(facrFeed[id]?.checkedAt||0);
+ if(age<(facrFeed[id]?.error?300000:15000)){
+  loadFacrFixtures(id);
+  return;
+ }
+ let stale=facrFeed[id]&&!facrFeed[id].error?facrFeed[id]:null;
+ facrFeed[id]={...(stale||{}),pending:true,rows:stale?.rows||[],fixtures:stale?.fixtures||[]};
+ try{
+  let r=await fetch('/api/facr?id='+encodeURIComponent(id),{cache:'no-store'});
+  if(!r.ok)throw Error();
+  let fresh=await r.json();
+  if(fresh.error){
+   facrFeed[id]=stale?{...stale,pending:false,stale:true,checkedAt:Date.now(),lastError:fresh.message||null}:{...fresh,pending:false,checkedAt:Date.now()};
+  }else{
+   facrFeed[id]={...(stale||{}),...fresh,pending:false,
+    rows:Array.isArray(fresh.rows)?fresh.rows:(stale?.rows||[]),
+    fixtures:fresh.fixturesPending?(stale?.fixtures||[]):(Array.isArray(fresh.fixtures)?fresh.fixtures:(stale?.fixtures||[])),
+    fixturesCheckedAt:fresh.fixturesPending?0:(fresh.checkedAt||Date.now())};
+   bindFacrClubs(id,facrFeed[id]);
+   try{let saved=JSON.stringify(facrFeed[id]);if(saved.length<750000)localStorage.setItem('sportatlas-facr-'+id,saved)}catch{}
+  }
+ }catch{
+  facrFeed[id]=stale?{...stale,pending:false,stale:true,checkedAt:Date.now()}:{error:true,pending:false,rows:[],fixtures:[],checkedAt:Date.now()};
+ }
+ if(selected?.facr&&selected.league===id)renderDetail();
+ updateMarkers();
+ // Match-list pagination runs independently; the table can be read now.
+ loadFacrFixtures(id);
 }
 function bindFacrClubs(league,data){
  const key=s=>clubKey(s);
@@ -287,7 +350,29 @@ $('#closeModal').addEventListener('click',()=>openLeague=null);
 $('#modal').addEventListener('close',()=>openLeague=null);
 $('#aboutBtn').onclick=()=>modal('O sportovním atlasu','<p>Mapa využívá OpenFreeMap, OpenStreetMap a výšková data Mapzen. Budovy jsou zobrazeny podle dostupných mapových dat. </p><p>Výsledky a tabulky se načítají z webů profesionálních soutěží, Českého hokeje, MSFL a Jihočeského krajského fotbalového svazu. Pokrytí nižších soutěží je zatím částečné. Při nedostupnosti zdroje se údaje nezobrazují. Osvětlení vyžaduje potvrzený živý zápas i stadion.</p><p>Zvuky jsou ilustrační nahrávky. Zapněte je tlačítkem v záhlaví. Hlasitost závisí na vzdálenosti od stadionu a okolní zástavbě. Vítr u stadionu a v obydlených místech ustupuje lidským hlasům.</p><p><a href="/credits.html" target="_blank">Podklady a licence</a></p>');
 async function refresh(){
- try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();feed=await r.json();let n=Object.values(feed.status).filter(x=>x.available).length;
+ try{
+  let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();
+  let incoming=await r.json();
+  // Keep the last known good rows visible while a freshly-awakened server
+  // rebuilds its live feeds in the background.
+  if(feed?.tables){
+   for(let [id,rows] of Object.entries(feed.tables||{})){
+    if(!incoming.tables?.[id]?.length&&rows?.length)incoming.tables[id]=rows;
+    if(!incoming.fixtures?.[id]?.length&&feed.fixtures?.[id]?.length)incoming.fixtures[id]=feed.fixtures[id];
+   }
+   incoming.standings={...(feed.standings||{}),...(incoming.standings||{})};
+   incoming.matches={...(feed.matches||{}),...(incoming.matches||{})};
+   incoming.europe=incoming.europe?.length?incoming.europe:(feed.europe||[]);
+   incoming.status={...(feed.status||{}),...(incoming.status||{})};
+  }
+  feed=incoming;
+  try{localStorage.setItem('sportatlas-state-v1',JSON.stringify(feed))}catch{}
+  let statuses=Object.values(feed.status||{});
+  let warming=!statuses.length||statuses.some(x=>!x.tableFetchedAt||!x.gamesFetchedAt);
+  if(warming&&Date.now()-stateWarmupStartedAt<120000&&!stateWarmupTimer){
+   stateWarmupTimer=setTimeout(()=>{stateWarmupTimer=null;refresh()},2500);
+  }
+  let n=statuses.filter(x=>x.available).length;
   try{let rr=await fetch('/api/regional',{cache:'no-store'});if(rr.ok)Object.assign(regionalFeed,await rr.json())}catch{}
   europeFixtures=feed.europe||[];
   $('#dataPill span').textContent=n===Object.keys(feed.status).length?'Oficiální zdroje':n?('Zdroje '+n+'/'+Object.keys(feed.status).length):'Zdroje nedostupné';$('#dataPill').classList.toggle('ok',n>0);renderDetail();updateMarkers();updateLighting();document.dispatchEvent(new Event('league-data'));
@@ -458,10 +543,35 @@ setInterval(()=>{
 },60000);
 async function start(){
  try{
-  let [v,s,regions,fc,cc,fm,tp,si,overrides]=await Promise.all([fetch('/venues.json').then(r=>r.json()),fetch('/assets/base-style.json').then(r=>r.json()),fetch('/regional.json').then(r=>r.json()),fetch('/facr-catalog.json').then(r=>r.json()),fetch('/facr-clubs.json').then(r=>r.json()),fetch('/football-map.json').then(r=>r.json()),fetch('/ticket-portals.json').then(r=>r.json()),fetch('/sportmap-index.json').then(r=>r.json()),fetch('/club-overrides.json').then(r=>r.json())]);
+  // Only the two map-critical files block the first visible map. Competition
+  // catalogues and club metadata are loaded afterwards without holding up it.
+  let [v,s]=await Promise.all([
+   fetch('/venues.json').then(r=>{if(!r.ok)throw Error('venues');return r.json()}),
+   fetch('/assets/base-style.json').then(r=>{if(!r.ok)throw Error('style');return r.json()})
+  ]);
+  venues=v;baseStyle=s;
+  try{
+   let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
+   if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
+  }catch{}
+  renderDetail();
+  createMap();
+  let [regions,fc,cc,fm,tp,si,overrides]=await Promise.all([
+   fetch('/regional.json').then(r=>r.json()),
+   fetch('/facr-catalog.json').then(r=>r.json()),
+   fetch('/facr-clubs.json').then(r=>r.json()),
+   fetch('/football-map.json').then(r=>r.json()),
+   fetch('/ticket-portals.json').then(r=>r.json()),
+   fetch('/sportmap-index.json').then(r=>r.json()),
+   fetch('/club-overrides.json').then(r=>r.json())
+  ]);
   ticketPortals=tp;sportmapIndex=si;
+  try{
+   let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
+   if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
+  }catch{}
   facrCatalog=Object.fromEntries(fc.map(c=>[c.id,c]));footballMap=fm;
-  venues=v;baseStyle=s;catalog=regions;
+  catalog=regions;
   function sameClub(c,other){
    if(c.sport!==other.sport||clubKey(c.name)!==clubKey(other.name))return false;
    return !!(c.city&&other.city&&norm(c.city)===norm(other.city))||c.name.length>=10&&norm(c.name)===norm(other.name);
@@ -496,7 +606,7 @@ async function start(){
    if(o.ticketPortal)ticketPortals[c.id]={portal:o.ticketPortal};
    if(o.facrId&&facrCatalog[o.league]){c.facr=true;c.facrId=o.facrId;c.league=o.league;c.directoryOnly=false}
   }
-  metric('club',selected);renderDetail();createMap();refresh();
+  metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
  }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
 }
 start();
@@ -566,7 +676,7 @@ function showFacrLeague(id){
    if(item){item.league=id;if(!item.officialWebsite)item.website=c.url;$('#modal').close();select(item.id)}
   });
  }
- draw();loadFacr(id).then(draw);
+ const request=loadFacr(id);draw();request.then(draw);
 }
 $('#facrBtn').onclick=showFacrDirectory;
 
@@ -630,7 +740,7 @@ function showCompetitionTable(id,focusClubId=null){
   if(!focusClubId)$('#backCompetition').onclick=showCompetitionExplorer;
   $$('[data-team]').forEach(b=>b.onclick=()=>{let x=lookup(b.dataset.team);if(x){if(x.facr)x.league=id;$('#modal').close();select(x.id)}});
  }
- draw();loadFacr(id).then(draw);
+ const request=loadFacr(id);draw();request.then(draw);
 }
 function showClubCompetition(c){
  let hint=c.competitionHint||'',known=(c.leagues||[]).map(id=>facrCatalog[id]).filter(Boolean);

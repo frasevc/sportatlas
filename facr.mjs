@@ -1,11 +1,18 @@
-import {createRequire} from 'node:module';const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
+import {createRequire} from 'node:module';import{readFile}from'node:fs/promises';const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
+const clubDirectory=JSON.parse(await readFile(new URL('./facr-clubs.json',import.meta.url),'utf8'));
+const clubKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek)\b/g,'').replace(/\s+/g,' ').trim();
+const directoryClubIds=new Map();
+for(const [id,club]of Object.entries(clubDirectory)){
+ const key=clubKey(club.name);if(!key)continue;
+ if(directoryClubIds.has(key))directoryClubIds.set(key,null);else directoryClubIds.set(key,id);
+}
 const at=(n,k)=>n?.attrs?.find(x=>x.name===k)?.value||'';
 const tx=n=>['script','style'].includes(n?.tagName)?'':(n?.value||(n?.childNodes||[]).map(tx).join('')).replace(/\s+/g,' ').trim();
 const find=(n,p)=>{let a=[];function visit(x){if(!x)return;if(p(x))a.push(x);for(let y of x.childNodes||[])visit(y)}visit(n);return a};
 const cl=(n,c)=>at(n,'class').split(/\s+/).includes(c);
 const cls=(n,c)=>find(n,x=>cl(x,c));
 function timestamp(s){
- let m=s.match(/(\d{2})\.(\d{2})\.(\d{4})\s*(\d{1,2}):(\d{2})/);if(!m)return null;
+ let m=s.match(/(\d{1,2})\.\s*(\d{1,2})\.(?:\s*)?(\d{4})\s*(\d{1,2}):(\d{2})/);if(!m)return null;
  let target=Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5]),guess=target;
  for(let i=0;i<2;i++){let p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess)).map(x=>[x.type,x.value]));guess+=target-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)}return guess;
 }
@@ -22,7 +29,28 @@ export function parseFixtures(doc){
   let status=/odlož|zruš|kontumac/i.test(state)?'unconfirmed':/ukončen|konec/i.test(state)&&s?'finished':/právě|probíhá|živě|live/i.test(state)&&s?'live':ts>Date.now()?'scheduled':'unconfirmed';
   let report=find(tr,n=>n.tagName==='a'&&at(n,'href').includes('zapis-o-utkani-report'))[0],href=at(report,'href');
   games.push({home:teams[0].name,away:teams[1].name,homeCode:teams[0].code,awayCode:teams[1].code,homeId:'facr-'+teams[0].code,awayId:'facr-'+teams[1].code,score:s?[+s[1],+s[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(ts),venue:tx(cls(tr,'col-hriste')[0]),url:href?new URL(href,'https://is.fotbal.cz').href:null,venueVerified:!!tx(cls(tr,'col-hriste')[0])});
- }return games;
+ }
+ // FAČR occasionally changes the presentation classes. If the known match
+ // rows are absent, fall back to ordinary table rows and identify club cells
+ // by their stable IDs in the local FAČR directory.
+ if(!games.length){
+  for(let tr of find(doc,n=>n.tagName==='tr')){
+   let cells=find(tr,n=>n.tagName==='td');if(cells.length<3)continue;
+   let values=cells.map(tx),teams=[],seen=new Set();
+   for(let value of values){
+    let id=directoryClubIds.get(clubKey(value));
+    if(id&&!seen.has(id)){teams.push({id,name:value});seen.add(id)}
+   }
+   if(teams.length!==2)continue;
+   let date=values.find(v=>/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/.test(v))||tx(tr),ts=timestamp(date);
+   if(!ts)continue;
+   let scoreText=values.find(v=>/\d+\s*[:–-]\s*\d+/.test(v))||'',s=scoreText.match(/(\d+)\s*[:–-]\s*(\d+)/),state=tx(tr);
+   let status=/odlož|zruš|kontumac/i.test(state)?'unconfirmed':/právě|probíhá|živě|live/i.test(state)&&s?'live':s&&ts<Date.now()-14400000?'finished':ts>Date.now()?'scheduled':'unconfirmed';
+   let link=find(tr,n=>n.tagName==='a'&&at(n,'href').includes('zapis-o-utkani-report'))[0]||find(tr,n=>n.tagName==='a')[0],href=at(link,'href');
+   games.push({home:teams[0].name,away:teams[1].name,homeId:teams[0].id,awayId:teams[1].id,score:s?[+s[1],+s[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(ts),venue:'',url:href?new URL(href,'https://is.fotbal.cz').href:null,venueVerified:false});
+  }
+ }
+ return [...new Map(games.map(g=>[g.url||g.homeId+'|'+g.awayId+'|'+g.timestamp,g])).values()];
 }
 export function parseTable(doc){
  let preferred=cls(doc,'vysledky-tabulky').at(-1);
@@ -61,71 +89,86 @@ async function fixturePages(url){
   if(!response.ok||response.redirected)throw Error('Stránka FAČR není dostupná');d=parse(await response.text());
  }
  async function collectPages(resultMode=false){
-  for(let page=1;page<=20;page++){
-   if(!cls(d,'utkani-list').length)throw Error('FAČR neposkytla rozpis');
+  for(let page=1;page<=2;page++){
+   if(!cls(d,'utkani-list').length&&!find(d,n=>n.tagName==='table').length)throw Error('FAČR neposkytla rozpis');
    let rows=parseFixtures(d);if(resultMode)for(let row of rows)if(row.score&&row.status==='unconfirmed'&&row.timestamp<Date.now()-14400000)row.status='finished';
    let key=rows.map(x=>x.url||x.homeId+x.timestamp).join('|');if(!rows.length||seen.has(key))break;seen.add(key);games.push(...rows);
-   let link=find(d,n=>n.tagName==='a'&&tx(n)===String(page+1)&&at(n,'href').includes('rptStranky'))[0];
+   let link=find(d,n=>n.tagName==='a'&&tx(n)===String(page+1)&&(at(n,'href').includes('rptStranky')||at(n,'href').includes('__doPostBack')))[0];
    let target=at(link,'href').match(/__doPostBack\('([^']+)'/)?.[1];if(!target)break;
    await post(target);
   }
  }
- await collectPages();
- let results=find(d,n=>n.tagName==='a'&&at(n,'href').includes('btnVysledky'))[0];
+ try{await collectPages()}catch{}
+ let results=find(d,n=>n.tagName==='a'&&(at(n,'href').includes('btnVysledky')||/výsledky/i.test(tx(n))))[0];
  let target=at(results,'href').match(/__doPostBack\('([^']+)'/)?.[1];
  if(target)try{await post(target);await collectPages(true)}catch{}
  return [...new Map(games.map(g=>[g.url||g.homeId+'|'+g.timestamp,g])).values()];
 }
 const cache=new Map();
 
-async function refreshCompetition(competition){
- // Standings and fixtures are separate FAČR views. A match-page failure
- // must not hide a standings table that loaded successfully.
- let [tableResult,fixturesResult]=await Promise.allSettled([
-  getFacr(competition.table),
-  fixturePages(competition.url)
- ]);
- if(tableResult.status==='rejected')throw tableResult.reason;
- let rows=parseTable(tableResult.value);
- if(!rows.length)throw Error('FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
- let fixtures=fixturesResult.status==='fulfilled'?fixturesResult.value:[];
+function mapTableRows(rows,fixtures){
  let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
  let names=new Map();
- for(let match of fixtures){
+ for(let match of fixtures||[]){
   names.set(normalize(match.home),match.homeId);
   names.set(normalize(match.away),match.awayId);
  }
- for(let row of rows)row.clubId=names.get(normalize(row.name));
- return {id:competition.id,fixtures,rows,checkedAt:Date.now(),source:competition.table,fixturesError:fixturesResult.status==='rejected'?fixturesResult.reason.message:null};
+ // Also map teams from the local FAČR club directory, so standings remain
+ // linked even when the match list is unavailable or only partly parsed.
+ for(let row of rows)row.clubId=names.get(normalize(row.name))||directoryClubIds.get(clubKey(row.name))||undefined;
+ return rows;
 }
-
+async function loadCompetitionTable(competition){
+ let doc=await getFacr(competition.table),rows=parseTable(doc);
+ if(!rows.length)throw Error('FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
+ return rows;
+}
+async function loadCompetitionFixtures(competition){
+ return fixturePages(competition.url);
+}
+function getEntry(id){
+ let entry=cache.get(id);
+ if(!entry){entry={id,value:{id,rows:[],fixtures:[],checkedAt:0},tableAt:0,fixturesAt:0,tablePending:null,fixturesPending:null,tableError:null,fixturesError:null};cache.set(id,entry)}
+ return entry;
+}
+function snapshot(entry){
+ return {...entry.value,id:entry.id,rows:entry.value.rows||[],fixtures:entry.value.fixtures||[],
+  error:!!entry.tableError&&!entry.value.rows?.length,
+  message:entry.tableError||entry.value.message||null,
+  tablePending:!!entry.tablePending,fixturesPending:!!entry.fixturesPending,
+  fixturesError:entry.fixturesError||null,checkedAt:entry.value.checkedAt||0};
+}
+function refreshEntry(competition,entry){
+ let now=Date.now(),near=entry.value.fixtures?.some(m=>m.timestamp>=now-14400000&&m.timestamp<=now+300000);
+ let tableTtl=entry.tableError?30000:300000,fixturesTtl=entry.fixturesError?30000:near?20000:90000;
+ if(!entry.tablePending&&now-entry.tableAt>=tableTtl){
+  entry.tablePending=loadCompetitionTable(competition).then(rows=>{
+   entry.value={...entry.value,rows:mapTableRows(rows,entry.value.fixtures),source:competition.table,checkedAt:Date.now()};
+   entry.tableAt=Date.now();entry.tableError=null;
+  }).catch(error=>{
+   entry.tableAt=Date.now();entry.tableError=error.message;
+  }).finally(()=>{entry.tablePending=null});
+ }
+ if(!entry.fixturesPending&&now-entry.fixturesAt>=fixturesTtl){
+  entry.fixturesPending=loadCompetitionFixtures(competition).then(fixtures=>{
+   entry.value={...entry.value,fixtures,rows:mapTableRows(entry.value.rows||[],fixtures),source:competition.table,checkedAt:Date.now()};
+   entry.fixturesAt=Date.now();entry.fixturesError=null;
+  }).catch(error=>{
+   entry.fixturesAt=Date.now();entry.fixturesError=error.message;
+  }).finally(()=>{entry.fixturesPending=null});
+ }
+}
 export async function facrState(competition){
- let id=competition.id,now=Date.now(),entry=cache.get(id);
- let near=entry?.value?.fixtures?.some(match=>match.timestamp>=now-14400000&&match.timestamp<=now+300000);
- let ttl=entry?.value?.error?30000:near?20000:90000;
-
- if(entry?.value&&now-entry.at<ttl)return entry.value;
- if(entry?.pending)return entry.value||entry.pending;
-
- let pending=refreshCompetition(competition);
- cache.set(id,{...entry,pending});
-
- // Stale-while-revalidate: never make a returning visitor wait for a refresh
- // when a usable snapshot is already available.
- if(entry?.value){
-  pending.then(value=>cache.set(id,{at:Date.now(),value}),error=>{
-   cache.set(id,{at:Date.now(),value:entry.value,lastError:error.message});
-  });
-  return entry.value;
- }
-
- try{
-  let value=await pending;
-  cache.set(id,{at:Date.now(),value});
-  return value;
- }catch(error){
-  let value={id,error:true,rows:[],fixtures:[],checkedAt:Date.now(),message:error.message};
-  cache.set(id,{at:Date.now(),value});
-  return value;
- }
+ let entry=getEntry(competition.id);
+ refreshEntry(competition,entry);
+ // The table request is independent from the match-list request. Return as
+ // soon as standings are ready; never make the table wait for pagination.
+ if(entry.tablePending)await entry.tablePending;
+ return snapshot(entry);
+}
+export async function facrFixtures(competition){
+ let entry=getEntry(competition.id);
+ refreshEntry(competition,entry);
+ if(entry.fixturesPending)await entry.fixturesPending;
+ return snapshot(entry);
 }
