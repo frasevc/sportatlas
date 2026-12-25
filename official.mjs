@@ -319,4 +319,4 @@ export async function officialState(){
  }));
  return buildSnapshot();
 }
-export const testParsers={table,footballGames,footballSchedule,hockeyGames,hokejCzTable};
+export const testParsers={table,footballGames,footballSchedule,hockeyGames,hokejCzTable,hokejScoreboardGames};
