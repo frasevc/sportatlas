@@ -51,6 +51,10 @@ export async function clubWebProfile(input){
  const doc=parse(html),metas=find(doc,node=>node.tagName==='meta'),links=find(doc,node=>node.tagName==='a');
  const meta=(keys)=>{for(const [field,value] of keys){const node=metas.find(item=>(attr(item,'property')||attr(item,'name')||'').toLowerCase()===field);if(node&&attr(node,'content'))return attr(node,'content')}return ''};
  let image=safeUrl(meta([['og:image',''],['twitter:image','']]),finalUrl.href);
+ if(!image){
+  const logo=find(doc,node=>node.tagName==='img'&&/logo/i.test(attr(node,'alt')+' '+attr(node,'class')+' '+attr(node,'src')))[0];
+  image=safeUrl(attr(logo||{},'src'),finalUrl.href);
+ }
  const scripts=find(doc,node=>node.tagName==='script'&&/ld\\+json/i.test(attr(node,'type')));
  const events=[];
  for(const script of scripts){try{collectEvents(JSON.parse(text(script)),events)}catch{}}
