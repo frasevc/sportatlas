@@ -102,6 +102,11 @@ assert(facilitySyncSource.includes('residentialBuildings.has(tags.building)'), '
 assert(facilitySyncSource.includes('nearest-football-club-estimate') && facilitySyncSource.includes('football-map-pitch'), 'Lower-league football facilities must support mapped-pitch and explicitly labelled nearest-club fallback matching');
 assert(facilitySyncSource.includes('clubsBySport.get(id)'), 'Nationwide football matching must use prebuilt sport indexes rather than repeatedly scanning the full directory');
 assert(facilitySyncSource.includes('name.length>5&&key.length>5'), 'Empty facility names must never match arbitrary clubs');
+assert(facilitySyncSource.includes('publicAccessStatus(tags,facility)'), 'Public facilities without a club must be retained when public access is evidenced');
+assert(appSource.includes('f.accessStatus'), 'Standalone facility details must explain public access conditions');
+assert(!appSource.includes('Členové v oddílu'), 'Multisport club cards must not display member counts');
+assert(appSource.includes("'/api/club-web?url='"), 'Multisport club profiles must load public metadata from their official website');
+assert(appSource.includes('const regionalPromise=') && appSource.includes('const footballMapPromise='), 'Initial map markers must not wait for large nationwide indexes');
 assert(appSource.includes('nejbližším fotbalovým klubem (do 1,5 km)'), 'Estimated football links must be visibly labelled as estimates');
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
@@ -120,8 +125,12 @@ for (const facility of facilities) {
     if (facility.aerialReviewStatus === 'verified') assert(facility.classificationMethod === 'aerial-image-review', 'Only a documented aerial-image review may mark a facility verified: ' + facility.id);
   }
   const linkedClubIds = [...new Set([...(facility.clubIds || []), ...(facility.clubId ? [facility.clubId] : [])])];
-  assert(linkedClubIds.length > 0, 'Every public sport facility must be linked to a club: ' + facility.id);
-  for (const clubId of linkedClubIds) assert(knownClubs.has(clubId), 'Unknown parent club ' + clubId + ' for ' + facility.id);
+  if (linkedClubIds.length) {
+    for (const clubId of linkedClubIds) assert(knownClubs.has(clubId), 'Unknown parent club ' + clubId + ' for ' + facility.id);
+  } else {
+    assert(facility.publicAccess === true, 'A facility without a club must have public-access evidence: ' + facility.id);
+    assert(typeof facility.accessStatus === 'string' && facility.accessStatus.length > 5, 'A standalone public facility must explain its access conditions: ' + facility.id);
+  }
   if (facility.facilityCount != null) assert(Number.isInteger(facility.facilityCount) && facility.facilityCount >= 1, 'Invalid grouped facility count for ' + facility.id);
 }
 
