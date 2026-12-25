@@ -65,5 +65,5 @@ AZ Havířov|Havířov|Havířovská aréna|H2|azhokej.cz|#3d6d9a
 SC Marimex Kolín|Kolín|Zimní stadion Kolín|H2|sckolin.cz|#397298
 `;
 export const clubs=rows.trim().split('\n').map((r,i)=>{let [name,city,venue,league,website,color]=r.split('|');return {id:'club-'+i,name,city,venue,league,website:'https://'+website,color,sport:league[0]==='F'?'football':'hockey'}});
-export const leagues={F1:'1. fotbalová liga',F2:'2. fotbalová liga',H1:'Extraliga ledního hokeje',H2:'1. hokejová liga'};
+export const leagues={F1:'1. fotbalová liga',F2:'2. fotbalová liga',H1:'Tipsport extraliga',H2:'Maxa liga (1. hokejová liga)',H3:'2. hokejová liga'};
 

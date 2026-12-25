@@ -15,23 +15,33 @@ const aliases=[
  ['HC Dynamo Pardubice'],['HC Sparta Praha'],['HC Kometa Brno'],['HC Škoda Plzeň'],['BANES Motor České Budějovice'],['Bílí Tygři Liberec'],['Mountfield HK a.s.'],['HC Litvínov'],['BYD Energie Karlovy Vary'],['BK Mladá Boleslav'],['HC Olomouc'],['Rytíři Kladno'],['HC Oceláři Třinec'],['HC VÍTKOVICE RIDERA'],
  ['Piráti Chomutov'],['HC Baník Sokolov'],['HC Dukla Jihlava'],['HC DYNAMO PARDUBICE B'],['HC Frýdek-Místek'],['HC Slavia Praha'],['HC Stadion Litoměřice'],['HC ZUBR Přerov'],['HC Tábor'],['Berani Zlín'],['Valašský hokejový klub'],['SK H.Slavia Třebíč'],['HC AZ Havířov'],['SC Retia Kolín']
 ];
+const secondLeagueTeams=[
+ 'BK Havlíčkův Brod','DRACI PARS ŠUMPERK','HC Benátky n.J.','HC Bobři Val. Meziříčí','HC Děčín','HC Kobra Praha','HC Kopřivnice','HC Milevsko 1934','HC Orli Znojmo','HC Příbram','HC RT TORAX PORUBA 2011','HC Slezan Opava s.r.o.','HC SPARTAK Uherský Brod','HC Stadion Cheb','HC Stadion Vrchlabí','HHK Velké Meziříčí','HK Kralupy n.Vltavou','HK Kroměříž','HK Nový Jičín','IHC Králové Písek','LHK Jestřábi Prostějov','MOSTEČTÍ LVI','SHKM Hodonín','SK Kadaň','SK Prostějov 1913','SKLH Žďár n. Sázavou','Slovan Ústí n.Labem','TECHNIKA HOCKEY BRNO'
+];
 function identify(name,league){
- let n=norm(name);return clubs.find((c,i)=>c.league===league&&[c.name,...(aliases[i]||[])].some(a=>norm(a)===n));
+ let n=norm(name),found=clubs.find((c,i)=>c.league===league&&[c.name,...(aliases[i]||[])].some(a=>norm(a)===n));
+ if(found)return found;
+ if(league==='H3'){
+  let team=secondLeagueTeams.find(x=>norm(x)===n);
+  if(team)return {id:'h3-'+norm(team).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),name:team,league};
+ }
+ return null;
 }
 export const sources={
  F1:{table:'https://www.chanceliga.cz/tabulka',games:'https://www.chanceliga.cz/zapasy'},
  F2:{table:'https://www.chnliga.cz/tabulka',games:'https://www.chnliga.cz/zapasy/'+(new Date().getFullYear()-(new Date().getMonth()<6?1:0))+'?id_round=999'},
  H1:{table:'https://www.czehockey.cz/competition/standings/14',games:'https://www.czehockey.cz/competition/games/14'},
- H2:{table:'https://www.czehockey.cz/competition/standings/2',games:'https://www.czehockey.cz/competition/games/2'}
+ H2:{page:'https://ceskyhokej.cz/souteze-muzi/maxa-liga',table:'https://ceskyhokej.cz/competition/standings/2',games:'https://ceskyhokej.cz/competition/games/2'},
+ H3:{page:'https://ceskyhokej.cz/souteze-muzi/2-liga',table:'https://ceskyhokej.cz/competition/standings/18',games:'https://ceskyhokej.cz/competition/games/18'}
 };
 async function get(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
  if(!r.ok)throw Error('HTTP '+r.status);return parse(await r.text());
 }
 function table(doc,league){
- let tables=byTag(doc,'table'),t=league[0]==='F'?tables.at(-1):tables.find(t=>has(t,'table-count'));
- if(!t)return [];
- let rows=byTag(t,'tr').map(r=>byTag(r,'td').map(txt)).filter(a=>a.length>=9),result=[];
+ let tables=byTag(doc,'table'),selected=league==='H3'?tables.filter(t=>has(t,'table-count')):[league[0]==='F'?tables.at(-1):tables.find(t=>has(t,'table-count'))].filter(Boolean);
+ if(!selected.length)return [];
+ let rows=selected.flatMap(t=>byTag(t,'tr')).map(r=>byTag(r,'td').map(txt)).filter(a=>a.length>=9),result=[];
  for(let a of rows){
   let football=league[0]==='F',name=football?a[3]||a[2]:a[1],played=football?(league==='F1'?a[4]:a[3]):a[2],points=football?(league==='F1'?a[11]:a[10]):a[8];
   // The second football site uses a shorter table layout.
@@ -97,13 +107,55 @@ function hockeyGames(doc,league){
  let out=[];
  for(let n of byClass(doc,'game-item')){
   let h=byClass(n,'team-left')[0],a=byClass(n,'team-right')[0],home=txt(byTag(h,'h4')[0]),away=txt(byTag(a,'h4')[0]),x=txt(byClass(h,'score')[0]),y=txt(byClass(a,'score')[0]),date=txt(byTag(byClass(n,'game-info')[0],'small')[0]);
-  let g=game(home,away,/^\d+$/.test(x)&&/^\d+$/.test(y)?x+':'+y:'',date,'https://www.czehockey.cz'+attr(n,'href'),liveFlag(n),league);if(g)out.push(g);
- }return out;
+  let href=attr(byTag(n,'a')[0],'href')||attr(n,'href'),url=href?new URL(href,'https://ceskyhokej.cz').href:'';
+  let g=game(home,away,/^\d+$/.test(x)&&/^\d+$/.test(y)?x+':'+y:'',date,url,liveFlag(n),league);if(g)out.push(g);
+ }
+ if(out.length)return [...new Map(out.map(g=>[[g.home,g.away,g.timestamp].join('|'),g])).values()];
+
+ // Newer Czech Hockey pages render schedule rows/cards with different class names.
+ let teamEntries=clubs.filter(c=>c.league===league).map(c=>({names:[c.name,...(aliases[clubs.indexOf(c)]||[])]}));
+ if(league==='H3')teamEntries.push(...secondLeagueTeams.map(name=>({names:[name]})));
+ const matchedTeams=value=>{
+  let normalized=norm(value);
+  return teamEntries.map(team=>({name:team.names.filter(name=>normalized.includes(norm(name))).sort((a,b)=>b.length-a.length)[0]})).filter(x=>x.name);
+ };
+ const isMatchNode=n=>{
+  if(!n?.tagName)return false;
+  let value=txt(n);
+  if(!/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/.test(value))return false;
+  return matchedTeams(value).length===2;
+ };
+ let candidates=find(doc,n=>n.tagName&&(/game|match|fixture|schedule|event/i.test(attr(n,'class'))||n.tagName==='tr')).filter(isMatchNode);
+ if(!candidates.length)candidates=find(doc,n=>n.tagName&&n.tagName!=='html'&&n.tagName!=='body'&&isMatchNode(n));
+ let seen=new Set();
+ for(let n of candidates){
+  let value=txt(n),matched=matchedTeams(value);
+  if(matched.length!==2)continue;
+  let low=value.toLocaleLowerCase('cs'),positions=matched.map(x=>({name:x.name,pos:low.indexOf(x.name.toLocaleLowerCase('cs'))})).sort((a,b)=>a.pos-b.pos);
+  let home=positions[0].name,away=positions[1].name;
+  let dateMatch=value.match(/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}(?:[^\d]+\d{1,2}:\d{2})?/);
+  if(!dateMatch)continue;
+  let date=dateMatch[0],cells=byTag(n,'td').map(txt),score=cells.find(x=>/^\d{1,2}\s*[:–-]\s*\d{1,2}$/.test(x))||'';
+  if(!score){
+   let beforeDate=value.slice(0,dateMatch.index),rest=beforeDate;
+   for(let name of [home,away].sort((a,b)=>b.length-a.length)){
+    let escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    rest=rest.replace(new RegExp(escaped,'ig'),' ');
+   }
+   let numbers=rest.match(/\b\d{1,2}\b/g)||[];
+   if(numbers.length>=2)score=numbers.slice(0,2).join(':');
+  }
+  let href=attr(byTag(n,'a')[0],'href'),url=href?new URL(href,'https://ceskyhokej.cz').href:'';
+  let g=game(home,away,score,date,url,liveFlag(n),league);
+  if(!g)continue;
+  let key=[g.home,g.away,g.timestamp].join('|');if(seen.has(key))continue;seen.add(key);out.push(g);
+ }
+ return out;
 }
 async function confirmVenue(g){
  if(g.status!=='live')return;
  try{
-  let d=await get(g.url),text=txt(d),c=clubs.find(c=>c.id===g.clubId);
+  let d=await get(g.url),text=txt(d),c=clubs.find(c=>c.id===g.clubId);if(!c)return;
   let venueFields=[...text.matchAll(/(?:stadion|místo konání|hrací plocha)\s*:\s*([^•|]{4,90})/gi)].map(m=>norm(m[1]));
   let alternatives=[c.venue];
   if(c.id==='club-0')alternatives.push('Stadion Sparty na Letné','epet arena');
@@ -118,16 +170,17 @@ export async function officialState(){
  await Promise.all(Object.entries(sources).map(async([league,urls])=>{
   let entry=cache[league]??={table:[],games:[],tableAt:0,gameAt:0};cache[league]=entry;
   if(now-entry.tableAt>300000)try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false}catch{entry.tableError=true}
-  if(now-entry.gameAt>(league[0]==='H'?60000:15000))try{
+  let gameRefresh=league==='H1'?60000:league[0]==='H'?120000:15000;
+  if(now-entry.gameAt>gameRefresh)try{
    let d=await get(urls.games),games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);
-   // The Extraliga overview is paginated. Also fetch Kometa's complete club-filtered
-   // schedule so later rounds are not omitted from the club profile.
-   if(league==='H1'){
-    let extra=[];
-    // Pages are independent GET requests, so fetch them in small parallel batches.
-    // This preserves the full season while avoiding twenty serial network round-trips.
-    for(let first=2;first<=21;first+=4){
-     let batch=await Promise.all(Array.from({length:Math.min(4,22-first)},async(_,i)=>{
+   // Czech Hockey uses the same paginated game-list widget for the senior leagues.
+   // Load later pages as well; otherwise the first page can leave the season stuck
+   // on its opening September rounds.
+   if(league[0]==='H'){
+    let extra=[],lastPage=league==='H3'?40:league==='H2'?24:21;
+    for(let first=2;first<=lastPage;first+=4){
+     let count=Math.min(4,lastPage-first+1);
+     let batch=await Promise.all(Array.from({length:count},async(_,i)=>{
       let u=new URL(urls.games);
       u.searchParams.set('gameListWidget-page',String(first+i));
       try{return hockeyGames(await get(u.href),league)}catch{return []}
