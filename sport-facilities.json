@@ -7,7 +7,10 @@
     "sportLabel": "Tenis",
     "city": "Říčany u Brna",
     "address": "U Koupaliště 490, 664 82 Říčany u Brna",
-    "coord": [16.38334, 49.21986],
+    "coord": [
+      16.38334,
+      49.21986
+    ],
     "approximate": true,
     "locationNote": "Orientační poloha podle adresy; přesné umístění kurtů není v podkladu uvedeno.",
     "clubId": "supp-sk-ricany",
@@ -15,5 +18,56 @@
     "source": "https://iscus.cz/web/pasport/13120",
     "sourceLabel": "ČUS · pasport sportovišť",
     "website": "https://www.skricany.cz/tenis/"
+  },
+  {
+    "id": "skricany-table-tennis",
+    "name": "Sál pro stolní tenis SK Říčany",
+    "type": "Sál pro stolní tenis",
+    "sport": "table-tennis",
+    "sportLabel": "Stolní tenis",
+    "city": "Říčany u Brna",
+    "address": "Nám. Osvobození 340, 664 82 Říčany u Brna",
+    "coord": [
+      16.3940325,
+      49.2152874
+    ],
+    "approximate": true,
+    "locationNote": "Orientační poloha adresy kulturního domu; přesný vchod do sálu není samostatně geokódován.",
+    "clubId": "supp-sk-ricany",
+    "description": "Klubový sál pro tréninky dětí, mládeže i dospělých.",
+    "source": "https://www.skricany.cz/stolni-tenis/",
+    "sourceLabel": "SK Říčany · stolní tenis",
+    "website": "https://www.skricany.cz/stolni-tenis/"
+  },
+  {
+    "id": "ricany-mareckova-louka",
+    "name": "Marečkova louka – víceúčelové hřiště a posilovna",
+    "type": "Víceúčelový sportovní areál",
+    "sport": "multi-sport",
+    "sportLabel": "Více sportů",
+    "disciplines": [
+      "Tenis",
+      "Volejbal",
+      "Nohejbal",
+      "Basketbal",
+      "Malá kopaná",
+      "Florbal",
+      "In-line hokej",
+      "Bruslení",
+      "Fitness"
+    ],
+    "city": "Říčany u Brna",
+    "address": "V Dědině 650, 664 82 Říčany u Brna",
+    "coord": [
+      16.3876788,
+      49.2140255
+    ],
+    "approximate": true,
+    "locationNote": "Orientační poloha podle adresy areálu; jednotlivé plochy jsou uvnitř areálu.",
+    "clubId": null,
+    "description": "Veřejný víceúčelový areál: dva herní kurty a posilovna. Využití zahrnuje tenis, volejbal, nohejbal, basketbal, malou kopanou, florbal, in-line hokej a podle sezóny bruslení.",
+    "source": "https://www.ricanyubrna.cz/sluzby/sportoviste/sportovni-hriste/",
+    "sourceLabel": "Obec Říčany u Brna · sportoviště",
+    "website": "https://www.ricanyubrna.cz/sluzby/sportoviste/posilovna-fit-klub-ricany/"
   }
 ]
