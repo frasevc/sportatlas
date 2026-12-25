@@ -261,10 +261,18 @@ function showLeague(initial='F1',focusClubId=null){
  let current=initial;openLeague=current;
  function draw(){
   let region=catalog[current],data=regionalFeed[current],rows=region?(data?.rows||[]):(feed?.tables?.[current]||[]);
+  let fixtures=region?(data?.fixtures||[]):(feed?.fixtures?.[current]||[]);
+  let live=fixtures.filter(m=>m.status==='live');
+  let upcoming=fixtures.filter(m=>m.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp).slice(0,12);
+  let played=fixtures.filter(m=>m.status==='finished'||m.status==='unconfirmed'&&m.score).sort((a,b)=>b.timestamp-a.timestamp).slice(0,12);
+  const matchRows=(items,label)=>items.length?'<h3>'+label+'</h3><div class="directory-list">'+items.map(m=>'<div class="match"><div class="match-head">'+esc(m.start||'')+(m.competition?' · '+esc(m.competition):'')+'</div><div class="score-row"><span>'+esc(m.home)+'</span><b>'+esc(m.score?.join(' : ')||'–')+'</b><span>'+esc(m.away)+'</span></div>'+(m.url?'<div class="match-note"><a href="'+esc(m.url)+'" target="_blank" rel="noopener">Detail zápasu ↗</a></div>':'')+'</div>').join('')+'</div>':'<p>Žádné zápasy nejsou ve zdroji aktuálně dostupné.</p>';
+  let source=feed?.sources?.[current]||{};
   $('#modalBody').innerHTML=(focusClubId?'':'<label class="league-picker">Soutěž <select id="leagueSelect">'+Object.entries(leagues).map(([k,v])=>'<option value="'+esc(k)+'" '+(k===current?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>')+
   (region&&!data?'<p>Načítám tabulku…</p>':'')+
-  (rows.length?'<div class="table-wrap"><table class="standings"><thead><tr><th>Místo</th><th>Klub</th><th>Z</th><th>Body</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(focusClubId&&(r.clubId===focusClubId||lookup(focusClubId)?.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(lookup(focusClubId)?.name))?' class="focus-team"':'')+'><td>'+esc(r.rank)+'</td><td>'+(r.clubId?'<button data-id="'+r.clubId+'">'+esc(r.name)+'</button>':esc(r.name))+'</td><td>'+esc(r.played)+'</td><td>'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>':'<p>Tabulka není dostupná.</p>')+
-  '<p><a href="'+esc(region?.source||feed?.sources?.[current]?.table||'#')+'" target="_blank" rel="noopener">Zdroj soutěže ↗</a></p><p><a href="https://www.fotbal.cz/souteze" target="_blank" rel="noopener">Další fotbalové soutěže v systému FAČR ↗</a></p>';
+  (rows.length?'<div class="table-wrap"><table class="standings"><thead><tr><th>Místo</th><th>Klub</th><th>Z</th><th>Body</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(focusClubId&&(r.clubId===focusClubId||lookup(focusClubId)?.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(lookup(focusClubId)?.name))?' class="focus-team"':'')+'><td>'+esc(r.rank)+'</td><td>'+(r.clubId&&lookup(r.clubId)?'<button data-id="'+esc(r.clubId)+'">'+esc(r.name)+'</button>':esc(r.name))+'</td><td>'+esc(r.played)+'</td><td>'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>':'<p>Tabulka není dostupná.</p>')+
+  (current[0]==='H'?'<section class="league-fixtures">'+matchRows(live,'Právě probíhá')+matchRows(upcoming,'Nadcházející zápasy')+matchRows(played,'Odehrané zápasy')+'</section>':'')+
+  '<p><a href="'+esc(source.page||source.games||source.table||'#')+'" target="_blank" rel="noopener">Oficiální stránka soutěže ↗</a> · <a href="'+esc(source.games||'#')+'" target="_blank" rel="noopener">Rozpis a výsledky ↗</a> · <a href="'+esc(source.table||'#')+'" target="_blank" rel="noopener">Oficiální tabulka ↗</a></p>'+
+  (current[0]==='F'?'<p><a href="https://www.fotbal.cz/souteze" target="_blank" rel="noopener">Další fotbalové soutěže v systému FAČR ↗</a></p>':'');
   if(!focusClubId)$('#leagueSelect').onchange=e=>{current=e.target.value;openLeague=current;draw();loadCurrent()};
   wireList();
  }
@@ -282,7 +290,7 @@ async function refresh(){
  try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();feed=await r.json();let n=Object.values(feed.status).filter(x=>x.available).length;
   try{let rr=await fetch('/api/regional',{cache:'no-store'});if(rr.ok)Object.assign(regionalFeed,await rr.json())}catch{}
   europeFixtures=feed.europe||[];
-  $('#dataPill span').textContent=n===4?'Oficiální zdroje':n?('Zdroje '+n+'/4'):'Zdroje nedostupné';$('#dataPill').classList.toggle('ok',n>0);renderDetail();updateMarkers();updateLighting();document.dispatchEvent(new Event('league-data'));
+  $('#dataPill span').textContent=n===Object.keys(feed.status).length?'Oficiální zdroje':n?('Zdroje '+n+'/'+Object.keys(feed.status).length):'Zdroje nedostupné';$('#dataPill').classList.toggle('ok',n>0);renderDetail();updateMarkers();updateLighting();document.dispatchEvent(new Event('league-data'));
   if(selected?.facr)loadFacr(selected.league);
   for(let id of new Set([selected?.league,openLeague]))if(catalog[id])loadRegion(id).then(()=>{renderDetail();updateMarkers()});
  }catch{feed=null;$('#dataPill span').textContent='Zdroje nedostupné';$('#dataPill').classList.remove('ok');renderDetail();updateMarkers();updateLighting()}
@@ -519,14 +527,25 @@ $('#cameraBtn').onclick=()=>{
 
 function showFacrDirectory(){
  let entries=Object.values(facrCatalog),regions=[...new Set(entries.map(c=>c.org))].sort((a,b)=>a.localeCompare(b,'cs'));
- modal('Fotbalové soutěže FAČR','<div class="directory-filters"><label>Oblast <select id="facrRegion"><option value="">Celé Česko</option>'+regions.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><label>Kategorie <select id="facrType"><option value="men">Muži</option><option value="women">Ženy</option><option value="youth">Mládež</option><option value="all">Všechny</option></select></label><label>Hledat <input id="facrSearch" placeholder="Název soutěže nebo oblast"></label></div><p>Rozcestník vychází z veřejného přehledu FAČR pro ročník 2026. Údaje jednotlivých soutěží se načítají při otevření.</p><div id="facrList"></div>');
+ modal('Soutěže','<div class="directory-filters"><label>Sport <select id="facrSport"><option value="football">Fotbal</option><option value="hockey">Hokej</option></select></label><div id="facrFootballFilters"><label>Oblast <select id="facrRegion"><option value="">Celé Česko</option>'+regions.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><label>Kategorie <select id="facrType"><option value="men">Muži</option><option value="women">Ženy</option><option value="youth">Mládež</option><option value="all">Všechny</option></select></label><label>Hledat <input id="facrSearch" placeholder="Název soutěže nebo oblast"></label></div></div><p id="facrIntro">Fotbalové soutěže podle veřejného přehledu FAČR. Údaje jednotlivých soutěží se načítají při otevření.</p><div id="facrList"></div>');
  let limit=60;
  function draw(){
+  let sport=$('#facrSport').value;
+  $('#facrFootballFilters').hidden=sport!=='football';
+  if(sport==='hockey'){
+   let hockey=[['H1','Tipsport extraliga'],['H2','Maxa liga · 1. hokejová liga'],['H3','2. hokejová liga']];
+   $('#facrIntro').textContent='Vyberte hokejovou soutěž. Tabulky, odehrané výsledky i nadcházející zápasy se načítají z Českého hokeje.';
+   $('#facrList').innerHTML='<p>3 celostátní hokejové soutěže</p><div class="directory-list">'+hockey.map(([id,name])=>'<button data-hockeyleague="'+id+'"><b>'+esc(name)+'</b><small>Muži · Český hokej · sezóna 2026/27</small></button>').join('')+'</div>';
+   $$('[data-hockeyleague]').forEach(b=>b.onclick=()=>showLeague(b.dataset.hockeyleague));
+   return;
+  }
+  $('#facrIntro').textContent='Fotbalové soutěže podle veřejného přehledu FAČR. Údaje jednotlivých soutěží se načítají při otevření.';
   let region=$('#facrRegion').value,type=$('#facrType').value,q=norm($('#facrSearch').value.trim());
   let matches=entries.filter(c=>(!region||c.org===region)&&(!q||norm(c.name+' '+c.org).includes(q))&&(type==='all'||type==='men'&&c.type.startsWith('Muži')||type==='women'&&c.type.startsWith('Ženy')||type==='youth'&&/Dorost|Žáci|Přípravka/i.test(c.type)));
   $('#facrList').innerHTML='<p>'+matches.length+' soutěží</p><div class="directory-list">'+matches.slice(0,limit).map(c=>'<button data-facr="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.org)+' · '+esc(c.type)+'</small></button>').join('')+'</div>'+(matches.length>limit?'<button id="moreFacr" class="secondary">Zobrazit další</button>':'');
   $$('[data-facr]').forEach(b=>b.onclick=()=>showFacrLeague(b.dataset.facr));if($('#moreFacr'))$('#moreFacr').onclick=()=>{limit+=60;draw()};
  }
+ $('#facrSport').onchange=draw;
  for(let id of ['facrRegion','facrType','facrSearch'])$('#'+id).oninput=()=>{limit=60;draw()};draw();
 }
 function showFacrLeague(id){
@@ -584,7 +603,7 @@ function showCompetitionExplorer(){
   $('#districtScope').innerHTML='<option value="">Všechny okresy</option>'+ds.map(d=>'<option '+(d===old?'selected':'')+'>'+esc(d)+'</option>').join('');
   $('#districtScope').disabled=!region||scope==='national';
   let district=$('#districtScope').value;
-  let pro=Object.entries(leagues).filter(([id])=>/^[FH][12]$/.test(id)).map(([id,name])=>({id,name,org:'Celá ČR',type:'Muži',sport:id[0]==='F'?'football':'hockey',scope:'national',pro:true}));
+  let pro=Object.entries(leagues).filter(([id])=>/^[FH][123]$/.test(id)).map(([id,name])=>({id,name,org:'Celá ČR',type:'Muži',sport:id[0]==='F'?'football':'hockey',scope:'national',pro:true}));
   let all=[...pro,...entries.map(c=>({...c,sport:'football',scope:scopeOf(c)}))];
   let matches=all.filter(c=>(scope==='all'||c.scope===scope)&&(sport==='all'||c.sport===sport)&&
    (cat==='all'||cat==='men'&&c.type.startsWith('Muži')||cat==='women'&&c.type.startsWith('Ženy')||cat==='youth'&&/Dorost|Žáci|Přípravka/i.test(c.type))&&
