@@ -609,7 +609,7 @@ function renderMultisportDetail(c){
   }
   let teamLeagueSection='';
   if(active==='hockey'&&feed?.tables){
-   const teamKey=value=>clubKey(value).replace(/^hc\\s+/,'').replace(/^hockey club\\s+/,'');
+   const teamKey=value=>clubKey(value).replace(/^hc\s+/,'').replace(/^hockey club\s+/,'');
    const ownKey=teamKey(c.name);
    const rows=Object.entries(feed.tables).flatMap(([league,list])=>(list||[]).filter(row=>teamKey(row.name)===ownKey).map(row=>({...row,league})));
    const matches=Object.values(feed.fixtures||{}).flat().filter(match=>teamKey(match.home)===ownKey||teamKey(match.away)===ownKey);
@@ -1291,7 +1291,7 @@ function suggestCompetitions(hint){
   const name=norm(c.name),type=norm(c.type);
   const number=Number(name.match(/^(\d+)/)?.[1]||0);
   if(number!==level)return false;
-  if(group&&!new RegExp('(?:sk\\\\.?\\\\s*'+group+'\\\\b|skupina\\\\s*'+group+'\\\\b)','i').test(c.name+' '+c.type))return false;
+  if(group&&!new RegExp('(?:sk\\\\.?\\\s*'+group+'\\\\b|skupina\\\s*'+group+'\\\\b)','i').test(c.name+' '+c.type))return false;
   return true;
  });
 }
