@@ -1,4 +1,4 @@
-name: Probe official hockey data source
+name: Validate official hockey source
 on:
   pull_request:
     branches: [main]
