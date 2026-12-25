@@ -3,7 +3,7 @@ name: Sync multisport club directory
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/multisport-completion-20261225]
+    branches: [main]
     paths:
       - "scripts/sync-multisport-directory.mjs"
       - "scripts/sync-sport-facilities-osm.mjs"
