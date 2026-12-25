@@ -146,7 +146,8 @@ function parseNewFixtures(doc){
    if(id&&!seen.has(id)){teams.push({id,name:tx(a)});seen.add(id)}
   }
   if(teams.length<2)continue;
-  const scoreMatch=rowText.match(/(?:^|\s)(\d{1,2})\s*[:–-]\s*(\d{1,2})(?:\s|$)/);
+  const scoreText=cells.map(tx).find(v=>/^\d{1,2}\s*[:–-]\s*\d{1,2}$/.test(v));
+  const scoreMatch=scoreText?.match(/^(\d{1,2})\s*[:–-]\s*(\d{1,2})$/);
   const score=scoreMatch?[Number(scoreMatch[1]),Number(scoreMatch[2])]:null;
   const ts=timestamp(dateText);
   if(!ts)continue;
@@ -208,7 +209,7 @@ function mapTableRows(rows,fixtures){
  }
  // Also map teams from the local FAČR club directory, so standings remain
  // linked even when the match list is unavailable or only partly parsed.
- for(let row of rows)row.clubId=names.get(normalize(row.name))||directoryClubIds.get(clubKey(row.name))||undefined;
+ for(let row of rows)row.clubId=names.get(normalize(row.name))||row.clubId||directoryClubIds.get(clubKey(row.name))||undefined;
  return rows;
 }
 async function fetchNewCompetitionPage(url,label){
