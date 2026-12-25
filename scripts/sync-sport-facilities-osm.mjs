@@ -247,7 +247,7 @@ function associateClubs(facility){
  const sameSport=[...new Set([...sports].flatMap(id=>clubsBySport.get(id)||[]))];
  const named=sameSport.filter(club=>{
   const key=clubNameKey(club.name);
-  return key.length>5&&(name.includes(key)||key.includes(name));
+  return name.length>5&&key.length>5&&(name.includes(key)||key.includes(name));
  });
  if(named.length===1)return {clubs:named,confidence:'name-or-operator'};
  // Swimming pools need stronger evidence than a club merely being the only
