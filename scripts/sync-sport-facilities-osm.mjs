@@ -284,7 +284,7 @@ for(const element of data.elements){
 }
 const allFacilities=[...byId.values()];
 const elementTags=new Map(data.elements.map(element=>[
- (element.type==='node'?'node':element.type==='way'?'way':'relation')+'-'+element.id,
+ 'osm-'+element.type+'-'+element.id,
  element.tags||{}
 ]));
 const facilities=[];
