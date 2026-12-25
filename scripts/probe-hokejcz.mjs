@@ -28,3 +28,13 @@ try{
  const body=await r.text();let data;try{data=JSON.parse(body)}catch{}
  console.log(JSON.stringify({url,status:r.status,length:body.length,keys:data&&Object.keys(data),sample:data||body.slice(0,2000)},null,2));
 }catch(e){console.log(JSON.stringify({sampleMatchError:e.message}))}
+
+for(const url of [
+ 'https://json.esports.cz/hokejcz/scoreboard/2026-12-22.json',
+ 'https://json.esports.cz/hokejcz/scoreboard/2026-12-23.json',
+ 'https://json.esports.cz/hokejcz/scoreboard/2026-12-25.json',
+ 'https://s3-eu-west-1.amazonaws.com/hokej.cz/?prefix=match%2F2026%2F&delimiter=%2F&max-keys=100'
+]){
+ try{const r=await fetch(url,{headers:{'User-Agent':'Sportatlas public-source compatibility check/1.0','Accept':'application/json,application/xml,*/*'},signal:AbortSignal.timeout(20000)});const body=await r.text();let data;try{data=JSON.parse(body)}catch{}console.log(JSON.stringify({url,status:r.status,length:body.length,keys:data&&Object.keys(data),sample:data||body.slice(0,6000)},null,2))}
+ catch(e){console.log(JSON.stringify({url,error:e.message}))}
+}
