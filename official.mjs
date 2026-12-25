@@ -154,7 +154,7 @@ function hockeyGames(doc,league){
 async function confirmVenue(g){
  if(g.status!=='live')return;
  try{
-  let d=await get(g.url),text=txt(d),c=clubs.find(c=>c.id===g.clubId);
+  let d=await get(g.url),text=txt(d),c=clubs.find(c=>c.id===g.clubId);if(!c)return;
   let venueFields=[...text.matchAll(/(?:stadion|místo konání|hrací plocha)\s*:\s*([^•|]{4,90})/gi)].map(m=>norm(m[1]));
   let alternatives=[c.venue];
   if(c.id==='club-0')alternatives.push('Stadion Sparty na Letné','epet arena');
