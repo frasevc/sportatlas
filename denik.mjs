@@ -227,9 +227,13 @@ async function fixturesFor(competition) {
     if (!teams.length) throw new Error('V tabulce Deníku chybí identifikátory týmů pro načtení zápasů.');
 
     const results = await mapLimit(teams, TEAM_CONCURRENCY, async team => {
-      const data = await request('/team/rounds/' + encodeURIComponent(team.teamSlug));
-      if (!Array.isArray(data)) throw new Error('Deník API vrátilo neplatný rozpis týmu ' + team.teamName + '.');
-      return data;
+      try {
+        const data = await request('/team/rounds/' + encodeURIComponent(team.teamSlug));
+        if (!Array.isArray(data)) throw new Error('Neplatný rozpis');
+        return data;
+      } catch (error) {
+        return [];
+      }
     });
 
     const matches = new Map();
@@ -243,12 +247,11 @@ async function fixturesFor(competition) {
     if (!fixtures.length) throw new Error('Deník API neposkytlo žádné zápasy této soutěže.');
     const expectedTeams = teams.length;
     const teamsWithMatches = results.filter(list => list.length > 0).length;
-    if (teamsWithMatches < Math.ceil(expectedTeams * 0.9)) {
-      throw new Error('Rozpis Deníku je neúplný (' + teamsWithMatches + '/' + expectedTeams + ' týmů).');
-    }
-
-    fixtureCache.set(key, { at: Date.now(), fixtures });
-    competition.dataSource = 'Deník FotbalAPI V2';
+    if (!fixtures.length) throw new Error('Deník API neposkytlo žádné zápasy této soutěže.');
+    fixtureCache.set(key, { at: Date.now(), fixtures, partial: teamsWithMatches < expectedTeams });
+    competition.dataSource = teamsWithMatches < expectedTeams
+      ? 'Deník FotbalAPI V2 · částečný rozpis (' + teamsWithMatches + '/' + expectedTeams + ' týmů)'
+      : 'Deník FotbalAPI V2';
     return fixtures;
   })().finally(() => fixturePending.delete(key));
 
