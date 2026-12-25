@@ -66,7 +66,7 @@ SC Marimex Kolín|Kolín|Zimní stadion Kolín|H2|sckolin.cz|#397298
 BK Havlíčkův Brod|Havlíčkův Brod|Zimní stadion Kotlina|H3|czehockey.cz|#397298
 DRACI PARS ŠUMPERK|Šumperk|Zimní stadion Šumperk|H3|czehockey.cz|#397298
 HC Benátky n.J.|Benátky nad Jizerou|Zimní stadion Benátky|H3|czehockey.cz|#397298
-HC Bobři Val. Meziříčí|Valašské Meziříčí|Zimní stadion Na Lapači|H3|czehockey.cz|#397298
+HC Bobři Val. Meziříčí|Valašské Meziříčí|Zimní stadion Valašské Meziříčí|H3|czehockey.cz|#397298
 HC Děčín|Děčín|Zimní stadion Děčín|H3|czehockey.cz|#397298
 HC Kobra Praha|Praha|Zimní stadion Kobra|H3|czehockey.cz|#397298
 HC Kopřivnice|Kopřivnice|Zimní stadion Kopřivnice|H3|czehockey.cz|#397298
