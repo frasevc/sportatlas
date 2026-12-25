@@ -15,6 +15,25 @@ const targets = [
 ];
 
 const results = [];
+
+const nameSearches = {};
+for (const term of ['GOLDEN', 'SILVER', 'BRONZE', '9.liga', 'Vsetín']) {
+  const url = 'https://fotbalapi.denik.cz/api/front/2/competitions?year=2026&yearId=13&limit=100&name=' + encodeURIComponent(term);
+  try {
+    const response = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+    const data = await response.json();
+    nameSearches[term] = {
+      ok: response.ok,
+      results: (data.results || []).map(item => ({
+        name: item.name, slug: item.slug, uuid: item.competitionUuid,
+        org: item.organizationUnit?.name, category: item.category?.name
+      }))
+    };
+  } catch (error) {
+    nameSearches[term] = { ok: false, error: error.message };
+  }
+}
+
 for (const target of targets) {
   const competition = { id: target.id, name: target.name };
   const rows = await denikState(competition);
@@ -58,6 +77,7 @@ console.log(JSON.stringify({
   missingCompetitions: coverage.missingCompetitions.map(item => ({ name: item.name, org: item.org, type: item.type })),
   coveragePercent: Number((coverage.matched / coverage.suppliedCompetitions * 100).toFixed(1)),
   sampledLeagues: results,
+  nameSearches,
   brodek: {
     rank: brodekRow.rank,
     played: brodekRow.played,
