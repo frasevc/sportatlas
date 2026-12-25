@@ -1,0 +1,888 @@
+{
+  "club-0": {
+    "coord": [
+      14.416122,
+      50.099716
+    ],
+    "source": "https://www.wikidata.org/wiki/Q60103",
+    "label": "Stadion Sparty na Letné",
+    "photo": "/assets/club-0.webp",
+    "credit": {
+      "author": "che",
+      "license": "https://creativecommons.org/licenses/by-sa/2.5/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Praha_Sparta.jpg",
+      "file": "Praha_Sparta.jpg"
+    }
+  },
+  "club-1": {
+    "coord": [
+      14.4715,
+      50.0675
+    ],
+    "source": "https://www.wikidata.org/wiki/Q64858",
+    "label": "Fortuna Arena",
+    "photo": "/assets/club-1.webp",
+    "credit": {
+      "author": "Markus Unger from Vienna, Austria",
+      "license": "https://creativecommons.org/licenses/by/2.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Synot_Tip_Arena_-_Viktoria_Plzen_-_FC_Barcelona_0-4.jpg",
+      "file": "Synot_Tip_Arena_-_Viktoria_Plzen_-_FC_Barcelona_0-4.jpg"
+    }
+  },
+  "club-2": {
+    "coord": [
+      14.454167,
+      50.066667
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1749400",
+    "label": "Ďolíček",
+    "photo": "/assets/club-2.webp",
+    "credit": {
+      "author": "Sundance Kid",
+      "license": "https://creativecommons.org/licenses/by/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Praha_Dolicek_2.JPG",
+      "file": "Praha_Dolicek_2.JPG"
+    }
+  },
+  "club-3": {
+    "coord": [
+      13.385556,
+      49.75
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2116283",
+    "label": "Doosan Arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Foto-_Martin_Sk%C3%A1la.jpg/960px-Foto-_Martin_Sk%C3%A1la.jpg",
+    "credit": {
+      "author": "Jakub Valeš",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Foto-_Martin_Sk%C3%A1la.jpg",
+      "file": "Foto-_Martin_Skála.jpg"
+    }
+  },
+  "club-4": {
+    "coord": [
+      18.2558,
+      49.8044
+    ],
+    "source": "https://www.wikidata.org/wiki/Q3495792",
+    "label": "Městský stadion v Ostravě - Vítkovicích",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/M%C4%9Bstsk%C3%BD_fotbalov%C3%BD_stadion_v_Ostrav%C4%9B-V%C3%ADtkovic%C3%ADch_p%C5%99ed_z%C3%A1pasem_FCB-Slavia_30092018.jpg/960px-M%C4%9Bstsk%C3%BD_fotbalov%C3%BD_stadion_v_Ostrav%C4%9B-V%C3%ADtkovic%C3%ADch_p%C5%99ed_z%C3%A1pasem_FCB-Slavia_30092018.jpg",
+    "credit": {
+      "author": "Tadeáš Bednarz",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:M%C4%9Bstsk%C3%BD%20fotbalov%C3%BD%20stadion%20v%20Ostrav%C4%9B-V%C3%ADtkovic%C3%ADch%20p%C5%99ed%20z%C3%A1pasem%20FCB-Slavia%2030092018.jpg",
+      "file": "Městský fotbalový stadion v Ostravě-Vítkovicích před zápasem FCB-Slavia 30092018.jpg"
+    }
+  },
+  "club-5": {
+    "coord": [
+      17.248333,
+      49.6
+    ],
+    "source": "https://www.wikidata.org/wiki/Q154405",
+    "label": "Andrův stadion",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Andruv_stadion.jpg/960px-Andruv_stadion.jpg",
+    "credit": {
+      "author": "Michal Maňas",
+      "license": "https://creativecommons.org/licenses/by/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Andruv_stadion.jpg",
+      "file": "Andruv_stadion.jpg"
+    }
+  },
+  "club-6": {
+    "coord": [
+      16.586276,
+      49.227162
+    ],
+    "source": "https://www.wikidata.org/wiki/Q544985",
+    "label": "Městský fotbalový stadion Srbská",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Srbsk%C3%A1_stadium_overview_in_Brno%2C_Brno-city_District.jpg/960px-Srbsk%C3%A1_stadium_overview_in_Brno%2C_Brno-city_District.jpg",
+    "credit": {
+      "author": "Jiří Sedláček - Frettie",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Srbsk%C3%A1_stadium_overview_in_Brno%2C_Brno-city_District.jpg",
+      "file": "Srbská_stadium_overview_in_Brno,_Brno-city_District.jpg"
+    }
+  },
+  "club-7": {
+    "coord": [
+      16.586276,
+      49.227162
+    ],
+    "source": "https://www.wikidata.org/wiki/Q544985",
+    "label": "Městský fotbalový stadion Srbská",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Srbsk%C3%A1_stadium_overview_in_Brno%2C_Brno-city_District.jpg/960px-Srbsk%C3%A1_stadium_overview_in_Brno%2C_Brno-city_District.jpg",
+    "credit": {
+      "author": "Jiří Sedláček - Frettie",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Srbsk%C3%A1_stadium_overview_in_Brno%2C_Brno-city_District.jpg",
+      "file": "Srbská_stadium_overview_in_Brno,_Brno-city_District.jpg"
+    }
+  },
+  "club-8": {
+    "coord": [
+      15.049972,
+      50.776214
+    ],
+    "source": "https://www.wikidata.org/wiki/Q687655",
+    "label": "Stadion u Nisy",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Liberec%2C_stadion_U_Nisy.JPG/960px-Liberec%2C_stadion_U_Nisy.JPG",
+    "credit": {
+      "author": "Adam Fogl",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Liberec%2C_stadion_U_Nisy.JPG",
+      "file": "Liberec,_stadion_U_Nisy.JPG"
+    }
+  },
+  "club-9": {
+    "coord": [
+      15.162225,
+      50.714964
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1061636",
+    "label": "Chance Arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Stadion_St%C5%99elnice_6633.jpg/960px-Stadion_St%C5%99elnice_6633.jpg",
+    "credit": {
+      "author": "EL Loko",
+      "license": "https://creativecommons.org/licenses/by/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Stadion_St%C5%99elnice_6633.jpg",
+      "file": "Stadion_Střelnice_6633.jpg"
+    }
+  },
+  "club-11": {
+    "coord": [
+      15.8454,
+      50.2064
+    ],
+    "source": "https://www.wikidata.org/wiki/Q115728674",
+    "label": "Malšovická aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Malsovicky_stadion_Hradec_Kralove_%E2%80%93_letecky_pohled_(cropped).jpg/960px-Malsovicky_stadion_Hradec_Kralove_%E2%80%93_letecky_pohled_(cropped).jpg",
+    "credit": {
+      "author": "Vít Luštinec (Frydolin)",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Malsovicky_stadion_Hradec_Kralove_%E2%80%93_letecky_pohled_(cropped).jpg",
+      "file": "Malsovicky_stadion_Hradec_Kralove_–_letecky_pohled_(cropped).jpg"
+    }
+  },
+  "club-12": {
+    "coord": [
+      13.817936,
+      50.640075
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1422067",
+    "label": "Stadion Na Stínadlech",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Stadion_Na_St%C3%ADnadlech_(uvnit%C5%99).jpg/960px-Stadion_Na_St%C3%ADnadlech_(uvnit%C5%99).jpg",
+    "credit": {
+      "author": "Pan Hyde",
+      "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Stadion_Na_St%C3%ADnadlech_(uvnit%C5%99).jpg",
+      "file": "Stadion_Na_Stínadlech_(uvnitř).jpg"
+    }
+  },
+  "club-13": {
+    "coord": [
+      15.770401944444,
+      50.041106944444
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Stadion_Arno%C5%A1ta_Ko%C5%A1%C5%A5%C3%A1la",
+    "label": "Stadion Arnošta Košťála",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Letnistadion_05.jpg/960px-Letnistadion_05.jpg",
+    "credit": {
+      "author": "Rvk3028",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Letnistadion_05.jpg",
+      "file": "Letnistadion_05.jpg"
+    }
+  },
+  "club-14": {
+    "coord": [
+      17.669425,
+      49.231311
+    ],
+    "source": "https://www.wikidata.org/wiki/Q3505464",
+    "label": "stadion Letná",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Zl%C3%ADn%2C_stadion_Letn%C3%A1%2C_tribuny_v%C3%BDchod_a_jih.jpg/960px-Zl%C3%ADn%2C_stadion_Letn%C3%A1%2C_tribuny_v%C3%BDchod_a_jih.jpg",
+    "credit": {
+      "author": "Palickap",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Zl%C3%ADn%2C_stadion_Letn%C3%A1%2C_tribuny_v%C3%BDchod_a_jih.jpg",
+      "file": "Zlín,_stadion_Letná,_tribuny_východ_a_jih.jpg"
+    }
+  },
+  "club-15": {
+    "coord": [
+      17.4714,
+      49.0655
+    ],
+    "source": "https://www.wikidata.org/wiki/Q843243",
+    "label": "Městský fotbalový stadion Miroslava Valenty",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Uhersk%C3%A9_Hradi%C5%A1t%C4%9B%2C_stadion%2C_tribuny_B_a_C.jpg/960px-Uhersk%C3%A9_Hradi%C5%A1t%C4%9B%2C_stadion%2C_tribuny_B_a_C.jpg",
+    "credit": {
+      "author": "Palickap",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Uhersk%C3%A9_Hradi%C5%A1t%C4%9B%2C_stadion%2C_tribuny_B_a_C.jpg",
+      "file": "Uherské_Hradiště,_stadion,_tribuny_B_a_C.jpg"
+    }
+  },
+  "club-16": {
+    "coord": [
+      14.3875,
+      50.111389
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1780263",
+    "label": "Stadion Juliska",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Juliska_Stadium.jpg/960px-Juliska_Stadium.jpg",
+    "credit": {
+      "author": "Cloudz679",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Juliska_Stadium.jpg",
+      "file": "Juliska_Stadium.jpg"
+    }
+  },
+  "club-18": {
+    "coord": [
+      14.444444,
+      50.083611
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Stadion_FK_Viktoria_%C5%BDi%C5%BEkov",
+    "label": "Stadion FK Viktoria Žižkov",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Stadium_FK_Viktoria_%C5%BDi%C5%BEkov.jpg/960px-Stadium_FK_Viktoria_%C5%BDi%C5%BEkov.jpg",
+    "credit": {
+      "author": "Martin2035",
+      "license": "https://creativecommons.org/licenses/by/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Stadium_FK_Viktoria_%C5%BDi%C5%BEkov.jpg",
+      "file": "Stadium_FK_Viktoria_Žižkov.jpg"
+    }
+  },
+  "club-19": {
+    "coord": [
+      18.5613,
+      49.8453
+    ],
+    "source": "https://www.wikidata.org/wiki/Q9341169",
+    "label": "Městský stadion Karviná",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Karwina_7600.jpg/960px-Karwina_7600.jpg",
+    "credit": {
+      "author": "User:Darwinek",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Karwina_7600.jpg",
+      "file": "Karwina_7600.jpg"
+    }
+  },
+  "club-20": {
+    "coord": [
+      17.890092,
+      49.949725
+    ],
+    "source": "https://www.wikidata.org/wiki/Q7596355",
+    "label": "Městský stadion Opava",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Stadion_v_M%C4%9Bstsk%C3%BDch_sadech.jpg/960px-Stadion_v_M%C4%9Bstsk%C3%BDch_sadech.jpg",
+    "credit": {
+      "author": "El_Loko",
+      "license": "https://creativecommons.org/licenses/by/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Stadion_v_M%C4%9Bstsk%C3%BDch_sadech.jpg",
+      "file": "Stadion_v_Městských_sadech.jpg"
+    }
+  },
+  "club-21": {
+    "coord": [
+      15.5735,
+      49.402
+    ],
+    "source": "https://www.wikidata.org/wiki/Q12055866",
+    "label": "Stadion v Jiráskově ulici",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Jihlava_StadionvJiraskoveulici_(8).JPG/960px-Jihlava_StadionvJiraskoveulici_(8).JPG",
+    "credit": {
+      "author": "Sundance Kid",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Jihlava_StadionvJiraskoveulici_(8).JPG",
+      "file": "Jihlava_StadionvJiraskoveulici_(8).JPG"
+    }
+  },
+  "club-23": {
+    "coord": [
+      14.016387,
+      50.675745
+    ],
+    "source": "https://www.wikidata.org/wiki/Q6950932",
+    "label": "Městský stadion v Ústí nad Labem",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/UstinadLabem_Mestskystadion.JPG/960px-UstinadLabem_Mestskystadion.JPG",
+    "credit": {
+      "author": "--Vaclavdemling",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:UstinadLabem_Mestskystadion.JPG",
+      "file": "UstinadLabem_Mestskystadion.JPG"
+    }
+  },
+  "club-24": {
+    "coord": [
+      18.66784,
+      49.6686
+    ],
+    "source": "https://www.wikidata.org/wiki/Q7596330",
+    "label": "Stadion Rudolfa Labaje",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Stadion_Rudolfa_Labaje.jpg/960px-Stadion_Rudolfa_Labaje.jpg",
+    "credit": {
+      "author": "Milíkov123",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Stadion_Rudolfa_Labaje.jpg",
+      "file": "Stadion_Rudolfa_Labaje.jpg"
+    }
+  },
+  "club-25": {
+    "coord": [
+      14.090143,
+      50.138336
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2326075",
+    "label": "Stadion Františka Kloze",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/StadionFranti%C5%A1kaKloze.jpg/960px-StadionFranti%C5%A1kaKloze.jpg",
+    "credit": {
+      "author": "The original uploader was SKK1903 at Czech Wikipedia.",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:StadionFranti%C5%A1kaKloze.jpg",
+      "file": "StadionFrantiškaKloze.jpg"
+    }
+  },
+  "club-27": {
+    "coord": [
+      17.402386,
+      49.289883
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Stadion_Jo%C5%BEky_Siln%C3%A9ho",
+    "label": "Stadion Jožky Silného",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/HS_Krom%C4%9B%C5%99%C3%AD%C5%BE-Zbrojovka_Brno.jpg/960px-HS_Krom%C4%9B%C5%99%C3%AD%C5%BE-Zbrojovka_Brno.jpg",
+    "credit": {
+      "author": "Palickap",
+      "license": "https://creativecommons.org/licenses/by/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:HS_Krom%C4%9B%C5%99%C3%AD%C5%BE-Zbrojovka_Brno.jpg",
+      "file": "HS_Kroměříž-Zbrojovka_Brno.jpg"
+    }
+  },
+  "club-31": {
+    "coord": [
+      14.6635361,
+      49.4198858
+    ],
+    "source": "https://www.wikidata.org/wiki/Q126934848",
+    "label": "Stadion v Kvapilově ulici"
+  },
+  "club-32": {
+    "coord": [
+      15.7695,
+      50.0401917
+    ],
+    "source": "https://en.wikipedia.org/wiki/Enteria_arena",
+    "label": "Enteria arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Pardubice%2C_Sukova_str.jpg/960px-Pardubice%2C_Sukova_str.jpg",
+    "credit": {
+      "author": "Czech Wikipedia user Packa",
+      "license": "https://creativecommons.org/licenses/by-sa/2.5/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Pardubice%2C_Sukova_str.jpg",
+      "file": "Pardubice,_Sukova_str.jpg"
+    }
+  },
+  "club-33": {
+    "coord": [
+      14.4934972,
+      50.1047611
+    ],
+    "source": "https://en.wikipedia.org/wiki/O2_Arena_(Prague)",
+    "label": "O2 Arena (Prague)",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Libe%C5%88_O2_ar%C3%A9na_a_busy.jpg/960px-Libe%C5%88_O2_ar%C3%A9na_a_busy.jpg",
+    "credit": {
+      "author": "VitVit",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Libe%C5%88_O2_ar%C3%A9na_a_busy.jpg",
+      "file": "Libeň_O2_aréna_a_busy.jpg"
+    }
+  },
+  "club-34": {
+    "coord": [
+      16.602053,
+      49.18542
+    ],
+    "source": "https://en.wikipedia.org/wiki/Winning_Group_Arena",
+    "label": "Winning Group Arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Rondo_hall.jpg/960px-Rondo_hall.jpg",
+    "credit": {
+      "author": "Kirk",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Rondo_hall.jpg",
+      "file": "Rondo_hall.jpg"
+    }
+  },
+  "club-35": {
+    "coord": [
+      13.3775,
+      49.73667
+    ],
+    "source": "https://en.wikipedia.org/wiki/Logspeed_CZ_Ar%C3%A9na",
+    "label": "Logspeed CZ Aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/%C4%8CEZ_Ar%C3%A9na_Plze%C5%88.JPG/960px-%C4%8CEZ_Ar%C3%A9na_Plze%C5%88.JPG",
+    "credit": {
+      "author": "Vachovec1",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:%C4%8CEZ_Ar%C3%A9na_Plze%C5%88.JPG",
+      "file": "ČEZ_Aréna_Plzeň.JPG"
+    }
+  },
+  "club-36": {
+    "coord": [
+      14.47116194,
+      48.97079722
+    ],
+    "source": "https://en.wikipedia.org/wiki/Budvar_Arena",
+    "label": "Budvar Arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/%C4%8Cesk%C3%A9_Bud%C4%9Bjovice%2C_Gerstnerova%2C_Budvar_arena.JPG/960px-%C4%8Cesk%C3%A9_Bud%C4%9Bjovice%2C_Gerstnerova%2C_Budvar_arena.JPG",
+    "credit": {
+      "author": "Aktron",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:%C4%8Cesk%C3%A9_Bud%C4%9Bjovice%2C_Gerstnerova%2C_Budvar_arena.JPG",
+      "file": "České_Budějovice,_Gerstnerova,_Budvar_arena.JPG"
+    }
+  },
+  "club-37": {
+    "coord": [
+      15.04972,
+      50.75278
+    ],
+    "source": "https://en.wikipedia.org/wiki/Home_Credit_Arena",
+    "label": "Home Credit Arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Home_Credit_Arena1.jpg/960px-Home_Credit_Arena1.jpg",
+    "credit": {
+      "author": "Martin.trita",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Home_Credit_Arena1.jpg",
+      "file": "Home_Credit_Arena1.jpg"
+    }
+  },
+  "club-38": {
+    "coord": [
+      15.8291972,
+      50.2065583
+    ],
+    "source": "https://en.wikipedia.org/wiki/%C4%8CPP_Arena",
+    "label": "ČPP Arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/%C4%8CPP_ar%C3%A9na.jpg/960px-%C4%8CPP_ar%C3%A9na.jpg",
+    "credit": {
+      "author": "Rybluk",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:%C4%8CPP_ar%C3%A9na.jpg",
+      "file": "ČPP_aréna.jpg"
+    }
+  },
+  "club-39": {
+    "coord": [
+      13.621375,
+      50.60564167
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Zimn%C3%AD_stadion_Ivana_Hlinky",
+    "label": "Zimní stadion Ivana Hlinky",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Litv%C3%ADnov%2C_Zimn%C3%AD_stadion_Ivana_Hlinky.jpg/960px-Litv%C3%ADnov%2C_Zimn%C3%AD_stadion_Ivana_Hlinky.jpg",
+    "credit": {
+      "author": "Vojtěch Dočkal",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Litv%C3%ADnov%2C_Zimn%C3%AD_stadion_Ivana_Hlinky.jpg",
+      "file": "Litvínov,_Zimní_stadion_Ivana_Hlinky.jpg"
+    }
+  },
+  "club-40": {
+    "coord": [
+      12.84444,
+      50.22444
+    ],
+    "source": "https://en.wikipedia.org/wiki/Mattoni_Arena",
+    "label": "Mattoni Arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Kv_arena.jpg/960px-Kv_arena.jpg",
+    "credit": {
+      "author": "Cool3d",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Kv_arena.jpg",
+      "file": "Kv_arena.jpg"
+    }
+  },
+  "club-41": {
+    "coord": [
+      14.9075,
+      50.41028
+    ],
+    "source": "https://en.wikipedia.org/wiki/%C5%A0ko-Energo_Ar%C3%A9na",
+    "label": "Ško-Energo Aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Mlad%C3%A1_Boleslav%2C_zimn%C3%AD_stadion_(3).JPG/960px-Mlad%C3%A1_Boleslav%2C_zimn%C3%AD_stadion_(3).JPG",
+    "credit": {
+      "author": "Jan Polák",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Mlad%C3%A1_Boleslav%2C_zimn%C3%AD_stadion_(3).JPG",
+      "file": "Mladá_Boleslav,_zimní_stadion_(3).JPG"
+    }
+  },
+  "club-42": {
+    "coord": [
+      17.24389,
+      49.59722
+    ],
+    "source": "https://en.wikipedia.org/wiki/Zimn%C3%AD_stadion_Olomouc",
+    "label": "Zimní stadion Olomouc",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Olomouc%2C_Hynaisova_9a%2C_zimn%C3%AD_stadion_(04).jpg/960px-Olomouc%2C_Hynaisova_9a%2C_zimn%C3%AD_stadion_(04).jpg",
+    "credit": {
+      "author": "ŠJů",
+      "license": "https://creativecommons.org/licenses/by/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Olomouc%2C_Hynaisova_9a%2C_zimn%C3%AD_stadion_(04).jpg",
+      "file": "Olomouc,_Hynaisova_9a,_zimní_stadion_(04).jpg"
+    }
+  },
+  "club-43": {
+    "coord": [
+      14.09277778,
+      50.13694444
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1959518",
+    "label": "ČEZ stadion Kladno",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/14T2642_(32110713290).jpg/960px-14T2642_(32110713290).jpg",
+    "credit": {
+      "author": "Fanklub Poldi Kladno",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:14T2642_(32110713290).jpg",
+      "file": "14T2642_(32110713290).jpg"
+    }
+  },
+  "club-44": {
+    "coord": [
+      18.6637722222,
+      49.6699083333
+    ],
+    "source": "https://en.wikipedia.org/wiki/Werk_Arena",
+    "label": "Werk Arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Nov%C3%A1_Werk_ar%C3%A9na.jpg/960px-Nov%C3%A1_Werk_ar%C3%A9na.jpg",
+    "credit": {
+      "author": "Zoner60",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Nov%C3%A1_Werk_ar%C3%A9na.jpg",
+      "file": "Nová_Werk_aréna.jpg"
+    }
+  },
+  "club-45": {
+    "coord": [
+      18.24861,
+      49.80472
+    ],
+    "source": "https://en.wikipedia.org/wiki/Ostravar_Ar%C3%A9na",
+    "label": "Ostravar Aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Ostrava%2C_Ostravar_Ar%C3%A9na_(cropped).jpg/960px-Ostrava%2C_Ostravar_Ar%C3%A9na_(cropped).jpg",
+    "credit": {
+      "author": "Jan Polák",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Ostrava%2C_Ostravar_Ar%C3%A9na_(cropped).jpg",
+      "file": "Ostrava,_Ostravar_Aréna_(cropped).jpg"
+    }
+  },
+  "club-46": {
+    "coord": [
+      13.4277781,
+      50.4675
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Rocknet_ar%C3%A9na",
+    "label": "Rocknet aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Rocknet_Ar%C3%A9na%2C_z%C3%A1%C5%99%C3%AD_2021.jpg/960px-Rocknet_Ar%C3%A9na%2C_z%C3%A1%C5%99%C3%AD_2021.jpg",
+    "credit": {
+      "author": "Vojtěch Dočkal",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Rocknet_Ar%C3%A9na%2C_z%C3%A1%C5%99%C3%AD_2021.jpg",
+      "file": "Rocknet_Aréna,_září_2021.jpg"
+    }
+  },
+  "club-48": {
+    "coord": [
+      15.5833097,
+      49.3981089
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Hor%C3%A1ck%C3%A1_ar%C3%A9na",
+    "label": "Horácká aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Hor%C3%A1ck%C3%A1_multifunk%C4%8Dn%C3%AD_ar%C3%A9na_v_Jihlav%C4%9B%2C_%C4%8Cesko_(exteri%C3%A9r).jpg/960px-Hor%C3%A1ck%C3%A1_multifunk%C4%8Dn%C3%AD_ar%C3%A9na_v_Jihlav%C4%9B%2C_%C4%8Cesko_(exteri%C3%A9r).jpg",
+    "credit": {
+      "author": "IRISMA",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Hor%C3%A1ck%C3%A1_multifunk%C4%8Dn%C3%AD_ar%C3%A9na_v_Jihlav%C4%9B%2C_%C4%8Cesko_(exteri%C3%A9r).jpg",
+      "file": "Horácká_multifunkční_aréna_v_Jihlavě,_Česko_(exteriér).jpg"
+    }
+  },
+  "club-49": {
+    "coord": [
+      15.7695,
+      50.0401917
+    ],
+    "source": "https://en.wikipedia.org/wiki/Enteria_arena",
+    "label": "Enteria arena",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Pardubice%2C_Sukova_str.jpg/960px-Pardubice%2C_Sukova_str.jpg",
+    "credit": {
+      "author": "Czech Wikipedia user Packa",
+      "license": "https://creativecommons.org/licenses/by-sa/2.5/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Pardubice%2C_Sukova_str.jpg",
+      "file": "Pardubice,_Sukova_str.jpg"
+    }
+  },
+  "club-50": {
+    "coord": [
+      18.3483486,
+      49.6819878
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Hala_Pol%C3%A1rka",
+    "label": "Hala Polárka",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Hala_Pol%C3%A1rka.JPG/960px-Hala_Pol%C3%A1rka.JPG",
+    "credit": {
+      "author": "Hansek141",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Hala_Pol%C3%A1rka.JPG",
+      "file": "Hala_Polárka.JPG"
+    }
+  },
+  "club-51": {
+    "coord": [
+      14.4797222,
+      50.0688889
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Zimn%C3%AD_stadion_Eden",
+    "label": "Zimní stadion Eden",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Zimn%C3%AD_stadion_Eden_interi%C3%A9r_(2).jpg/960px-Zimn%C3%AD_stadion_Eden_interi%C3%A9r_(2).jpg",
+    "credit": {
+      "author": "Vojtasekd",
+      "license": "https://creativecommons.org/licenses/by/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Zimn%C3%AD_stadion_Eden_interi%C3%A9r_(2).jpg",
+      "file": "Zimní_stadion_Eden_interiér_(2).jpg"
+    }
+  },
+  "club-55": {
+    "coord": [
+      17.660021,
+      49.2174
+    ],
+    "source": "https://cs.wikipedia.org/wiki/Zimn%C3%AD_stadion_Lu%C4%8Fka_%C4%8Cajky",
+    "label": "Zimní stadion Luďka Čajky",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Zimn%C3%AD_stadion_Lu%C4%8Fka_%C4%8Cajky.jpg/960px-Zimn%C3%AD_stadion_Lu%C4%8Fka_%C4%8Cajky.jpg",
+    "credit": {
+      "author": "MessiVlcek",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Zimn%C3%AD_stadion_Lu%C4%8Fka_%C4%8Cajky.jpg",
+      "file": "Zimní_stadion_Luďka_Čajky.jpg"
+    }
+  },
+  "club-10": {
+    "coord": [
+      14.914783,
+      50.427083
+    ],
+    "source": "https://www.wikidata.org/wiki/Q933690",
+    "label": "Městský stadion Mladá Boleslav",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/M%C4%9Bstsk%C3%BD_stadion_Mlad%C3%A1_Boleslav_01.JPG/960px-M%C4%9Bstsk%C3%BD_stadion_Mlad%C3%A1_Boleslav_01.JPG",
+    "credit": {
+      "author": "Cherubino",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:M%C4%9Bstsk%C3%BD%20stadion%20Mlad%C3%A1%20Boleslav%2001.JPG",
+      "file": "Městský stadion Mladá Boleslav 01.JPG"
+    }
+  },
+  "club-26": {
+    "coord": [
+      14.618924,
+      50.914902
+    ],
+    "source": "https://www.wikidata.org/wiki/Q6950933",
+    "label": "Městský stadion v Kotlině",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/SK_Slovan_Varnsdorf%2C_Moravsk%C3%A1_2688%2C_40747%2C_Varnsdorf%2C_D%C4%9B%C4%8D%C3%ADn%2C_%C4%8Cesk%C3%A1_republika_-_panoramio.jpg/960px-SK_Slovan_Varnsdorf%2C_Moravsk%C3%A1_2688%2C_40747%2C_Varnsdorf%2C_D%C4%9B%C4%8D%C3%ADn%2C_%C4%8Cesk%C3%A1_republika_-_panoramio.jpg",
+    "credit": {
+      "author": "Tomas Kyjovsky",
+      "license": "https://creativecommons.org/licenses/by/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:SK_Slovan_Varnsdorf%2C_Moravsk%C3%A1_2688%2C_40747%2C_Varnsdorf%2C_D%C4%9B%C4%8D%C3%ADn%2C_%C4%8Cesk%C3%A1_republika_-_panoramio.jpg",
+      "file": "SK_Slovan_Varnsdorf,_Moravská_2688,_40747,_Varnsdorf,_Děčín,_Česká_republika_-_panoramio.jpg"
+    }
+  },
+  "club-29": {
+    "coord": [
+      17.1141667,
+      49.4797222
+    ],
+    "source": "https://www.wikidata.org/wiki/Q20755540",
+    "label": "Stadion Za Místním nádražím",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Stadion_Prost%C4%9Bjov.jpg/960px-Stadion_Prost%C4%9Bjov.jpg",
+    "credit": {
+      "author": "Fotbalista24",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Stadion_Prost%C4%9Bjov.jpg",
+      "file": "Stadion_Prostějov.jpg"
+    }
+  },
+  "club-30": {
+    "coord": [
+      14.8915,
+      49.702603
+    ],
+    "source": "https://www.wikidata.org/wiki/Q7596311",
+    "label": "Stadion v Kollárově ulici"
+  },
+  "club-22": {
+    "coord": [
+      13.976389,
+      49.676944
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2326094",
+    "label": "Na Litavce",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Na_Litavce_stadion.jpg/960px-Na_Litavce_stadion.jpg",
+    "credit": {
+      "author": "Richtr Jan",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Na_Litavce_stadion.jpg",
+      "file": "Na_Litavce_stadion.jpg"
+    }
+  },
+  "club-47": {
+    "coord": [
+      12.6525239,
+      50.1716686
+    ],
+    "source": "https://www.wikidata.org/wiki/Q119144779",
+    "label": "zimní stadion Sokolov",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Sokolov_zimn%C3%AD_stadion_leden_2021_(1).jpg/960px-Sokolov_zimn%C3%AD_stadion_leden_2021_(1).jpg",
+    "credit": {
+      "author": "Lubor Ferenc",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Sokolov_zimn%C3%AD_stadion_leden_2021_(1).jpg",
+      "file": "Sokolov_zimní_stadion_leden_2021_(1).jpg"
+    }
+  },
+  "club-52": {
+    "coord": [
+      14.1233,
+      50.5331
+    ],
+    "source": "https://www.wikidata.org/wiki/Q12027720",
+    "label": "Kalich aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Kalich_Ar%C3%A9na_v_Litom%C4%9B%C5%99ic%C3%ADch.JPG/960px-Kalich_Ar%C3%A9na_v_Litom%C4%9B%C5%99ic%C3%ADch.JPG",
+    "credit": {
+      "author": "Ondra Fiedler",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Kalich_Ar%C3%A9na_v_Litom%C4%9B%C5%99ic%C3%ADch.JPG",
+      "file": "Kalich_Aréna_v_Litoměřicích.JPG"
+    }
+  },
+  "club-53": {
+    "coord": [
+      17.4646,
+      49.4476
+    ],
+    "source": "https://www.wikidata.org/wiki/Q12036169",
+    "label": "Meo Aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/P%C5%99erov_7933.jpg/960px-P%C5%99erov_7933.jpg",
+    "credit": {
+      "author": "User:Darwinek",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:P%C5%99erov_7933.jpg",
+      "file": "Přerov_7933.jpg"
+    }
+  },
+  "club-54": {
+    "coord": [
+      14.6516667,
+      49.4236111
+    ],
+    "source": "https://www.wikidata.org/wiki/Q10860877",
+    "label": "Zimní stadion Tábor",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Zimn%C3%AD_stadion_T%C3%A1bor.jpg/960px-Zimn%C3%AD_stadion_T%C3%A1bor.jpg",
+    "credit": {
+      "author": "Milda 444",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Zimn%C3%AD%20stadion%20T%C3%A1bor.jpg",
+      "file": "Zimní stadion Tábor.jpg"
+    }
+  },
+  "club-56": {
+    "coord": [
+      17.9906,
+      49.3342
+    ],
+    "source": "https://www.wikidata.org/wiki/Q12039523",
+    "label": "Na Lapači",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Vset%C3%ADn_8003.jpg/960px-Vset%C3%ADn_8003.jpg",
+    "credit": {
+      "author": "User:Darwinek",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Vset%C3%ADn_8003.jpg",
+      "file": "Vsetín_8003.jpg"
+    }
+  },
+  "club-57": {
+    "coord": [
+      15.8856,
+      49.2133
+    ],
+    "source": "https://www.wikidata.org/wiki/Q10860880",
+    "label": "Zimní stadion města Třebíče - KHNP ARENA",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Mann%2BHummel_Arena_ice_hockey_venue_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg/960px-Mann%2BHummel_Arena_ice_hockey_venue_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg",
+    "credit": {
+      "author": "Frettie",
+      "license": "https://creativecommons.org/licenses/by/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Mann%2BHummel_Arena_ice_hockey_venue_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg",
+      "file": "Mann+Hummel_Arena_ice_hockey_venue_in_Třebíč,_Třebíč_District.jpg"
+    }
+  },
+  "club-58": {
+    "coord": [
+      18.4456,
+      49.77
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8072191",
+    "label": "Gascontrol Aréna",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/K%26K_PNEU_Ar%C3%A9na.JPG/960px-K%26K_PNEU_Ar%C3%A9na.JPG",
+    "credit": {
+      "author": "DanielCZ",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:K%26K_PNEU_Ar%C3%A9na.JPG",
+      "file": "K&K_PNEU_Aréna.JPG"
+    }
+  },
+  "club-59": {
+    "coord": [
+      15.1994444,
+      50.0322222
+    ],
+    "source": "https://www.wikidata.org/wiki/Q10860879",
+    "label": "Zimní stadion města Kolín",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Kol%C3%ADnsk%C3%BD_kotel_na_dom%C3%A1c%C3%ADch_z%C3%A1pasech.jpg/960px-Kol%C3%ADnsk%C3%BD_kotel_na_dom%C3%A1c%C3%ADch_z%C3%A1pasech.jpg",
+    "credit": {
+      "author": "Ooliver14",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Kol%C3%ADnsk%C3%BD_kotel_na_dom%C3%A1c%C3%ADch_z%C3%A1pasech.jpg",
+      "file": "Kolínský_kotel_na_domácích_zápasech.jpg"
+    }
+  },
+  "club-17": {
+    "coord": [
+      14.444444,
+      50.083611
+    ],
+    "source": "https://www.chnliga.cz/tymy/2026/40-sk-slavia-praha-b",
+    "label": "Stadion FK Viktoria Žižkov",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Stadium_FK_Viktoria_%C5%BDi%C5%BEkov.jpg/960px-Stadium_FK_Viktoria_%C5%BDi%C5%BEkov.jpg",
+    "credit": {
+      "author": "Martin2035",
+      "license": "https://creativecommons.org/licenses/by/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Stadium_FK_Viktoria_%C5%BDi%C5%BEkov.jpg",
+      "file": "Stadium_FK_Viktoria_Žižkov.jpg"
+    }
+  },
+  "club-28": {
+    "coord": [
+      18.2558,
+      49.8044
+    ],
+    "source": "https://www.chnliga.cz/tymy/2026/42-fc-banik-ostrava-b",
+    "label": "Městský stadion v Ostravě - Vítkovicích",
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/M%C4%9Bstsk%C3%BD_fotbalov%C3%BD_stadion_v_Ostrav%C4%9B-V%C3%ADtkovic%C3%ADch_p%C5%99ed_z%C3%A1pasem_FCB-Slavia_30092018.jpg/960px-M%C4%9Bstsk%C3%BD_fotbalov%C3%BD_stadion_v_Ostrav%C4%9B-V%C3%ADtkovic%C3%ADch_p%C5%99ed_z%C3%A1pasem_FCB-Slavia_30092018.jpg",
+    "credit": {
+      "author": "Tadeáš Bednarz",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:M%C4%9Bstsk%C3%BD%20fotbalov%C3%BD%20stadion%20v%20Ostrav%C4%9B-V%C3%ADtkovic%C3%ADch%20p%C5%99ed%20z%C3%A1pasem%20FCB-Slavia%2030092018.jpg",
+      "file": "Městský fotbalový stadion v Ostravě-Vítkovicích před zápasem FCB-Slavia 30092018.jpg"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#192e37"><title>Sportovní atlas · Česko</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ecb65c' d='M20 2 37 12v16L20 38 3 28V12z'/%3E%3C/svg%3E"><link rel="stylesheet" href="/assets/maplibre-gl.css"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="/" aria-label="Sportovní atlas – výchozí mapa"><span class="brandmark"><svg viewBox="0 0 44 44"><path d="M22 3 39 13v18L22 41 5 31V13z" fill="#ecb65c"/><path d="m22 8 12 7-12 7-12-7zM10 19l12 7 12-7v6l-12 7-12-7z" fill="#19313a"/></svg></span><span>Sportovní <b>atlas</b><small>ČESKÁ REPUBLIKA</small></span></a>
+<nav class="navigation"><button id="overview" class="nav active">Mapa stadionů</button><button id="leagueBtn" class="nav">Soutěže</button><button id="facrBtn" class="nav">Fotbal FAČR</button></nav>
+<div class="header-actions"><a class="header-link" href="/navstevnost.html">Návštěvnost</a><button class="header-link" id="contactBtn">Kontakt</button><button id="soundBtn" class="sound-btn" aria-pressed="false">🔇 <span>Zapnout zvuk</span></button><label id="volumeWrap" hidden>Hlasitost <input id="volume" type="range" min="0" max="200" value="100"></label><button id="aboutBtn" class="icon-btn" title="O atlasu" aria-label="O atlasu">ⓘ</button></div></header>
+<main class="stage"><div id="map" aria-label="Nakloněná mapa stadionů"></div>
+<aside class="sidebar"><section class="intro panel"><div class="eyebrow"><span class="eyeline"></span> SPORTOVNÍ MAPA</div><h1>Stadiony Česka</h1><p>Prozkoumejte stadiony až do ulic.</p>
+<div class="filters"><button data-filter="all" class="chosen">Vše</button><button data-filter="football">⚽ Fotbal</button><button data-filter="hockey">Hokej</button></div>
+<input id="search" class="search-input" placeholder="Hledat klub nebo město…" aria-label="Hledat klub nebo město"><div id="results"></div></section>
+<section id="detail" class="detail panel" aria-live="polite"></section></aside>
+<div class="map-tools"><button id="themeBtn" class="map-pill">◐ <span id="themeText">Automaticky</span></button><div class="data-pill" id="dataPill"><i></i><span>Načítám zdroje</span></div></div>
+<div class="map-actions"><button id="plus" title="Přiblížit">+</button><button id="minus" title="Oddálit">−</button><button id="reset" title="Celé Česko">⌂</button><button id="cameraBtn" title="Citlivost kamery" aria-label="Nastavení kamery">⚙</button><button id="rotateL" title="Otočit doleva">↶</button><button id="rotateR" title="Otočit doprava">↷</button></div>
+<div class="map-legend"><div class="legend-title">LEGENDA</div><div><i class="legend-dot football"></i>Fotbal</div><div>○ Orientační poloha klubu</div><div><i class="legend-dot hockey"></i>Hokej</div><div><i class="legend-dot live"></i>Ověřený živý zápas</div></div>
+<div id="mapError" hidden></div></main>
+<dialog id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Zavřít">✕</button></div><div id="modalBody"></div></dialog>
+<script src="/assets/maplibre-gl.js"></script><script type="module" src="/app.js"></script></body></html>
+

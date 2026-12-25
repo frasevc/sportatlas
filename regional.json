@@ -1,0 +1,2854 @@
+{
+  "R3": {
+    "id": "R3",
+    "title": "Krajská liga mužů Středočeského kraje",
+    "source": "https://www.czehockey.cz/competition/standings/3",
+    "games": "https://www.czehockey.cz/competition/games/3",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R3-e95583e90b1e",
+        "name": "Hokejový klub Čáslav",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/37",
+        "location": null
+      },
+      {
+        "id": "reg-R3-9bfd4f1a1b5a",
+        "name": "HC Rakovník",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/34",
+        "location": null
+      },
+      {
+        "id": "reg-R3-b10c0705e0a6",
+        "name": "HC Lev Benešov",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/30",
+        "location": null
+      },
+      {
+        "id": "reg-R3-8e6016d909fc",
+        "name": "HK LEV Slaný",
+        "city": "",
+        "venue": "Zimní stadion Slaný",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "http://www.hklevslany.cz",
+        "location": {
+          "coord": [
+            14.0689011,
+            50.2257078
+          ],
+          "label": "Zimní stadion Slaný",
+          "source": "https://www.wikidata.org/entity/Q49013888",
+          "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Slan%C3%BD_(0389).jpg/960px-Slan%C3%BD_(0389).jpg",
+          "credit": {
+            "author": "Juandev",
+            "page": "https://commons.wikimedia.org/wiki/File:Slan%C3%BD_(0389).jpg",
+            "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en"
+          }
+        },
+        "profileUrl": "https://www.czehockey.cz/club/detail/28",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q11871060"
+      },
+      {
+        "id": "reg-R3-1f3798c252b8",
+        "name": "Slavoj Vel.Popovice",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/31",
+        "location": null
+      },
+      {
+        "id": "reg-R3-e753557c401e",
+        "name": "HC Berounští Medvědi",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "http://www.berounsti-medvedi.cz",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/45",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q1536847"
+      },
+      {
+        "id": "reg-R3-aed8057fe582",
+        "name": "SK Černošice",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "http://sk-cernosice.cz/hokej.aspx",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/29",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12050722"
+      },
+      {
+        "id": "reg-R3-6801a175573d",
+        "name": "SK Sršni Kutná Hora",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "http://www.sksrsni.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/39",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q8501850"
+      },
+      {
+        "id": "reg-R3-7acf473aeb8a",
+        "name": "HC Hvězda Praha",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "http://www.hokejhvezda.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/27",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018722"
+      },
+      {
+        "id": "reg-R3-74f91d68354c",
+        "name": "BK Mladá Boleslav B",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/14",
+        "location": null
+      },
+      {
+        "id": "reg-R3-5428ed0071f6",
+        "name": "HC Poděbrady",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "http://www.hcpdy.com/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/32",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018757"
+      },
+      {
+        "id": "reg-R3-230267dcedfe",
+        "name": "HC Žabonosy",
+        "city": "",
+        "venue": "Zimní stadion města Kolín",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "http://www.hczabonosy.cz/",
+        "location": {
+          "coord": [
+            15.1994444,
+            50.0322222
+          ],
+          "label": "Zimní stadion města Kolín",
+          "source": "https://www.wikidata.org/entity/Q10860879",
+          "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Kol%C3%ADnsk%C3%BD_kotel_na_dom%C3%A1c%C3%ADch_z%C3%A1pasech.jpg/960px-Kol%C3%ADnsk%C3%BD_kotel_na_dom%C3%A1c%C3%ADch_z%C3%A1pasech.jpg",
+          "credit": {
+            "author": "Ooliver14",
+            "page": "https://commons.wikimedia.org/wiki/File:Kol%C3%ADnsk%C3%BD_kotel_na_dom%C3%A1c%C3%ADch_z%C3%A1pasech.jpg",
+            "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+          }
+        },
+        "profileUrl": "https://www.czehockey.cz/club/detail/33",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018784"
+      },
+      {
+        "id": "reg-R3-39cc64a0087f",
+        "name": "HC Benátky n.J. B",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/41",
+        "location": null
+      },
+      {
+        "id": "reg-R3-19f716d839a9",
+        "name": "HC Rytíři Vlašim",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/40",
+        "location": null
+      },
+      {
+        "id": "reg-R3-d1c7f571eba9",
+        "name": "HC Junior Mělník",
+        "city": "",
+        "venue": "",
+        "league": "R3",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/38",
+        "location": null
+      }
+    ]
+  },
+  "R5": {
+    "id": "R5",
+    "title": "Krajská liga mužů Ústeckého kraje",
+    "source": "https://www.czehockey.cz/competition/standings/5",
+    "games": "https://www.czehockey.cz/competition/games/5",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R5-2843cfc8f88d",
+        "name": "HC Draci Bílina",
+        "city": "",
+        "venue": "",
+        "league": "R5",
+        "sport": "hockey",
+        "website": "https://www.dracibilina.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/60",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018718"
+      },
+      {
+        "id": "reg-R5-4292545af7d1",
+        "name": "HC Tygři Klášterec nad Ohří",
+        "city": "",
+        "venue": "",
+        "league": "R5",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/55",
+        "location": null
+      },
+      {
+        "id": "reg-R5-96dbcb881e13",
+        "name": "HC Roudnice n.L.",
+        "city": "",
+        "venue": "",
+        "league": "R5",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/57",
+        "location": null
+      },
+      {
+        "id": "reg-R5-a77c8c945bac",
+        "name": "HC Lovosice",
+        "city": "",
+        "venue": "",
+        "league": "R5",
+        "sport": "hockey",
+        "website": "http://hclovosice.kvalitne.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/61",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q16515427"
+      },
+      {
+        "id": "reg-R5-8a007074761f",
+        "name": "Slovan Ústí n.Labem B",
+        "city": "",
+        "venue": "",
+        "league": "R5",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/115",
+        "location": null
+      },
+      {
+        "id": "reg-R5-fee1d89020d1",
+        "name": "HC Slovan Louny",
+        "city": "",
+        "venue": "",
+        "league": "R5",
+        "sport": "hockey",
+        "website": "http://hcslovanlouny.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/56",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018769"
+      }
+    ]
+  },
+  "R6": {
+    "id": "R6",
+    "title": "Krajská liga mužů Moravskoslezského kraje",
+    "source": "https://www.czehockey.cz/competition/standings/6",
+    "games": "https://www.czehockey.cz/competition/games/6",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R6-c4e5b510ca74",
+        "name": "HC Vlci Český Těšín",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/176",
+        "location": null
+      },
+      {
+        "id": "reg-R6-688552ac3546",
+        "name": "TJ Horní Benešov",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "http://hbhokej.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/69",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12058148"
+      },
+      {
+        "id": "reg-R6-151e0ac3b3db",
+        "name": "HC Frýdek-Místek B",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/18",
+        "location": null
+      },
+      {
+        "id": "reg-R6-d3214d93c209",
+        "name": "MHK Slovan Orlová,z.s.",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/65",
+        "location": null
+      },
+      {
+        "id": "reg-R6-7ff6743857e2",
+        "name": "HC Rožnov p. R. Černí Vlci",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/62",
+        "location": null
+      },
+      {
+        "id": "reg-R6-b11e12852465",
+        "name": "HC BOSPOR Bohumín",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/70",
+        "location": null
+      },
+      {
+        "id": "reg-R6-8ff4aaf5b9bc",
+        "name": "HC Uničov",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "http://www.hokejunicov.cz",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/68",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018776"
+      },
+      {
+        "id": "reg-R6-c57fe822bbd0",
+        "name": "HK Krnov",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "http://www.hokejkrnov.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/64",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15987354"
+      },
+      {
+        "id": "reg-R6-6d8eeeaff39e",
+        "name": "HC Studénka",
+        "city": "",
+        "venue": "",
+        "league": "R6",
+        "sport": "hockey",
+        "website": "https://www.hc-studenka.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/67",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15987350"
+      }
+    ]
+  },
+  "R7": {
+    "id": "R7",
+    "title": "Krajská liga mužů Jihočeského kraje",
+    "source": "https://www.czehockey.cz/competition/standings/7",
+    "games": "https://www.czehockey.cz/competition/games/7",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R7-c523181f7eda",
+        "name": "HC Strakonice",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "http://www.hcstrakonice.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/72",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018771"
+      },
+      {
+        "id": "reg-R7-d29baaba29b7",
+        "name": "Slavoj Český Krumlov",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/71",
+        "location": null
+      },
+      {
+        "id": "reg-R7-ede2bccbc6a7",
+        "name": "Loko. Veselí n.Luž.",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/79",
+        "location": null
+      },
+      {
+        "id": "reg-R7-2acbcac839f0",
+        "name": "Spartak Soběslav",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/75",
+        "location": null
+      },
+      {
+        "id": "reg-R7-30272aa334d9",
+        "name": "TJ Hluboká n.Vlt.",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/80",
+        "location": null
+      },
+      {
+        "id": "reg-R7-7878f1ee6a2d",
+        "name": "Sokol Radomyšl",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/77",
+        "location": null
+      },
+      {
+        "id": "reg-R7-0779f9acbf18",
+        "name": "HC Střelci Jindřichův Hradec",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/74",
+        "location": null
+      },
+      {
+        "id": "reg-R7-fde5f34548cb",
+        "name": "HC Vimperk",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "http://www.hcvimperk.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/76",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15987398"
+      },
+      {
+        "id": "reg-R7-0867f3115c92",
+        "name": "HC MAD BULL",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/91",
+        "location": null
+      },
+      {
+        "id": "reg-R7-7142b0470d39",
+        "name": "HC Milevsko 1934 B",
+        "city": "",
+        "venue": "",
+        "league": "R7",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/78",
+        "location": null
+      }
+    ]
+  },
+  "R8": {
+    "id": "R8",
+    "title": "Krajská liga mužů Libereckého kraje",
+    "source": "https://www.czehockey.cz/competition/standings/8",
+    "games": "https://www.czehockey.cz/competition/games/8",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R8-e20af2d56fb8",
+        "name": "HC Turnov 1931",
+        "city": "",
+        "venue": "",
+        "league": "R8",
+        "sport": "hockey",
+        "website": "http://www.hcturnov.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/81",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q21019428"
+      },
+      {
+        "id": "reg-R8-8f2f9d84bef3",
+        "name": "TJ HC Jablonec n/N.",
+        "city": "",
+        "venue": "",
+        "league": "R8",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/84",
+        "location": null
+      },
+      {
+        "id": "reg-R8-6dc6cd1c57c7",
+        "name": "Lomnice nad Popelkou",
+        "city": "",
+        "venue": "",
+        "league": "R8",
+        "sport": "hockey",
+        "website": "http://www.lomnicenadpopelkou.cz",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/88",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q1303768"
+      },
+      {
+        "id": "reg-R8-2b06d518c53d",
+        "name": "HC Stavební stroje Jičín",
+        "city": "",
+        "venue": "",
+        "league": "R8",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/82",
+        "location": null
+      },
+      {
+        "id": "reg-R8-e0fe74d3cbfd",
+        "name": "HC Frýdlant",
+        "city": "",
+        "venue": "",
+        "league": "R8",
+        "sport": "hockey",
+        "website": "http://www.hcfrydlant.org/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/83",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q13407923"
+      },
+      {
+        "id": "reg-R8-399b8e609268",
+        "name": "HC Česká Lípa",
+        "city": "",
+        "venue": "",
+        "league": "R8",
+        "sport": "hockey",
+        "website": "http://www.hcceskalipa.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/86",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018781"
+      },
+      {
+        "id": "reg-R8-9e4a5ee3b0d1",
+        "name": "BK Nová Paka",
+        "city": "",
+        "venue": "",
+        "league": "R8",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/265",
+        "location": null
+      },
+      {
+        "id": "reg-R8-b4747216cd95",
+        "name": "HC TS Varnsdorf",
+        "city": "",
+        "venue": "",
+        "league": "R8",
+        "sport": "hockey",
+        "website": "http://www.hcvarnsdorf.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/87",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q50405000"
+      }
+    ]
+  },
+  "R15": {
+    "id": "R15",
+    "title": "Krajská liga mužů Jižní Moravy a Zlína",
+    "source": "https://www.czehockey.cz/competition/standings/15",
+    "games": "https://www.czehockey.cz/competition/games/15",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R15-b1742bab4443",
+        "name": "HC Žraloci Vyškov",
+        "city": "",
+        "venue": "Zimní stadion",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/1520",
+        "location": {
+          "coord": [
+            16.9918,
+            49.2843
+          ],
+          "label": "Zimní stadion",
+          "source": "https://www.wikidata.org/entity/Q10860858",
+          "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Zimn%C3%AD_stadion_Vy%C5%A1kov.jpg/960px-Zimn%C3%AD_stadion_Vy%C5%A1kov.jpg",
+          "credit": {
+            "author": "Milda 444",
+            "page": "https://commons.wikimedia.org/wiki/File:Zimn%C3%AD_stadion_Vy%C5%A1kov.jpg",
+            "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+          }
+        }
+      },
+      {
+        "id": "reg-R15-03593ee722ba",
+        "name": "HOKEJ Uherský Ostroh",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/111",
+        "location": null
+      },
+      {
+        "id": "reg-R15-6440e9d3af7d",
+        "name": "HC Uherské Hradiště",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "http://hcuh.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/106",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018775"
+      },
+      {
+        "id": "reg-R15-18b8798b8450",
+        "name": "HC Brumov-Bylnice",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "http://hokejbrumov.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/107",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15987381"
+      },
+      {
+        "id": "reg-R15-2a47f81c688e",
+        "name": "HC Blansko",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/174",
+        "location": null
+      },
+      {
+        "id": "reg-R15-d96d751bce5f",
+        "name": "HC Lvi Břeclav",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "http://www.hclvibreclav.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/105",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018732"
+      },
+      {
+        "id": "reg-R15-1d621a9c94b3",
+        "name": "HC Zastávka u Brna",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/170",
+        "location": null
+      },
+      {
+        "id": "reg-R15-e0bdb48e68db",
+        "name": "HK Kroměříž B",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/103",
+        "location": null
+      },
+      {
+        "id": "reg-R15-37843f899821",
+        "name": "HC Boskovice",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/109",
+        "location": null
+      },
+      {
+        "id": "reg-R15-53fc570afe4d",
+        "name": "SKMB Boskovice z.s.",
+        "city": "",
+        "venue": "",
+        "league": "R15",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/182",
+        "location": null
+      }
+    ]
+  },
+  "R41": {
+    "id": "R41",
+    "title": "Krajská liga mužů Karlovarského a Plzeňského kraje",
+    "source": "https://www.czehockey.cz/competition/standings/41",
+    "games": "https://www.czehockey.cz/competition/games/41",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R41-9146b47eedd7",
+        "name": "HC Klatovy",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "http://www.hc-klatovy.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/153",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12050671"
+      },
+      {
+        "id": "reg-R41-9a1d70b5828b",
+        "name": "HK Rokycany, o.s.",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/248",
+        "location": null
+      },
+      {
+        "id": "reg-R41-c57a55258257",
+        "name": "HC Rebel Město Nejdek",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/150",
+        "location": null
+      },
+      {
+        "id": "reg-R41-8a3ddf062c47",
+        "name": "HC Domažlice",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/151",
+        "location": null
+      },
+      {
+        "id": "reg-R41-489126780528",
+        "name": "HC Rokycany z.s.",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/152",
+        "location": null
+      },
+      {
+        "id": "reg-R41-eda8aa72c534",
+        "name": "HC Apollo",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/224",
+        "location": null
+      },
+      {
+        "id": "reg-R41-752100678d07",
+        "name": "HC Baník Sokolov B",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/23",
+        "location": null
+      },
+      {
+        "id": "reg-R41-46000b51656f",
+        "name": "HC Mariánské Lázně",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "http://www.hokejml.cz/index.php",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/147",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15975018"
+      },
+      {
+        "id": "reg-R41-e2968ef292ad",
+        "name": "HC Čerti Ostrov",
+        "city": "",
+        "venue": "",
+        "league": "R41",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/148",
+        "location": null
+      }
+    ]
+  },
+  "R72": {
+    "id": "R72",
+    "title": "Krajská liga mužů Vysočina",
+    "source": "https://www.czehockey.cz/competition/standings/72",
+    "games": "https://www.czehockey.cz/competition/games/72",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R72-8ed6e317a37e",
+        "name": "HC Chotěboř",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/164",
+        "location": null
+      },
+      {
+        "id": "reg-R72-0c88241329fb",
+        "name": "HC Světlá n. Sáz.",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/179",
+        "location": null
+      },
+      {
+        "id": "reg-R72-f203d5ef0931",
+        "name": "HC ŽIHADLA MORAVSKÉ BUDĚJOVICE z.s.",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/261",
+        "location": null
+      },
+      {
+        "id": "reg-R72-91b49750ed03",
+        "name": "HC Lední medvědi Pelhřimov",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/169",
+        "location": null
+      },
+      {
+        "id": "reg-R72-423dc55116f3",
+        "name": "SK Telč",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/262",
+        "location": null
+      },
+      {
+        "id": "reg-R72-49b76d7c49dd",
+        "name": "HC Sp. Velká Bíteš",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/168",
+        "location": null
+      },
+      {
+        "id": "reg-R72-5569ad15ce5b",
+        "name": "HC Humpolec, z.s.",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/142",
+        "location": null
+      },
+      {
+        "id": "reg-R72-d91e5fbf180c",
+        "name": "Náměšť nad Oslavou",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "http://www.namestnosl.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/167",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q2427155"
+      },
+      {
+        "id": "reg-R72-ce5059543642",
+        "name": "HHK Velké Meziříčí B",
+        "city": "",
+        "venue": "",
+        "league": "R72",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/129",
+        "location": null
+      }
+    ]
+  },
+  "R74": {
+    "id": "R74",
+    "title": "Krajská liga Královéhradeckého a Pardubického kraje",
+    "source": "https://www.czehockey.cz/competition/standings/74",
+    "games": "https://www.czehockey.cz/competition/games/74",
+    "sport": "hockey",
+    "clubs": [
+      {
+        "id": "reg-R74-6939832e3ed2",
+        "name": "HC Litomyšl",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "http://www.hclitomysl.cz/news.php",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/96",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15980463"
+      },
+      {
+        "id": "reg-R74-3fbdc568209e",
+        "name": "Sp.Nové Město n.Met.",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/160",
+        "location": null
+      },
+      {
+        "id": "reg-R74-f1a937a2c7bb",
+        "name": "HC Hlinsko",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "http://www.hchlinsko.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/94",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15980467"
+      },
+      {
+        "id": "reg-R74-ed63666e629f",
+        "name": "HC Náchod",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "http://www.hcnachod.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/158",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15980511"
+      },
+      {
+        "id": "reg-R74-d3e315ee1491",
+        "name": "Slovan Morav.Třebová",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/97",
+        "location": null
+      },
+      {
+        "id": "reg-R74-bbded105a081",
+        "name": "HC Spartak Polička",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "http://www.hcpolicka.com/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/95",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15980460"
+      },
+      {
+        "id": "reg-R74-4acb85f5ecad",
+        "name": "HC Spartak Choceň",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "http://www.hcchocen.cz/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/101",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15980470"
+      },
+      {
+        "id": "reg-R74-33d65ca7936c",
+        "name": "SK Třebechovice p.O.",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/156",
+        "location": null
+      },
+      {
+        "id": "reg-R74-703e8d873f5c",
+        "name": "HC Stadion Vrchlabí B",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/119",
+        "location": null
+      },
+      {
+        "id": "reg-R74-d1b16325a173",
+        "name": "HC Chrudim",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/98",
+        "location": null
+      },
+      {
+        "id": "reg-R74-f363bf437f40",
+        "name": "TJ Lanškroun",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/100",
+        "location": null
+      },
+      {
+        "id": "reg-R74-4b11247b8ef2",
+        "name": "HC Jaroměř",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "http://www.hokejml.cz/index.php",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/267",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15980514"
+      },
+      {
+        "id": "reg-R74-6875b1f5bbaa",
+        "name": "HC Dvůr Králové n.L.",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/163",
+        "location": null
+      },
+      {
+        "id": "reg-R74-61865c3a3e86",
+        "name": "Loko. Česká Třebová",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.czehockey.cz/club/detail/93",
+        "location": null
+      },
+      {
+        "id": "reg-R74-48e6ff7ebf7a",
+        "name": "HC Trutnov",
+        "city": "",
+        "venue": "",
+        "league": "R74",
+        "sport": "hockey",
+        "website": "https://www.hctrutnov.eu/",
+        "location": null,
+        "profileUrl": "https://www.czehockey.cz/club/detail/157",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q12018774"
+      }
+    ]
+  },
+  "M": {
+    "id": "M",
+    "title": "Moravskoslezská fotbalová liga",
+    "source": "https://www.msfl.cz/",
+    "games": "https://www.msfl.cz/zapasy",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-M-b2ae381d47eb",
+        "name": "FK Frýdek-Místek",
+        "city": "Frýdek-Místek",
+        "venue": "Stadion Stovky",
+        "league": "M",
+        "sport": "football",
+        "website": "http://www.mfkfm.cz",
+        "location": {
+          "coord": [
+            18.3429535,
+            49.695697
+          ],
+          "label": "Stadion Stovky",
+          "source": "https://www.wikidata.org/entity/Q24639807",
+          "photo": "https://www.msfl.cz/img/stadiums/frydek.jpg",
+          "credit": {
+            "author": "www.mfkfm.cz",
+            "page": "https://www.msfl.cz/klub/mfk-frydek-mistek/stadion",
+            "license": "https://www.msfl.cz/klub/mfk-frydek-mistek/stadion"
+          }
+        },
+        "details": "Město:Frýdek-MístekKapacita:12400 divákůRozměry hrací plochy:105x68 metrůOsvětlení:neZdroj fotografie:www.mfkfm.cz",
+        "venueInfo": "https://www.msfl.cz/klub/mfk-frydek-mistek/stadion",
+        "profileUrl": "https://www.msfl.cz/klub/mfk-frydek-mistek",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q1439495"
+      },
+      {
+        "id": "reg-M-8c0c9352dc99",
+        "name": "SK Uničov",
+        "city": "Uničov",
+        "venue": "Areál SK Uničov",
+        "league": "M",
+        "sport": "football",
+        "website": "http://www.fotbalunicov.cz",
+        "location": {
+          "label": "Areál SK Uničov",
+          "source": "https://www.msfl.cz/klub/sk-unicov/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/stadionunicov.jpg",
+          "credit": {
+            "author": "Matěj Šoba",
+            "page": "https://www.msfl.cz/klub/sk-unicov/stadion",
+            "license": "https://www.msfl.cz/klub/sk-unicov/stadion"
+          }
+        },
+        "details": "Město:UničovKapacita:1500 divákůOsvětlení:neZdroj fotografie:Matěj Šoba",
+        "venueInfo": "https://www.msfl.cz/klub/sk-unicov/stadion",
+        "profileUrl": "https://www.msfl.cz/klub/sk-unicov",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q259403"
+      },
+      {
+        "id": "reg-M-ed390c187c5c",
+        "name": "SK Sigma Olomouc B",
+        "city": "Olomouc",
+        "venue": "Fotbalový stadion ve Staškově ulici",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/sk-sigma-olomouc",
+        "location": {
+          "label": "Fotbalový stadion ve Staškově ulici",
+          "source": "https://www.msfl.cz/klub/sk-sigma-olomouc/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/hfk.jpg",
+          "credit": {
+            "author": "www.1hfkolomouc.cz",
+            "page": "https://www.msfl.cz/klub/sk-sigma-olomouc/stadion",
+            "license": "https://www.msfl.cz/klub/sk-sigma-olomouc/stadion"
+          }
+        },
+        "details": "Město:OlomoucKapacita:2900 divákůRozměry hrací plochy:105x68 metrůOsvětlení:anoZdroj fotografie:www.1hfkolomouc.cz",
+        "venueInfo": "https://www.msfl.cz/klub/sk-sigma-olomouc/stadion"
+      },
+      {
+        "id": "reg-M-420aa2ed0ac6",
+        "name": "SK Artis Brno B",
+        "city": "Brno",
+        "venue": "Fotbalový stadion v Kučerově ulici",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/sk-lisen",
+        "location": {
+          "label": "Fotbalový stadion v Kučerově ulici",
+          "source": "https://www.msfl.cz/klub/sk-lisen/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/lisen.jpg",
+          "credit": {
+            "author": "www.sklisen.com",
+            "page": "https://www.msfl.cz/klub/sk-lisen/stadion",
+            "license": "https://www.msfl.cz/klub/sk-lisen/stadion"
+          }
+        },
+        "details": "Město:BrnoKapacita:2000 divákůRozměry hrací plochy:104x65 metrůOsvětlení:neZdroj fotografie:www.sklisen.com",
+        "venueInfo": "https://www.msfl.cz/klub/sk-lisen/stadion"
+      },
+      {
+        "id": "reg-M-4184627ac1c0",
+        "name": "FC Zbrojovka Brno B",
+        "city": "Rosice",
+        "venue": "Stadion FC Slovan Rosice",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/fc-zbrojovka-brno",
+        "location": {
+          "label": "Stadion FC Slovan Rosice",
+          "source": "https://www.msfl.cz/klub/fc-zbrojovka-brno/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/rosice.jpg",
+          "credit": {
+            "author": "www.fc-rosice.cz",
+            "page": "https://www.msfl.cz/klub/fc-zbrojovka-brno/stadion",
+            "license": "https://www.msfl.cz/klub/fc-zbrojovka-brno/stadion"
+          }
+        },
+        "details": "Město:RosiceKapacita:1500 divákůRozměry hrací plochy:105x68 metrůOsvětlení:neZdroj fotografie:www.fc-rosice.cz",
+        "venueInfo": "https://www.msfl.cz/klub/fc-zbrojovka-brno/stadion"
+      },
+      {
+        "id": "reg-M-6df13dee410e",
+        "name": "FK Hodonín",
+        "city": "Hodonín",
+        "venue": "Stadion U Červených domků",
+        "league": "M",
+        "sport": "football",
+        "website": "http://www.fkhodonin.com/",
+        "location": {
+          "label": "Stadion U Červených domků",
+          "source": "https://www.msfl.cz/klub/fk-hodonin/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/hodonin.jpg",
+          "credit": {
+            "author": "www.europlan-online.de",
+            "page": "https://www.msfl.cz/klub/fk-hodonin/stadion",
+            "license": "https://www.msfl.cz/klub/fk-hodonin/stadion"
+          }
+        },
+        "details": "Město:HodonínKapacita:5000 divákůOsvětlení:neZdroj fotografie:www.europlan-online.de",
+        "venueInfo": "https://www.msfl.cz/klub/fk-hodonin/stadion",
+        "profileUrl": "https://www.msfl.cz/klub/fk-hodonin",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q19601864"
+      },
+      {
+        "id": "reg-M-2cc32afe8ec1",
+        "name": "MFK Karviná B",
+        "city": "Karviná",
+        "venue": "Sportovní centrum Kovona",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/mfk-karvina",
+        "location": {
+          "label": "Sportovní centrum Kovona",
+          "source": "https://www.msfl.cz/klub/mfk-karvina/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/kovonakarvina.jpg",
+          "credit": {
+            "author": "www.mfkkarvina.cz",
+            "page": "https://www.msfl.cz/klub/mfk-karvina/stadion",
+            "license": "https://www.msfl.cz/klub/mfk-karvina/stadion"
+          }
+        },
+        "details": "Město:KarvináKapacita:3000 divákůOsvětlení:neZdroj fotografie:www.mfkkarvina.cz",
+        "venueInfo": "https://www.msfl.cz/klub/mfk-karvina/stadion"
+      },
+      {
+        "id": "reg-M-90ea68c8962a",
+        "name": "1. FC Slovácko B",
+        "city": "Kunovice",
+        "venue": "Na Bělince",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/1fc-slovacko",
+        "location": {
+          "coord": [
+            17.455985602,
+            49.045420167
+          ],
+          "label": "Na Bělince",
+          "source": "https://www.wikidata.org/entity/Q45911621",
+          "photo": "https://www.msfl.cz/img/stadiums/kunovice.jpg",
+          "credit": {
+            "author": "Wikipedia",
+            "page": "https://www.msfl.cz/klub/1fc-slovacko/stadion",
+            "license": "https://www.msfl.cz/klub/1fc-slovacko/stadion"
+          }
+        },
+        "details": "Město:KunoviceKapacita:3000 divákůOsvětlení:neZdroj fotografie:Wikipedia",
+        "venueInfo": "https://www.msfl.cz/klub/1fc-slovacko/stadion"
+      },
+      {
+        "id": "reg-M-cec3d1fff552",
+        "name": "ČSK Uherský Brod",
+        "city": "Uherský Brod",
+        "venue": "Orelský stadion",
+        "league": "M",
+        "sport": "football",
+        "website": "http://www.cskub.cz/",
+        "location": {
+          "label": "Orelský stadion",
+          "source": "https://www.msfl.cz/klub/csk-uhersky-brod/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/uherskybrod.jpg",
+          "credit": {
+            "author": "www.msfl.cz",
+            "page": "https://www.msfl.cz/klub/csk-uhersky-brod/stadion",
+            "license": "https://www.msfl.cz/klub/csk-uhersky-brod/stadion"
+          }
+        },
+        "details": "Město:Uherský BrodKapacita:6000 divákůRozměry hrací plochy:105x64 metrůOsvětlení:neZdroj fotografie:www.msfl.cz",
+        "venueInfo": "https://www.msfl.cz/klub/csk-uhersky-brod/stadion",
+        "profileUrl": "https://www.msfl.cz/klub/csk-uhersky-brod",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q4433048"
+      },
+      {
+        "id": "reg-M-d762173da931",
+        "name": "TJ Unie Hlubina",
+        "city": "Ostrava",
+        "venue": "Stadion Hlubina",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/tj-unie-hlubina",
+        "location": {
+          "label": "Stadion Hlubina",
+          "source": "https://www.msfl.cz/klub/tj-unie-hlubina/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/hlubina.jpg",
+          "credit": {
+            "author": "www.msstavby.cz",
+            "page": "https://www.msfl.cz/klub/tj-unie-hlubina/stadion",
+            "license": "https://www.msfl.cz/klub/tj-unie-hlubina/stadion"
+          }
+        },
+        "details": "Město:OstravaKapacita:500 divákůOsvětlení:neZdroj fotografie:www.msstavby.cz",
+        "venueInfo": "https://www.msfl.cz/klub/tj-unie-hlubina/stadion"
+      },
+      {
+        "id": "reg-M-c22084e8b67c",
+        "name": "MFK Vítkovice",
+        "city": "Ostrava",
+        "venue": "Sportovní areál Vista",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.mfkv.cz/",
+        "location": {
+          "label": "Sportovní areál Vista",
+          "source": "https://www.msfl.cz/klub/mfk-vitkovice/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/vista.jpg",
+          "credit": {
+            "author": "www.ekkl.cz",
+            "page": "https://www.msfl.cz/klub/mfk-vitkovice/stadion",
+            "license": "https://www.msfl.cz/klub/mfk-vitkovice/stadion"
+          }
+        },
+        "details": "Město:OstravaKapacita:500 divákůOsvětlení:neZdroj fotografie:www.ekkl.cz",
+        "venueInfo": "https://www.msfl.cz/klub/mfk-vitkovice/stadion",
+        "profileUrl": "https://www.msfl.cz/klub/mfk-vitkovice",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q1387864"
+      },
+      {
+        "id": "reg-M-3dbe71899246",
+        "name": "SK Hranice",
+        "city": "Hranice",
+        "venue": "Stadion SK Hranice",
+        "league": "M",
+        "sport": "football",
+        "website": "http://www.skhranice.cz/",
+        "location": {
+          "label": "Stadion SK Hranice",
+          "source": "https://www.msfl.cz/klub/sk-hranice/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/skhranice.jpg",
+          "credit": {
+            "author": "www.europlan-online.de",
+            "page": "https://www.msfl.cz/klub/sk-hranice/stadion",
+            "license": "https://www.msfl.cz/klub/sk-hranice/stadion"
+          }
+        },
+        "details": "Město:HraniceKapacita:1000 divákůRozměry hrací plochy:105x68 metrůOsvětlení:neZdroj fotografie:www.europlan-online.de",
+        "venueInfo": "https://www.msfl.cz/klub/sk-hranice/stadion",
+        "profileUrl": "https://www.msfl.cz/klub/sk-hranice",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q7390675"
+      },
+      {
+        "id": "reg-M-67be1b83e182",
+        "name": "FC Zlín B",
+        "city": "Zlín",
+        "venue": "Areál Vlastislava Marečka",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/fc-fastav-zlin",
+        "location": {
+          "label": "Areál Vlastislava Marečka",
+          "source": "https://www.msfl.cz/klub/fc-fastav-zlin/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/vl-marecka.jpg",
+          "credit": {
+            "author": "Matěj Šoba",
+            "page": "https://www.msfl.cz/klub/fc-fastav-zlin/stadion",
+            "license": "https://www.msfl.cz/klub/fc-fastav-zlin/stadion"
+          }
+        },
+        "details": "Město:ZlínKapacita:1000 divákůRozměry hrací plochy:105x68 metrůOsvětlení:neZdroj fotografie:Matěj Šoba",
+        "venueInfo": "https://www.msfl.cz/klub/fc-fastav-zlin/stadion"
+      },
+      {
+        "id": "reg-M-cfe86fdd3862",
+        "name": "FK Blansko",
+        "city": "Blansko",
+        "venue": "Stadion Na Údolní",
+        "league": "M",
+        "sport": "football",
+        "website": "http://www.fkblansko.cz/",
+        "location": {
+          "label": "Stadion Na Údolní",
+          "source": "https://www.msfl.cz/klub/fk-blansko/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/stadionblansko.jpg",
+          "credit": {
+            "author": "Matěj Šoba",
+            "page": "https://www.msfl.cz/klub/fk-blansko/stadion",
+            "license": "https://www.msfl.cz/klub/fk-blansko/stadion"
+          }
+        },
+        "details": "Město:BlanskoKapacita:3500 divákůOsvětlení:neZdroj fotografie:Matěj Šoba",
+        "venueInfo": "https://www.msfl.cz/klub/fk-blansko/stadion",
+        "profileUrl": "https://www.msfl.cz/klub/fk-blansko",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q11985950"
+      },
+      {
+        "id": "reg-M-37f2362510f9",
+        "name": "SFK Vrchovina Nové Město na Moravě",
+        "city": "Nové Město na Moravě",
+        "venue": "Stadion SFK Vrchovina",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/sfk-vrchovina",
+        "location": {
+          "label": "Stadion SFK Vrchovina",
+          "source": "https://www.msfl.cz/klub/sfk-vrchovina/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/vrchovina.jpg",
+          "credit": {
+            "author": "www.sfk-vrchovina.webnode.cz",
+            "page": "https://www.msfl.cz/klub/sfk-vrchovina/stadion",
+            "license": "https://www.msfl.cz/klub/sfk-vrchovina/stadion"
+          }
+        },
+        "details": "Město:Nové Město na MoravěKapacita:1000 divákůOsvětlení:neZdroj fotografie:www.sfk-vrchovina.webnode.cz",
+        "venueInfo": "https://www.msfl.cz/klub/sfk-vrchovina/stadion"
+      },
+      {
+        "id": "reg-M-82f57c30fd86",
+        "name": "FC Vsetín",
+        "city": "Vsetín",
+        "venue": "Fotbalový stadion Vsetín",
+        "league": "M",
+        "sport": "football",
+        "website": "http://www.fcvsetin.cz",
+        "location": {
+          "label": "Fotbalový stadion Vsetín",
+          "source": "https://www.msfl.cz/klub/fc-vsetin/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/fcvsetin.jpg",
+          "credit": {
+            "author": "www.vsetinskasportovni.cz",
+            "page": "https://www.msfl.cz/klub/fc-vsetin/stadion",
+            "license": "https://www.msfl.cz/klub/fc-vsetin/stadion"
+          }
+        },
+        "details": "Město:VsetínKapacita:1000 divákůRozměry hrací plochy:100x50 metrůOsvětlení:neZdroj fotografie:www.vsetinskasportovni.cz",
+        "venueInfo": "https://www.msfl.cz/klub/fc-vsetin/stadion",
+        "profileUrl": "https://www.msfl.cz/klub/fc-vsetin",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q11985922"
+      },
+      {
+        "id": "reg-M-ea184bbeb864",
+        "name": "FK SK Polanka nad Odrou",
+        "city": "Ostrava",
+        "venue": "Stadion FK SK Polanka",
+        "league": "M",
+        "sport": "football",
+        "website": "https://www.msfl.cz/klub/fk-sk-polanka-nad-odrou",
+        "location": {
+          "label": "Stadion FK SK Polanka",
+          "source": "https://www.msfl.cz/klub/fk-sk-polanka-nad-odrou/stadion",
+          "photo": "https://www.msfl.cz/img/stadiums/fkskpolanka.jpg",
+          "credit": {
+            "author": "www.europlan-online.de",
+            "page": "https://www.msfl.cz/klub/fk-sk-polanka-nad-odrou/stadion",
+            "license": "https://www.msfl.cz/klub/fk-sk-polanka-nad-odrou/stadion"
+          }
+        },
+        "details": "Město:OstravaKapacita:500 divákůOsvětlení:neZdroj fotografie:www.europlan-online.de",
+        "venueInfo": "https://www.msfl.cz/klub/fk-sk-polanka-nad-odrou/stadion"
+      },
+      {
+        "id": "reg-M-havirov",
+        "name": "MFK Havířov",
+        "city": "Havířov",
+        "venue": "Stadion Dukla",
+        "league": "M",
+        "sport": "football",
+        "website": "http://indianihavirov.cz/",
+        "profileUrl": "https://www.msfl.cz/klub/mfk-havirov",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q3502720",
+        "location": {
+          "coord": [
+            18.4509158,
+            49.796925
+          ],
+          "label": "Stadion Dukla",
+          "source": "https://www.wikidata.org/entity/Q24639812"
+        }
+      }
+    ]
+  },
+  "J3": {
+    "id": "J3",
+    "title": "3. česká fotbalová liga - sk. A · Jihočeský kraj",
+    "source": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+    "games": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-J3-e6633282cd16",
+        "name": "FK Králův Dvůr",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "http://www.cabelici.cz",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q5426212"
+      },
+      {
+        "id": "reg-J3-be1eb6ba8003",
+        "name": "FC Viktoria Plzeň B",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-f2b5a9e71c1d",
+        "name": "SK Dynamo České Budějovice",
+        "city": "",
+        "venue": "Fotbalový stadion Střelecký ostrov",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.dynamocb.cz/",
+        "location": {
+          "coord": [
+            14.4675442,
+            48.9669589
+          ],
+          "label": "Fotbalový stadion Střelecký ostrov",
+          "source": "https://www.wikidata.org/entity/Q695142"
+        },
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q839313"
+      },
+      {
+        "id": "reg-J3-3eae877a0fba",
+        "name": "TJ Jiskra Domažlice",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "http://www.fotbal.domazlice.cz/cs/tjjiskradomazlice",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q1320554"
+      },
+      {
+        "id": "reg-J3-9debddd0920d",
+        "name": "FK Motorlet Praha",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-1289d748ed5b",
+        "name": "FK Loko Praha",
+        "city": "",
+        "venue": "Stadion na Plynárně",
+        "league": "J3",
+        "sport": "football",
+        "website": "http://www.lokopraha.cz",
+        "location": {
+          "coord": [
+            14.4453,
+            50.1057
+          ],
+          "label": "Stadion na Plynárně",
+          "source": "https://www.wikidata.org/entity/Q18128315"
+        },
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q6668719"
+      },
+      {
+        "id": "reg-J3-98f0f2db554f",
+        "name": "AC Sparta Praha B",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-e3a5fbe615c9",
+        "name": "FK Benešov",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-ffa47e94351d",
+        "name": "FC Písek fotbal",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-2175ca2615a3",
+        "name": "FK Admira Praha",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "http://www.fkadmira.info",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q5426039"
+      },
+      {
+        "id": "reg-J3-4b439f7438fb",
+        "name": "SK Slavia Praha C",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-302c8c3bfee5",
+        "name": "Bohemians Praha 1905 B",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-f1bdf75715d7",
+        "name": "FK Dukla Praha B",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-919a19cf7ac4",
+        "name": "1.FK Příbram FA B",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J3-45e3405c076b",
+        "name": "SK Aritma Praha",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "http://www.aritma.cz",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q7390655"
+      },
+      {
+        "id": "reg-J3-619cdcbc0a9f",
+        "name": "Povltavská FA",
+        "city": "",
+        "venue": "",
+        "league": "J3",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=3&tableType=all",
+        "location": null
+      }
+    ]
+  },
+  "J4": {
+    "id": "J4",
+    "title": "4. česká fotbalová liga - sk. A · Jihočeský kraj",
+    "source": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+    "games": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-J4-37f6d51c4e32",
+        "name": "FC Křimice",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-19ff6e3f08c4",
+        "name": "SK Petřín Plzeň",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "http://www.skpetrinplzen.cz/",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q3511636"
+      },
+      {
+        "id": "reg-J4-aaafea69e2b0",
+        "name": "TJ Hluboká nad Vltavou",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-cce939f9c6c5",
+        "name": "SK Spartak Příbram",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "http://skspartak.cz",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q98915435"
+      },
+      {
+        "id": "reg-J4-1e51b48ac827",
+        "name": "FC Táborsko akademie B",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-6750e5162db7",
+        "name": "TJ Spartak Soběslav",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-36287ffaa72a",
+        "name": "FK Komárov",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-8bba5e22ab04",
+        "name": "SK Hořovice",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-06deb18a4850",
+        "name": "SK Senco Doubravka",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "http://www.sksencodoubravka.cz",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q7390689"
+      },
+      {
+        "id": "reg-J4-94ee8cb33f8e",
+        "name": "FK Slavoj Český Krumlov",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-1006eba92cb7",
+        "name": "FC Rokycany",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-f1a157a82f9c",
+        "name": "TJ Jiskra Domažlice B",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-9306076eef9a",
+        "name": "SK Strakonice 1908",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-7b0e23925406",
+        "name": "FC ZVVZ Milevsko",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-062b218f6ed1",
+        "name": "FK Okula Nýrsko",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J4-0db014afe899",
+        "name": "SK Dynamo České Budějovice B",
+        "city": "",
+        "venue": "",
+        "league": "J4",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=4&tableType=all",
+        "location": null
+      }
+    ]
+  },
+  "J5": {
+    "id": "J5",
+    "title": "5. liga, Jč. KFS · Jihočeský kraj",
+    "source": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+    "games": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-J5-5a03efc282fc",
+        "name": "TJ Osek",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-572e0331a4d9",
+        "name": "TJ Jiskra Třeboň",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-0411be7f0d82",
+        "name": "FK Olešník",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-02e8a0d42736",
+        "name": "TJ Malše Roudné",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "http://www.malseroudne.cz",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q8555428"
+      },
+      {
+        "id": "reg-J5-ed0d82f382f6",
+        "name": "FK Jindřichův Hradec 1910",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-1fcde6a5088c",
+        "name": "SK Slavia České Budějovice",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-5566f33b12fc",
+        "name": "TJ Spartak Kaplice",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-81134e264826",
+        "name": "FK Meteor Tábor",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-aa7d5228c1f8",
+        "name": "FK Dolní Dvořiště",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-03087d3e96a6",
+        "name": "FK Protivín",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-26f710f84ed7",
+        "name": "TJ Blaník Strunkovice nad Blanicí",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-f0f2fb02090d",
+        "name": "TJ Dražice",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-32ca8cfd19be",
+        "name": "FC Semice",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-4b12919d5a32",
+        "name": "SK Zlatá Koruna",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-a865624b0407",
+        "name": "SK Mirovice",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J5-d0566777f967",
+        "name": "TJ Sokol Sezimovo Ústí",
+        "city": "",
+        "venue": "",
+        "league": "J5",
+        "sport": "football",
+        "website": "https://www.sokolsezimovousti.cz/",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=5&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q115619371"
+      }
+    ]
+  },
+  "J10": {
+    "id": "J10",
+    "title": "6. liga, skupina A, Jč. KFS · Jihočeský kraj",
+    "source": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+    "games": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-J10-1ab10785438c",
+        "name": "SK Planá",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-d66c9fc8812a",
+        "name": "FK Tatran Prachatice",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-f01f9a7391fb",
+        "name": "TJ Šumavan Vimperk",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-fee29c43a17e",
+        "name": "TJ Sokol Bavorov",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-b95a3917693d",
+        "name": "TJ Malše Roudné B",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-52460c3eb588",
+        "name": "SK Čtyři Dvory",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-0c5a590764aa",
+        "name": "Sokol Křemže",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-13de793e78b1",
+        "name": "TJ Hluboká nad Vltavou B",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-2203f7a62e2f",
+        "name": "SK Lhenice",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-b2b152dd9b57",
+        "name": "SK Strakonice 1908 B",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-9f1f64771be9",
+        "name": "SK Čkyně",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-22bf1f69cc21",
+        "name": "SK Slavoj Volyně",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-3180373c76f5",
+        "name": "FK Vodňany",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J10-e65c3e22f3c8",
+        "name": "SK Otava Katovice",
+        "city": "",
+        "venue": "",
+        "league": "J10",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=10&tableType=all",
+        "location": null
+      }
+    ]
+  },
+  "J11": {
+    "id": "J11",
+    "title": "6. liga, skupina B, Jč. KFS · Jihočeský kraj",
+    "source": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+    "games": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-J11-8ae04f5c7cf4",
+        "name": "FK Dačice",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-83e28c62bbd3",
+        "name": "FK Olympie Týn nad Vltavou",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-8df05b9896e5",
+        "name": "TJ Spartak Trhové Sviny",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-080d595d2b59",
+        "name": "SK Rudolfov",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-0e5d4f343e8c",
+        "name": "TJ Sokol Sepekov",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-2f35efa7e882",
+        "name": "TJ ZD Kovářov",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-e0191c5a4451",
+        "name": "SK Kavas Větrovy",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-5c4ebc4000d0",
+        "name": "Sokol Suchdol nad Lužnicí",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-8abffaad0c9b",
+        "name": "TJ Lokomotiva České Budějovice",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-d5d035d64c2d",
+        "name": "TJ Sokol Mladá Vožice",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-de0d987972da",
+        "name": "FC Chýnov",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-d291c907beb9",
+        "name": "1. FC Jistebnice",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J11-94585c6b2947",
+        "name": "TJ Lokomotiva Veselí nad Lužnicí",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "http://www.lokoveseli.cz/",
+        "location": null,
+        "profileUrl": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "officialWebsite": true,
+        "websiteSource": "https://www.wikidata.org/entity/Q15987412"
+      },
+      {
+        "id": "reg-J11-a927b7b4ce8c",
+        "name": "SK Lišov",
+        "city": "",
+        "venue": "",
+        "league": "J11",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=11&tableType=all",
+        "location": null
+      }
+    ]
+  },
+  "J12": {
+    "id": "J12",
+    "title": "7. liga, skupina A, Jč. KFS · Jihočeský kraj",
+    "source": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+    "games": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-J12-3cbfacac1c1e",
+        "name": "FK Slavoj Český Krumlov B",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-5b99b7562615",
+        "name": "TJ Mokré",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-e852e1f728a5",
+        "name": "SK Vacov",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-bcd7e2984db7",
+        "name": "FK Tatran Prachatice B",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-9938f8d368b7",
+        "name": "TJ Slovan Černý Dub",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-d8a9a4181478",
+        "name": "TJ Sokol Zdíkov",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-5a2b0acafbfc",
+        "name": "FC Šumava Frymburk",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-4277be69e160",
+        "name": "SK Mladé",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-688500b85811",
+        "name": "SK Jankov",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-66cfe2b2a634",
+        "name": "FC Vlachovo Březí",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-eadaedc88b42",
+        "name": "TJ Spartak Kaplice B",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-a7ec9d988e6c",
+        "name": "TJ Sokol Kamenný Újezd",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-cb4d1f681f07",
+        "name": "TJ Nová Ves",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J12-495cf8a7e1e9",
+        "name": "TJ Vitějovice",
+        "city": "",
+        "venue": "",
+        "league": "J12",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=12&tableType=all",
+        "location": null
+      }
+    ]
+  },
+  "J13": {
+    "id": "J13",
+    "title": "7. liga, skupina B, Jč. KFS · Jihočeský kraj",
+    "source": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+    "games": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-J13-f60d323a231b",
+        "name": "TJ Otavan Štěkeň",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-c8168bdb8082",
+        "name": "TJ Hradiště",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-c0653df5fae1",
+        "name": "TJ Blatná",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-8e1e7d1f0d02",
+        "name": "TJ Sokol Bernartice",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-459d61bdb8c9",
+        "name": "FC ZVVZ Milevsko B",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-295b9f996e62",
+        "name": "FK Chelčice",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-8fac5c9b7036",
+        "name": "TJ Sokol Bělčice",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-60aad5282520",
+        "name": "TJ Albrechtice nad Vltavou",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-655dee792c2e",
+        "name": "TJ Drahonice",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-fe745686bcbb",
+        "name": "SK SIKO Čimelice",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-cda5fb7478fa",
+        "name": "TJ Sokol Sedlice",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-9ffcc61e3993",
+        "name": "FK Protivín B",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-0e13ff4367c7",
+        "name": "TJ Mirotice",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J13-06bcceb3f1c8",
+        "name": "FC Znakon Sousedovice",
+        "city": "",
+        "venue": "",
+        "league": "J13",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=13&tableType=all",
+        "location": null
+      }
+    ]
+  },
+  "J14": {
+    "id": "J14",
+    "title": "7. liga, skupina C, Jč. KFS · Jihočeský kraj",
+    "source": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+    "games": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+    "sport": "football",
+    "clubs": [
+      {
+        "id": "reg-J14-6ba6fef054fd",
+        "name": "FK Borek",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-b68e11634274",
+        "name": "TJ Jiskra Třeboň B",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-4821b588f25a",
+        "name": "FK Kardašova Řečice 1922",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-d5d5edfa7f79",
+        "name": "TJ Sokol Planá nad Lužnicí",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-28de3fc885af",
+        "name": "Slavoj Hrdějovice",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-5721e988c83d",
+        "name": "FK Třebětice",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-6ce395852c6b",
+        "name": "TJ Jiskra Nová Bystřice",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-900432a0181c",
+        "name": "TJ Sokol Chotoviny",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-2b1623fe167b",
+        "name": "SK Dobrá Voda u Č. Budějovic",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-f979164e0fcc",
+        "name": "TJ Nová Včelnice",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-3a0d470c61de",
+        "name": "FK Meteor Tábor B",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-fd821ecfea50",
+        "name": "TJ Jiskra Chlum u Třeboně",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-c0c8a902598d",
+        "name": "TJ Slavoj Ledenice",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      },
+      {
+        "id": "reg-J14-3c94eaf67b43",
+        "name": "AC Buk",
+        "city": "",
+        "venue": "",
+        "league": "J14",
+        "sport": "football",
+        "website": "https://www.jihoceskyfotbal.cz/game?competition=14&tableType=all",
+        "location": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "club-0": {
+    "portal": "https://sparta.cz/cs/vstupenky",
+    "source": "https://sparta.cz/cs"
+  },
+  "club-1": {
+    "portal": "https://www.slavia.cz/cze/vstupenky",
+    "source": "https://www.slavia.cz/"
+  },
+  "club-2": {
+    "portal": "https://bohemians.cz/vstupenky",
+    "source": "https://bohemians.cz/"
+  },
+  "club-4": {
+    "portal": "https://fcb.cz/zobraz.asp?t=vstupenky",
+    "source": "https://fcb.cz/"
+  },
+  "club-6": {
+    "portal": "https://fczbrno.cz/vstupenky",
+    "source": "https://fczbrno.cz/"
+  },
+  "club-8": {
+    "portal": "https://www.fcslovanliberec.cz/vstupenky",
+    "source": "https://www.fcslovanliberec.cz/"
+  },
+  "club-9": {
+    "portal": "https://fkjablonec.cz/vstupenky",
+    "source": "https://fkjablonec.cz/"
+  },
+  "club-10": {
+    "portal": "https://fkmb.cz/vstupenky",
+    "source": "https://fkmb.cz/"
+  },
+  "club-11": {
+    "portal": "https://fchk.enigoo.cz/app/tickets",
+    "source": "https://fchk.cz/"
+  },
+  "club-12": {
+    "portal": "https://fkteplice.cz/elektronicke-vstupenky",
+    "source": "https://fkteplice.cz/"
+  },
+  "club-13": {
+    "portal": "https://fkpardubice.cz/vstupenky",
+    "source": "https://fkpardubice.cz/"
+  },
+  "club-15": {
+    "portal": "https://vstupenky.fcslovacko.cz/venue/CITY-STADIUM-UHERSKE-HRADISTE",
+    "source": "https://fcslovacko.cz/"
+  },
+  "club-16": {
+    "portal": "https://fkdukla.cz/vstupenky",
+    "source": "https://fkdukla.cz/"
+  },
+  "club-17": {
+    "portal": "https://www.slavia.cz/cze/vstupenky",
+    "source": "https://www.slavia.cz/"
+  },
+  "club-18": {
+    "portal": "https://fkvz.cz/text/vstupenky",
+    "source": "https://fkvz.cz/"
+  },
+  "club-20": {
+    "portal": "https://sfc.cz/vstupenky",
+    "source": "https://sfc.cz/"
+  },
+  "club-22": {
+    "portal": "https://fkpribram.cz/vstupenky",
+    "source": "https://fkpribram.cz/"
+  },
+  "club-25": {
+    "portal": "https://skkladno.enigoo.cz/app/vstupenky",
+    "source": "https://www.skkladno.cz/"
+  },
+  "club-28": {
+    "portal": "https://fcb.cz/zobraz.asp?t=vstupenky",
+    "source": "https://fcb.cz/"
+  },
+  "club-29": {
+    "portal": "https://1skprostejov.enigoo.cz/app/tickets",
+    "source": "https://www.1skprostejov.cz/"
+  },
+  "club-30": {
+    "portal": "https://www.fcsbvlasim.cz/vstupenky/",
+    "source": "https://www.fcsbvlasim.cz/"
+  },
+  "club-31": {
+    "portal": "https://fctaborsko.cz/text/vstupenky",
+    "source": "https://fctaborsko.cz/"
+  },
+  "club-32": {
+    "portal": "https://hcdynamo.cz/vstupenky-na-dynamo",
+    "source": "https://hcdynamo.cz/"
+  },
+  "club-33": {
+    "portal": "https://hcsparta.cz/tickets",
+    "source": "https://hcsparta.cz/"
+  },
+  "club-34": {
+    "portal": "https://hckometa.enigoo.cz/app/kometabrnovstupenky/events",
+    "source": "https://hc-kometa.cz/"
+  },
+  "club-35": {
+    "portal": "https://www.hcplzen.cz/article/19011",
+    "source": "https://www.hcplzen.cz/article/19011"
+  },
+  "club-37": {
+    "portal": "https://hcbilitygri.cz/vstupenky",
+    "source": "https://hcbilitygri.cz/"
+  },
+  "club-38": {
+    "portal": "https://hchk.enigoo.cz/app/ticketing",
+    "source": "https://www.mountfieldhk.cz/Index.asp"
+  },
+  "club-41": {
+    "portal": "https://bkboleslav.enigoo.cz/app/vstupenkyonline/events",
+    "source": "https://bkboleslav.cz/"
+  },
+  "club-42": {
+    "portal": "https://hc-olomouc.cz/vstupenky",
+    "source": "https://hc-olomouc.cz/"
+  },
+  "club-43": {
+    "portal": "https://rytirikladno.cz/text/vstupenky",
+    "source": "https://rytirikladno.cz/"
+  },
+  "club-44": {
+    "portal": "https://hcocelari.enigoo.cz/app/onlinevstupenky/events",
+    "source": "https://hcocelari.cz/"
+  },
+  "club-45": {
+    "portal": "https://www.hc-vitkovice.cz/vstupenky",
+    "source": "https://www.hc-vitkovice.cz/"
+  },
+  "club-48": {
+    "portal": "https://hcdukla.enigoo.cz/app/ticketingonline",
+    "source": "https://www.hcdukla.cz/"
+  },
+  "club-49": {
+    "portal": "https://hcdynamo.cz/vstupenky-na-dynamo",
+    "source": "https://hcdynamo.cz/"
+  },
+  "club-51": {
+    "portal": "https://hcslavia.enigoo.cz/app/tickets",
+    "source": "https://hc-slavia.cz/"
+  },
+  "club-53": {
+    "portal": "https://hcprerov.enigoo.cz/app/vstupenky/events",
+    "source": "https://hokejprerov.cz/"
+  },
+  "club-54": {
+    "portal": "https://vstupenky.hctabor.com/",
+    "source": "https://vstupenky.hctabor.com/"
+  },
+  "club-55": {
+    "portal": "https://beranizlin.cz/vstupenky",
+    "source": "https://beranizlin.cz/"
+  },
+  "club-56": {
+    "portal": "https://hcvsetin.enigoo.cz/app/vstupenkyonline",
+    "source": "https://vhkvsetin.cz/"
+  },
+  "club-3": {
+    "portal": "https://www.fcviktoria.cz/zobraz.asp?t=prodej-vstupenek",
+    "source": "https://www.fcviktoria.cz/zobraz.asp?t=prodej-vstupenek"
+  },
+  "club-5": {
+    "portal": "https://sigmafotbal.cz/cz/vstupenky-26-27",
+    "source": "https://sigmafotbal.cz/cz/vstupenky-26-27"
+  },
+  "club-7": {
+    "portal": "https://www.artisbrno.cz/vstupne-a-permanentky",
+    "source": "https://www.artisbrno.cz/vstupne-a-permanentky"
+  },
+  "club-14": {
+    "portal": "https://fczlin.com/vstupenky/on-line-prodej",
+    "source": "https://fczlin.com/vstupenky/on-line-prodej"
+  },
+  "club-19": {
+    "portal": "https://www.mfkkarvina.cz/zobraz.asp?id=vstupenky",
+    "source": "https://www.mfkkarvina.cz/zobraz.asp?id=vstupenky"
+  },
+  "club-21": {
+    "portal": "https://fcvysocina.sh12w4.esports.cz/vstupenky-permanentky",
+    "source": "https://fcvysocina.sh12w4.esports.cz/vstupenky-permanentky"
+  },
+  "club-23": {
+    "portal": "https://www.fkviagemusti.cz/ticketing",
+    "source": "https://www.fkviagemusti.cz/ticketing"
+  },
+  "club-26": {
+    "portal": "https://www.ticketportal.cz/nevent/FK-Arsenal-Ceska-Lipa-Sezona-20262027?idpartner=76&iframe=",
+    "source": "https://www.ticketportal.cz/nevent/FK-Arsenal-Ceska-Lipa-Sezona-20262027?idpartner=76&iframe="
+  },
+  "club-27": {
+    "portal": "https://vstupenky.hanackaslavia.cz/",
+    "source": "https://vstupenky.hanackaslavia.cz/"
+  },
+  "club-36": {
+    "portal": "https://hcmotor.cz/zobraz.asp?t=vstupenky",
+    "source": "https://hcmotor.cz/zobraz.asp?t=vstupenky"
+  },
+  "club-39": {
+    "portal": "https://ticketing.hcverva.cz/",
+    "source": "https://ticketing.hcverva.cz/"
+  },
+  "club-40": {
+    "portal": "https://vstupenky.hokejkv.cz/",
+    "source": "https://vstupenky.hokejkv.cz/"
+  },
+  "club-46": {
+    "portal": "https://www.piratichomutov.cz/zobraz.asp?t=vstupenky",
+    "source": "https://www.piratichomutov.cz/zobraz.asp?t=vstupenky"
+  },
+  "club-47": {
+    "portal": "https://www.hcsokolov.cz/klub/informace/utkani-a-tymu/",
+    "source": "https://www.hcsokolov.cz/klub/informace/utkani-a-tymu/"
+  },
+  "club-50": {
+    "portal": "https://upfan.io/cs/organizatori/hc-frydek-mistek",
+    "source": "https://upfan.io/cs/organizatori/hc-frydek-mistek"
+  },
+  "club-52": {
+    "portal": "https://www.hclitomerice.cz/text/vstupenky",
+    "source": "https://www.hclitomerice.cz/text/vstupenky"
+  },
+  "club-57": {
+    "portal": "https://www.hstrebic.cz/zobraz.asp?t=klub-vstupenky",
+    "source": "https://www.hstrebic.cz/zobraz.asp?t=klub-vstupenky"
+  },
+  "club-58": {
+    "portal": "https://www.hc-havirov.cz/zobraz.asp?t=vstupenky",
+    "source": "https://www.hc-havirov.cz/zobraz.asp?t=vstupenky"
+  },
+  "club-59": {
+    "portal": "https://www.sckolin.cz/aplikace",
+    "source": "https://www.sckolin.cz/aplikace"
+  }
+}

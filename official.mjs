@@ -1,0 +1,150 @@
+import {createRequire} from 'node:module';
+import {clubs} from './data.js';
+const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
+const attr=(n,k)=>n?.attrs?.find(a=>a.name===k)?.value||'';
+const has=(n,c)=>attr(n,'class').split(/\s+/).includes(c);
+const liveFlag=n=>/\bLIVE\b|právě se hraje/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
+function find(n,p){return n?[...(p(n)?[n]:[]),...(n.childNodes||[]).flatMap(x=>find(x,p))]:[]}
+function txt(n){return (n?.value||(n?.childNodes||[]).map(txt).join('')).replace(/\s+/g,' ').trim()}
+const byClass=(n,c)=>find(n,x=>has(x,c));
+const byTag=(n,t)=>find(n,x=>x.tagName===t);
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const aliases=[
+ ['Sparta'],['Slavia'],['Bohemians'],['Plzeň'],['Baník'],['Sigma'],['Zbrojovka'],['Artis'],['Liberec'],['Jablonec'],['Ml Boleslav','Mladá Boleslav'],['Hradec Kr','Hradec Králové'],['Teplice'],['Pardubice'],['Zlín'],['Slovácko'],
+ ['FK Dukla Praha'],['SK Slavia Praha B'],['FK Viktoria Žižkov'],['MFK Karviná'],['Slezský FC Opava'],['FC Vysočina Jihlava'],['Fotbal Příbram'],['FK VIAGEM Ústí nad Labem'],['FK Třinec'],['SK Kladno'],['FK Arsenal Česká Lípa'],['SK Hanácká Slavia Kroměříž'],['FC Baník Ostrava B'],['1.SK Prostějov','SK Prostějov'],['FC Sellier & Bellot Vlašim'],['FC SILON Táborsko'],
+ ['HC Dynamo Pardubice'],['HC Sparta Praha'],['HC Kometa Brno'],['HC Škoda Plzeň'],['BANES Motor České Budějovice'],['Bílí Tygři Liberec'],['Mountfield HK a.s.'],['HC Litvínov'],['BYD Energie Karlovy Vary'],['BK Mladá Boleslav'],['HC Olomouc'],['Rytíři Kladno'],['HC Oceláři Třinec'],['HC VÍTKOVICE RIDERA'],
+ ['Piráti Chomutov'],['HC Baník Sokolov'],['HC Dukla Jihlava'],['HC DYNAMO PARDUBICE B'],['HC Frýdek-Místek'],['HC Slavia Praha'],['HC Stadion Litoměřice'],['HC ZUBR Přerov'],['HC Tábor'],['Berani Zlín'],['Valašský hokejový klub'],['SK H.Slavia Třebíč'],['HC AZ Havířov'],['SC Retia Kolín']
+];
+function identify(name,league){
+ let n=norm(name);return clubs.find((c,i)=>c.league===league&&[c.name,...(aliases[i]||[])].some(a=>norm(a)===n));
+}
+export const sources={
+ F1:{table:'https://www.chanceliga.cz/tabulka',games:'https://www.chanceliga.cz/zapasy'},
+ F2:{table:'https://www.chnliga.cz/tabulka',games:'https://www.chnliga.cz/zapasy/'+(new Date().getFullYear()-(new Date().getMonth()<6?1:0))+'?id_round=999'},
+ H1:{table:'https://www.czehockey.cz/competition/standings/14',games:'https://www.czehockey.cz/competition/games/14'},
+ H2:{table:'https://www.czehockey.cz/competition/standings/2',games:'https://www.czehockey.cz/competition/games/2'}
+};
+async function get(url){
+ let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
+ if(!r.ok)throw Error('HTTP '+r.status);return parse(await r.text());
+}
+function table(doc,league){
+ let tables=byTag(doc,'table'),t=league[0]==='F'?tables.at(-1):tables.find(t=>has(t,'table-count'));
+ if(!t)return [];
+ let rows=byTag(t,'tr').map(r=>byTag(r,'td').map(txt)).filter(a=>a.length>=9),result=[];
+ for(let a of rows){
+  let football=league[0]==='F',name=football?a[3]||a[2]:a[1],played=football?(league==='F1'?a[4]:a[3]):a[2],points=football?(league==='F1'?a[11]:a[10]):a[8];
+  // The second football site uses a shorter table layout.
+  if(league==='F2'){name=a[2];played=a[3];points=a[10]}
+  let rank=parseInt(a[0]),p=Number(points),z=Number(played);
+  if(!name||!Number.isFinite(rank)||!Number.isFinite(p)||!Number.isFinite(z))continue;
+  let c=identify(name,league);
+  let stats=football?(league==='F1'?{wins:+a[5],draws:+a[6],losses:+a[7],goalsFor:+a[8],goalsAgainst:+a[9]}:{wins:+a[4],draws:+a[5],losses:+a[6],goalsFor:+a[7],goalsAgainst:+a[8]}):{wins:+a[3],overtimeWins:+a[4],overtimeLosses:+a[5],losses:+a[6],score:a[7]};
+  result.push({rank,name,played:z,points:p,clubId:c?.id,stats});
+ }
+ return result;
+}
+function pragueDate(y,m,d,h,mi){
+ let target=Date.UTC(y,m-1,d,h,mi),guess=target;
+ for(let i=0;i<2;i++){
+  let parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess)).map(p=>[p.type,p.value]));
+  let actual=Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute);guess+=target-actual;
+ }return guess;
+}
+function dateParse(s){
+ let full=s.match(/(\d{2})\/(\d{2})\/(\d{4})[\s\S]*?(\d{1,2}):(\d{2})/);
+ if(full)return pragueDate(+full[3],+full[2],+full[1],+full[4],+full[5]);
+ let day=s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+ if(day)return pragueDate(+day[3],+day[2],+day[1],12,0);
+ let m=s.match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})[^\d]*(\d{1,2}):(\d{2})/);
+ if(m)return pragueDate(+m[3],+m[2],+m[1],+m[4],+m[5]);
+ m=s.match(/(\d{2})\/(\d{2})\/(\d{2})[\s\S]*?(\d{1,2}):(\d{2})/);
+ return m?pragueDate(2000+ +m[3],+m[2],+m[1],+m[4],+m[5]):null;
+}
+function footballSchedule(doc){
+ let out=[];
+ for(let tr of byTag(doc,'tr').filter(n=>has(n,'game'))){
+  let logos=byClass(tr,'logo').map(n=>attr(byTag(n,'img')[0],'alt')),home=logos[0],away=logos[1];
+  let date=txt(byClass(tr,'date')[0])+' '+txt(byClass(tr,'time')[0]),sc=byClass(tr,'score')[0],link=attr(byTag(sc,'a')[0],'href');
+  let g=game(home,away,txt(sc),date,'https://www.chanceliga.cz'+link,liveFlag(tr),'F1');
+  if(g&&link)out.push(g);
+ }return out;
+}
+function game(home,away,score,date,link,explicitLive,league){
+ let c=identify(home,league),ts=dateParse(date),sc=score.match(/^(\d+)\s*[:–-]\s*(\d+)$/);
+ if(!c||!ts)return null;
+ let status=explicitLive&&sc?'live':ts>Date.now()?'scheduled':sc&&Date.now()-ts>4*3600000?'finished':'unconfirmed',clock=/\d{1,2}:\d{2}/.test(date);
+ return {clubId:c.id,homeId:c.id,awayId:identify(away,league)?.id,home,away,score:sc&&status!=='scheduled'?[+sc[1],+sc[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',...(clock?{hour:'2-digit',minute:'2-digit'}:{})}).format(ts)+(clock?'':' · čas neurčen'),url:link,venueVerified:false};
+}
+function footballGames(doc,league){
+ let out=[];
+ if(league==='F1'){
+  let bar=byClass(doc,'scoreboard-horizontal')[0];
+  for(let li of byTag(bar,'li')){
+   let teams=byClass(li,'team').map(n=>attr(byTag(n,'img')[0],'alt')),score=txt(byClass(li,'number')[0]),date=txt(byClass(li,'info-container')[0]);
+   let link=attr(byTag(byClass(li,'number')[0],'a')[0],'href'),info=txt(byClass(li,'info-container')[0]);
+   let g=game(teams[0],teams[1],score,date,'https://www.chanceliga.cz'+link,liveFlag(li),league);if(g)out.push(g);
+  }
+ }else{
+  for(let r of byTag(doc,'tr')){
+   let h=byClass(r,'schedule_table__team--home')[0],a=byClass(r,'schedule_table__team--away')[0];if(!h||!a)continue;
+   let name=n=>txt(byClass(n,'schedule_table__team__name')[0]),sc=byClass(r,'schedule_table__score__box')[0],date=txt(byClass(r,'schedule_table__date--full')[0]),link=attr(byTag(sc,'a')[0],'href');
+   let g=game(name(h),name(a),txt(sc),date,'https://www.chnliga.cz'+link,liveFlag(r),league);if(g)out.push(g);
+  }
+ }return out;
+}
+function hockeyGames(doc,league){
+ let out=[];
+ for(let n of byClass(doc,'game-item')){
+  let h=byClass(n,'team-left')[0],a=byClass(n,'team-right')[0],home=txt(byTag(h,'h4')[0]),away=txt(byTag(a,'h4')[0]),x=txt(byClass(h,'score')[0]),y=txt(byClass(a,'score')[0]),date=txt(byTag(byClass(n,'game-info')[0],'small')[0]);
+  let g=game(home,away,/^\d+$/.test(x)&&/^\d+$/.test(y)?x+':'+y:'',date,'https://www.czehockey.cz'+attr(n,'href'),liveFlag(n),league);if(g)out.push(g);
+ }return out;
+}
+async function confirmVenue(g){
+ if(g.status!=='live')return;
+ try{
+  let d=await get(g.url),text=txt(d),c=clubs.find(c=>c.id===g.clubId);
+  let venueFields=[...text.matchAll(/(?:stadion|místo konání|hrací plocha)\s*:\s*([^•|]{4,90})/gi)].map(m=>norm(m[1]));
+  let alternatives=[c.venue];
+  if(c.id==='club-0')alternatives.push('Stadion Sparty na Letné','epet arena');
+  if(c.id==='club-17')alternatives=['Seifertova ulice','stadion Viktoria Žižkov'];
+  if(c.id==='club-28')alternatives.push('Městský stadion Ostrava Vítkovice');
+  if(alternatives.some(v=>norm(v).length>5&&venueFields.some(field=>field.includes(norm(v)))))g.venueVerified=true;
+ }catch{}
+}
+const cache={};
+export async function officialState(){
+ let now=Date.now();
+ await Promise.all(Object.entries(sources).map(async([league,urls])=>{
+  let entry=cache[league]??={table:[],games:[],tableAt:0,gameAt:0};cache[league]=entry;
+  if(now-entry.tableAt>300000)try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false}catch{entry.tableError=true}
+  if(now-entry.gameAt>15000)try{
+   let d=await get(urls.games),games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);
+   if(league==='F1'){
+    if(!entry.scheduleAt||now-entry.scheduleAt>60000)try{
+     let year=new Date().getFullYear()+(new Date().getMonth()>=6?1:0);
+     entry.schedule=footballSchedule(await get('https://www.chanceliga.cz/rozpis-zapasu/'+year+'?id_stage=1&month=0&round=18&type=2'));entry.scheduleAt=now;
+    }catch{}
+    let byUrl=new Map((entry.schedule||[]).map(g=>[g.url,g]));
+    for(let g of games)if(g.status==='live'||!byUrl.has(g.url))byUrl.set(g.url,g);
+    games=[...byUrl.values()];
+   }
+   await Promise.all(games.filter(g=>g.status==='live').map(confirmVenue));
+   entry.games=games;entry.gameAt=now;entry.gameError=false;
+  }catch{entry.gameError=true}
+ }));
+ let standings={},matches={},tables={},status={},fixtures={};
+ for(let [league,e] of Object.entries(cache)){
+  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError};
+  tables[league]=e.tableError?[]:e.table;
+  for(let r of tables[league])if(r.clubId)standings[r.clubId]=r;
+  fixtures[league]=e.gameError?[]:e.games;
+  if(e.gameError)continue;
+  for(let g of e.games){
+   let old=matches[g.clubId],pri={live:4,scheduled:3,unconfirmed:2,finished:1};
+   if(!old||pri[g.status]>pri[old.status]||pri[g.status]===pri[old.status]&&(g.status==='scheduled'?g.timestamp<old.timestamp:g.timestamp>old.timestamp))matches[g.clubId]=g;
+  }
+ }
+ return {mode:'official',standings,matches,tables,fixtures,status,sources,checkedAt:now};
+}
+export const testParsers={table,footballGames,footballSchedule,hockeyGames};
