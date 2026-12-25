@@ -124,12 +124,17 @@ export async function officialState(){
    // schedule so later rounds are not omitted from the club profile.
    if(league==='H1'){
     let extra=[];
-    for(let page=1;page<=20;page++){
-     let u=new URL(urls.games);
-     u.searchParams.set('gameListWidget-page',String(page+1));
-     let pageGames=hockeyGames(await get(u.href),league);
-     if(!pageGames.length)break;
-     extra.push(...pageGames);
+    // Pages are independent GET requests, so fetch them in small parallel batches.
+    // This preserves the full season while avoiding twenty serial network round-trips.
+    for(let first=2;first<=21;first+=4){
+     let batch=await Promise.all(Array.from({length:Math.min(4,22-first)},async(_,i)=>{
+      let u=new URL(urls.games);
+      u.searchParams.set('gameListWidget-page',String(first+i));
+      try{return hockeyGames(await get(u.href),league)}catch{return []}
+     }));
+     let found=batch.flat();
+     if(!found.length)break;
+     extra.push(...found);
     }
     let merged=new Map([...games,...extra].map(g=>[g.url||[g.home,g.away,g.timestamp].join('|'),g]));
     games=[...merged.values()];
