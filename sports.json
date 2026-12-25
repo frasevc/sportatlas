@@ -827,6 +827,86 @@
     "mode": "league"
   },
   {
+    "id": "aerobics",
+    "label": "Aerobik",
+    "color": "#b86f9b",
+    "cusSportId": "92",
+    "cusSportLabel": "Aerobik",
+    "mode": "events"
+  },
+  {
+    "id": "armwrestling",
+    "label": "Armwrestling",
+    "color": "#a07847",
+    "cusSportId": "144",
+    "cusSportLabel": "Armwrestling",
+    "mode": "events"
+  },
+  {
+    "id": "bandy",
+    "label": "Bandy",
+    "color": "#397fa3",
+    "cusSportId": "146",
+    "cusSportLabel": "Bandy",
+    "mode": "league"
+  },
+  {
+    "id": "bobsleigh",
+    "label": "Bobový a skeletonový sport",
+    "color": "#6393b7",
+    "cusSportId": "4",
+    "cusSportLabel": "Bobový a skeletonový sport",
+    "mode": "events"
+  },
+  {
+    "id": "boccia",
+    "label": "Boccia",
+    "color": "#8d9da8",
+    "cusSportId": "132",
+    "cusSportLabel": "Boccia",
+    "mode": "events"
+  },
+  {
+    "id": "crossminton",
+    "label": "Crossminton",
+    "color": "#6b9b45",
+    "cusSportId": "149",
+    "cusSportLabel": "Crossminton",
+    "mode": "events"
+  },
+  {
+    "id": "footgolf",
+    "label": "Footgolf",
+    "color": "#7d9a51",
+    "cusSportId": "151",
+    "cusSportLabel": "Footgolf",
+    "mode": "events"
+  },
+  {
+    "id": "chanbara",
+    "label": "Chanbara",
+    "color": "#a9653e",
+    "cusSportId": "148",
+    "cusSportLabel": "Chanbara",
+    "mode": "events"
+  },
+  {
+    "id": "jump-rope",
+    "label": "Jump rope",
+    "color": "#9b5b4b",
+    "cusSportId": "139",
+    "cusSportLabel": "Jump rope",
+    "mode": "events"
+  },
+  {
+    "id": "scootering",
+    "label": "Koloběh",
+    "color": "#647b8d",
+    "cusSportId": "100",
+    "cusSportLabel": "Koloběh",
+    "mode": "events"
+  },
+  {
     "id": "unclassified",
     "label": "Nezařazená sportoviště",
     "color": "#899195",
