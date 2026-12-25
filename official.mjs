@@ -30,18 +30,18 @@ function identify(name,league){
 export const sources={
  F1:{table:'https://www.chanceliga.cz/tabulka',games:'https://www.chanceliga.cz/zapasy'},
  F2:{table:'https://www.chnliga.cz/tabulka',games:'https://www.chnliga.cz/zapasy/'+(new Date().getFullYear()-(new Date().getMonth()<6?1:0))+'?id_round=999'},
- H1:{
-  table:'https://www.hokej.cz/tipsport-extraliga?t=498',
-  games:'https://www.hokej.cz/tipsport-extraliga',
-  fallbackTable:'https://www.czehockey.cz/competition/standings/14',
-  fallbackGames:'https://www.czehockey.cz/competition/games/14'
- },
+ H1:{table:'https://www.czehockey.cz/competition/standings/14',games:'https://www.czehockey.cz/competition/games/14'},
  H2:{page:'https://ceskyhokej.cz/souteze-muzi/maxa-liga',table:'https://ceskyhokej.cz/competition/standings/2',games:'https://ceskyhokej.cz/competition/games/2'},
  H3:{page:'https://ceskyhokej.cz/souteze-muzi/2-liga',table:'https://ceskyhokej.cz/competition/standings/18',games:'https://ceskyhokej.cz/competition/games/18'}
 };
 async function get(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
  if(!r.ok)throw Error('HTTP '+r.status);return parse(await r.text());
+}
+async function getJson(url){
+ let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Accept':'application/json','Cache-Control':'no-cache'},signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ return r.json();
 }
 function hokejCzTable(doc){
  const result=[];
@@ -97,6 +97,47 @@ function dateParse(s){
  if(m)return pragueDate(+m[3],+m[2],+m[1],+m[4],+m[5]);
  m=s.match(/(\d{2})\/(\d{2})\/(\d{2})[\s\S]*?(\d{1,2}):(\d{2})/);
  return m?pragueDate(2000+ +m[3],+m[2],+m[1],+m[4],+m[5]):null;
+}
+async function hokejScoreboardGames(){
+ const now=Date.now(),dates=[];
+ for(let offset=0;offset<12;offset++){
+  const date=new Date(now-offset*86400000);
+  dates.push(date.toISOString().slice(0,10));
+ }
+ const pages=await Promise.all(dates.map(async date=>{
+  try{return await getJson('https://json.esports.cz/hokejcz/scoreboard/'+date+'.json')}
+  catch{return null}
+ }));
+ const out=new Map();
+ for(const payload of pages){
+  if(!payload||typeof payload!=='object')continue;
+  for(const competition of Object.values(payload)){
+   for(const raw of competition?.matches||[]){
+    const matchDate=String(raw.date||'').match(/^(\\d{2})-(\\d{2})-(\\d{4})$/);
+    const time=String(raw.time||'').match(/^(\\d{1,2}):(\\d{2})$/);
+    const home=String(raw.home?.name||''),away=String(raw.visitor?.name||'');
+    if(!matchDate||!time||!home||!away)continue;
+    const timestamp=pragueDate(+matchDate[3],+matchDate[2],+matchDate[1],+time[1],+time[2]);
+    const homeScore=Number(raw.score_home),awayScore=Number(raw.score_visitor);
+    const hasScore=raw.score_home!==null&&raw.score_home!==undefined&&raw.score_visitor!==null&&raw.score_visitor!==undefined&&Number.isFinite(homeScore)&&Number.isFinite(awayScore);
+    const statusText=String(raw.match_status||raw.match_actual_time_name||'').toLocaleLowerCase('cs');
+    const status=/prob[ií]h|tretin|třetin|p[aá]uza|live/.test(statusText)?'live':/po z[aá]pase|konec/.test(statusText)?'finished':hasScore&&timestamp<Date.now()-4*3600000?'finished':timestamp>Date.now()?'scheduled':'unconfirmed';
+    const homeClub=identify(home,'H1'),awayClub=identify(away,'H1');
+    const item={
+     id:String(raw.hokejcz_id||[home,away,timestamp].join('|')),
+     home,away,homeId:homeClub?.id,awayId:awayClub?.id,
+     homeCode:String(raw.home?.shortcut||''),awayCode:String(raw.visitor?.shortcut||''),
+     score:hasScore?[homeScore,awayScore]:null,status,timestamp,
+     start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(timestamp),
+     url:'https://www.hokej.cz/tipsport-extraliga',venueVerified:false,
+     sourceLabel:'Hokej.cz · oficiální scoreboard'
+    };
+    const key=[home.toLocaleLowerCase('cs'),away.toLocaleLowerCase('cs'),timestamp].join('|');
+    out.set(key,item);
+   }
+  }
+ }
+ return [...out.values()].sort((a,b)=>a.timestamp-b.timestamp);
 }
 function footballSchedule(doc){
  let out=[];
@@ -215,18 +256,25 @@ export async function officialState(){
   let entry=cache[league]??={table:[],games:[],tableAt:0,gameAt:0};cache[league]=entry;
   if(now-entry.tableAt>300000){
    let lastError=null,loaded=false;
-   for(const [url,label] of [[urls.table,league==='H1'?'Hokej.cz':'oficiální svaz'],[urls.fallbackTable,'Český hokej']].filter(x=>x[0])){
-    try{let rows=table(await get(url),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false;entry.tableSource=label;loaded=true;break}
-    catch(error){lastError=error}
-   }
+   try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false;entry.tableSource=league[0]==='H'?'Český hokej':'oficiální zdroj';loaded=true}
+   catch(error){lastError=error}
    if(!loaded){entry.tableAt=now;entry.tableError=true;entry.tableErrorMessage=lastError?.message||'Tabulku se nepodařilo načíst'}
   }
   let gameRefresh=league==='H1'?60000:league[0]==='H'?120000:15000;
   if(now-entry.gameAt>gameRefresh)try{
    let games=[],gameSource=null,lastGameError=null;
-   for(const [url,label] of [[urls.games,league==='H1'?'Hokej.cz':'oficiální svaz'],[urls.fallbackGames,'Český hokej']].filter(x=>x[0])){
-    try{const d=await get(url),parsed=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);if(!parsed.length)throw Error('Zdroj nevrátil rozpoznatelné zápasy');games=parsed;gameSource=label;break}
-    catch(error){lastGameError=error}
+   try{const d=await get(urls.games);games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);if(!games.length)throw Error('Oficiální svaz nevrátil rozpoznatelné zápasy');gameSource='Český hokej'}
+   catch(error){lastGameError=error}
+   if(league==='H1'){
+    try{
+     const scoreboard=await hokejScoreboardGames();
+     if(scoreboard.length){
+      const combined=new Map(games.map(g=>[[String(g.home||'').toLocaleLowerCase('cs'),String(g.away||'').toLocaleLowerCase('cs'),g.timestamp].join('|'),g]));
+      for(const match of scoreboard)combined.set([[match.home.toLocaleLowerCase('cs'),match.away.toLocaleLowerCase('cs'),match.timestamp].join('|'),match]);
+      games=[...combined.values()].sort((a,b)=>a.timestamp-b.timestamp);
+      gameSource='Hokej.cz scoreboard + Český hokej rozpis';
+     }
+    }catch{}
    }
    if(!gameSource)throw lastGameError||Error('Rozpis se nepodařilo načíst');
    // Czech Hockey uses the same paginated game-list widget for the senior leagues.
