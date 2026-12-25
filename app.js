@@ -11,6 +11,32 @@ let visitor,session=randomId();
 try{visitor=localStorage.getItem('atlasVisitor')||randomId();localStorage.setItem('atlasVisitor',visitor)}catch{visitor=randomId()}
 function metric(event,c){fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitor,session,event,club:c?.id,name:c?.name}),keepalive:true}).catch(()=>{})}
 metric('visit');setInterval(()=>metric('heartbeat'),30000);
+let facrFixtureRequests={};
+async function loadFacrFixtures(id){
+ if(!facrCatalog[id]||facrFixtureRequests[id])return;
+ let current=facrFeed[id]||{};
+ if(Date.now()-(current.fixturesCheckedAt||0)<15000)return;
+ facrFixtureRequests[id]=true;
+ facrFeed[id]={...current,fixturesPending:true,fixtures:current.fixtures||[],rows:current.rows||[]};
+ try{
+  let r=await fetch('/api/facr-fixtures?id='+encodeURIComponent(id),{cache:'no-store'});
+  if(!r.ok)throw Error();
+  let fresh=await r.json(),old=facrFeed[id]||current;
+  facrFeed[id]={...old,rows:fresh.rows?.length?fresh.rows:(old.rows||[]),
+   fixtures:Array.isArray(fresh.fixtures)?fresh.fixtures:(old.fixtures||[]),
+   fixturesError:fresh.fixturesError||null,fixturesPending:false,
+   fixturesCheckedAt:Date.now(),checkedAt:fresh.checkedAt||old.checkedAt||Date.now()};
+  if(!facrFeed[id].error)bindFacrClubs(id,facrFeed[id]);
+  try{let saved=JSON.stringify(facrFeed[id]);if(saved.length<750000)localStorage.setItem('sportatlas-facr-'+id,saved)}catch{}
+ }catch{
+  let old=facrFeed[id]||current;
+  facrFeed[id]={...old,fixturesPending:false,fixturesCheckedAt:Date.now()};
+ }finally{
+  delete facrFixtureRequests[id];
+  if(selected?.facr&&selected.league===id)renderDetail();
+  updateMarkers();
+ }
+}
 async function loadFacr(id){
  if(!facrCatalog[id])return;
  // Reuse the last successful response from this browser immediately, even
@@ -24,7 +50,12 @@ async function loadFacr(id){
    }
   }catch{}
  }
- if(facrFeed[id]?.pending||Date.now()-(facrFeed[id]?.checkedAt||0)<(facrFeed[id]?.error?300000:15000))return;
+ if(facrFeed[id]?.pending)return;
+ let age=Date.now()-(facrFeed[id]?.checkedAt||0);
+ if(age<(facrFeed[id]?.error?300000:15000)){
+  loadFacrFixtures(id);
+  return;
+ }
  let stale=facrFeed[id]&&!facrFeed[id].error?facrFeed[id]:null;
  facrFeed[id]={...(stale||{}),pending:true,rows:stale?.rows||[],fixtures:stale?.fixtures||[]};
  try{
@@ -34,13 +65,20 @@ async function loadFacr(id){
   if(fresh.error){
    facrFeed[id]=stale?{...stale,pending:false,stale:true,checkedAt:Date.now(),lastError:fresh.message||null}:{...fresh,pending:false,checkedAt:Date.now()};
   }else{
-   facrFeed[id]=fresh;bindFacrClubs(id,fresh);
-   try{let saved=JSON.stringify(fresh);if(saved.length<750000)localStorage.setItem('sportatlas-facr-'+id,saved)}catch{}
+   facrFeed[id]={...(stale||{}),...fresh,pending:false,
+    rows:Array.isArray(fresh.rows)?fresh.rows:(stale?.rows||[]),
+    fixtures:Array.isArray(fresh.fixtures)&&fresh.fixtures.length?fresh.fixtures:(stale?.fixtures||[]),
+    fixturesCheckedAt:fresh.fixturesPending?0:(fresh.checkedAt||Date.now())};
+   bindFacrClubs(id,facrFeed[id]);
+   try{let saved=JSON.stringify(facrFeed[id]);if(saved.length<750000)localStorage.setItem('sportatlas-facr-'+id,saved)}catch{}
   }
  }catch{
   facrFeed[id]=stale?{...stale,pending:false,stale:true,checkedAt:Date.now()}:{error:true,pending:false,rows:[],fixtures:[],checkedAt:Date.now()};
  }
- if(selected?.facr&&selected.league===id)renderDetail();updateMarkers();
+ if(selected?.facr&&selected.league===id)renderDetail();
+ updateMarkers();
+ // Match-list pagination runs independently; the table can be read now.
+ loadFacrFixtures(id);
 }
 function bindFacrClubs(league,data){
  const key=s=>clubKey(s);
