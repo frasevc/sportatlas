@@ -1,0 +1,1 @@
+This file only triggers a fresh diagnostic workflow run. It is not part of the production application.
