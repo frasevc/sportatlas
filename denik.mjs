@@ -92,14 +92,13 @@ async function competitionFor(competition) {
   if (!entry?.slug) {
     throw new Error('Soutěž ' + (competition.name || id) + ' není v aktuálním katalogu Deníku.');
   }
-  competition.dataSource = 'Deník FotbalAPI V2';
   return { entry, year: catalog.season.year };
 }
 
 async function standingsFor(competition) {
   const key = String(competition.id);
   const cached = standingCache.get(key);
-  if (cached && Date.now() - cached.at < STANDING_TTL) return cached.data;
+  if (cached && Date.now() - cached.at < STANDING_TTL) { competition.dataSource = 'Deník FotbalAPI V2'; return cached.data; }
   if (standingPending.has(key)) return standingPending.get(key);
 
   const pending = (async () => {
@@ -219,7 +218,7 @@ function normalizeMatch(match) {
 async function fixturesFor(competition) {
   const key = String(competition.id);
   const cached = fixtureCache.get(key);
-  if (cached && Date.now() - cached.at < FIXTURE_TTL) return cached.fixtures;
+  if (cached && Date.now() - cached.at < FIXTURE_TTL) { competition.dataSource = 'Deník FotbalAPI V2'; return cached.fixtures; }
   if (fixturePending.has(key)) return fixturePending.get(key);
 
   const pending = (async () => {
