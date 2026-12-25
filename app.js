@@ -245,7 +245,7 @@ function renderDetail(){
  (c.venueInfo?'<div class="project-note"><a href="'+esc(c.venueInfo)+'" target="_blank" rel="noopener">Podrobnosti stadionu ↗</a></div>':'')+
  '<div class="source-note"><a href="'+esc(facrCatalog[c.league]?.table||catalog[c.league]?.source||feed?.sources?.[c.league]?.table||'#')+'" target="_blank" rel="noopener">Zdroj tabulky</a>'+(c.profileSource?' · <a href="'+esc(c.profileSource)+'" target="_blank" rel="noopener">Profil Sportmap</a>':'')+(v?.source?' · <a href="'+esc(v.source)+'" target="_blank" rel="noopener">Zdroj stadionu</a>':'')+(v?.credit?' · <a href="'+esc(v.credit.license)+'" target="_blank" rel="noopener">Zdroj fotografie</a>':'')+'</div></div>';
  $('#peer')?.addEventListener('change',e=>select(e.target.value,false));$('#fly')?.addEventListener('click',()=>select(c.id));
- $('#clubTable')?.addEventListener('click',()=>c.facr?showFacrLeague(c.league):showLeague(c.league));
+ $('#clubTable')?.addEventListener('click',()=>c.facr?showCompetitionTable(c.league,c.facrId||c.id):showLeague(c.league,c.id));
  $('#findCompetition')?.addEventListener('click',()=>showClubCompetition(c));
  $('#venuePhoto')?.addEventListener('error',e=>{e.target.replaceWith(Object.assign(document.createElement('span'),{className:'photo-empty',textContent:'Fotografii se nepodařilo načíst.'}))});
  $('#clubLogo')?.addEventListener('error',e=>{e.target.replaceWith(Object.assign(document.createElement('span'),{className:'photo-empty',textContent:'Logo se nepodařilo načíst.'}))});
@@ -257,15 +257,15 @@ function listButtons(list){return '<div class="results-list">'+list.slice(0,100)
 function wireList(){$$('[data-id]').forEach(b=>b.onclick=()=>{$('#modal').close();select(b.dataset.id)})}
 $('#search').oninput=e=>{let q=norm(e.target.value.trim());$('#results').innerHTML=q?listButtons(clubs.filter(c=>(filter==='all'||c.sport===filter)&&norm(c.name+' '+c.city+' '+c.venue).includes(q))):'';wireList()};
 $$('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;if(map?.getLayer('football-pitches'))map.setLayoutProperty('football-pitches','visibility',filter==='hockey'||map.getZoom()<9?'none':'visible');$$('[data-filter]').forEach(x=>x.classList.toggle('chosen',x===b));updateMarkers();$('#search').oninput({target:$('#search')})});
-function showLeague(initial='F1'){
+function showLeague(initial='F1',focusClubId=null){
  let current=initial;openLeague=current;
  function draw(){
   let region=catalog[current],data=regionalFeed[current],rows=region?(data?.rows||[]):(feed?.tables?.[current]||[]);
-  $('#modalBody').innerHTML='<label class="league-picker">Soutěž <select id="leagueSelect">'+Object.entries(leagues).map(([k,v])=>'<option value="'+esc(k)+'" '+(k===current?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'+
+  $('#modalBody').innerHTML+(focusClubId?'':'<label class="league-picker">Soutěž <select id="leagueSelect">'+Object.entries(leagues).map(([k,v])=>'<option value="'+esc(k)+'" '+(k===current?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>')+
   (region&&!data?'<p>Načítám tabulku…</p>':'')+
-  (rows.length?'<div class="table-wrap"><table class="standings"><thead><tr><th>Místo</th><th>Klub</th><th>Z</th><th>Body</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.rank)+'</td><td>'+(r.clubId?'<button data-id="'+r.clubId+'">'+esc(r.name)+'</button>':esc(r.name))+'</td><td>'+esc(r.played)+'</td><td>'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>':'<p>Tabulka není dostupná.</p>')+
+  (rows.length?'<div class="table-wrap"><table class="standings"><thead><tr><th>Místo</th><th>Klub</th><th>Z</th><th>Body</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(focusClubId&&(r.clubId===focusClubId||lookup(focusClubId)?.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(lookup(focusClubId)?.name))?' class="focus-team"':'')+'><td>'+esc(r.rank)+'</td><td>'+(r.clubId?'<button data-id="'+r.clubId+'">'+esc(r.name)+'</button>':esc(r.name))+'</td><td>'+esc(r.played)+'</td><td>'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>':'<p>Tabulka není dostupná.</p>')+
   '<p><a href="'+esc(region?.source||feed?.sources?.[current]?.table||'#')+'" target="_blank" rel="noopener">Zdroj soutěže ↗</a></p><p><a href="https://www.fotbal.cz/souteze" target="_blank" rel="noopener">Další fotbalové soutěže v systému FAČR ↗</a></p>';
-  $('#leagueSelect').onchange=e=>{current=e.target.value;openLeague=current;draw();loadCurrent()};
+  if(!focusClubId)$('#leagueSelect').onchange=e=>{current=e.target.value;openLeague=current;draw();loadCurrent()};
   wireList();
  }
  function loadCurrent(){let id=current;if(catalog[id])loadRegion(id).then(()=>{if($('#modal').open&&current===id&&openLeague===id)draw()})}
@@ -598,17 +598,17 @@ function showCompetitionExplorer(){
  for(let id of ['scope','sportScope','categoryScope','regionScope','districtScope'])$('#'+id).onchange=()=>{if(id==='regionScope')$('#districtScope').value='';draw()};
  $('#competitionSearch').oninput=()=>draw();draw();
 }
-function showCompetitionTable(id){
+function showCompetitionTable(id,focusClubId=null){
  let c=facrCatalog[id];if(!c)return;
  modal(c.name,'');
  function draw(){
   if(!$('#modal').open||$('#modalTitle').textContent!==c.name)return;
   let d=facrFeed[id],rows=d?.rows||[];
-  $('#modalBody').innerHTML='<button class="secondary" id="backCompetition">← Rozcestník soutěží</button><p>'+esc(c.org+' · '+c.type)+'</p>'+
+  $('#modalBody').innerHTML+(focusClubId?'':'<button class="secondary" id="backCompetition">← Rozcestník soutěží</button>')+'<p>'+esc(c.org+' · '+c.type)+'</p>'+
   (!d||d.pending?'<p>Načítám tabulku…</p>':d.error?'<p>FAČR nyní neposkytla dostupnou tabulku. Otevřete oficiální zdroj.</p>':'')+
-  (rows.length?'<div class="table-wrap"><table class="standings"><thead><tr><th>Pořadí</th><th>Klub</th><th>Z</th><th>Skóre</th><th>B</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.rank)+'</td><td>'+(r.clubId?'<button data-team="'+esc(r.clubId)+'">'+esc(r.name)+'</button>':esc(r.name))+'</td><td>'+esc(r.played)+'</td><td>'+esc(r.stats?.score||'–')+'</td><td>'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>':'')+
+  (rows.length?'<div class="table-wrap"><table class="standings"><thead><tr><th>Pořadí</th><th>Klub</th><th>Z</th><th>Skóre</th><th>B</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(focusClubId&&(r.clubId===focusClubId||lookup(focusClubId)?.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(lookup(focusClubId)?.name))?' class="focus-team"':'')+'><td>'+esc(r.rank)+'</td><td>'+(r.clubId?'<button data-team="'+esc(r.clubId)+'">'+esc(r.name)+'</button>':esc(r.name))+'</td><td>'+esc(r.played)+'</td><td>'+esc(r.stats?.score||'–')+'</td><td>'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>':'')+
   '<p><a href="'+esc(c.table)+'" target="_blank" rel="noopener">Oficiální tabulka FAČR ↗</a> · <a href="'+esc(c.url)+'" target="_blank" rel="noopener">Rozpis a výsledky ↗</a></p>';
-  $('#backCompetition').onclick=showCompetitionExplorer;
+  if(!focusClubId)$('#backCompetition').onclick=showCompetitionExplorer;
   $$('[data-team]').forEach(b=>b.onclick=()=>{let x=lookup(b.dataset.team);if(x){if(x.facr)x.league=id;$('#modal').close();select(x.id)}});
  }
  draw();loadFacr(id).then(draw);
@@ -635,6 +635,6 @@ function suggestCompetitions(hint){
  if(!level)return [];
  return Object.values(facrCatalog).filter(c=>norm(c.org)===norm(org)&&c.type.startsWith(level));
 }
-$('#leagueBtn').onclick=showCompetitionExplorer;$('#facrBtn').onclick=showCompetitionExplorer;
+$('#leagueBtn').onclick=showCompetitionExplorer;
 $('#contactBtn').onclick=()=>modal('Kontakt','<div class="contact-card"><b>Sportovní atlas</b><p>Poznatky, návrhy na zlepšení a stížnosti můžete poslat na</p><a href="mailto:sportovniatlas@seznam.cz?subject=Sportovní%20atlas">sportovniatlas@seznam.cz</a></div>');
 
