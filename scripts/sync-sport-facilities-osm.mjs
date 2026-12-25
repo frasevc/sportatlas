@@ -209,6 +209,13 @@ function isExcluded(tags){
  const name=normalize(tags.name||'');
  const city=normalize(tags['addr:city']||tags['addr:town']||tags['addr:village']||'');
  const access=normalize(tags.access||'');
+ const residentialBuildings=new Set(['house','residential','detached','semidetached_house','bungalow','apartments','static_caravan']);
+ const residentialPool=tags.leisure==='swimming_pool'&&(
+  tags.location==='private'||residentialBuildings.has(tags.building)||
+  ['private','no','restricted','customers','members','permit'].includes(access)||
+  (!['public','yes','permissive'].includes(access)&&tags.sport!=='swimming'&&!(tags.name&&tags.operator))
+ );
+ if(residentialPool)return true;
  if(['private','no','restricted','customers','members','permit'].includes(access))return true;
  if(tags.location==='private')return true;
  if(name==='antukove tenisove kurty sk ricany'||name==='sal pro stolni tenis sk ricany'||name==='mareckova louka')return true;
@@ -249,7 +256,7 @@ function associateClubs(facility){
    return matches.length===1?matches[0]:null;
   };
   const nearby=(footballMap.clubs||[]).map(entry=>{
-   const pitch=Number.isInteger(Number(entry.pitch))?footballMap.pitches?.[Number(entry.pitch)]:null;
+   const pitch=entry.pitch!=null&&Number.isInteger(Number(entry.pitch))?footballMap.pitches?.[Number(entry.pitch)]:null;
    const hasPitch=Array.isArray(pitch)&&pitch.length===2;
    const anchor=hasPitch?pitch:entry.seat;
    return {entry,club:resolveEntry(entry),anchor,hasPitch,distance:Array.isArray(anchor)?distanceMeters(facility.coord,anchor):Infinity};
