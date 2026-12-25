@@ -3,6 +3,7 @@ import {officialState,officialSnapshot,sources} from './official.mjs';
 import{facrState,facrFixtures}from './facr.mjs';import{european}from './europe.mjs';import{ticketFor}from './tickets.mjs';import{collect,statistics}from './analytics.mjs';
 import {regionalState,regionalSnapshot,regionalIds,matchDetail} from './regional.mjs';
 import {clubProfile} from './profiles.mjs';
+import {clubWebProfile} from './club-web.mjs';
 import {multisportEventsFor} from './multisport.mjs';
 import {basketballCompetitionsFor} from './basketball.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.PORT||4173);
@@ -46,6 +47,18 @@ http.createServer(async(req,res)=>{
  try{
   let u=new URL(req.url,'http://localhost');
   if(['/ticket-portals.json','/sportmap-index.json','/club-overrides.json'].includes(u.pathname)){let b=await fs.readFile(path.join(root,u.pathname.slice(1)));res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(b);return}
+  if(u.pathname==='/api/club-web'){
+   const website=u.searchParams.get('url');
+   try{
+    const data=await clubWebProfile(website);
+    res.writeHead(data?200:400,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=900'});
+    res.end(JSON.stringify(data||{error:'Neplatná adresa oficiálního webu'}));
+   }catch(error){
+    res.writeHead(502,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});
+    res.end(JSON.stringify({error:error.message||'Oficiální web není dostupný'}));
+   }
+   return;
+  }
   if(u.pathname==='/api/profile'){let d=await clubProfile(u.searchParams.get('slug'));res.writeHead(d?200:404,{'Content-Type':mime['.json']});res.end(JSON.stringify(d));return}
   if(u.pathname==='/api/multisport/events'){
    const sport=u.searchParams.get('sport');
