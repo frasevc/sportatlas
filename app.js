@@ -675,10 +675,11 @@ function showSportFacility(id){
    'Dostupné mapové údaje neupřesňují druh sportu.');
  const confidence=f.clubMatch==='name-or-operator'?'podle názvu nebo provozovatele':
   f.clubMatch==='unique-club-in-municipality'?'jediný klub daného sportu v obci':
-  f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':'ověřená vazba';
+  f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':f.clubMatch==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':f.clubMatch==='precise-nearest-club'?'přesná poloha klubu a sportoviště':'ověřená vazba';
  let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
   (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
-  (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')+
+  (f.facilityCount>1?'<p><b>Počet '+esc(f.facilityUnit||'částí areálu')+':</b> '+f.facilityCount+'</p>':'')+
+  (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')
   (f.operator?'<p><b>Provozovatel:</b> '+esc(f.operator)+'</p>':'')+
   (f.phone?'<p><b>Telefon:</b> '+esc(f.phone)+'</p>':'')+
   (f.openingHours?'<p><b>Otevírací doba:</b> '+esc(f.openingHours)+'</p>':'')+
@@ -804,7 +805,7 @@ function createMap(){
  }
  map.on('click','football-pitches',e=>{
   let p=e.point;if(map.queryRenderedFeatures([[p.x-9,p.y-9],[p.x+9,p.y+9]],{layers:['venue-dot','venue-candidate']}).length)return;
-  let index=Number(e.features[0].properties.index),coord=footballMap.pitches[index],candidates=footballMap.clubs.filter(c=>Number(c.pitch)===index).map(c=>lookup(c.clubId)).filter(Boolean);
+  let index=Number(e.features[0].properties.index),coord=footballMap.pitches[index],candidates=footballMap.clubs.filter(c=>Number(c.pitch)===index).map(entry=>lookup(entry.clubId||entry.match||entry.id)||clubs.find(club=>club.sport==='football'&&clubKey(club.name)===clubKey(entry.name))).filter(Boolean);
   let title=candidates.length?'Fotbalové hřiště s přiřazeným klubem':'Samostatné sportoviště';
   let note=candidates.length?'Přiřazení ke klubu vychází z fotbalového adresáře a může být orientační.':'V dostupném klubovém adresáři k tomuto hřišti není přiřazený klub.';
   modal(title,'<p><b>Typ sportoviště:</b> Fotbalové hřiště</p><p>'+note+'</p>'+(candidates.length?listButtons(candidates):'')+'<p><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+coord[1]+'&amp;mlon='+coord[0]+'#map=17/'+coord[1]+'/'+coord[0]+'">Otevřít polohu v OpenStreetMap ↗</a></p>');wireList();
