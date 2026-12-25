@@ -557,7 +557,7 @@ function renderMultisportDetail(c){
   const sourceUrl=info.calendarUrl||info.competitionUrl||info.federationUrl;
   if(events.length){
    eventSection='<section class="multisport-section"><h3>'+(events.some(event=>event.resultsFiles?.length)?'Závody a výsledky':'Nadcházející závody v ČR')+'</h3>'+
-    '<p class="multisport-note">Jde o závody tohoto sportu, nikoli o potvrzenou účast klubu. Účast je potvrzená pouze tehdy, pokud ji uvádí přímo pořadatel nebo startovní listina.</p>'+
+    '<p class="multisport-note">Zdroj: '+esc(eventsData?.source||'Oficiální svaz')+(eventsData?.season?' · sezóna '+esc(eventsData.season):'')+'. Jde o závody tohoto sportu, nikoli o potvrzenou účast klubu. Účast je potvrzená pouze tehdy, pokud ji uvádí přímo pořadatel nebo startovní listina.</p>'+
     eventsHtml+(sourceUrl?'<p><a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">Celý kalendář závodů ↗</a></p>':'')+'</section>';
   }else if(sourceUrl){
    eventSection='<section class="multisport-section"><h3>Závody a akce</h3><p class="multisport-note">'+
