@@ -24,7 +24,8 @@ for(const url of scripts){
   }
   const apiCalls=[];let apiFrom=0,apiIndex;
   while((apiIndex=body.indexOf('sD(',apiFrom))>=0&&apiCalls.length<120){apiCalls.push(body.slice(Math.max(0,apiIndex-160),Math.min(body.length,apiIndex+320)));apiFrom=apiIndex+3;}
-  out.scripts.push({url,length:body.length,candidates:candidates.slice(0,60),contexts:contexts.slice(0,120),apiCalls});
+  const quoted=[...body.matchAll(/["'`][^"'\`]{1,120}["'`]/g)].map(m=>m[0]).filter(x=>/event|race|result|ranking|competition|club|calendar|soutez|zavod|vysled|rank|season|standing/i.test(x));
+  out.scripts.push({url,length:body.length,candidates:candidates.slice(0,60),contexts:contexts.slice(0,120),apiCalls,routeStrings:[...new Set(quoted)].slice(0,300)});
   out.apiCandidates.push(...candidates.map(value=>({script:url,value})));
  }catch(error){out.scripts.push({url,error:error.message})}
 }
