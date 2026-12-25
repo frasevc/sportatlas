@@ -604,8 +604,23 @@ function renderMultisportDetail(c){
    }
   }else if(info?.mode==='league'){
    const url=info.competitionUrl||info.federationUrl;
-   competitionSection='<section class="multisport-section"><h3>Ligové soutěže</h3><p class="multisport-note">Tento sport má týmové soutěže. Tabulka a zápasy se zobrazí jen u soutěží, pro které je dostupný ověřený veřejný datový zdroj.</p>'+
+   competitionSection='<section class="multisport-section"><h3>Ligové soutěže</h3><p class="multisport-note">Tabulku a zápasy zobrazujeme jen tehdy, když lze klub jednoznačně spárovat s oficiální soutěží.</p>'+
     (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Oficiální soutěže a výsledky ↗</a>':'')+'</section>';
+  }
+  let teamLeagueSection='';
+  if(active==='hockey'&&feed?.tables){
+   const teamKey=value=>clubKey(value).replace(/^hc\\s+/,'').replace(/^hockey club\\s+/,'');
+   const ownKey=teamKey(c.name);
+   const rows=Object.entries(feed.tables).flatMap(([league,list])=>(list||[]).filter(row=>teamKey(row.name)===ownKey).map(row=>({...row,league})));
+   const matches=Object.values(feed.fixtures||{}).flat().filter(match=>teamKey(match.home)===ownKey||teamKey(match.away)===ownKey);
+   const last=matches.filter(match=>match.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0];
+   const next=matches.filter(match=>match.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0];
+   const matchHtml=(match,label)=>match?'<div class="multisport-event"><strong>'+esc(label)+': '+esc(match.home)+' '+esc(match.score?.join?.(' : ')||match.score||'–')+' '+esc(match.away)+'</strong><small>'+esc(match.start||'')+(match.url?' · <a href="'+esc(match.url)+'" target="_blank" rel="noopener">Detail zápasu ↗</a>':'')+'</small></div>':'';
+   if(rows.length||last||next){
+    teamLeagueSection='<section class="multisport-section"><h3>Postavení a zápasy v soutěži</h3>'+
+     rows.map(row=>'<div class="multisport-event"><strong>'+esc(row.rank)+'. místo · '+esc(row.name)+'</strong><small>'+esc(row.points)+' bodů · '+esc(row.played)+' odehraných zápasů · oficiální soutěž '+esc(row.league)+'</small></div>').join('')+
+     matchHtml(last,'Poslední zápas')+matchHtml(next,'Nadcházející zápas')+'</section>';
+   }
   }
   const sources=[];
  if(c.website&&c.officialWebsite&&/^https?:\/\//i.test(c.website))sources.push('<a href="'+esc(c.website)+'" target="_blank" rel="noopener">Oficiální web klubu ↗</a>');
@@ -633,7 +648,7 @@ function renderMultisportDetail(c){
   '<div class="venue">'+esc(locationText)+'</div>'+approximation+
   '<div class="sport-club-tags">'+tags+'</div>'+
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
-  clubEventSection+competitionSection+eventSection+
+  clubEventSection+teamLeagueSection+competitionSection+eventSection+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
   '<div class="detail-actions">'+placeButton+'</div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
