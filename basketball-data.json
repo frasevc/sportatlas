@@ -2,7 +2,7 @@
   "season": "2026/2027",
   "source": "Česká basketbalová federace · oficiální XML export",
   "sourceUrl": "https://www.cbf.cz/xml-exporty/p58",
-  "fetchedAt": "2026-12-25T22:00:35.676Z",
+  "fetchedAt": "2026-12-25T22:09:22.858Z",
   "summary": {
     "divisions": 330,
     "publicPhases": 380,
@@ -72,8 +72,8 @@
     "cus-3814321": [
       "10320",
       "10243",
-      "10153",
       "10196",
+      "10153",
       "10146",
       "10197",
       "10303",
@@ -121,6 +121,17 @@
       "10555",
       "10247"
     ],
+    "cus-3814903": [
+      "10210",
+      "10535",
+      "10219"
+    ],
+    "cus-3403065": [
+      "10210"
+    ],
+    "cus-3814893": [
+      "10210"
+    ],
     "cus-3814475": [
       "10506",
       "10208",
@@ -138,17 +149,6 @@
       "10222",
       "10268",
       "10558"
-    ],
-    "cus-3814903": [
-      "10210",
-      "10535",
-      "10219"
-    ],
-    "cus-3403065": [
-      "10210"
-    ],
-    "cus-3814893": [
-      "10210"
     ],
     "cus-3708022": [
       "10227",
@@ -187,15 +187,15 @@
     "cus-3606004": [
       "10354"
     ],
-    "cus-3110077": [
-      "10475"
-    ],
     "cus-3211161": [
       "10322",
       "10398",
       "10388",
       "10396",
       "10368"
+    ],
+    "cus-3110077": [
+      "10475"
     ],
     "cus-3811176": [
       "10505",
@@ -26218,17 +26218,6 @@
         },
         {
           "position": 10,
-          "teamId": "66",
-          "teamName": "SK UP Olomouc",
-          "played": 12,
-          "wins": 2,
-          "losses": 10,
-          "points": 14,
-          "scored": 761,
-          "conceded": 930
-        },
-        {
-          "position": 11,
           "teamId": "110",
           "teamName": "TJ Třebíč",
           "played": 12,
@@ -26237,6 +26226,17 @@
           "points": 14,
           "scored": 797,
           "conceded": 966
+        },
+        {
+          "position": 11,
+          "teamId": "66",
+          "teamName": "SK UP Olomouc",
+          "played": 12,
+          "wins": 2,
+          "losses": 10,
+          "points": 14,
+          "scored": 761,
+          "conceded": 930
         },
         {
           "position": 12,
@@ -181711,8 +181711,8 @@
         },
         {
           "position": 17,
-          "teamId": "11987",
-          "teamName": "Sokol Šlapanice",
+          "teamId": "11506",
+          "teamName": "BBK Blansko",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -181722,8 +181722,8 @@
         },
         {
           "position": 18,
-          "teamId": "11506",
-          "teamName": "BBK Blansko",
+          "teamId": "11987",
+          "teamName": "Sokol Šlapanice",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -185552,39 +185552,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "350",
-          "teamName": "BK Snakes Ostrava",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "15667",
-          "teamName": "BK Jeseník",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "11714",
-          "teamName": "BK Příbor",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
           "teamId": "11713",
           "teamName": "TJ Start Havířov",
           "played": 0,
@@ -185595,7 +185562,7 @@
           "conceded": 0
         },
         {
-          "position": 5,
+          "position": 2,
           "teamId": "658",
           "teamName": "SKB FASTAV Zlín",
           "played": 0,
@@ -185606,7 +185573,7 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 3,
           "teamId": "8188",
           "teamName": "TJ Slavia Kroměříž",
           "played": 0,
@@ -185617,9 +185584,42 @@
           "conceded": 0
         },
         {
-          "position": 7,
+          "position": 4,
           "teamId": "14004",
           "teamName": "BK Opava",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "350",
+          "teamName": "BK Snakes Ostrava",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "15667",
+          "teamName": "BK Jeseník",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 7,
+          "teamId": "11714",
+          "teamName": "BK Příbor",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -186581,50 +186581,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "15875",
-          "teamName": "KP Brno",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "370",
-          "teamName": "Jiskra Kyjov",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "14010",
-          "teamName": "Basket Opava 2010",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
-          "teamId": "602",
-          "teamName": "BK Brandýs nad Labem",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 5,
           "teamId": "368",
           "teamName": "Sokol Hradec Králové",
           "played": 0,
@@ -186635,7 +186591,7 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 2,
           "teamId": "15244",
           "teamName": "SBŠ Třinec",
           "played": 0,
@@ -186646,7 +186602,7 @@
           "conceded": 0
         },
         {
-          "position": 7,
+          "position": 3,
           "teamId": "374",
           "teamName": "SBŠ Ostrava",
           "played": 0,
@@ -186657,9 +186613,53 @@
           "conceded": 0
         },
         {
-          "position": 8,
+          "position": 4,
           "teamId": "611",
           "teamName": "Žabiny Brno",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "15875",
+          "teamName": "KP Brno",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "370",
+          "teamName": "Jiskra Kyjov",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 7,
+          "teamId": "14010",
+          "teamName": "Basket Opava 2010",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 8,
+          "teamId": "602",
+          "teamName": "BK Brandýs nad Labem",
           "played": 0,
           "wins": 0,
           "losses": 0,

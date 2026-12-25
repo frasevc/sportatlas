@@ -2,7 +2,7 @@
   "source": "OpenStreetMap contributors",
   "sourceUrl": "https://www.openstreetmap.org/copyright",
   "endpoint": "https://overpass-api.de/api/interpreter",
-  "fetchedAt": "2026-12-25T21:59:57.411Z",
+  "fetchedAt": "2026-12-25T22:08:45.417Z",
   "queryVersion": 1,
   "facilities": 54256,
   "classified": 41184,
