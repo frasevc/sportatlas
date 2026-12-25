@@ -1,0 +1,36 @@
+name: Validate multisport directory changes
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "server.mjs"
+      - "index.html"
+      - "style.css"
+      - "supplemental-clubs.json"
+      - "sport-facilities.json"
+      - "scripts/**"
+      - ".github/workflows/validate-sport-directory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check server.mjs
+          node --check facr.mjs
+          node --check denik.mjs
+          node --check scripts/sync-facr-clubs.mjs
+          node --check scripts/test-sport-data.mjs
+      - name: Validate supplemental sports data
+        run: node scripts/test-sport-data.mjs
