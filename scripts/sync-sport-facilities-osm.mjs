@@ -218,8 +218,8 @@ function associateClubs(facility){
  if(named.length===1)return {clubs:named,confidence:'name-or-operator'};
  const city=normalize(facility.city||'');
  const sameCity=city?sameSport.filter(club=>normalize(club.city)===city):[];
- if(sameCity.length===1)return {clubs:sameCity,confidence:'unique-club-in-municipality'};
- const located=sameCity.length?sameCity:sameSport.filter(club=>Array.isArray(club.location?.coord));
+ if(sameCity.length===1&&!/bazen|plavecky/.test(normalize(facility.type||'')))return {clubs:sameCity,confidence:'unique-club-in-municipality'};
+ const located=/bazen|plavecky/.test(normalize(facility.type||''))?[]:(sameCity.length?sameCity:sameSport.filter(club=>Array.isArray(club.location?.coord)));
  const ranked=located.map(club=>({club,distance:club.location?.coord?distanceMeters(facility.coord,club.location.coord):Infinity}))
   .filter(x=>x.distance<=1200).sort((a,b)=>a.distance-b.distance);
  if(ranked.length&&(!ranked[1]||ranked[1].distance-ranked[0].distance>=250))
@@ -290,9 +290,16 @@ const elementTags=new Map(data.elements.map(element=>[
 const facilities=[];
 let privateExcluded=0,unlinkedExcluded=0;
 for(const facility of allFacilities){
- if(isExcluded(elementTags.get(facility.id)||{})){privateExcluded++;continue}
+ const tags=elementTags.get(facility.id)||{};
+ if(isExcluded(tags)){privateExcluded++;continue}
  const association=associateClubs(facility);
  if(!association.clubs.length){unlinkedExcluded++;continue}
+ const access=normalize(tags.access||'');
+ const explicitPublic=['public','yes','permissive'].includes(access);
+ const namedPublicVenue=!!(tags.name&&(tags.website||tags.operator||tags.phone||tags.opening_hours));
+ const isPool=/bazen|plavecky/.test(normalize(facility.type||''));
+ if(!explicitPublic&&!namedPublicVenue){unlinkedExcluded++;continue}
+ if(isPool&&!explicitPublic&&association.confidence!=='name-or-operator'){unlinkedExcluded++;continue}
  facility.clubIds=association.clubs.map(club=>club.id);
  facility.clubId=facility.clubIds[0];
  facility.clubNames=association.clubs.map(club=>club.name);
