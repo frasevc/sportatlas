@@ -81,18 +81,33 @@ async function loadFacr(id){
  loadFacrFixtures(id);
 }
 function bindFacrClubs(league,data){
- const key=s=>clubKey(s);
- for(let row of data.rows||[]){
-  if(!row.clubId)continue;
-  let existing=lookup(row.clubId);
-  if(existing){existing.facr=true;existing.directoryOnly=false;existing.league=league;existing.leagues=[...new Set([...(existing.leagues||[]),league])];continue}
-  let k=key(row.name),matches=clubs.filter(c=>c.sport==='football'&&key(c.name)===k);
-  if(matches.length===1){
-   let c=matches[0];c.facr=true;c.directoryOnly=false;c.facrId=row.clubId;c.aliases=[...new Set([...(c.aliases||[]),row.clubId])];c.league=league;c.leagues=[...new Set([...(c.leagues||[]),league])];
-   if(!c.officialWebsite)c.website=facrCatalog[league]?.url||'https://www.fotbal.cz/souteze';continue;
+ const key=s=>clubKey(s),teams=new Map();
+ for(const row of data.rows||[])if(row.name&&row.clubId)teams.set(row.clubId,{id:row.clubId,name:row.name});
+ for(const match of data.fixtures||[]){
+  if(match.home&&match.homeId)teams.set(match.homeId,{id:match.homeId,name:match.home});
+  if(match.away&&match.awayId)teams.set(match.awayId,{id:match.awayId,name:match.away});
+ }
+ for(const team of teams.values()){
+  let existing=lookup(team.id);
+  if(existing){
+   existing.facr=true;existing.directoryOnly=false;existing.league=league;
+   existing.leagues=[...new Set([...(existing.leagues||[]),league])];
+   continue;
   }
-  let home=data.fixtures.find(m=>(m.homeId===row.clubId||m.awayId===row.clubId)&&m.venue);
-  clubs.push({id:row.clubId,name:row.name,sport:'football',facr:true,league,leagues:[league],city:'',venue:home?.venue||'',website:facrCatalog[league]?.url||'https://www.fotbal.cz/souteze'});
+  let matches=clubs.filter(x=>x.sport==='football'&&key(x.name)===key(team.name));
+  if(matches.length===1){
+   let club=matches[0];
+   club.facr=true;club.directoryOnly=false;club.facrId=team.id;
+   club.aliases=[...new Set([...(club.aliases||[]),team.id])];
+   club.league=league;club.leagues=[...new Set([...(club.leagues||[]),league])];
+   if(!club.officialWebsite)club.website=facrCatalog[league]?.url||'https://www.fotbal.cz/souteze';
+   continue;
+  }
+  // Keep a newly discovered team available even if it is not yet in the map catalogue.
+  if(!clubs.some(x=>x.sport==='football'&&key(x.name)===key(team.name))){
+   const home=(data.fixtures||[]).find(m=>(m.homeId===team.id||m.awayId===team.id)&&m.venue);
+   clubs.push({id:team.id,facrId:team.id,name:team.name,sport:'football',facr:true,league,leagues:[league],city:'',venue:home?.venue||'',website:facrCatalog[league]?.url||'https://www.fotbal.cz/souteze'});
+  }
  }
 }
 function requestTicket(c,m){
