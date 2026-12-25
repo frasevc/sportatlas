@@ -255,7 +255,7 @@ function initLayers(){
  if(!map.getSource('football-pitches'))map.addSource('football-pitches',{type:'geojson',data:{type:'FeatureCollection',features:footballMap.pitches.map((p,i)=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{index:i,clubLinked:linkedPitches.has(i),sport:'football',facilityType:'Fotbalové hřiště'}}))}});
  if(!map.getSource('sport-facilities'))map.addSource('sport-facilities',{type:'geojson',data:empty()});
  if(!map.getLayer('football-pitches'))map.addLayer({id:'football-pitches',type:'circle',source:'football-pitches',minzoom:11,paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,2,15,4,18,6],'circle-color':['case',['boolean',['get','clubLinked'],false],'#75a768','#919aa0'],'circle-stroke-color':['case',['boolean',['get','clubLinked'],false],'#f9f4d8','#e7eaec'],'circle-stroke-width':1.4,'circle-opacity':.9}});
- if(!map.getLayer('sport-facility-dot'))map.addLayer({id:'sport-facility-dot',type:'circle',source:'sport-facilities',minzoom:9,paint:{'circle-radius':['interpolate',['linear'],['zoom'],9,3.8,14,6,17,8],'circle-color':['match',['get','sport'],'tennis','#8c6abd','table-tennis','#6f91b8','football','#648c67','swimming','#3f91a7','fitness','#b68b49','#8b8f91'],'circle-stroke-color':'#fff7e6','circle-stroke-width':1.8}});
+ if(!map.getLayer('sport-facility-dot'))map.addLayer({id:'sport-facility-dot',type:'circle',source:'sport-facilities',minzoom:9,paint:{'circle-radius':['interpolate',['linear'],['zoom'],9,3.8,14,6,17,8],'circle-color':['match',['get','sport'],'tennis','#8c6abd','table-tennis','#6f91b8','multi-sport','#b58a57','football','#648c67','swimming','#3f91a7','fitness','#b68b49','#8b8f91'],'circle-stroke-color':'#fff7e6','circle-stroke-width':1.8}});
  if(!map.getSource('venues'))map.addSource('venues',{type:'geojson',data:empty()});
  if(!map.getSource('pitch-markings'))map.addSource('pitch-markings',{type:'geojson',data:empty()});
  if(!map.getSource('stadium-stands'))map.addSource('stadium-stands',{type:'geojson',data:empty()});
@@ -367,7 +367,7 @@ function wireList(){$$('[data-id]').forEach(b=>b.onclick=()=>{$('#modal').close(
 $('#search').oninput=e=>{
  let q=norm(e.target.value.trim());if(!q){$('#results').innerHTML='';return}
  let clubHits=clubs.filter(c=>clubMatchesFilter(c)&&norm(c.name+' '+c.city+' '+c.venue+' '+(c.disciplines||[]).join(' ')).includes(q)).slice(0,80);
- let facilityHits=sportFacilities.filter(f=>matchesSportFilter(f.sport)&&norm(f.name+' '+f.city+' '+f.address+' '+f.type+' '+f.sportLabel).includes(q)).slice(0,30);
+ let facilityHits=sportFacilities.filter(f=>matchesSportFilter(f.sport)&&norm(f.name+' '+f.city+' '+f.address+' '+f.type+' '+f.sportLabel+' '+(f.disciplines||[]).join(' ')).includes(q)).slice(0,30);
  $('#results').innerHTML=(clubHits.length?listButtons(clubHits):'')+(facilityHits.length?'<div class="results-list">'+facilityHits.map(f=>'<button data-facility="'+esc(f.id)+'"><b>'+esc(f.name)+'</b> · '+esc(f.type)+'<small>'+esc(f.city||'')+'</small></button>').join('')+'</div>':'');
  wireList();$('[data-facility]').forEach(b=>b.onclick=()=>showSportFacility(b.dataset.facility));
 };
