@@ -57,7 +57,7 @@ const aliases={
  dance:['dance','dancing','pole_dance','poledance','dance_sport'], aerobics:['aerobic','aerobik'], armwrestling:['armwrestling'], bandy:['bandy'], bobsleigh:['bobsleigh','skeleton'], boccia:['boccia'], crossminton:['crossminton'], footgolf:['footgolf'], chanbara:['chanbara'], 'jump-rope':['jump_rope'], scootering:['scooter','scootering'],
  motorsport:['motocross','motorcycle_racing','motorcycle_sport','speedway','motor','plochá_dráha','karting'], 'automotive-sport':['auto_racing','automobile_racing','motorsport'],
  'water-sports':['rafting','water_sports'], 'water-skiing':['water_skiing','water_ski'], 'water-motor':['powerboating','water_motor'], 'underwater-sports':['scuba_diving','underwater_hockey','underwater_sports'], wakeboarding:['wakeboard','wakeboarding'],
- 'dog-sports':['dog','dog_agility','canicross','kynology','dog_racing'], fitness:['aerobic','aerobik','bodybuilding','crossfit','gym','exercise','excercise','exercise_ball','fitbox','spinning','tabata','trx','workout','yoga','pilates','zumba','healthy_movement','alpinning','hypoxi','massage','meditation','physiotherapy','sauna','solarium','solárium','spa','wellness','movement_literacy'],
+ 'dog-sports':['dog','dog_agility','canicross','kynology','dog_racing'], fitness:['aerobic','aerobik','bodybuilding','crossfit','gym','exercise','excercise','exercise_ball','fitbox','spinning','tabata','trx','workout','yoga','pilates','zumba','healthy_movement','alpinning','hypoxi','movement_literacy'],
  shooting:['shooting'],
  'aviation-sports':['free_flying','model_aerodrome','parachuting','air_sports'],
  curling:['curling','ice_stock'],
