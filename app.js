@@ -1013,11 +1013,13 @@ async function start(){
   }catch{}
   renderDetail();
   createMap();
-  let [regions,fc,cc,fm,tp,si,overrides,extraClubs,sportsCatalogue]=await Promise.all([
-   fetch('/regional.json').then(r=>r.json()),
+  // Large nationwide club and pitch indexes are fetched independently so
+  // the first usable map and its initial club markers are not held up by them.
+  const regionalPromise=fetch('/regional.json').then(r=>{if(!r.ok)throw Error('regional');return r.json()});
+  const footballMapPromise=fetch('/football-map.json').then(r=>{if(!r.ok)throw Error('football map');return r.json()});
+  let [fc,cc,tp,si,overrides,extraClubs]=await Promise.all([
    fetch('/facr-catalog.json').then(r=>r.json()),
    fetch('/facr-clubs.json').then(r=>r.json()),
-   fetch('/football-map.json').then(r=>r.json()),
    fetch('/ticket-portals.json').then(r=>r.json()),
    fetch('/sportmap-index.json').then(r=>r.json()),
    fetch('/club-overrides.json').then(r=>r.json()),
@@ -1028,13 +1030,12 @@ async function start(){
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
   }catch{}
-  facrCatalog=Object.fromEntries(fc.map(c=>[c.id,c]));footballMap=fm;
-  catalog=regions;
+  facrCatalog=Object.fromEntries(fc.map(c=>[c.id,c]));
+  footballMap={pitches:[],clubs:[]};catalog={};
   function sameClub(c,other){
    if(c.sport!==other.sport||clubKey(c.name)!==clubKey(other.name))return false;
    return !!(c.city&&other.city&&norm(c.city)===norm(other.city))||c.name.length>=10&&norm(c.name)===norm(other.name);
   }
-  for(let l of Object.values(catalog)){leagues[l.id]=l.title;for(let c of l.clubs){let existing=clubs.find(x=>sameClub(x,c));if(existing){(existing.aliases??=[]).push(c.id);if(c.location&&!venues[existing.id])venues[existing.id]=c.location;continue}clubs.push(c);if(c.location)venues[c.id]=c.location}}
   for(let c of Object.values(cc)){
    let matches=clubs.filter(x=>sameClub(x,c)),existing=matches.length===1?matches[0]:null;
    if(existing){
@@ -1061,6 +1062,12 @@ async function start(){
    if(addition.location)venues[target.id]=addition.location;
    for(let facility of sportFacilities)if(facility.clubId===addition.id&&target.id!==addition.id)facility.clubId=target.id;
   }
+  // Render the map with the initial club catalogue before waiting for
+  // the much larger regional and nationwide football datasets.
+  renderDetail();updateMarkers();
+  const [regions,fm]=await Promise.all([regionalPromise,footballMapPromise]);
+  catalog=regions;footballMap=fm;
+  for(let l of Object.values(catalog)){leagues[l.id]=l.title;for(let c of l.clubs){let existing=clubs.find(x=>sameClub(x,c));if(existing){(existing.aliases??=[]).push(c.id);if(c.location&&!venues[existing.id])venues[existing.id]=c.location;continue}clubs.push(c);if(c.location)venues[c.id]=c.location}}
   for(let f of footballMap.clubs){
    let candidates=clubs.filter(x=>x.sport==='football'&&clubKey(x.name)===clubKey(f.name)&&((x.city&&norm(x.city)===norm(f.city))||norm(x.name)===norm(f.name)));
    let c=f.match?lookup(f.match):candidates.length===1?candidates[0]:null;
