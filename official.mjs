@@ -166,6 +166,7 @@ async function confirmVenue(g){
 }
 const cache={};
 function buildSnapshot(){
+ let now=Date.now();
  let standings={},matches={},tables={},status={},fixtures={};
  for(let [league,e] of Object.entries(cache)){
   status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt};
