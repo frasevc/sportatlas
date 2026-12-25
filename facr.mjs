@@ -222,51 +222,52 @@ async function fetchNewCompetitionPage(url,label){
  return parse(await response.text());
 }
 async function loadCompetitionTable(competition){
+ let currentError=null;
+ try{
+  // Prefer the current public Fotbal.cz table and its official club UUIDs.
+  // Deník remains the fallback when Fotbal.cz blocks server-side requests.
+  const currentUrl='https://www.fotbal.cz/souteze/turnaje/table/'+encodeURIComponent(competition.id);
+  const doc=await fetchNewCompetitionPage(currentUrl,'Tabulka');
+  const rows=parseNewTable(doc);
+  if(rows.length)return rows;
+  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelnou celkovou tabulku');
+ }catch(error){currentError=error}
  let denikError=null;
  try{
   const rows=await denikState(competition);
   if(rows.length)return rows;
   throw Error('Deník neposkytl tabulku');
  }catch(error){denikError=error}
- const currentUrl='https://www.fotbal.cz/souteze/turnaje/table/'+encodeURIComponent(competition.id);
- let currentError=null;
- try{
-  const doc=await fetchNewCompetitionPage(currentUrl,'Tabulka');
-  const rows=parseNewTable(doc);
-  if(rows.length)return rows;
-  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelnou celkovou tabulku');
- }catch(error){currentError=error}
  try{
   const doc=await getFacr(competition.table),rows=parseTable(doc);
   if(rows.length)return rows;
  }catch(error){
-  throw Error('Deník: '+denikError.message+'; nová tabulka: '+(currentError?.message||'nedostupná')+'; starý zdroj: '+error.message);
+  throw Error('Fotbal.cz: '+currentError.message+'; Deník: '+denikError.message+'; starý zdroj: '+error.message);
  }
- throw Error('Deník: '+denikError.message+'; FAČR stránku tabulky načetla, ale její strukturu se nepodařilo rozpoznat');
+ throw Error('Fotbal.cz: '+currentError.message+'; Deník: '+denikError.message+'; starý zdroj neobsahuje rozpoznatelnou tabulku');
 }
 async function loadCompetitionFixtures(competition){
+ let currentError=null;
+ try{
+  const currentUrl='https://www.fotbal.cz/souteze/turnaje/zapas/'+encodeURIComponent(competition.id);
+  const doc=await fetchNewCompetitionPage(currentUrl,'Rozpis zápasů');
+  const games=parseNewFixtures(doc);
+  if(games.length)return games;
+  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelné řádky zápasů');
+ }catch(error){currentError=error}
  let denikError=null;
  try{
   const games=await denikFixtures(competition);
   if(games.length)return games;
   throw Error('Deník neposkytl zápasy této soutěže');
  }catch(error){denikError=error}
- const currentUrl='https://www.fotbal.cz/souteze/turnaje/zapas/'+encodeURIComponent(competition.id);
- let currentError=null;
- try{
-  const doc=await fetchNewCompetitionPage(currentUrl,'Rozpis zápasů');
-  const games=parseNewFixtures(doc);
-  if(games.length)return games;
-  throw Error('Nová stránka Fotbal.cz neobsahuje rozpoznatelné řádky zápasů');
- }catch(error){currentError=error}
  try{
   const games=await fixturePages(competition.url);
   if(games.length)return games;
  }catch(error){
-  throw Error('Deník: '+denikError.message+'; nový rozpis: '+(currentError?.message||'nedostupný')+'; starý zdroj: '+error.message);
+  throw Error('Fotbal.cz: '+currentError.message+'; Deník: '+denikError.message+'; starý zdroj: '+error.message);
  }
- if(currentError)throw Error('Deník: '+denikError.message+'; '+currentError.message);
- return [];
+ throw Error('Fotbal.cz: '+currentError.message+'; Deník: '+denikError.message+'; starý zdroj neposkytl rozpis');
 }
 function getEntry(id){
  let entry=cache.get(id);

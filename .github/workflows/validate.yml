@@ -2,7 +2,7 @@ name: Validate Node syntax
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
 jobs:
   syntax:
     runs-on: ubuntu-latest
@@ -15,6 +15,9 @@ jobs:
         run: |
           node --check app.js
           node --check data.js
+          node --check denik.mjs
+          node --check scripts/sync-sport-facilities-osm.mjs
+          node --check scripts/test-sport-data.mjs
           node --check server.mjs
           node --check official.mjs
           node --check facr.mjs
