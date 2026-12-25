@@ -1,0 +1,503 @@
+[
+  {
+    "id": "football",
+    "label": "Fotbal",
+    "color": "#c64b48",
+    "cusSportId": "7",
+    "mode": "league",
+    "federation": "FAČR",
+    "federationUrl": "https://www.fotbal.cz/souteze",
+    "competitionUrl": "https://www.fotbal.cz/souteze"
+  },
+  {
+    "id": "hockey",
+    "label": "Lední hokej",
+    "color": "#397fa3",
+    "cusSportId": "20",
+    "mode": "league",
+    "federation": "Český hokej",
+    "federationUrl": "https://www.ceskyhokej.cz/",
+    "competitionUrl": "https://www.ceskyhokej.cz/competition"
+  },
+  {
+    "id": "basketball",
+    "label": "Basketbal",
+    "color": "#d28b36",
+    "cusSportId": "3",
+    "mode": "league",
+    "federation": "Česká basketbalová federace",
+    "federationUrl": "https://cz.basketball/",
+    "competitionUrl": "https://www.cbf.cz/"
+  },
+  {
+    "id": "floorball",
+    "label": "Florbal",
+    "color": "#8662b5",
+    "cusSportId": "68",
+    "mode": "league",
+    "federation": "Český florbal",
+    "federationUrl": "https://www.ceskyflorbal.cz/",
+    "competitionUrl": "https://www.ceskyflorbal.cz/competition"
+  },
+  {
+    "id": "biathlon",
+    "label": "Biatlon",
+    "color": "#4c8b62",
+    "cusSportId": "93",
+    "mode": "events",
+    "federation": "Český biatlon",
+    "federationUrl": "https://www.biatlon.cz/",
+    "competitionUrl": "https://www.biatlon.cz/terminova-listina/",
+    "calendarUrl": "https://www.biatlon.cz/wp-content/uploads/2026/06/2026-27-Terminovka-CSB-IBU.pdf",
+    "eventSource": "csb"
+  },
+  {
+    "id": "tennis",
+    "label": "Tenis",
+    "color": "#9a9e3b",
+    "cusSportId": "37",
+    "mode": "league",
+    "federation": "Český tenisový svaz",
+    "federationUrl": "https://www.cztenis.cz/",
+    "competitionUrl": "https://www.cztenis.cz/souteze"
+  },
+  {
+    "id": "triathlon",
+    "label": "Triatlon",
+    "color": "#268a9b",
+    "cusSportId": "51",
+    "mode": "events",
+    "federation": "Česká triatlonová asociace",
+    "federationUrl": "https://www.triatlon.cz/",
+    "competitionUrl": "https://cts.triatlon.cz/Race",
+    "eventSource": "cts",
+    "calendarUrl": "https://cts.triatlon.cz/Race/List"
+  },
+  {
+    "id": "athletics",
+    "label": "Atletika",
+    "color": "#db7540",
+    "cusSportId": "1",
+    "mode": "events",
+    "federation": "Český atletický svaz",
+    "federationUrl": "https://www.atletika.cz/",
+    "competitionUrl": "https://online.atletika.cz/kalendar/",
+    "eventSource": "athletics",
+    "calendarUrl": "https://online.atletika.cz/kalendar/"
+  },
+  {
+    "id": "orienteering",
+    "label": "Orientační sporty",
+    "color": "#8156a8",
+    "cusSportId": "27",
+    "mode": "events",
+    "federation": "Český svaz orientačních sportů",
+    "federationUrl": "https://www.ceskyorientak.cz/",
+    "competitionUrl": "https://oris.ceskyorientak.cz/",
+    "eventSource": "oris",
+    "calendarUrl": "https://oris.ceskyorientak.cz/",
+    "cusSportLabel": "Orientační sport"
+  },
+  {
+    "id": "cycling",
+    "label": "Cyklistika",
+    "color": "#3b9991",
+    "cusSportId": "6",
+    "mode": "events",
+    "federation": "Český svaz cyklistiky",
+    "federationUrl": "https://www.czechcyclingfederation.com/",
+    "competitionUrl": "https://www.czechcyclingfederation.com/"
+  },
+  {
+    "id": "swimming",
+    "label": "Plavání",
+    "color": "#3995c4",
+    "cusSportId": "28",
+    "mode": "events",
+    "federation": "Český svaz plaveckých sportů",
+    "federationUrl": "https://www.czechswimming.cz/",
+    "competitionUrl": "https://www.czechswimming.cz/",
+    "cusSportLabel": "Plavecký sport"
+  },
+  {
+    "id": "volleyball",
+    "label": "Volejbal",
+    "color": "#c58c38",
+    "cusSportId": "40",
+    "mode": "league",
+    "federation": "Český volejbalový svaz",
+    "federationUrl": "https://www.cvf.cz/",
+    "competitionUrl": "https://www.cvf.cz/souteze/"
+  },
+  {
+    "id": "handball",
+    "label": "Házená",
+    "color": "#9b5b4b",
+    "cusSportId": "9",
+    "mode": "league",
+    "federation": "Český svaz házené",
+    "federationUrl": "https://www.handball.cz/",
+    "competitionUrl": "https://www.handball.cz/souteze"
+  },
+  {
+    "id": "badminton",
+    "label": "Badminton",
+    "color": "#6b9b45",
+    "cusSportId": "2",
+    "mode": "league",
+    "federation": "Český badmintonový svaz",
+    "federationUrl": "https://www.czechbadminton.cz/",
+    "competitionUrl": "https://www.czechbadminton.cz/souteze"
+  },
+  {
+    "id": "table-tennis",
+    "label": "Stolní tenis",
+    "color": "#5682b5",
+    "cusSportId": "34",
+    "mode": "league",
+    "federation": "Česká asociace stolního tenisu",
+    "federationUrl": "https://www.ping-pong.cz/",
+    "competitionUrl": "https://www.ping-pong.cz/souteze"
+  },
+  {
+    "id": "climbing",
+    "label": "Horolezectví a lezení",
+    "color": "#a16d51",
+    "cusSportId": "10",
+    "mode": "events",
+    "federation": "Český horolezecký svaz",
+    "federationUrl": "https://www.horosvaz.cz/",
+    "cusSportLabel": "Horolezectví"
+  },
+  {
+    "id": "canoeing",
+    "label": "Kanoistika",
+    "color": "#3d9b8d",
+    "cusSportId": "15",
+    "mode": "events",
+    "federation": "Český svaz kanoistů",
+    "federationUrl": "https://www.kanoe.cz/"
+  },
+  {
+    "id": "rowing",
+    "label": "Veslování",
+    "color": "#497b9d",
+    "cusSportId": "39",
+    "mode": "events",
+    "federation": "Český veslařský svaz",
+    "federationUrl": "https://www.veslo.cz/"
+  },
+  {
+    "id": "judo",
+    "label": "Judo",
+    "color": "#b65b63",
+    "cusSportId": "14",
+    "mode": "events",
+    "federation": "Český svaz juda",
+    "federationUrl": "https://www.czechjudo.org/"
+  },
+  {
+    "id": "karate",
+    "label": "Karate",
+    "color": "#a9653e",
+    "cusSportId": "77",
+    "mode": "events",
+    "federation": "Český svaz karate",
+    "federationUrl": "https://www.czechkarate.cz/"
+  },
+  {
+    "id": "boxing",
+    "label": "Box",
+    "color": "#bd4a45",
+    "cusSportId": "5",
+    "mode": "events",
+    "federation": "Česká boxerská asociace",
+    "federationUrl": "https://www.czechboxing.cz/"
+  },
+  {
+    "id": "rugby",
+    "label": "Rugby",
+    "color": "#5b7c54",
+    "cusSportId": "30",
+    "mode": "league",
+    "federation": "Česká rugbyová unie",
+    "federationUrl": "https://rugbyunion.cz/"
+  },
+  {
+    "id": "golf",
+    "label": "Golf",
+    "color": "#7d9a51",
+    "cusSportId": "62",
+    "mode": "league",
+    "federation": "Česká golfová federace",
+    "federationUrl": "https://www.cgf.cz/"
+  },
+  {
+    "id": "baseball",
+    "label": "Baseball",
+    "color": "#627caa",
+    "cusSportId": "67",
+    "mode": "league",
+    "federation": "Česká baseballová asociace",
+    "federationUrl": "https://www.baseball.cz/"
+  },
+  {
+    "id": "softball",
+    "label": "Softball",
+    "color": "#7d62a5",
+    "cusSportId": "47",
+    "mode": "league",
+    "federation": "Česká softballová asociace",
+    "federationUrl": "https://www.softball.cz/"
+  },
+  {
+    "id": "equestrian",
+    "label": "Jezdectví",
+    "color": "#99744d",
+    "cusSportId": "13",
+    "mode": "events",
+    "federation": "Česká jezdecká federace",
+    "federationUrl": "https://www.cjf.cz/"
+  },
+  {
+    "id": "sailing",
+    "label": "Jachting",
+    "color": "#4c9aaf",
+    "cusSportId": "12",
+    "mode": "events",
+    "federation": "Český svaz jachtingu",
+    "federationUrl": "https://www.sailing.cz/"
+  },
+  {
+    "id": "skiing",
+    "label": "Lyžování",
+    "color": "#6393b7",
+    "cusSportId": "22",
+    "mode": "events",
+    "federation": "Svaz lyžařů ČR",
+    "federationUrl": "https://www.czech-ski.com/"
+  },
+  {
+    "id": "figure-skating",
+    "label": "Krasobruslení",
+    "color": "#8874b8",
+    "cusSportId": "16",
+    "mode": "events",
+    "federation": "Český krasobruslařský svaz",
+    "federationUrl": "https://www.czechskating.org/"
+  },
+  {
+    "id": "modern-pentathlon",
+    "label": "Moderní pětiboj",
+    "color": "#718e64",
+    "cusSportId": "24",
+    "mode": "events",
+    "federation": "Český svaz moderního pětiboje",
+    "federationUrl": "https://www.pentathlon.cz/"
+  },
+  {
+    "id": "archery",
+    "label": "Lukostřelba",
+    "color": "#a07847",
+    "cusSportId": "21",
+    "mode": "events",
+    "federation": "Český lukostřelecký svaz",
+    "federationUrl": "https://www.czecharchery.cz/"
+  },
+  {
+    "id": "fencing",
+    "label": "Šerm",
+    "color": "#827b69",
+    "cusSportId": "36",
+    "mode": "events",
+    "federation": "Český šermířský svaz",
+    "federationUrl": "https://www.czechfencing.cz/",
+    "competitionUrl": "https://www.czechfencing.cz/portal/proposition"
+  },
+  {
+    "id": "gymnastics",
+    "label": "Gymnastika",
+    "color": "#b0719e",
+    "cusSportId": "33",
+    "mode": "events",
+    "federation": "Česká gymnastická federace",
+    "federationUrl": "https://www.gymfed.cz/"
+  },
+  {
+    "id": "chess",
+    "label": "Šachy",
+    "color": "#666b77",
+    "cusSportId": "35",
+    "mode": "league",
+    "federation": "Šachový svaz ČR",
+    "federationUrl": "https://www.chess.cz/",
+    "competitionUrl": "https://www.chess.cz/souteze/"
+  },
+  {
+    "id": "squash",
+    "label": "Squash",
+    "color": "#b17b3a",
+    "cusSportId": "58",
+    "mode": "league",
+    "federation": "Česká asociace squashe",
+    "federationUrl": "https://www.cz-squash.cz/",
+    "competitionUrl": "https://www.cz-squash.cz/souteze/"
+  },
+  {
+    "id": "table-football",
+    "label": "Foosball",
+    "color": "#9b7c50",
+    "cusSportId": "150",
+    "mode": "directory",
+    "federation": "Česká foosballová organizace",
+    "federationUrl": "https://www.foosball.cz/"
+  },
+  {
+    "id": "american-football",
+    "label": "Americký fotbal",
+    "color": "#966d4d",
+    "cusSportId": "42",
+    "mode": "league",
+    "federation": "Česká asociace amerického fotbalu",
+    "federationUrl": "https://www.caaf.cz/"
+  },
+  {
+    "id": "hockeyball",
+    "label": "Hokejbal",
+    "color": "#4b80a6",
+    "cusSportId": "53",
+    "mode": "league",
+    "federation": "Českomoravský svaz hokejbalu",
+    "federationUrl": "https://www.cmshb.cz/"
+  },
+  {
+    "id": "roller-sports",
+    "label": "Kolečkové sporty",
+    "color": "#bb6f54",
+    "cusSportId": "50",
+    "mode": "events",
+    "federation": "Česká unie kolečkových sportů",
+    "federationUrl": "https://www.czechskating.org/",
+    "cusSportLabel": "Kolečkový sport"
+  },
+  {
+    "id": "dog-sled",
+    "label": "Psí spřežení",
+    "color": "#8c8059",
+    "cusSportId": "57",
+    "mode": "events",
+    "federation": "Česká asociace sleddog sportů",
+    "federationUrl": "https://www.sleddog.cz/"
+  },
+  {
+    "id": "paddle-surf",
+    "label": "Paddleboarding a surfing",
+    "color": "#399b9f",
+    "cusSportId": "141",
+    "mode": "events",
+    "federation": "Česká federace SURF a SUP",
+    "federationUrl": "https://www.czechsup.cz/"
+  },
+  {
+    "id": "parkour",
+    "label": "Parkour",
+    "color": "#a35d4e",
+    "cusSportId": "171",
+    "mode": "directory",
+    "federation": "Česká asociace parkouru",
+    "federationUrl": "https://www.parkour.cz/"
+  },
+  {
+    "id": "padel",
+    "label": "Padel",
+    "color": "#6a9877",
+    "cusSportId": "159",
+    "mode": "directory",
+    "federation": "Česká padelová federace",
+    "federationUrl": "https://www.padelcz.cz/"
+  },
+  {
+    "id": "pickleball",
+    "label": "Pickleball",
+    "color": "#9d9648",
+    "cusSportId": "174",
+    "mode": "directory",
+    "federation": "Czech Pickleball Association",
+    "federationUrl": "https://www.pickleball.cz/"
+  },
+  {
+    "id": "mma",
+    "label": "MMA",
+    "color": "#8e5757",
+    "cusSportId": "157",
+    "mode": "events",
+    "federation": "Český svaz MMA",
+    "federationUrl": "https://www.czechmma.cz/"
+  },
+  {
+    "id": "bowling",
+    "label": "Kuželky a bowling",
+    "color": "#6c869c",
+    "cusSportId": "19",
+    "mode": "league",
+    "federation": "Česká kuželkářská a bowlingová federace",
+    "federationUrl": "https://www.ckbf.cz/",
+    "competitionUrl": "https://www.ckbf.cz/souteze/",
+    "cusSportLabel": "Kuželky/bowling"
+  },
+  {
+    "id": "hiking",
+    "label": "Turistika",
+    "color": "#6c8c70",
+    "cusSportId": "38",
+    "mode": "events",
+    "federation": "Klub českých turistů",
+    "federationUrl": "https://www.kct.cz/"
+  },
+  {
+    "id": "water-polo",
+    "label": "Vodní pólo",
+    "color": "#4695a2",
+    "cusSportId": "66",
+    "mode": "league",
+    "federation": "Český svaz vodního póla",
+    "federationUrl": "https://www.csvp.cz/",
+    "competitionUrl": "https://www.csvp.cz/souteze/"
+  },
+  {
+    "id": "nohejbal",
+    "label": "Nohejbal",
+    "color": "#bd8055",
+    "cusSportId": "26",
+    "mode": "league",
+    "federation": "Český nohejbalový svaz",
+    "federationUrl": "https://www.nohejbal.org/",
+    "competitionUrl": "https://www.nohejbal.org/souteze/"
+  },
+  {
+    "id": "kiting",
+    "label": "Adventure outdoor a kite sporty",
+    "color": "#737c8e",
+    "cusSportId": "17",
+    "mode": "directory",
+    "federation": "Adventure outdoor extreme sport",
+    "federationUrl": "https://www.aoes.cz/",
+    "cusSportLabel": "Adventure outdoor extreme sport"
+  },
+  {
+    "id": "fitness",
+    "label": "Fitness",
+    "color": "#8c806f",
+    "mode": "directory",
+    "federation": "",
+    "federationUrl": ""
+  },
+  {
+    "id": "unclassified",
+    "label": "Nezařazená sportoviště",
+    "color": "#899195",
+    "mode": "directory",
+    "federation": "",
+    "federationUrl": ""
+  }
+]

@@ -7,13 +7,53 @@ const facilities = await readJson('sport-facilities.json');
 const directory = await readJson('facr-clubs.json');
 const footballMap = await readJson('football-map.json');
 const catalog = await readJson('facr-catalog.json');
+const sports = await readJson('sports.json');
+const multisportClubs = await readJson('multisport-clubs.json');
+const multisportMeta = await readJson('multisport-meta.json');
+const basketballData = await readJson('basketball-data.json');
 
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
+assert(Array.isArray(sports) && sports.length >= 30, 'The multisport catalogue must contain at least 30 sports');
+assert(Array.isArray(multisportClubs), 'multisport-clubs.json must be an array');
+assert(new Set(sports.map(s => s.id)).size === sports.length, 'Sport IDs must be unique');
+const sportIds = new Set(sports.map(s => s.id));
+for (const sport of sports) {
+  assert(sport.id && sport.label && /^#[0-9a-f]{6}$/i.test(sport.color), 'Every sport needs an ID, label and valid marker color');
+  assert(['league','events','directory'].includes(sport.mode), 'Unknown mode for sport ' + sport.id);
+}
 assert(clubs.some(c => c.id === 'supp-sk-ricany' && c.name === 'SK Říčany'), 'SK Říčany must be in the supplemental club directory');
 assert(footballMap.clubs.some(c => c.match === 'supp-sk-ricany' && Number(c.pitch) === 1602), 'SK Říčany must be linked to its mapped football pitch');
 
 const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id)]);
+const multisportIds = new Set();
+for (const club of multisportClubs) {
+  assert(club.id && club.name && Array.isArray(club.sports) && club.sports.length, 'Every ČUS club needs an ID, name and at least one sport');
+  assert(!multisportIds.has(club.id), 'Duplicate ČUS club ID ' + club.id);
+  multisportIds.add(club.id);
+  assert(sportIds.has(club.sport), 'Unknown primary sport for ' + club.id);
+  for (const sport of club.sports) assert(sportIds.has(sport), 'Unknown sport ' + sport + ' for ' + club.id);
+  if (club.location?.coord) {
+    const [lon,lat] = club.location.coord;
+    assert(Number.isFinite(lon) && lon >= -180 && lon <= 180, 'Invalid ČUS longitude for ' + club.id);
+    assert(Number.isFinite(lat) && lat >= -90 && lat <= 90, 'Invalid ČUS latitude for ' + club.id);
+    assert(club.location.approximate === true, 'Municipality-centroid coordinates must be marked approximate');
+  }
+  assert(club.profileUrl?.startsWith('https://iscus.cz/web/sportovni-subjekty/'), 'ČUS club needs its source profile link');
+}
+if (multisportMeta.clubs != null) assert(multisportMeta.clubs === multisportClubs.length, 'Multisport metadata club count must match the directory');
+if (multisportClubs.length) assert(multisportMeta.clubs === multisportClubs.length, 'A non-empty multisport directory requires matching metadata');
+assert(basketballData && typeof basketballData.clubPhases === 'object' && typeof basketballData.competitions === 'object', 'Basketball index must expose club and competition mappings');
+for (const [clubId, phaseIds] of Object.entries(basketballData.clubPhases)) {
+  assert(clubId.startsWith('cus-') && Array.isArray(phaseIds), 'Basketball club mapping must use ČUS IDs');
+  for (const phaseId of phaseIds) assert(basketballData.competitions[phaseId], 'Basketball phase mapping points to a missing competition');
+}
+for (const [phaseId, competition] of Object.entries(basketballData.competitions)) {
+  assert(String(competition.id) === phaseId, 'Basketball competition key must match its phase ID');
+  assert(Array.isArray(competition.table) && Array.isArray(competition.fixtures), 'Basketball competition needs a table and fixture list');
+  for (const row of competition.table) assert(row.position > 0 && row.teamName, 'Invalid basketball standings row');
+  for (const match of competition.fixtures) assert(match.home?.name && match.away?.name && match.date, 'Invalid basketball fixture');
+}
 for (const club of clubs) {
   assert(club.id && club.name && club.sport, 'Every supplemental club needs id, name and sport');
   if (club.location?.coord) {
@@ -27,10 +67,18 @@ for (const club of clubs) {
 }
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
+  assert(sportIds.has(facility.sport), 'Unknown primary facility sport for ' + facility.id);
+  for (const sport of facility.sports || [facility.sport]) {
+    assert(sportIds.has(sport), 'Unknown facility sport ' + sport + ' for ' + facility.id);
+  }
   if (facility.coord) {
     const [lon, lat] = facility.coord;
     assert(Number.isFinite(lon) && lon >= -180 && lon <= 180, 'Invalid facility longitude for ' + facility.id);
     assert(Number.isFinite(lat) && lat >= -90 && lat <= 90, 'Invalid facility latitude for ' + facility.id);
+  }
+  if (facility.source?.includes('openstreetmap.org')) {
+    assert(['high','medium','low'].includes(facility.classificationConfidence), 'OSM facility needs a confidence level: ' + facility.id);
+    assert(facility.classificationMethod && facility.aerialReviewStatus === 'not-reviewed', 'OSM facility needs provenance and aerial-review status: ' + facility.id);
   }
   if (facility.clubId) assert(knownClubs.has(facility.clubId), 'Unknown parent club for ' + facility.id);
 }
