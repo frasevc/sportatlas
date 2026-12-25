@@ -1,0 +1,33 @@
+[
+  {
+    "id": "supp-sk-ricany",
+    "facrId": "6230511",
+    "name": "SK Říčany",
+    "sport": "football",
+    "disciplines": [
+      "Fotbal",
+      "Tenis",
+      "Stolní tenis",
+      "Kulturistika"
+    ],
+    "city": "Říčany u Brna",
+    "venue": "Fotbalový areál SK Říčany u Brna",
+    "website": "https://www.skricany.cz/",
+    "officialWebsite": true,
+    "facr": true,
+    "directoryOnly": false,
+    "league": "abeeec41-a0a7-4783-bf78-4ced522b612e",
+    "leagues": [
+      "abeeec41-a0a7-4783-bf78-4ced522b612e"
+    ],
+    "location": {
+      "coord": [16.402893, 49.215902],
+      "label": "Fotbalový areál SK Říčany u Brna · orientační poloha",
+      "approximate": true,
+      "pitchCandidate": true,
+      "source": "https://www.openstreetmap.org/?mlat=49.215902&mlon=16.402893#map=17/49.215902/16.402893"
+    },
+    "clubPage": "https://www.fotbal.cz/souteze/club/club/431bb749-099c-4fc6-b282-d233fd90ae2b",
+    "source": "https://www.skricany.cz/"
+  }
+]
