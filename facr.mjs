@@ -111,12 +111,12 @@ export function parseNewTable(doc){
    if(cells.length<8)continue;
    const values=cells.map(tx);
    const rankText=values[0]||'';
-   if(!/^\\d{1,2}\\.?$/.test(rankText))continue;
+   if(!/^\d{1,2}\\.?$/.test(rankText))continue;
    const link=find(cells[1],n=>n.tagName==='a'&&tx(n))[0];
    const name=tx(link)||values[1];
    if(!name)continue;
    const played=Number(values[2]),wins=Number(values[3]),draws=Number(values[4]),losses=Number(values[5]);
-   const scoreMatch=(values[6]||'').match(/^(\\d+)\\s*[:–-]\\s*(\\d+)$/);
+   const scoreMatch=(values[6]||'').match(/^(\d+)\\s*[:–-]\\s*(\d+)$/);
    const points=Number(values[7]);
    if(![played,wins,draws,losses,points].every(Number.isFinite)||!scoreMatch)continue;
    const href=at(link,'href');
