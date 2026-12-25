@@ -305,7 +305,7 @@ function refreshEntry(competition,entry){
  let tableTtl=entry.tableError?30000:300000,fixturesTtl=entry.fixturesError?30000:near?20000:90000;
  if(!entry.tablePending&&now-entry.tableAt>=tableTtl){
   entry.tablePending=loadCompetitionTable(competition).then(rows=>{
-   entry.value={...entry.value,rows:mapTableRows(rows,entry.value.fixtures),source:competition.dataSource||competition.table,checkedAt:Date.now()};
+   entry.value={...entry.value,rows:mapTableRows(rows,entry.value.fixtures),source:competition.dataSource||'Deník FotbalAPI V2',sourceLabel:competition.dataSource||'Deník FotbalAPI V2',checkedAt:Date.now()};
    entry.tableAt=Date.now();entry.tableError=null;
   }).catch(error=>{
    entry.tableAt=Date.now();entry.tableError=error.message;
@@ -313,7 +313,7 @@ function refreshEntry(competition,entry){
  }
  if(!entry.fixturesPending&&now-entry.fixturesAt>=fixturesTtl){
   entry.fixturesPending=loadCompetitionFixtures(competition).then(fixtures=>{
-   entry.value={...entry.value,fixtures,rows:mapTableRows(entry.value.rows||[],fixtures),source:competition.dataSource||competition.table,checkedAt:Date.now()};
+   entry.value={...entry.value,fixtures,rows:mapTableRows(entry.value.rows||[],fixtures),source:competition.dataSource||'Deník FotbalAPI V2',sourceLabel:competition.dataSource||'Deník FotbalAPI V2',checkedAt:Date.now()};
    entry.fixturesAt=Date.now();entry.fixturesError=null;
   }).catch(error=>{
    entry.fixturesAt=Date.now();entry.fixturesError=error.message;
