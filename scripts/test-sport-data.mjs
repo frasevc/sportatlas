@@ -12,11 +12,14 @@ const sports = await readJson('sports.json');
 const multisportClubs = await readJson('multisport-clubs.json');
 const multisportMeta = await readJson('multisport-meta.json');
 const basketballData = await readJson('basketball-data.json');
+const appSource = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+const facilitySyncSource = await readFile(new URL('./sync-sport-facilities-osm.mjs', import.meta.url), 'utf8');
 
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
 assert(facilityMeta.facilities === facilities.length, 'Sport facility metadata count must match the facility dataset');
 assert(facilityMeta.classified + facilityMeta.unclassified === facilities.length, 'Classified and unclassified facilities must cover the entire dataset');
+assert(facilitySyncSource.includes("'osm-name-hint'"), 'Facility classifier must support cautious name-based sport identification');
 assert(Object.values(facilityMeta.bySport || {}).reduce((sum, count) => sum + count, 0) >= facilities.length, 'Per-sport facility counts must cover the entire dataset');
 assert(Array.isArray(sports) && sports.length >= 30, 'The multisport catalogue must contain at least 30 sports');
 assert(Array.isArray(multisportClubs), 'multisport-clubs.json must be an array');
@@ -30,6 +33,12 @@ for (const sport of sports) {
 }
 assert(clubs.some(c => c.id === 'supp-sk-ricany' && c.name === 'SK Říčany'), 'SK Říčany must be in the supplemental club directory');
 assert(footballMap.clubs.some(c => c.match === 'supp-sk-ricany' && Number(c.pitch) === 1602), 'SK Říčany must be linked to its mapped football pitch');
+assert(footballMap.clubs.length >= 1500, 'The national football map must retain its broad lower-league club directory');
+assert(footballMap.clubs.every(c => Array.isArray(c.seat) && c.seat.length === 2 && c.seat.every(Number.isFinite)), 'Every mapped football club must retain a fallback seat coordinate');
+assert(appSource.includes('Array.isArray(f.seat)'), 'Football clubs without a linked pitch must still use their mapped seat coordinate');
+assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("source:'venues',minzoom:8"), 'Club dots must become visible at a more zoomed-out map scale');
+assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
+assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
 const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id)]);
 const multisportIds = new Set();
