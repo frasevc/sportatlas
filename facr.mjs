@@ -24,7 +24,7 @@ export function parseFixtures(doc){
  let games=[];
  for(let tr of cls(doc,'utkani-radek')){
   let teams=cls(tr,'tym').map(n=>({name:tx(cls(n,'tym-nazev')[0]),code:tx(cls(n,'tym-cislo')[0])}));
-  let date=tx(cls(tr,'col-datum')[0]),ts=timestamp(date),score=tx(cls(tr,'col-vysledek')[0]),s=score.match(/^(\d+)\\s*[:–-]\\s*(\d+)$/),state=tx(cls(tr,'col-akce')[0]);
+  let date=tx(cls(tr,'col-datum')[0]),ts=timestamp(date),score=tx(cls(tr,'col-vysledek')[0]),s=score.match(/^(\d+)\s*[:–-]\s*(\d+)$/),state=tx(cls(tr,'col-akce')[0]);
   if(teams.length!==2||!ts||!teams.every(t=>/^\d+$/.test(t.code)))continue;
   let status=/odlož|zruš|kontumac/i.test(state)?'unconfirmed':/ukončen|konec/i.test(state)&&s?'finished':/právě|probíhá|živě|live/i.test(state)&&s?'live':ts>Date.now()?'scheduled':'unconfirmed';
   let report=find(tr,n=>n.tagName==='a'&&at(n,'href').includes('zapis-o-utkani-report'))[0],href=at(report,'href');
@@ -42,9 +42,9 @@ export function parseFixtures(doc){
     if(id&&!seen.has(id)){teams.push({id,name:value});seen.add(id)}
    }
    if(teams.length!==2)continue;
-   let date=values.find(v=>/\d{1,2}\\.\\s*\d{1,2}\\.\\s*\d{4}/.test(v))||tx(tr),ts=timestamp(date);
+   let date=values.find(v=>/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/.test(v))||tx(tr),ts=timestamp(date);
    if(!ts)continue;
-   let scoreText=values.find(v=>/\d+\\s*[:–-]\\s*\d+/.test(v))||'',s=scoreText.match(/(\d+)\\s*[:–-]\\s*(\d+)/),state=tx(tr);
+   let scoreText=values.find(v=>/\d+\s*[:–-]\s*\d+/.test(v))||'',s=scoreText.match(/(\d+)\s*[:–-]\s*(\d+)/),state=tx(tr);
    let status=/odlož|zruš|kontumac/i.test(state)?'unconfirmed':/právě|probíhá|živě|live/i.test(state)&&s?'live':s&&ts<Date.now()-14400000?'finished':ts>Date.now()?'scheduled':'unconfirmed';
    let link=find(tr,n=>n.tagName==='a'&&at(n,'href').includes('zapis-o-utkani-report'))[0]||find(tr,n=>n.tagName==='a')[0],href=at(link,'href');
    games.push({home:teams[0].name,away:teams[1].name,homeId:teams[0].id,awayId:teams[1].id,score:s?[+s[1],+s[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(ts),venue:'',url:href?new URL(href,'https://is.fotbal.cz').href:null,venueVerified:false});
