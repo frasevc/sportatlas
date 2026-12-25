@@ -24,34 +24,33 @@ export function parseFixtures(doc){
  let games=[];
  for(let tr of cls(doc,'utkani-radek')){
   let teams=cls(tr,'tym').map(n=>({name:tx(cls(n,'tym-nazev')[0]),code:tx(cls(n,'tym-cislo')[0])}));
-  let date=tx(cls(tr,'col-datum')[0]),ts=timestamp(date),score=tx(cls(tr,'col-vysledek')[0]),s=score.match(/^(\d+)\s*[:–-]\s*(\d+)$/),state=tx(cls(tr,'col-akce')[0]);
-  if(teams.length!==2||!ts||!teams.every(t=>/^\d+$/.test(t.code)))continue;
+  let date=tx(cls(tr,'col-datum')[0]),ts=timestamp(date),score=tx(cls(tr,'col-vysledek')[0]),s=score.match(/^(\\d+)\\s*[:–-]\\s*(\\d+)$/),state=tx(cls(tr,'col-akce')[0]);
+  if(teams.length!==2||!ts||!teams.every(t=>/^\\d+$/.test(t.code)))continue;
   let status=/odlož|zruš|kontumac/i.test(state)?'unconfirmed':/ukončen|konec/i.test(state)&&s?'finished':/právě|probíhá|živě|live/i.test(state)&&s?'live':ts>Date.now()?'scheduled':'unconfirmed';
   let report=find(tr,n=>n.tagName==='a'&&at(n,'href').includes('zapis-o-utkani-report'))[0],href=at(report,'href');
   games.push({home:teams[0].name,away:teams[1].name,homeCode:teams[0].code,awayCode:teams[1].code,homeId:'facr-'+teams[0].code,awayId:'facr-'+teams[1].code,score:s?[+s[1],+s[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(ts),venue:tx(cls(tr,'col-hriste')[0]),url:href?new URL(href,'https://is.fotbal.cz').href:null,venueVerified:!!tx(cls(tr,'col-hriste')[0])});
- }return games;
-}
-export function parseTable(doc){
- let preferred=cls(doc,'vysledky-tabulky').at(-1);
- let tables=preferred?[preferred]:find(doc,n=>n.tagName==='table');
- for(let table of tables){
-  let rows=find(table,n=>n.tagName==='tr').flatMap(tr=>{
-   let cells=find(tr,n=>n.tagName==='td');if(!cells.length)return [];
-   let by=c=>tx(cells.find(n=>cl(n,c))),rank=Number(by('tab-item-cislo')),name=by('tab-item-druzstvo'),played=Number(by('tab-item-zapasu')),points=Number(by('tab-item-body'));
-   let teamCell=cells.find(n=>cl(n,'tab-item-druzstvo')),link=find(teamCell||cells[1],n=>n.tagName==='a')[0];
-   if(rank&&name)return [{rank,name,played,points,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')}];
-   // Fallback for alternate FAČR table markup: rank, club, played, score, points.
-   let values=cells.map(tx),ri=values.findIndex(v=>/^\d{1,2}\.?$/.test(v));
-   if(ri<0||!values[ri+1])return [];
-   let following=values.slice(ri+2),playedText=following.find(v=>/^\d{1,3}$/.test(v));
-   let score=following.find(v=>/^\d{1,3}\s*[:–-]\s*\d{1,3}$/.test(v));
-   let nums=following.filter(v=>/^\d{1,3}$/.test(v)),pointsText=nums.at(-1),teamLink=find(cells[ri+1],n=>n.tagName==='a')[0];
-   if(!playedText||!pointsText)return [];
-   return [{rank:Number(values[ri].replace('.','')),name:values[ri+1],played:Number(playedText),points:Number(pointsText),stats:{score:score||''},teamUrl:at(teamLink,'href')}];
-  });
-  if(rows.length)return rows;
  }
- return [];
+ // FAČR occasionally changes the presentation classes. If the known match
+ // rows are absent, fall back to ordinary table rows and identify club cells
+ // by their stable IDs in the local FAČR directory.
+ if(!games.length){
+  for(let tr of find(doc,n=>n.tagName==='tr')){
+   let cells=find(tr,n=>n.tagName==='td');if(cells.length<3)continue;
+   let values=cells.map(tx),teams=[],seen=new Set();
+   for(let value of values){
+    let id=directoryClubIds.get(clubKey(value));
+    if(id&&!seen.has(id)){teams.push({id,name:value});seen.add(id)}
+   }
+   if(teams.length!==2)continue;
+   let date=values.find(v=>/\\d{1,2}\\.\\s*\\d{1,2}\\.\\s*\\d{4}/.test(v))||tx(tr),ts=timestamp(date);
+   if(!ts)continue;
+   let scoreText=values.find(v=>/\\d+\\s*[:–-]\\s*\\d+/.test(v))||'',s=scoreText.match(/(\\d+)\\s*[:–-]\\s*(\\d+)/),state=tx(tr);
+   let status=/odlož|zruš|kontumac/i.test(state)?'unconfirmed':/právě|probíhá|živě|live/i.test(state)&&s?'live':s&&ts<Date.now()-14400000?'finished':ts>Date.now()?'scheduled':'unconfirmed';
+   let link=find(tr,n=>n.tagName==='a'&&at(n,'href').includes('zapis-o-utkani-report'))[0]||find(tr,n=>n.tagName==='a')[0],href=at(link,'href');
+   games.push({home:teams[0].name,away:teams[1].name,homeId:teams[0].id,awayId:teams[1].id,score:s?[+s[1],+s[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(ts),venue:'',url:href?new URL(href,'https://is.fotbal.cz').href:null,venueVerified:false});
+  }
+ }
+ return [...new Map(games.map(g=>[g.url||g.homeId+'|'+g.awayId+'|'+g.timestamp,g])).values()];
 }
 // Follow the public pagination controls when the competition page is available.
 async function fixturePages(url){
@@ -69,16 +68,16 @@ async function fixturePages(url){
  }
  async function collectPages(resultMode=false){
   for(let page=1;page<=4;page++){
-   if(!cls(d,'utkani-list').length)throw Error('FAČR neposkytla rozpis');
+   if(!cls(d,'utkani-list').length&&!find(d,n=>n.tagName==='table').length)throw Error('FAČR neposkytla rozpis');
    let rows=parseFixtures(d);if(resultMode)for(let row of rows)if(row.score&&row.status==='unconfirmed'&&row.timestamp<Date.now()-14400000)row.status='finished';
    let key=rows.map(x=>x.url||x.homeId+x.timestamp).join('|');if(!rows.length||seen.has(key))break;seen.add(key);games.push(...rows);
-   let link=find(d,n=>n.tagName==='a'&&tx(n)===String(page+1)&&at(n,'href').includes('rptStranky'))[0];
+   let link=find(d,n=>n.tagName==='a'&&tx(n)===String(page+1)&&(at(n,'href').includes('rptStranky')||at(n,'href').includes('__doPostBack')))[0];
    let target=at(link,'href').match(/__doPostBack\('([^']+)'/)?.[1];if(!target)break;
    await post(target);
   }
  }
  try{await collectPages()}catch{}
- let results=find(d,n=>n.tagName==='a'&&at(n,'href').includes('btnVysledky'))[0];
+ let results=find(d,n=>n.tagName==='a'&&(at(n,'href').includes('btnVysledky')||/výsledky/i.test(tx(n))))[0];
  let target=at(results,'href').match(/__doPostBack\('([^']+)'/)?.[1];
  if(target)try{await post(target);await collectPages(true)}catch{}
  return [...new Map(games.map(g=>[g.url||g.homeId+'|'+g.timestamp,g])).values()];
