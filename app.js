@@ -543,14 +543,35 @@ setInterval(()=>{
 },60000);
 async function start(){
  try{
-  let [v,s,regions,fc,cc,fm,tp,si,overrides]=await Promise.all([fetch('/venues.json').then(r=>r.json()),fetch('/assets/base-style.json').then(r=>r.json()),fetch('/regional.json').then(r=>r.json()),fetch('/facr-catalog.json').then(r=>r.json()),fetch('/facr-clubs.json').then(r=>r.json()),fetch('/football-map.json').then(r=>r.json()),fetch('/ticket-portals.json').then(r=>r.json()),fetch('/sportmap-index.json').then(r=>r.json()),fetch('/club-overrides.json').then(r=>r.json())]);
+  // Only the two map-critical files block the first visible map. Competition
+  // catalogues and club metadata are loaded afterwards without holding up it.
+  let [v,s]=await Promise.all([
+   fetch('/venues.json').then(r=>{if(!r.ok)throw Error('venues');return r.json()}),
+   fetch('/assets/base-style.json').then(r=>{if(!r.ok)throw Error('style');return r.json()})
+  ]);
+  venues=v;baseStyle=s;
+  try{
+   let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
+   if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
+  }catch{}
+  renderDetail();
+  createMap();
+  let [regions,fc,cc,fm,tp,si,overrides]=await Promise.all([
+   fetch('/regional.json').then(r=>r.json()),
+   fetch('/facr-catalog.json').then(r=>r.json()),
+   fetch('/facr-clubs.json').then(r=>r.json()),
+   fetch('/football-map.json').then(r=>r.json()),
+   fetch('/ticket-portals.json').then(r=>r.json()),
+   fetch('/sportmap-index.json').then(r=>r.json()),
+   fetch('/club-overrides.json').then(r=>r.json())
+  ]);
   ticketPortals=tp;sportmapIndex=si;
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
   }catch{}
   facrCatalog=Object.fromEntries(fc.map(c=>[c.id,c]));footballMap=fm;
-  venues=v;baseStyle=s;catalog=regions;
+  catalog=regions;
   function sameClub(c,other){
    if(c.sport!==other.sport||clubKey(c.name)!==clubKey(other.name))return false;
    return !!(c.city&&other.city&&norm(c.city)===norm(other.city))||c.name.length>=10&&norm(c.name)===norm(other.name);
@@ -585,7 +606,9 @@ async function start(){
    if(o.ticketPortal)ticketPortals[c.id]={portal:o.ticketPortal};
    if(o.facrId&&facrCatalog[o.league]){c.facr=true;c.facrId=o.facrId;c.league=o.league;c.directoryOnly=false}
   }
-  metric('club',selected);renderDetail();createMap();refresh();
+  metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
+ }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
+}
  }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
 }
 start();
