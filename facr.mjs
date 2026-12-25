@@ -70,7 +70,7 @@ async function refreshCompetition(competition){
   getFacr(competition.table)
  ]);
  let fixtures=games,rows=parseTable(table);
- let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
+ let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
  let names=new Map();
  for(let match of fixtures){
   names.set(normalize(match.home),match.homeId);
