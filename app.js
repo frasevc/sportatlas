@@ -609,8 +609,6 @@ async function start(){
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
  }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
 }
- }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
-}
 start();
 
 let cameraSensitivity=.8,rotationActive=false;
