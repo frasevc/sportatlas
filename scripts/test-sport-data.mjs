@@ -40,7 +40,7 @@ assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("source:'ven
 assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
-const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id)]);
+const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id)]);
 const multisportIds = new Set();
 for (const club of multisportClubs) {
   assert(club.id && club.name && Array.isArray(club.sports) && club.sports.length, 'Every ČUS club needs an ID, name and at least one sport');
@@ -102,7 +102,10 @@ for (const facility of facilities) {
     assert(facility.classificationMethod && facility.aerialReviewStatus, 'OSM facility needs provenance and aerial-review status: ' + facility.id);
     if (facility.aerialReviewStatus === 'verified') assert(facility.classificationMethod === 'aerial-image-review', 'Only a documented aerial-image review may mark a facility verified: ' + facility.id);
   }
-  if (facility.clubId) assert(knownClubs.has(facility.clubId), 'Unknown parent club for ' + facility.id);
+  const linkedClubIds = [...new Set([...(facility.clubIds || []), ...(facility.clubId ? [facility.clubId] : [])])];
+  assert(linkedClubIds.length > 0, 'Every public sport facility must be linked to a club: ' + facility.id);
+  for (const clubId of linkedClubIds) assert(knownClubs.has(clubId), 'Unknown parent club ' + clubId + ' for ' + facility.id);
+  if (facility.facilityCount != null) assert(Number.isInteger(facility.facilityCount) && facility.facilityCount >= 1, 'Invalid grouped facility count for ' + facility.id);
 }
 
 const linkedPitches = new Set((footballMap.clubs || []).filter(c => c.pitch != null).map(c => Number(c.pitch)));
