@@ -118,8 +118,22 @@ export async function officialState(){
  await Promise.all(Object.entries(sources).map(async([league,urls])=>{
   let entry=cache[league]??={table:[],games:[],tableAt:0,gameAt:0};cache[league]=entry;
   if(now-entry.tableAt>300000)try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false}catch{entry.tableError=true}
-  if(now-entry.gameAt>15000)try{
+  if(now-entry.gameAt>(league[0]==='H'?60000:15000))try{
    let d=await get(urls.games),games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);
+   // The Extraliga overview is paginated. Also fetch Kometa's complete club-filtered
+   // schedule so later rounds are not omitted from the club profile.
+   if(league==='H1'){
+    let extra=[];
+    for(let page=1;page<=20;page++){
+     let u=new URL(urls.games);
+     u.searchParams.set('gameListWidget-page',String(page+1));
+     let pageGames=hockeyGames(await get(u.href),league);
+     if(!pageGames.length)break;
+     extra.push(...pageGames);
+    }
+    let merged=new Map([...games,...extra].map(g=>[g.url||[g.home,g.away,g.timestamp].join('|'),g]));
+    games=[...merged.values()];
+   }
    if(league==='F1'){
     if(!entry.scheduleAt||now-entry.scheduleAt>60000)try{
      let year=new Date().getFullYear()+(new Date().getMonth()>=6?1:0);
@@ -141,8 +155,8 @@ export async function officialState(){
   fixtures[league]=e.gameError?[]:e.games;
   if(e.gameError)continue;
   for(let g of e.games){
-   let old=matches[g.clubId],pri={live:4,scheduled:3,unconfirmed:2,finished:1};
-   if(!old||pri[g.status]>pri[old.status]||pri[g.status]===pri[old.status]&&(g.status==='scheduled'?g.timestamp<old.timestamp:g.timestamp>old.timestamp))matches[g.clubId]=g;
+   let ids=[g.homeId||g.clubId,g.awayId].filter(Boolean),pri={live:4,scheduled:3,unconfirmed:2,finished:1};
+   for(let id of ids){let old=matches[id];if(!old||pri[g.status]>pri[old.status]||pri[g.status]===pri[old.status]&&(g.status==='scheduled'?g.timestamp<old.timestamp:g.timestamp>old.timestamp))matches[id]=g;}
   }
  }
  return {mode:'official',standings,matches,tables,fixtures,status,sources,checkedAt:now};
