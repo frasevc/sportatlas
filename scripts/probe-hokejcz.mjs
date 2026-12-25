@@ -12,3 +12,12 @@ for(const url of urls){
   console.log(JSON.stringify({url,status:r.status,final:r.url,length:body.length,head:body.slice(0,500),tableCount:tables.length,tables:tables.slice(0,8)},null,2));
  }catch(e){console.log(JSON.stringify({url,error:e.message}))}
 }
+
+for(const url of [
+ 'https://json.esports.cz/hokejcz/scoreboard/2026-12-24.json',
+ 'https://s3-eu-west-1.amazonaws.com/hokej.cz/?prefix=match%2F2026%2Ffull%2F&max-keys=3',
+ 'https://s3-eu-west-1.amazonaws.com/hokej.cz/?prefix=match%2F2026%2F&max-keys=3'
+]){
+ try{const r=await fetch(url,{headers:{'User-Agent':'Sportatlas public-source compatibility check/1.0','Accept':'application/json,application/xml,*/*'},signal:AbortSignal.timeout(20000)});const body=await r.text();console.log(JSON.stringify({url,status:r.status,length:body.length,head:body.slice(0,3500)},null,2))}
+ catch(e){console.log(JSON.stringify({url,error:e.message}))}
+}
