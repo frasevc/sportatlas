@@ -13,7 +13,7 @@ const out={page:html.url,htmlLength:html.body.length,scripts:[],apiCandidates:[]
 for(const url of scripts){
  try{
   const {body}=await get(url);
-  const candidates=[...new Set((body.match(/(?:https?:\\/\\/[^"'\\s]+|['"`]\\/?(?:api|graphql|rest|soutez|event|result)[^"'\\s`]{0,180})/gi)||[]).map(x=>x.slice(0,200))];
+  const candidates=[...new Set([...(body.match(/https?:\\/\\/[^"'\\s<>]+/g)||[]),...(body.match(/["']\\/(?:api|graphql|rest|soutez|event|result)[^"']{0,180}/gi)||[])])].map(x=>x.slice(0,200));
   out.scripts.push({url,length:body.length,candidates:candidates.slice(0,60)});
   out.apiCandidates.push(...candidates.map(value=>({script:url,value})));
  }catch(error){out.scripts.push({url,error:error.message})}
