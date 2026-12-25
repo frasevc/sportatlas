@@ -272,6 +272,10 @@ function updateMarkers(){
  if(!map?.getSource('venues'))return;
  let overview=map.getZoom()<9;
  if(map.getLayer('football-pitches'))map.setLayoutProperty('football-pitches','visibility',filter==='hockey'||filter==='other'||overview?'none':'visible');
+  if(map.getSource('football-pitches')){
+   const linkedPitches=new Set((footballMap.clubs||[]).filter(c=>c.pitch!=null).map(c=>Number(c.pitch)));
+   map.getSource('football-pitches').setData({type:'FeatureCollection',features:(footballMap.pitches||[]).map((p,i)=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{index:i,clubLinked:linkedPitches.has(i),sport:'football',facilityType:'Fotbalové hřiště'}}))});
+  }
  let features=clubs.filter(c=>venues[c.id]?.coord&&clubMatchesFilter(c)&&(!overview||['F1','F2','H1','H2','H3'].includes(c.league))).map(c=>({type:'Feature',geometry:{type:'Point',coordinates:venues[c.id].coord},properties:{id:c.id,sport:c.sport,selected:c.id===selected?.id,approximate:!!venues[c.id]?.approximate,live:!!verifiedLive(c)}}));
  map.getSource('venues').setData({type:'FeatureCollection',features});
  let facilityFeatures=sportFacilities.filter(f=>Array.isArray(f.coord)&&matchesSportFilter(f.sport)).map(f=>({type:'Feature',geometry:{type:'Point',coordinates:f.coord},properties:{id:f.id,sport:f.sport,type:f.type,linked:!!f.clubId,approximate:!!f.approximate}}));
