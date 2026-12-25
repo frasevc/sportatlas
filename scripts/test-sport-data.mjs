@@ -41,6 +41,13 @@ assert(appSource.includes('sportColorExpression()'), 'Map markers must use the s
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
 const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id)]);
+const brodekClub = multisportClubs.find(c => c.id === 'cus-3709014');
+assert(brodekClub, 'TJ Sokol Brodek u Prostějova must exist in the ČUS directory');
+const brodekGround = facilities.find(f => f.sport === 'football' && Array.isArray(f.coord) &&
+  Math.abs(f.coord[0] - 17.08624) < 0.003 && Math.abs(f.coord[1] - 49.37059) < 0.003);
+assert(brodekGround, 'Brodek u Prostějova football ground must be present in the facility dataset');
+assert([...(brodekGround.clubIds || []), brodekGround.clubId].includes(brodekClub.id),
+  'Brodek u Prostějova football ground must link to TJ Sokol Brodek u Prostějova');
 const multisportIds = new Set();
 for (const club of multisportClubs) {
   assert(club.id && club.name && Array.isArray(club.sports) && club.sports.length, 'Every ČUS club needs an ID, name and at least one sport');
