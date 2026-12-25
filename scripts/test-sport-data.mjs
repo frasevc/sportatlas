@@ -12,6 +12,10 @@ assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
 assert(clubs.some(c => c.id === 'supp-sk-ricany' && c.name === 'SK Říčany'), 'SK Říčany must be in the supplemental club directory');
 assert(facilities.some(f => f.id === 'cus-13120' && f.sport === 'tennis'), 'The documented SK Říčany tennis courts must be typed as tennis');
+assert(facilities.some(f => f.id === 'skricany-table-tennis' && f.sport === 'table-tennis'), 'The SK Říčany table-tennis hall must be typed correctly');
+assert(facilities.some(f => f.id === 'ricany-mareckova-louka' && f.sport === 'multi-sport'), 'Marečkova louka must be identified as a multi-sport venue');
+assert(facilities.some(f => f.id === 'ricany-mareckova-louka' && f.clubId === null), 'Municipal multi-sport facilities must not be assigned to the club');
+assert(footballMap.clubs.some(c => c.match === 'supp-sk-ricany' && Number(c.pitch) === 1602), 'SK Říčany must be linked to its mapped football pitch');
 
 const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id)]);
 for (const club of clubs) {
