@@ -248,7 +248,7 @@ function buildSnapshot(){
  let now=Date.now();
  let standings={},matches={},tables={},status={},fixtures={};
  for(let [league,e] of Object.entries(cache)){
-  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt,tableSource:e.tableSource||null,gamesSource:e.gameSource||null,tableError:e.tableErrorMessage||null};
+  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt,tableSource:e.tableSource||null,gamesSource:e.gameSource||null,tableError:e.tableErrorMessage||null,gameError:e.gameErrorMessage||null};
   tables[league]=e.table||[];
   for(let r of tables[league])if(r.clubId)standings[r.clubId]=r;
   fixtures[league]=e.games||[];
