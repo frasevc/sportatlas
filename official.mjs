@@ -113,8 +113,8 @@ async function hokejScoreboardGames(){
   if(!payload||typeof payload!=='object')continue;
   for(const competition of Object.values(payload)){
    for(const raw of competition?.matches||[]){
-    const matchDate=String(raw.date||'').match(/^(\\d{2})-(\\d{2})-(\\d{4})$/);
-    const time=String(raw.time||'').match(/^(\\d{1,2}):(\\d{2})$/);
+    const matchDate=String(raw.date||'').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    const time=String(raw.time||'').match(/^(\d{1,2}):(\d{2})$/);
     const home=String(raw.home?.name||''),away=String(raw.visitor?.name||'');
     if(!matchDate||!time||!home||!away)continue;
     const timestamp=pragueDate(+matchDate[3],+matchDate[2],+matchDate[1],+time[1],+time[2]);
