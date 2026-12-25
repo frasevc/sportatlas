@@ -546,6 +546,8 @@ function renderMultisportDetail(c){
   }).join(' · ');
   return '<div class="multisport-event"><strong>'+esc(event.name||event.title||'Sportovní akce')+'</strong><small>'+
    (date?esc(date)+' · ':'')+esc(event.place||event.city||'Místo konání neuvedeno')+
+   (event.raceCount?' · '+esc(event.raceCount)+' závodů':'')+
+   (event.participants?' · max. '+esc(event.participants)+' závodníků':'')+
    (event.organizer?' · Pořadatel: '+esc(event.organizer):'')+
    (event.url?' · <a href="'+esc(event.url)+'" target="_blank" rel="noopener">Detail závodu ↗</a>':'')+
    '</small>'+(raceLinks?'<small class="multisport-race-links">'+raceLinks+'</small>':'')+'</div>';
