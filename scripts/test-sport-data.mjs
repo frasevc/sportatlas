@@ -67,6 +67,8 @@ for (const club of clubs) {
 }
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
+  assert(sportIds.has(facility.sport), 'Unknown map facility sport ' + facility.sport);
+  for (const sport of facility.sports || []) assert(sportIds.has(sport), 'Unknown map facility sport ' + sport);
   assert(sportIds.has(facility.sport), 'Unknown primary facility sport for ' + facility.id);
   for (const sport of facility.sports || [facility.sport]) {
     assert(sportIds.has(sport), 'Unknown facility sport ' + sport + ' for ' + facility.id);
