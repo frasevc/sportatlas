@@ -369,7 +369,7 @@ function styleFor(isNight){
  let s=structuredClone(baseStyle);
  s.transition={duration:0,delay:0};
  s.sources.dem={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15,attribution:'Terrain © <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen / AWS</a>, Copernicus, USGS'};
- s.terrain={source:'dem',exaggeration:1.15};
+ s.terrain=null;
  for(let l of s.layers){
   if(l.type==='symbol'&&l.layout?.['text-field']&&['place','transportation_name'].includes(l['source-layer']))
    l.layout['text-field']=['coalesce',['get','name:cs'],['get','name_cs'],['get','name']];
@@ -839,8 +839,10 @@ function createMap(){
  window.atlasMap=map;installCameraControls();
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
  function syncTerrain(){
-  if(map.getZoom()>=12&&map.getTerrain())map.setTerrain(null);
-  else if(map.getZoom()<12&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:1.15});
+  const zoom=map.getZoom();
+  // Avoid loading elevation tiles for the first country-wide view.
+  if((zoom<8||zoom>=12)&&map.getTerrain())map.setTerrain(null);
+  else if(zoom>=8&&zoom<12&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:1.15});
  }
  map.on('style.load',()=>{
    syncTerrain();
