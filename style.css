@@ -33,3 +33,6 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 @media(max-width:450px){.explorer-filters{grid-template-columns:1fr}}
 
 .standings tr.focus-team{background:#f5dfad;outline:2px solid #d29a3d;outline-offset:-2px}.standings tr.focus-team td{font-weight:750}.standings tr.focus-team td:nth-child(2)::before{content:'▶ ';color:#9a5c20}
+
+/* Distinguish independent facilities from club grounds and identify other sports. */
+.legend-dot.independent{background:#919aa0}.legend-dot.tennis{background:#8c6abd}
