@@ -32,3 +32,15 @@ for(const url of scripts){
 const urls=[];
 out.htmlUrls=urls.slice(0,60);
 console.log(JSON.stringify(out,null,2));
+
+for(const path of [
+ 'race/list?start=0&rows=100',
+ 'race/count',
+ 'event/list?start=0&rows=100',
+ 'event/count',
+ 'season/list?start=0&rows=100',
+ 'club/list?start=0&rows=100'
+]){
+ try{const r=await fetch(base+'rest/'+path,{headers:{...headers,'Accept':'application/json','x-lang':'cs'},signal:AbortSignal.timeout(15000)});const body=await r.text();console.log(JSON.stringify({endpoint:path,status:r.status,length:body.length,head:body.slice(0,4000)},null,2))}
+ catch(e){console.log(JSON.stringify({endpoint:path,error:e.message}))}
+}
