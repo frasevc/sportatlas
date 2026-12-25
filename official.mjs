@@ -30,7 +30,12 @@ function identify(name,league){
 export const sources={
  F1:{table:'https://www.chanceliga.cz/tabulka',games:'https://www.chanceliga.cz/zapasy'},
  F2:{table:'https://www.chnliga.cz/tabulka',games:'https://www.chnliga.cz/zapasy/'+(new Date().getFullYear()-(new Date().getMonth()<6?1:0))+'?id_round=999'},
- H1:{table:'https://www.czehockey.cz/competition/standings/14',games:'https://www.czehockey.cz/competition/games/14'},
+ H1:{
+  table:'https://www.hokej.cz/tipsport-extraliga?t=498',
+  games:'https://www.hokej.cz/tipsport-extraliga',
+  fallbackTable:'https://www.czehockey.cz/competition/standings/14',
+  fallbackGames:'https://www.czehockey.cz/competition/games/14'
+ },
  H2:{page:'https://ceskyhokej.cz/souteze-muzi/maxa-liga',table:'https://ceskyhokej.cz/competition/standings/2',games:'https://ceskyhokej.cz/competition/games/2'},
  H3:{page:'https://ceskyhokej.cz/souteze-muzi/2-liga',table:'https://ceskyhokej.cz/competition/standings/18',games:'https://ceskyhokej.cz/competition/games/18'}
 };
@@ -38,7 +43,29 @@ async function get(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
  if(!r.ok)throw Error('HTTP '+r.status);return parse(await r.text());
 }
+function hokejCzTable(doc){
+ const result=[];
+ for(const t of byTag(doc,'table')){
+  const trs=byTag(t,'tr');
+  const headers=byTag(trs[0],'th').map(txt).map(norm);
+  const idx=(patterns,fallback)=>{const i=headers.findIndex(h=>patterns.some(p=>p.test(h)));return i>=0?i:fallback};
+  const rankI=idx([/^(por|poř)/],0),teamI=idx([/klub|tym/],2),playedI=idx([/^z$|odehr/],3),scoreI=idx([/skore/],4),pointsI=idx([/^b$|body/],5);
+  for(const tr of trs.slice(1)){
+   const cells=byTag(tr,'td').map(txt);
+   if(cells.length<6)continue;
+   const rank=Number(String(cells[rankI]||'').replace(/[^0-9]/g,'')),name=cells[teamI]||'';
+   const played=Number(cells[playedI]),points=Number(cells[pointsI]);
+   const score=String(cells[scoreI]||'').match(/(\\d+)\\s*[:–-]\\s*(\\d+)/);
+   if(!rank||!name||!Number.isFinite(played)||!Number.isFinite(points)||!score)continue;
+   const club=identify(name,'H1');
+   result.push({rank,name,played,points,clubId:club?.id,stats:{score:score[0],goalsFor:Number(score[1]),goalsAgainst:Number(score[2])}});
+  }
+  if(result.length)return result;
+ }
+ return [];
+}
 function table(doc,league){
+ if(league==='H1'){const rows=hokejCzTable(doc);if(rows.length)return rows;}
  let tables=byTag(doc,'table'),selected=league==='H3'?tables.filter(t=>has(t,'table-count')):[league[0]==='F'?tables.at(-1):tables.find(t=>has(t,'table-count'))].filter(Boolean);
  if(!selected.length)return [];
  let rows=selected.flatMap(t=>byTag(t,'tr')).map(r=>byTag(r,'td').map(txt)).filter(a=>a.length>=9),result=[];
@@ -169,7 +196,7 @@ function buildSnapshot(){
  let now=Date.now();
  let standings={},matches={},tables={},status={},fixtures={};
  for(let [league,e] of Object.entries(cache)){
-  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt};
+  status[league]={tableFetchedAt:e.tableAt||null,gamesFetchedAt:e.gameAt||null,available:!e.tableError&&!e.gameError&&!!e.tableAt&&!!e.gameAt,tableSource:e.tableSource||null,gamesSource:e.gameSource||null,tableError:e.tableErrorMessage||null};
   tables[league]=e.table||[];
   for(let r of tables[league])if(r.clubId)standings[r.clubId]=r;
   fixtures[league]=e.games||[];
@@ -186,14 +213,26 @@ export async function officialState(){
  let now=Date.now();
  await Promise.all(Object.entries(sources).map(async([league,urls])=>{
   let entry=cache[league]??={table:[],games:[],tableAt:0,gameAt:0};cache[league]=entry;
-  if(now-entry.tableAt>300000)try{let rows=table(await get(urls.table),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false}catch{entry.tableAt=now;entry.tableError=true}
+  if(now-entry.tableAt>300000){
+   let lastError=null,loaded=false;
+   for(const [url,label] of [[urls.table,league==='H1'?'Hokej.cz':'oficiální svaz'],[urls.fallbackTable,'Český hokej']].filter(x=>x[0])){
+    try{let rows=table(await get(url),league);if(!rows.length)throw Error('Prázdná tabulka');entry.table=rows;entry.tableAt=now;entry.tableError=false;entry.tableSource=label;loaded=true;break}
+    catch(error){lastError=error}
+   }
+   if(!loaded){entry.tableAt=now;entry.tableError=true;entry.tableErrorMessage=lastError?.message||'Tabulku se nepodařilo načíst'}
+  }
   let gameRefresh=league==='H1'?60000:league[0]==='H'?120000:15000;
   if(now-entry.gameAt>gameRefresh)try{
-   let d=await get(urls.games),games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);
+   let games=[],gameSource=null,lastGameError=null;
+   for(const [url,label] of [[urls.games,league==='H1'?'Hokej.cz':'oficiální svaz'],[urls.fallbackGames,'Český hokej']].filter(x=>x[0])){
+    try{const d=await get(url),parsed=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);if(!parsed.length)throw Error('Zdroj nevrátil rozpoznatelné zápasy');games=parsed;gameSource=label;break}
+    catch(error){lastGameError=error}
+   }
+   if(!gameSource)throw lastGameError||Error('Rozpis se nepodařilo načíst');
    // Czech Hockey uses the same paginated game-list widget for the senior leagues.
    // Load later pages as well; otherwise the first page can leave the season stuck
    // on its opening September rounds.
-   if(league[0]==='H'){
+   if(league[0]==='H'&&urls.games.includes('czehockey.cz')){
     let extra=[],lastPage=league==='H3'?8:6;
     const seen=new Set(games.map(g=>g.url||[g.home,g.away,g.timestamp].join('|')));
     for(let first=2;first<=lastPage;first+=4){
@@ -224,7 +263,7 @@ export async function officialState(){
     for(let g of games)if(g.status==='live'||!byUrl.has(g.url))byUrl.set(g.url,g);
     games=[...byUrl.values()];
    }
-   entry.games=games;entry.gameAt=now;entry.gameError=false;
+   entry.games=games;entry.gameAt=now;entry.gameError=false;entry.gameSource=gameSource;
    // Venue verification is secondary: never delay standings and match data for it.
    const liveGames=games.filter(g=>g.status==='live');
    if(liveGames.length)Promise.all(liveGames.map(confirmVenue)).then(()=>{entry.games=games;}).catch(()=>{});
