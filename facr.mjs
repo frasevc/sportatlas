@@ -70,8 +70,8 @@ export function parseTable(doc){
    let by=c=>tx(cells.find(n=>cl(n,c))),classRank=Number(by('tab-item-cislo')),className=by('tab-item-druzstvo');
    if(classRank&&className){
     let teamCell=cells.find(n=>cl(n,'tab-item-druzstvo')),link=find(teamCell||cells[1],n=>n.tagName==='a'&&tx(n))[0];
-    let played=Number(by('tab-item-zapasu')),points=Number(by('tab-item-body'));
-    if(Number.isFinite(played)&&Number.isFinite(points)){
+    let playedText=by('tab-item-zapasu'),pointsText=by('tab-item-body'),played=Number(playedText),points=Number(pointsText);
+    if(playedText!==''&&pointsText!==''&&Number.isFinite(played)&&Number.isFinite(points)){
      rows.push({rank:classRank,name:className,played,points,clubId:directoryClubIds.get(clubKey(className))||undefined,stats:{score:by('tab-item-skore')},teamUrl:at(link,'href')});
      continue;
     }
