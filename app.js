@@ -437,6 +437,7 @@ function applyLook(){
   for(let k of Object.keys(current.get(l.id)?.paint||{}))if(!(k in (l.paint||{})))try{map.setPaintProperty(l.id,k,null)}catch{}
   for(let [k,v] of Object.entries(l.paint||{}))try{map.setPaintProperty(l.id,k,v)}catch{}
  }
+ if(map.getLayer('cz-mask'))map.setPaintProperty('cz-mask','fill-color',night?'#263b48':'#e7e8df');
  if(map.getLayer('cz-border'))map.setPaintProperty('cz-border','line-color',night?'#e7c889':'#94754d');
  if(map.getLayer('pitch-markings'))map.setPaintProperty('pitch-markings','line-color',night?'#a6bd95':'#f8f2d8');
  if(map.getLayer('stadium-roofs'))map.setPaintProperty('stadium-roofs','fill-extrusion-color',night?'#e4be83':'#ead09a');
@@ -451,6 +452,8 @@ function initLayers(){
   const firstOverlay=map.getStyle().layers.find(layer=>layer.type!=='background'&&layer.type!=='raster')?.id;
   map.addLayer({id:'cuzk-ortho-layer',type:'raster',source:'cuzk-ortho',layout:{visibility:orthophotoVisible?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':0}},firstOverlay);
  }
+ if(!map.getSource('cz-mask'))map.addSource('cz-mask',{type:'geojson',data:'/assets/czech-mask.json'});
+ if(!map.getLayer('cz-mask'))map.addLayer({id:'cz-mask',type:'fill',source:'cz-mask',paint:{'fill-color':night?'#263b48':'#e7e8df','fill-opacity':.97}});
  if(!map.getSource('cz-border'))map.addSource('cz-border',{type:'geojson',data:'/assets/czech-border.json'});
  if(!map.getLayer('cz-border'))map.addLayer({id:'cz-border',type:'line',source:'cz-border',maxzoom:11,paint:{'line-color':night?'#e7c889':'#94754d','line-width':['interpolate',['linear'],['zoom'],5,1.1,9,2.1],'line-opacity':.8,'line-dasharray':[3,2]}});
  const linkedPitches=new Set((footballMap.clubs||[]).filter(c=>c.pitch!=null).map(c=>Number(c.pitch)));
