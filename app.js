@@ -722,9 +722,53 @@ function renderMultisportDetail(c){
    }else{
     competitionSection='<section class="multisport-section"><h3>Basketbalové soutěže</h3><p class="multisport-note">Načítám aktuální tabulky a rozpisy ČBF…</p></section>';
    }
+  }else if(info?.mode==='league'&&active==='football'){
+   const league=c.league||c.leagues?.find(id=>facrCatalog[id]),data=league?facrFeed[league]:null;
+   if(league&&!data&&!facrFeed[league]?.pending)loadFacr(league);
+   const clubId=c.facrId||c.id,knownNames=new Set([clubKey(c.name),...(c.aliases||[]).map(id=>clubKey(lookup(id)?.name||''))]);
+   const rows=data?.rows||[];
+   const fixtures=(data?.fixtures||[]).filter(match=>match.homeId===clubId||match.awayId===clubId||c.aliases?.includes(match.homeId)||c.aliases?.includes(match.awayId)||knownNames.has(clubKey(match.home))||knownNames.has(clubKey(match.away)));
+   const focused=rows.find(row=>row.clubId===clubId||c.aliases?.includes(row.clubId)||knownNames.has(clubKey(row.name)));
+   const last=fixtures.filter(match=>match.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0];
+   const next=fixtures.filter(match=>match.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0];
+   const score=match=>Array.isArray(match.score)?match.score.join(' : '):(match.score||'–');
+   if(rows.length){
+    competitionSection='<section class="multisport-section"><h3>'+(league&&facrCatalog[league]?.name?esc(facrCatalog[league].name):'Fotbalová soutěž')+'</h3>'+
+     '<p class="multisport-note">Oficiální tabulka FAČR / Deník FotbalAPI V2. '+(data.sourceLabel?'Zdroj: '+esc(data.sourceLabel)+'. ':'')+(focused?'Klub nalezen v soutěži.':'Soutěž je přiřazena z oficiálního adresáře, ale jeho přesný řádek se nepodařilo potvrdit.')+'</p>'+
+     '<div class="table-wrap"><table class="standings"><thead><tr><th>#</th><th>Klub</th><th>Z</th><th>Skóre</th><th>B</th></tr></thead><tbody>'+
+     rows.map(row=>'<tr'+(focused&&row===focused?' class="focus-team"':'')+'><td>'+esc(row.rank)+'</td><td>'+esc(row.name)+'</td><td>'+esc(row.played)+'</td><td>'+esc(row.stats?.score||'–')+'</td><td>'+esc(row.points)+'</td></tr>').join('')+
+     '</tbody></table></div>'+
+     (last?'<div class="multisport-event"><strong>Poslední zápas: '+esc(last.home)+' '+esc(score(last))+' '+esc(last.away)+'</strong><small>'+esc(last.start||'')+'</small></div>':'')+
+     (next?'<div class="multisport-event"><strong>Nadcházející zápas: '+esc(next.home)+' – '+esc(next.away)+'</strong><small>'+esc(next.start||'')+'</small></div>':'')+
+     (league&&facrCatalog[league]?.url?'<p><a href="'+esc(facrCatalog[league].url)+'" target="_blank" rel="noopener">Oficiální soutěž FAČR ↗</a> · <a href="'+esc(facrCatalog[league].table)+'" target="_blank" rel="noopener">Zdroj tabulky ↗</a></p>':'')+'</section>';
+   }else if(data?.error){
+    competitionSection='<section class="multisport-section"><h3>Fotbalová soutěž</h3><p class="multisport-note">Soutěž je přiřazena, ale data se nepodařilo načíst: '+esc(data.message||'zdroj není dostupný')+'</p></section>';
+   }else if(league){
+    competitionSection='<section class="multisport-section"><h3>'+(facrCatalog[league]?.name?esc(facrCatalog[league].name):'Fotbalová soutěž')+'</h3><p class="multisport-note">Načítám tabulku a zápasy z oficiální soutěže…</p></section>';
+   }else{
+    competitionSection='<section class="multisport-section"><h3>Fotbalová soutěž</h3><p class="multisport-note">Klub zatím není jednoznačně přiřazen k ID soutěže FAČR. Nejdříve ověřím shodu podle názvu a obce v adresáři FAČR.</p><a href="https://www.fotbal.cz/souteze" target="_blank" rel="noopener">Oficiální soutěže FAČR ↗</a></section>';
+   }
+  }else if(info?.mode==='league'&&active==='hockey'){
+   const teamKey=value=>clubKey(value).replace(/^(hc|hockey club|bk|hk|lhk|vhk|shkm|ihc|hhk)\\s+/,'').replace(/\\s+(z s|zs)$/,'').trim();
+   const aliases=clubs.filter(team=>team.sport==='hockey'&&norm(team.city||'')===norm(c.city||'')&&teamKey(team.name)===teamKey(c.name)).map(team=>team.name);
+   const keys=new Set([c.name,...aliases].map(teamKey));
+   const rows=Object.entries(feed?.tables||{}).flatMap(([league,list])=>(list||[]).filter(row=>keys.has(teamKey(row.name))).map(row=>({...row,league})));
+   const matches=Object.values(feed?.fixtures||{}).flat().filter(match=>keys.has(teamKey(match.home))||keys.has(teamKey(match.away)));
+   const last=matches.filter(match=>match.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0];
+   const next=matches.filter(match=>match.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0];
+   const matchHtml=(match,label)=>match?'<div class="multisport-event"><strong>'+esc(label)+': '+esc(match.home)+' '+esc(Array.isArray(match.score)?match.score.join(' : '):(match.score||'–'))+' '+esc(match.away)+'</strong><small>'+esc(match.start||'')+(match.url?' · <a href="'+esc(match.url)+'" target="_blank" rel="noopener">Detail zápasu ↗</a>':'')+'</small></div>':'';
+   if(rows.length||last||next){
+    competitionSection='<section class="multisport-section"><h3>Hokejové soutěže</h3>'+
+     rows.map(row=>'<div class="multisport-event"><strong>'+esc(row.league)+' · '+esc(row.rank)+'. místo · '+esc(row.name)+'</strong><small>'+esc(row.points)+' bodů · '+esc(row.played)+' odehraných zápasů · Český hokej</small></div>').join('')+
+     matchHtml(last,'Poslední zápas')+matchHtml(next,'Nadcházející zápas')+'</section>';
+   }else if(!feed?.tables){
+    competitionSection='<section class="multisport-section"><h3>Hokejové soutěže</h3><p class="multisport-note">Načítám tabulky a rozpisy Českého hokeje…</p></section>';
+   }else{
+    competitionSection='<section class="multisport-section"><h3>Hokejové soutěže</h3><p class="multisport-note">Pro tento klub se v aktuálně načtených tabulkách Českého hokeje nepodařilo potvrdit jednoznačný tým. Nechci mu přiřadit cizí výsledky.</p><a href="https://www.czehockey.cz/" target="_blank" rel="noopener">Český hokej ↗</a></section>';
+   }
   }else if(info?.mode==='league'){
    const url=info.competitionUrl||info.federationUrl;
-   competitionSection='<section class="multisport-section"><h3>Ligové soutěže</h3><p class="multisport-note">Tabulku a zápasy zobrazujeme jen tehdy, když lze klub jednoznačně spárovat s oficiální soutěží.</p>'+
+   competitionSection='<section class="multisport-section"><h3>Ligové soutěže</h3><p class="multisport-note">Pro tento sport zatím není v atlasu napojený ověřený soutěžní zdroj.</p>'+
     (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Oficiální soutěže a výsledky ↗</a>':'')+'</section>';
   }
   let teamLeagueSection='';
