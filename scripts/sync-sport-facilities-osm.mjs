@@ -140,24 +140,38 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function fetchOverpass(){
  let lastError;
  for(const endpoint of endpoints){
-  for(let attempt=0;attempt<2;attempt++){
-   try{
-    const response=await fetch(endpoint,{
-     method:'POST',
-     headers:{
-      'User-Agent':'Sportatlas public sports directory/1.0 (OpenStreetMap data sync)',
-      'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',
-      'Accept':'application/json'
-     },
-     body:new URLSearchParams({data:query}),
-     signal:AbortSignal.timeout(260000)
-    });
-    const body=await response.text();
-    if(!response.ok)throw Error('HTTP '+response.status+' from '+endpoint+': '+body.slice(0,250));
-    const data=JSON.parse(body);
-    if(!Array.isArray(data.elements))throw Error('Overpass response has no elements array');
-    return {data,endpoint};
-   }catch(error){lastError=error;if(attempt===0)await sleep(1200)}
+  try{
+   const response=await fetch(endpoint,{
+    method:'POST',
+    headers:{
+     'User-Agent':'Sportatlas/1.0 (+https://github.com/frasevc/sportatlas)',
+     'Referer':'https://github.com/frasevc/sportatlas/',
+     'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',
+     'Accept':'application/json'
+    },
+    body:new URLSearchParams({data:query}),
+    signal:AbortSignal.timeout(260000)
+   });
+   const body=await response.text();
+   if(!response.ok){
+    const error=new Error('HTTP '+response.status+' from '+endpoint+': '+body.slice(0,250));
+    error.status=response.status;
+    error.retryAfter=response.headers.get('retry-after');
+    throw error;
+   }
+   const data=JSON.parse(body);
+   if(!Array.isArray(data.elements))throw Error('Overpass response has no elements array');
+   return {data,endpoint};
+  }catch(error){
+   lastError=error;
+   const retryAfter=Number(error.retryAfter);
+   const delay=Number.isFinite(retryAfter)&&retryAfter>0
+    ?Math.min(retryAfter*1000,120000)
+    :error.status===429?30000
+    :[502,503,504].includes(error.status)?20000
+    :5000;
+   console.warn('Overpass endpoint failed; trying the next mirror after '+delay+' ms: '+error.message);
+   await sleep(delay);
   }
  }
  throw lastError||Error('All Overpass endpoints failed');
