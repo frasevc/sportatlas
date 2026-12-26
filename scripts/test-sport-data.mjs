@@ -97,7 +97,13 @@ if (multisportClubs.length) assert(multisportMeta.clubs === multisportClubs.leng
 const evidenceBiathlonClubs=multisportClubs.filter(club=>club.biathlonEvidenceId&&club.sports.includes('biathlon'));
 assert(evidenceBiathlonClubs.length>=60, 'Active Czech biathlon clubs must come from the official Evidence directory');
 assert(multisportMeta.federationSources?.biathlon?.clubs===evidenceBiathlonClubs.length, 'Biathlon Evidence metadata count must match the club directory');
+assert(evidenceBiathlonClubs.every(club=>club.biathlonEvidenceStatus==='ACTIVE'&&club.biathlonEvidenceSource==='https://evidence.biatlon.cz/'&&Array.isArray(club.location?.coord)&&club.location.coord.length===2&&club.location.coord.every(Number.isFinite)), 'Every active official biathlon club must have Evidence provenance and a usable map location');
+assert(appSource.includes("raw.biathlonEvidenceId")&&appSource.includes("raw.biathlonEvidenceStatus==='ACTIVE'")&&appSource.includes("raw.biathlonEvidenceSource==='https://evidence.biatlon.cz/'")&&appSource.includes("id==='biathlon'&&officialBiathlon"), 'The map must merge only active official Evidence biathlon clubs');
+assert(appSource.includes("id==='football'||id==='hockey'||id==='biathlon'"), 'Merged clubs must preserve the biathlon sport tag');
+assert(appSource.includes("sports.includes('hockey')?'hockey':'biathlon'"), 'Official biathlon-only records must receive biathlon as their primary map sport');
+assert(appSource.includes("const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter)")&&appSource.includes("clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)"), 'Biathlon clubs must appear in sport filtering and map marker generation');
 assert(biathlonSyncSource.includes("rest/club/count")&&biathlonSyncSource.includes("rest/club/list?start="), 'Biathlon club directory must use the official Evidence API');
+assert(biathlonSyncSource.includes("const municipality=cityPlace||(postcodeMatchesCity?postcodePlace:null)")&&biathlonSyncSource.includes("const exactExistingLocation="), 'Biathlon geocoding must prioritize the registered municipality and correct old postcode-based centroid mistakes');
 const coverageByCusId = new Map((multisportMeta.coverage || []).map(item => [String(item.cusSportId), item]));
 for (const sport of sports.filter(item => item.cusSportId)) {
   const coverage = coverageByCusId.get(String(sport.cusSportId));
