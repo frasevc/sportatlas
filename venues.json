@@ -380,7 +380,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/2.5/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Pardubice%2C_Sukova_str.jpg",
       "file": "Pardubice,_Sukova_str.jpg"
-    }
+    },
+    "facilityId": "osm-way-1396470121"
   },
   "club-33": {
     "coord": [
@@ -410,7 +411,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Rondo_hall.jpg",
       "file": "Rondo_hall.jpg"
-    }
+    },
+    "facilityId": "osm-way-16232974"
   },
   "club-35": {
     "coord": [
@@ -425,7 +427,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:%C4%8CEZ_Ar%C3%A9na_Plze%C5%88.JPG",
       "file": "ČEZ_Aréna_Plzeň.JPG"
-    }
+    },
+    "facilityId": "osm-way-385215688"
   },
   "club-36": {
     "coord": [
@@ -440,7 +443,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:%C4%8Cesk%C3%A9_Bud%C4%9Bjovice%2C_Gerstnerova%2C_Budvar_arena.JPG",
       "file": "České_Budějovice,_Gerstnerova,_Budvar_arena.JPG"
-    }
+    },
+    "facilityId": "osm-way-49943724"
   },
   "club-37": {
     "coord": [
@@ -455,7 +459,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Home_Credit_Arena1.jpg",
       "file": "Home_Credit_Arena1.jpg"
-    }
+    },
+    "facilityId": "osm-way-47625367"
   },
   "club-38": {
     "coord": [
@@ -470,7 +475,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:%C4%8CPP_ar%C3%A9na.jpg",
       "file": "ČPP_aréna.jpg"
-    }
+    },
+    "facilityId": "osm-way-50563749"
   },
   "club-39": {
     "coord": [
@@ -485,7 +491,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Litv%C3%ADnov%2C_Zimn%C3%AD_stadion_Ivana_Hlinky.jpg",
       "file": "Litvínov,_Zimní_stadion_Ivana_Hlinky.jpg"
-    }
+    },
+    "facilityId": "osm-way-84978721"
   },
   "club-40": {
     "coord": [
@@ -500,7 +507,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Kv_arena.jpg",
       "file": "Kv_arena.jpg"
-    }
+    },
+    "facilityId": "osm-way-480433910"
   },
   "club-41": {
     "coord": [
@@ -515,7 +523,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Mlad%C3%A1_Boleslav%2C_zimn%C3%AD_stadion_(3).JPG",
       "file": "Mladá_Boleslav,_zimní_stadion_(3).JPG"
-    }
+    },
+    "facilityId": "osm-way-77396464"
   },
   "club-42": {
     "coord": [
@@ -530,7 +539,8 @@
       "license": "https://creativecommons.org/licenses/by/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Olomouc%2C_Hynaisova_9a%2C_zimn%C3%AD_stadion_(04).jpg",
       "file": "Olomouc,_Hynaisova_9a,_zimní_stadion_(04).jpg"
-    }
+    },
+    "facilityId": "osm-way-52954596"
   },
   "club-43": {
     "coord": [
@@ -545,7 +555,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/2.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:14T2642_(32110713290).jpg",
       "file": "14T2642_(32110713290).jpg"
-    }
+    },
+    "facilityId": "osm-node-1664645279"
   },
   "club-44": {
     "coord": [
@@ -560,7 +571,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Nov%C3%A1_Werk_ar%C3%A9na.jpg",
       "file": "Nová_Werk_aréna.jpg"
-    }
+    },
+    "facilityId": "osm-way-32900802"
   },
   "club-45": {
     "coord": [
@@ -590,7 +602,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Rocknet_Ar%C3%A9na%2C_z%C3%A1%C5%99%C3%AD_2021.jpg",
       "file": "Rocknet_Aréna,_září_2021.jpg"
-    }
+    },
+    "facilityId": "osm-way-187865333"
   },
   "club-48": {
     "coord": [
@@ -605,22 +618,17 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Hor%C3%A1ck%C3%A1_multifunk%C4%8Dn%C3%AD_ar%C3%A9na_v_Jihlav%C4%9B%2C_%C4%8Cesko_(exteri%C3%A9r).jpg",
       "file": "Horácká_multifunkční_aréna_v_Jihlavě,_Česko_(exteriér).jpg"
-    }
+    },
+    "facilityId": "osm-way-180841573"
   },
   "club-49": {
     "coord": [
-      15.7695,
-      50.0401917
+      15.8038393,
+      49.9398689
     ],
-    "source": "https://en.wikipedia.org/wiki/Enteria_arena",
-    "label": "Enteria arena",
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Pardubice%2C_Sukova_str.jpg/960px-Pardubice%2C_Sukova_str.jpg",
-    "credit": {
-      "author": "Czech Wikipedia user Packa",
-      "license": "https://creativecommons.org/licenses/by-sa/2.5/deed.en",
-      "page": "https://commons.wikimedia.org/wiki/File:Pardubice%2C_Sukova_str.jpg",
-      "file": "Pardubice,_Sukova_str.jpg"
-    }
+    "source": "https://www.openstreetmap.org/way/58252878",
+    "label": "Zimní stadion Chrudim",
+    "facilityId": "osm-way-58252878"
   },
   "club-50": {
     "coord": [
@@ -635,7 +643,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Hala_Pol%C3%A1rka.JPG",
       "file": "Hala_Polárka.JPG"
-    }
+    },
+    "facilityId": "osm-way-311824773"
   },
   "club-51": {
     "coord": [
@@ -650,7 +659,8 @@
       "license": "https://creativecommons.org/licenses/by/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Zimn%C3%AD_stadion_Eden_interi%C3%A9r_(2).jpg",
       "file": "Zimní_stadion_Eden_interiér_(2).jpg"
-    }
+    },
+    "facilityId": "osm-way-40977532"
   },
   "club-55": {
     "coord": [
@@ -665,7 +675,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Zimn%C3%AD_stadion_Lu%C4%8Fka_%C4%8Cajky.jpg",
       "file": "Zimní_stadion_Luďka_Čajky.jpg"
-    }
+    },
+    "facilityId": "osm-way-40890498"
   },
   "club-10": {
     "coord": [
@@ -763,7 +774,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Kalich_Ar%C3%A9na_v_Litom%C4%9B%C5%99ic%C3%ADch.JPG",
       "file": "Kalich_Aréna_v_Litoměřicích.JPG"
-    }
+    },
+    "facilityId": "osm-way-178072770"
   },
   "club-53": {
     "coord": [
@@ -778,7 +790,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:P%C5%99erov_7933.jpg",
       "file": "Přerov_7933.jpg"
-    }
+    },
+    "facilityId": "osm-way-89843411"
   },
   "club-54": {
     "coord": [
@@ -793,7 +806,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Zimn%C3%AD%20stadion%20T%C3%A1bor.jpg",
       "file": "Zimní stadion Tábor.jpg"
-    }
+    },
+    "facilityId": "osm-way-23282444"
   },
   "club-56": {
     "coord": [
@@ -808,7 +822,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Vset%C3%ADn_8003.jpg",
       "file": "Vsetín_8003.jpg"
-    }
+    },
+    "facilityId": "osm-way-29379400"
   },
   "club-57": {
     "coord": [
@@ -823,7 +838,8 @@
       "license": "https://creativecommons.org/licenses/by/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Mann%2BHummel_Arena_ice_hockey_venue_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg",
       "file": "Mann+Hummel_Arena_ice_hockey_venue_in_Třebíč,_Třebíč_District.jpg"
-    }
+    },
+    "facilityId": "osm-way-32151451"
   },
   "club-58": {
     "coord": [
@@ -838,7 +854,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:K%26K_PNEU_Ar%C3%A9na.JPG",
       "file": "K&K_PNEU_Aréna.JPG"
-    }
+    },
+    "facilityId": "osm-way-172913052"
   },
   "club-59": {
     "coord": [
@@ -853,7 +870,8 @@
       "license": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
       "page": "https://commons.wikimedia.org/wiki/File:Kol%C3%ADnsk%C3%BD_kotel_na_dom%C3%A1c%C3%ADch_z%C3%A1pasech.jpg",
       "file": "Kolínský_kotel_na_domácích_zápasech.jpg"
-    }
+    },
+    "facilityId": "osm-way-172316824"
   },
   "club-17": {
     "coord": [
@@ -884,5 +902,256 @@
       "page": "https://commons.wikimedia.org/wiki/File:M%C4%9Bstsk%C3%BD%20fotbalov%C3%BD%20stadion%20v%20Ostrav%C4%9B-V%C3%ADtkovic%C3%ADch%20p%C5%99ed%20z%C3%A1pasem%20FCB-Slavia%2030092018.jpg",
       "file": "Městský fotbalový stadion v Ostravě-Vítkovicích před zápasem FCB-Slavia 30092018.jpg"
     }
+  },
+  "club-60": {
+    "coord": [
+      15.5836099,
+      49.6109623
+    ],
+    "source": "https://www.openstreetmap.org/node/2306468991",
+    "label": "Zimní stadion Kotlina",
+    "facilityId": "osm-node-2306468991"
+  },
+  "club-61": {
+    "coord": [
+      16.9801458,
+      49.9561978
+    ],
+    "source": "https://www.openstreetmap.org/way/71280794",
+    "label": "Škoda aréna",
+    "facilityId": "osm-way-71280794"
+  },
+  "club-62": {
+    "coord": [
+      14.8182675,
+      50.2896488
+    ],
+    "source": "https://www.openstreetmap.org/way/118126854",
+    "label": "Zimní stadion Benátky",
+    "facilityId": "osm-way-118126854"
+  },
+  "club-63": {
+    "coord": [
+      17.9898771,
+      49.4701064
+    ],
+    "source": "https://www.openstreetmap.org/way/57960428",
+    "label": "Zimní stadion Valašské Meziříčí",
+    "facilityId": "osm-way-57960428"
+  },
+  "club-64": {
+    "coord": [
+      14.2190089,
+      50.7748412
+    ],
+    "source": "https://www.openstreetmap.org/node/1996167539",
+    "label": "Zimní stadion Děčín",
+    "facilityId": "osm-node-1996167539"
+  },
+  "club-65": {
+    "coord": [
+      14.4282833,
+      50.0315621
+    ],
+    "source": "https://www.openstreetmap.org/way/62048458",
+    "label": "Zimní stadion Kobra",
+    "facilityId": "osm-way-62048458"
+  },
+  "club-66": {
+    "coord": [
+      18.1458207,
+      49.5934975
+    ],
+    "source": "https://www.openstreetmap.org/way/31625224",
+    "label": "Zimní stadion Kopřivnice",
+    "facilityId": "osm-way-31625224"
+  },
+  "club-67": {
+    "coord": [
+      14.3680215,
+      49.4428912
+    ],
+    "source": "https://www.openstreetmap.org/way/77802808",
+    "label": "Zimní stadion Milevsko",
+    "facilityId": "osm-way-77802808"
+  },
+  "club-68": {
+    "coord": [
+      16.0436699,
+      48.8603229
+    ],
+    "source": "https://www.openstreetmap.org/way/561758523",
+    "label": "Nevoga aréna",
+    "facilityId": "osm-way-561758523"
+  },
+  "club-69": {
+    "coord": [
+      14.002573,
+      49.6786035
+    ],
+    "source": "https://www.openstreetmap.org/way/99726622",
+    "label": "Zimní stadion Příbram",
+    "facilityId": "osm-way-99726622"
+  },
+  "club-70": {
+    "coord": [
+      18.1754422,
+      49.8304148
+    ],
+    "source": "https://www.openstreetmap.org/way/204008136",
+    "label": "RT TORAX Arena",
+    "facilityId": "osm-way-204008136"
+  },
+  "club-71": {
+    "coord": [
+      17.9108683,
+      49.93759
+    ],
+    "source": "https://www.hcslezan.cz/text/stadion",
+    "label": "Zimní stadion Opava"
+  },
+  "club-72": {
+    "coord": [
+      17.6503096,
+      49.0182118
+    ],
+    "source": "https://www.openstreetmap.org/way/330066774",
+    "label": "Zimní stadion Uherský Brod",
+    "facilityId": "osm-way-330066774"
+  },
+  "club-73": {
+    "coord": [
+      12.3727928,
+      50.0706017
+    ],
+    "source": "https://www.openstreetmap.org/way/368134916",
+    "label": "Zimní stadion Cheb",
+    "facilityId": "osm-way-368134916"
+  },
+  "club-74": {
+    "coord": [
+      15.6110637,
+      50.6235387
+    ],
+    "source": "https://www.openstreetmap.org/way/68101747",
+    "label": "Zimní stadion Vrchlabí",
+    "facilityId": "osm-way-68101747"
+  },
+  "club-75": {
+    "coord": [
+      16.0140142,
+      49.3582313
+    ],
+    "source": "https://www.openstreetmap.org/way/88125349",
+    "label": "Zimní stadion Velké Meziříčí",
+    "facilityId": "osm-way-88125349"
+  },
+  "club-76": {
+    "coord": [
+      14.3189703,
+      50.2512782
+    ],
+    "source": "https://www.openstreetmap.org/way/38597651",
+    "label": "Zimní stadion Kralupy",
+    "facilityId": "osm-way-38597651"
+  },
+  "club-77": {
+    "coord": [
+      17.4068563,
+      49.2935879
+    ],
+    "source": "https://www.openstreetmap.org/way/30139817",
+    "label": "Zimní stadion Kroměříž",
+    "facilityId": "osm-way-30139817"
+  },
+  "club-78": {
+    "coord": [
+      18.0013025,
+      49.590387
+    ],
+    "source": "https://www.openstreetmap.org/way/57392317",
+    "label": "Zimní stadion Nový Jičín",
+    "facilityId": "osm-way-57392317"
+  },
+  "club-79": {
+    "coord": [
+      14.1417004,
+      49.3073974
+    ],
+    "source": "https://www.openstreetmap.org/way/306519166",
+    "label": "Zimní stadion Písek",
+    "facilityId": "osm-way-306519166"
+  },
+  "club-80": {
+    "coord": [
+      17.1025476,
+      49.4796776
+    ],
+    "source": "https://www.openstreetmap.org/way/143448071",
+    "label": "Zimní stadion Prostějov",
+    "facilityId": "osm-way-143448071"
+  },
+  "club-81": {
+    "coord": [
+      13.647138,
+      50.513318
+    ],
+    "source": "https://www.openstreetmap.org/way/50924359",
+    "label": "SUTOR Arena",
+    "facilityId": "osm-way-50924359"
+  },
+  "club-82": {
+    "coord": [
+      17.1242362,
+      48.8526317
+    ],
+    "source": "https://www.openstreetmap.org/way/350192385",
+    "label": "Zimní stadion Václava Nedomanského",
+    "facilityId": "osm-way-350192385"
+  },
+  "club-83": {
+    "coord": [
+      13.2755089,
+      50.3858338
+    ],
+    "source": "https://www.openstreetmap.org/way/74234440",
+    "label": "Zimní stadion Kadaň",
+    "facilityId": "osm-way-74234440"
+  },
+  "club-84": {
+    "coord": [
+      17.1025476,
+      49.4796776
+    ],
+    "source": "https://www.openstreetmap.org/way/143448071",
+    "label": "Zimní stadion Prostějov",
+    "facilityId": "osm-way-143448071"
+  },
+  "club-85": {
+    "coord": [
+      15.9413058,
+      49.5706266
+    ],
+    "source": "https://www.openstreetmap.org/way/42382627",
+    "label": "Zimní stadion Žďár nad Sázavou",
+    "facilityId": "osm-way-42382627"
+  },
+  "club-86": {
+    "coord": [
+      14.0136329,
+      50.6776348
+    ],
+    "source": "https://www.openstreetmap.org/way/92485496",
+    "label": "Zimní stadion Bukov",
+    "facilityId": "osm-way-92485496"
+  },
+  "club-87": {
+    "coord": [
+      16.6057057,
+      49.2128522
+    ],
+    "source": "https://www.openstreetmap.org/way/50175593",
+    "label": "Hokejové haly dětí a mládeže",
+    "facilityId": "osm-way-50175593"
   }
 }
