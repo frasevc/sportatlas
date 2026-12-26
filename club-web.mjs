@@ -22,6 +22,18 @@ function validInput(value){
   /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host))return null;
  return url;
 }
+function findSchemaLogo(value){
+ if(Array.isArray(value)){for(const item of value){const found=findSchemaLogo(item);if(found)return found}return null}
+ if(!value||typeof value!=='object')return null;
+ const logo=value.logo;
+ if(typeof logo==='string')return logo;
+ if(logo&&typeof logo==='object'){
+  const candidate=logo.url||logo.contentUrl;
+  if(typeof candidate==='string')return candidate;
+ }
+ for(const [key,item] of Object.entries(value))if(key!=='@context'){const found=findSchemaLogo(item);if(found)return found}
+ return null;
+}
 function collectEvents(value,out=[],base='https://example.invalid'){
  if(Array.isArray(value)){for(const item of value)collectEvents(item,out,base);return out}
  if(!value||typeof value!=='object')return out;
@@ -50,14 +62,21 @@ export async function clubWebProfile(input){
  if(html.length>4_000_000)throw Error('Stránka klubu je příliš velká.');
  const doc=parse(html),metas=find(doc,node=>node.tagName==='meta'),links=find(doc,node=>node.tagName==='a');
  const meta=(keys)=>{for(const [field,value] of keys){const node=metas.find(item=>(attr(item,'property')||attr(item,'name')||'').toLowerCase()===field);if(node&&attr(node,'content'))return attr(node,'content')}return ''};
- let image=safeUrl(meta([['og:image',''],['twitter:image','']]),finalUrl.href);
- if(!image){
-  const logo=find(doc,node=>node.tagName==='img'&&/logo/i.test(attr(node,'alt')+' '+attr(node,'class')+' '+attr(node,'src')))[0];
-  image=safeUrl(attr(logo||{},'src'),finalUrl.href);
- }
  const scripts=find(doc,node=>node.tagName==='script'&&/ld\+json/i.test(attr(node,'type')));
+ let schemaLogo=null;
  const events=[];
- for(const script of scripts){try{collectEvents(JSON.parse(text(script)),events,finalUrl.href)}catch{}}
+ for(const script of scripts){
+  try{
+   const data=JSON.parse(text(script));
+   if(!schemaLogo)schemaLogo=findSchemaLogo(data);
+   collectEvents(data,events,finalUrl.href);
+  }catch{}
+ }
+ const logoImage=find(doc,node=>node.tagName==='img'&&/logo|brand|emblem|znak/i.test(attr(node,'alt')+' '+attr(node,'class')+' '+attr(node,'id')+' '+attr(node,'src')+' '+attr(node,'data-src')))
+  .map(node=>attr(node,'src')||attr(node,'data-src')||attr(node,'data-lazy-src')).find(Boolean)||'';
+ const logo=safeUrl(meta([['og:logo',''],['twitter:logo','']]),finalUrl.href,true)||
+  safeUrl(schemaLogo,finalUrl.href,true)||safeUrl(logoImage,finalUrl.href,true);
+ const image=safeUrl(meta([['og:image',''],['twitter:image','']]),finalUrl.href,true);
  const unique=[...new Map(events.map(event=>[event.name+'|'+event.timestamp,event])).values()].sort((a,b)=>a.timestamp-b.timestamp);
  const findLink=(pattern,external=false)=>{
   for(const node of links){const label=text(node),href=attr(node,'href');if(!href||!pattern.test(label+' '+href))continue;
@@ -67,6 +86,6 @@ export async function clubWebProfile(input){
  const tickets=findLink(/vstupen|tickets?|buy.?ticket|ticketing/i,true);
  const calendar=findLink(/kalend[aá]ř|program akc[ií]|events|z[aá]pasy|rozpis|fixtures|schedule/i,false);
  const data={website:finalUrl.href,title:meta([['og:title',''],['twitter:title','']])||find(doc,node=>node.tagName==='title').map(text)[0]||'',
-  image,tickets,calendar,events:unique.slice(-40)};
+  logo,image,tickets,calendar,events:unique.slice(-40)};
  cache.set(key,{at:Date.now(),data});return data;
 }
