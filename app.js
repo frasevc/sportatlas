@@ -16,12 +16,14 @@ function rebuildClubLookupIndex(){
 }
 let lookup=id=>id==null?undefined:(clubLookupIndex.get(String(id))||clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||c.aliases?.includes(id)));
 function rebuildFacilityClubIndex(){
- const byId=new Map(),byName=new Map(),byCity=new Map();
+ const byId=new Map(),byName=new Map(),byCity=new Map(),byVenueName=new Map();
  for(const club of clubs){
   const key=clubKey(club.name),list=byName.get(key)||[];list.push(club);byName.set(key,list);
   const city=norm(club.city).replace(/\s+/g,' ').trim(),cityList=byCity.get(city)||[];
   if(city)cityList.push(club);
   if(city)byCity.set(city,cityList);
+  const venueKey=clubKey(club.venue||'');
+  if(venueKey.length>=8){const venues=byVenueName.get(venueKey)||[];venues.push(club);byVenueName.set(venueKey,venues)}
  }
  const compatible=(club,facility)=>sportsForClub(club).some(id=>(facility.sports||[facility.sport]).includes(id));
  const add=(club,facility)=>{
@@ -46,14 +48,15 @@ function rebuildFacilityClubIndex(){
   // when the club is named differently, without matching venues elsewhere.
   const city=norm(facility.city).replace(/\s+/g,' ').trim();
   const facilityName=clubKey(facility.name||facility.operator||'');
-  if(city&&facilityName.length>=8){
-   const local=(byCity.get(city)||[]).filter(club=>{
-    if(!club.venue||!compatible(club,facility))return false;
-    const venueName=clubKey(club.venue);
-    return venueName.length>=8&&(venueName===facilityName||
-     venueName.startsWith(facilityName+' ')||facilityName.startsWith(venueName+' '));
-   });
-   for(const club of local)add(club,facility);
+  if(facilityName.length>=8){
+   const venueMatches=(byVenueName.get(facilityName)||[]).filter(club=>compatible(club,facility));
+   if(city){
+    const local=venueMatches.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===city);
+    for(const club of local)add(club,facility);
+   }else if(venueMatches.length===1){
+    // No address: accept only a globally unique exact home-venue name.
+    add(venueMatches[0],facility);
+   }
   }
  }
  facilitiesByClub=byId;linkedClubIds=new Set(byId.keys());
