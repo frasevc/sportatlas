@@ -993,7 +993,7 @@ async function refresh(){
  }catch(error){
   // Keep the map and last good data usable if the competition API has a transient failure.
   console.error('Competition data refresh failed:',error);
-  $('#dataPill span').textContent='Obnovuji připojení ke zdrojům…';
+  $('#dataPill span').textContent='Připojení k soutěžním datům se obnovuje…';
   $('#dataPill').classList.remove('ok');
   if(!stateWarmupTimer)stateWarmupTimer=setTimeout(()=>{stateWarmupTimer=null;refresh()},10000);
  }
@@ -1206,7 +1206,11 @@ function scheduleFeedRefresh(delay=60000){
  feedRefreshTimer=setTimeout(async()=>{
   await refresh();
   const live=Object.values(feed?.fixtures||{}).some(games=>games.some(g=>g.status==='live'));
-  scheduleFeedRefresh(live?15000:60000);
+  const statuses=Object.values(feed?.status||{});
+  const noSources=!statuses.length||!statuses.some(status=>status.available);
+  // Retry more often while every official feed is unavailable; back off again
+  // as soon as at least one source responds successfully.
+  scheduleFeedRefresh(live||noSources?15000:60000);
  },delay);
 }
 scheduleFeedRefresh(15000);
