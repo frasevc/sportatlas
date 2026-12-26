@@ -146,23 +146,26 @@ const inherentSport={
  shooting_range:'shooting',
  dojo:'martial-arts'
 };
-const query=`[out:json][timeout:240];
-area["ISO3166-1"="CZ"]["admin_level"="2"]->.cz;
-(
-  nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley|shooting_range|disc_golf_course|skatepark|fitness_station|bmx_track)$"](area.cz);
-  nwr["leisure"="playground"]["sport"](area.cz);
-  nwr["amenity"~"^(ice_rink|gymnasium|dojo|shooting_range)$"](area.cz);
-);
-out center tags;`;
 const endpoints=[
  'https://overpass-api.de/api/interpreter',
  'https://overpass.kumi.systems/api/interpreter',
  'https://overpass.private.coffee/api/interpreter'
 ];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function fetchOverpass(){
+const areaPrefix='[out:json][timeout:120]; area["ISO3166-1"="CZ"]["admin_level"="2"]->.cz; (';
+const areaQueries=[
+ 'nwr["leisure"~"^(pitch|sports_centre|sports_hall|stadium|track|ice_rink|swimming_pool|golf_course|miniature_golf|fitness_centre|horse_riding|bowling_alley|shooting_range|disc_golf_course|skatepark|fitness_station|bmx_track)$"](area.cz)',
+ 'nwr["leisure"="playground"]["sport"](area.cz)',
+ 'nwr["amenity"~"^(ice_rink|gymnasium|dojo|shooting_range)$"](area.cz)'
+];
+function queryForBounds([south,west,north,east]){
+ const bbox='('+[south,west,north,east].map(value=>Number(value).toFixed(4)).join(',')+')';
+ return areaPrefix+areaQueries.map(query=>query+bbox+';').join(' ')+' ); out center tags;';
+}
+async function fetchOverpassChunk(bounds,index){
  let lastError;
- for(const endpoint of endpoints){
+ for(let attempt=0;attempt<endpoints.length;attempt++){
+  const endpoint=endpoints[(index+attempt)%endpoints.length];
   try{
    const response=await fetch(endpoint,{
     method:'POST',
@@ -172,15 +175,13 @@ async function fetchOverpass(){
      'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8',
      'Accept':'application/json'
     },
-    body:new URLSearchParams({data:query}),
-    signal:AbortSignal.timeout(260000)
+    body:new URLSearchParams({data:queryForBounds(bounds)}),
+    signal:AbortSignal.timeout(120000)
    });
    const body=await response.text();
    if(!response.ok){
-    const error=new Error('HTTP '+response.status+' from '+endpoint+': '+body.slice(0,250));
-    error.status=response.status;
-    error.retryAfter=response.headers.get('retry-after');
-    throw error;
+    const error=new Error('HTTP '+response.status+' from '+endpoint+': '+body.slice(0,200));
+    error.status=response.status;error.retryAfter=response.headers.get('retry-after');throw error;
    }
    const data=JSON.parse(body);
    if(!Array.isArray(data.elements))throw Error('Overpass response has no elements array');
@@ -188,16 +189,59 @@ async function fetchOverpass(){
   }catch(error){
    lastError=error;
    const retryAfter=Number(error.retryAfter);
-   const delay=Number.isFinite(retryAfter)&&retryAfter>0
-    ?Math.min(retryAfter*1000,120000)
-    :error.status===429?30000
-    :[502,503,504].includes(error.status)?20000
-    :5000;
-   console.warn('Overpass endpoint failed; trying the next mirror after '+delay+' ms: '+error.message);
-   await sleep(delay);
+   const delay=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(retryAfter*1000,15000):
+    [429,502,503,504].includes(error.status)?3500:1200;
+   console.warn('Overpass chunk '+(index+1)+' failed on '+endpoint+'; trying another mirror after '+delay+' ms: '+error.message);
+   if(attempt<endpoints.length-1)await sleep(delay);
   }
  }
- throw lastError||Error('All Overpass endpoints failed');
+ throw lastError||Error('All Overpass mirrors failed for chunk '+(index+1));
+}
+async function fetchOverpassRegion(bounds,index,depth=0){
+ try{return await fetchOverpassChunk(bounds,index)}
+ catch(error){
+  if(depth>=2)throw error;
+  const [south,west,north,east]=bounds,midLat=(south+north)/2,midLon=(west+east)/2;
+  console.warn('Overpass chunk '+(index+1)+' exceeded a mirror limit; splitting into smaller areas (level '+(depth+1)+').');
+  const children=[
+   [south,west,midLat,midLon],[south,midLon,midLat,east],
+   [midLat,west,north,midLon],[midLat,midLon,north,east]
+  ];
+  const pieces=[];
+  for(let child=0;child<children.length;child++){
+   const part=await fetchOverpassRegion(children[child],index*4+child+1,depth+1);
+   pieces.push(part);
+  }
+  return {data:{elements:pieces.flatMap(piece=>piece.data.elements)},endpoints:[...new Set(pieces.flatMap(piece=>piece.endpoints||[piece.endpoint]))]};
+ }
+}
+async function fetchOverpass(){
+ // A whole-country Overpass request regularly hits gateway limits. Split
+ // Czechia into small overlapping-safe bounding boxes and deduplicate by OSM ID.
+ const south=48.4,north=51.4,west=11.8,east=19.1,latStep=.5,lonStep=.75;
+ const chunks=[];
+ for(let lat=south;lat<north-1e-8;lat+=latStep)
+  for(let lon=west;lon<east-1e-8;lon+=lonStep)
+   chunks.push([lat,lon,Math.min(north,lat+latStep),Math.min(east,lon+lonStep)]);
+ const results=new Array(chunks.length),usedEndpoints=new Set();
+ let next=0;
+ const workers=Array.from({length:3},async()=>{
+  while(true){
+   const index=next++;if(index>=chunks.length)return;
+   const result=await fetchOverpassRegion(chunks[index],index);
+   results[index]=result.data.elements;
+   for(const endpoint of result.endpoints||[result.endpoint])usedEndpoints.add(endpoint);
+   console.info('Overpass chunks: '+(results.filter(Boolean).length)+'/'+chunks.length);
+   await sleep(250);
+  }
+ });
+ await Promise.all(workers);
+ const elements=new Map();
+ for(const group of results)for(const element of group||[]){
+  const key=element.type+'-'+element.id;
+  if(!elements.has(key))elements.set(key,element);
+ }
+ return {data:{elements:[...elements.values()]},endpoint:[...usedEndpoints].join(', ')};
 }
 const normalize=s=>String(s||'').toLowerCase().normalize('NFD')
  .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -524,7 +568,7 @@ const metadata={
  sourceUrl:'https://www.openstreetmap.org/copyright',
  endpoint,
  fetchedAt:new Date().toISOString(),
- queryVersion:4,
+ queryVersion:5,
  inclusionPolicy:'Retain public or plausibly public non-private facilities with or without a linked club; include tagged public recreation/sports areas, label access conditions, and group adjacent facilities.',
  facilities:facilities.length,
  sourceFacilities:allFacilities.length,
