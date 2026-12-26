@@ -459,7 +459,7 @@ function verifiedLive(c){
 function styleFor(isNight){
  let s=structuredClone(baseStyle);
  s.transition={duration:0,delay:0};
- delete s.sources.dem;
+ s.sources.dem={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15,attribution:'Terrain © <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen / AWS</a>, Copernicus, USGS'};
  s.terrain=null;
  for(let l of s.layers){
   if(l.type==='symbol'&&l.layout?.['text-field']&&['place','transportation_name'].includes(l['source-layer']))
@@ -572,10 +572,7 @@ function updateMarkers(){
 function cameraHome(){
  if(!map)return;
  const mobile=innerWidth<700;
- map.fitBounds([[12.0897,48.5762],[18.8323,51.0378]],{
-  padding:mobile?{top:38,right:48,bottom:24,left:18}:{top:44,right:78,bottom:44,left:350},
-  maxZoom:mobile?6.9:7.8,duration:650
- });
+ map.flyTo({center:[15.45,49.8],zoom:mobile?6.8:7.4,pitch:mobile?48:54,bearing:-12,padding:{left:mobile?0:310,right:0,top:0,bottom:0},duration:1100});
 }
 function select(id,fly=true){
  let c=lookup(id);if(!c)return;if(selected?.id!==id)metric('club',c);selected=c;$('#search').value='';$('#results').innerHTML='';renderDetail();updateMarkers();
@@ -969,7 +966,7 @@ $('#modal').addEventListener('close',()=>openLeague=null);
 $('#aboutBtn').onclick=()=>modal('O sportovním atlasu','<p>Mapa využívá OpenFreeMap, OpenStreetMap a výšková data Mapzen. Budovy jsou zobrazeny podle dostupných mapových dat. </p><p>Výsledky a tabulky se načítají z webů profesionálních soutěží, Českého hokeje, MSFL a Jihočeského krajského fotbalového svazu. Pokrytí nižších soutěží je zatím částečné. Při nedostupnosti zdroje se údaje nezobrazují. Osvětlení vyžaduje potvrzený živý zápas i stadion.</p><p>Zvuky jsou ilustrační nahrávky. Zapněte je tlačítkem v záhlaví. Hlasitost závisí na vzdálenosti od stadionu a okolní zástavbě. Vítr u stadionu a v obydlených místech ustupuje lidským hlasům.</p><p><a href="/credits.html" target="_blank">Podklady a licence</a></p>');
 async function refresh(){
  try{
-  let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();
+  let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
   let incoming=await r.json();
   // Keep the last known good rows visible while a freshly-awakened server
   // rebuilds its live feeds in the background.
@@ -996,7 +993,13 @@ async function refresh(){
   $('#dataPill span').textContent=n===Object.keys(feed.status).length?'Soutěžní data':n?('Soutěže '+n+'/'+Object.keys(feed.status).length):'Soutěžní zdroje nedostupné';$('#dataPill').classList.toggle('ok',n>0);renderDetail();updateMarkers();updateLighting();document.dispatchEvent(new Event('league-data'));
   if(selected?.facr)loadFacr(selected.league);
   for(let id of new Set([selected?.league,openLeague]))if(catalog[id])loadRegion(id).then(()=>{renderDetail();updateMarkers()});
- }catch{feed=null;$('#dataPill span').textContent='Zdroje nedostupné';$('#dataPill').classList.remove('ok');renderDetail();updateMarkers();updateLighting()}
+ }catch(error){
+  // Keep the map and last good data usable if the competition API has a transient failure.
+  console.error('Competition data refresh failed:',error);
+  $('#dataPill span').textContent='Obnovuji připojení ke zdrojům…';
+  $('#dataPill').classList.remove('ok');
+  if(!stateWarmupTimer)stateWarmupTimer=setTimeout(()=>{stateWarmupTimer=null;refresh()},10000);
+ }
 }
 function updateLighting(){
  if(!map?.getLayer('building-3d')||!map.getSource('venues'))return;
@@ -1004,15 +1007,17 @@ function updateLighting(){
 }
 function createMap(){
  night=dark();$('#themeText').textContent=night?'Noc · auto':'Den · auto';
- map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?6.5:7.5,minZoom:5.8,maxZoom:18,maxBounds:[[12.02,48.50],[18.91,51.11]],renderWorldCopies:false,pitch:0,bearing:0,maxPitch:0,dragRotate:false,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
+ map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?6.8:7.4,minZoom:5.8,maxZoom:18,maxBounds:[[12.02,48.50],[18.91,51.11]],renderWorldCopies:false,pitch:innerWidth<700?48:54,bearing:-12,maxPitch:75,dragRotate:false,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
  if('ResizeObserver' in window){window.atlasResizeObserver=new ResizeObserver(()=>map?.resize());window.atlasResizeObserver.observe($('#map'))}
  window.addEventListener('orientationchange',()=>setTimeout(()=>map?.resize(),180),{passive:true});
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
  function syncTerrain(){
-  // Keep the discovery map flat: no DEM requests or terrain mesh on mobile.
-  if(map.getTerrain())map.setTerrain(null);
+  const zoom=map.getZoom();
+  // Original terrain relief: load elevation only at regional/city zoom levels.
+  if((zoom<8||zoom>=12)&&map.getTerrain())map.setTerrain(null);
+  else if(zoom>=8&&zoom<12&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:1.15});
  }
  map.on('style.load',()=>{
    syncTerrain();
@@ -1021,7 +1026,7 @@ function createMap(){
    try{initLayers();updateLighting();bindMapInteractions()}
    catch(error){console.error('Map layer initialization failed:',error);$('#mapError').hidden=false;$('#mapError').textContent='Vrstvy mapy se nepodařilo načíst. Zkouším je obnovit.';setTimeout(()=>{try{if(map?.isStyleLoaded())initLayers()}catch(retryError){console.error('Map layer retry failed:',retryError)}},500)}
   });
- map.on('zoomend',()=>{syncTerrain()});
+ map.on('zoomend',()=>{syncTerrain();updateMarkers()});
  let mapInteractionsBound=false;
  function bindMapInteractions(){
   if(mapInteractionsBound)return;
