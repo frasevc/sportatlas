@@ -58,6 +58,22 @@ function rebuildFacilityClubIndex(){
     add(venueMatches[0],facility);
    }
   }
+  // Exact facility-name ↔ club-name matching. Require the same sport and
+  // municipality; without a municipality, accept only one global candidate.
+  const identityName=clubKey(facility.name||'');
+  if(identityName.length>=8){
+   const nameMatches=(byName.get(identityName)||[]).filter(club=>compatible(club,facility));
+   const identityMatches=city
+    ?nameMatches.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===city)
+    :nameMatches.length===1?nameMatches:[];
+   if(identityMatches.length===1){
+    const club=identityMatches[0];
+    add(club,facility);
+    facility._atlasClubIds=[...new Set([...(facility._atlasClubIds||[]),club.id])];
+    facility._atlasClubNames=[...new Set([...(facility._atlasClubNames||[]),club.name])];
+    facility._atlasClubMatch='exact-club-name-in-municipality';
+   }
+  }
  }
  facilitiesByClub=byId;linkedClubIds=new Set(byId.keys());
 }
@@ -453,7 +469,7 @@ function anchorClubsToFacilities(){
   if(!club||current?.coord&&!current.approximate&&!current.municipalityCentroid)continue;
   const primary=club.sport||sportsForClub(club)[0];
   const sameSport=anchors.filter(f=>(f.sports||[f.sport]).includes(primary));
-  const preferred=sameSport.find(f=>f.clubMatch==='name-or-operator')||sameSport[0];
+  const preferred=sameSport.find(f=>f.clubMatch==='name-or-operator')||sameSport.find(f=>f._atlasClubMatch==='exact-club-name-in-municipality')||sameSport[0];
   if(!preferred?.coord)continue;
   venues[id]={coord:preferred.coord,label:preferred.name||preferred.type||'Sportovní areál',
    approximate:false,facilityDerived:true,source:preferred.source||null};
@@ -619,7 +635,7 @@ function updateMarkers(){
    Array.isArray(f.coord)&&(filter==='all'||(f.sports||[f.sport]).includes(filter))
   ).map(f=>({type:'Feature',id:f.id,geometry:{type:'Point',coordinates:f.coord},properties:{
    id:f.id,sport:filter!=='all'&&(f.sports||[f.sport]).includes(filter)?filter:f.sport,
-   type:f.type,linked:!!(f.clubIds?.length||f.clubId||f.clubNames?.length),approximate:!!f.approximate
+   type:f.type,linked:!!(f.clubIds?.length||f.clubId||f.clubNames?.length||f._atlasClubIds?.length),approximate:!!f.approximate
   }})):[];
   if(map.getSource('sport-facilities'))map.getSource('sport-facilities').setData({type:'FeatureCollection',features:facilityFeatures});
   lastFacilityDataKey=facilityKey;
@@ -947,9 +963,15 @@ function showSportFacility(id){
     f.classificationMethod==='osm-facility-type'?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap.':
    'Dostupné mapové údaje neupřesňují druh sportu.'))+
   (f.aerialReviewStatus==='not-reviewed'?' Předběžné určení zatím nebylo ručně ověřeno na leteckém snímku.':'');
- const confidence=f.clubMatch==='name-or-operator'?'podle názvu nebo provozovatele':
-  f.clubMatch==='unique-club-in-municipality'?'jediný klub daného sportu v obci':
-  f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':f.clubMatch==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':f.clubMatch==='football-map-pitch'?'přesná poloha hřiště podle fotbalové mapy':f.clubMatch==='nearest-football-club-estimate'?'odhad podle nejbližšího fotbalového klubu (do 400 m); domácí využití není potvrzené':f.clubMatch==='precise-nearest-club'?'přesná poloha klubu a sportoviště':'ověřená vazba';
+ const confidenceType=f.clubMatch||f._atlasClubMatch;
+ const confidence=confidenceType==='name-or-operator'?'podle názvu nebo provozovatele':
+  confidenceType==='unique-club-in-municipality'?'jediný klub daného sportu v obci':
+  confidenceType==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':
+  confidenceType==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':
+  confidenceType==='football-map-pitch'?'přesná poloha hřiště podle fotbalové mapy':
+  confidenceType==='nearest-football-club-estimate'?'odhad podle nejbližšího fotbalového klubu (do 400 m); domácí využití není potvrzené':
+  confidenceType==='precise-nearest-club'?'přesná poloha klubu a sportoviště':
+  confidenceType==='exact-club-name-in-municipality'?'přesná shoda názvu klubu a sportoviště ve stejné obci':'ověřená vazba';
  let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
   (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
   (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
@@ -960,7 +982,7 @@ function showSportFacility(id){
   (f.openingHours?'<p><b>Otevírací doba:</b> '+esc(f.openingHours)+'</p>':'')+
   (f.description?'<p>'+esc(f.description)+'</p>':'')+
   (f.accessStatus?'<p class="approx-note"><b>Přístupnost:</b> '+esc(f.accessStatus)+'.</p>':'')+
-  (f.clubMatch?'<p class="approx-note">Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
+  (confidenceType?'<p class="approx-note">Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
   (linkedClubs.length?'<h3>Kluby a oddíly na sportovišti</h3>'+listButtons(linkedClubs):'<p><b>Veřejné sportoviště bez přiřazeného klubu.</b> Klub není v dostupných zdrojích spolehlivě doložen; sportoviště zůstává na mapě samostatně.</p>')+
   (f.website?'<p><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+
   (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">OpenStreetMap ↗</a></p>':'')+
