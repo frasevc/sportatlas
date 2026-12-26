@@ -126,6 +126,7 @@ http.createServer(async(req,res)=>{
    });
    res.end(packed.bytes);return;
   }
-  res.writeHead(200,{'Content-Type':contentType,'Cache-Control':'public, max-age=300'});res.end(bytes);
+  const cacheControl=['/index.html','/app.js','/style.css'].includes(rel)?'no-cache':'public, max-age=300';
+  res.writeHead(200,{'Content-Type':contentType,'Cache-Control':cacheControl});res.end(bytes);
  }catch(e){console.error(e.message);res.writeHead(503);res.end('Zdroj není dostupný')}
 }).listen(port,process.env.HOST||'0.0.0.0',()=>console.log('Sportovní atlas listening on '+(process.env.HOST||'0.0.0.0')+':'+port));
