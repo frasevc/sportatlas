@@ -17,6 +17,29 @@ const footballEntryClubById=new Map((footballMap.clubs||[]).map(entry=>{
 const footballDirectory=[...new Map([...footballEntryClubById.values()].map(club=>[club.id,club])).values()];
 const clubDirectory=[...baseClubDirectory,...footballDirectory];
 const clubById=new Map(clubDirectory.map(club=>[club.id,club]));
+// Spatially index football seats and pitch coordinates once. The previous
+// implementation scanned every FAČR club for every OSM facility.
+const footballSpatialCellSize=1000;
+const footballSpatialIndex=new Map();
+const footballSpatialEntries=(footballMap.clubs||[]).map(entry=>{
+ const pitch=entry.pitch!=null&&Number.isInteger(Number(entry.pitch))?footballMap.pitches?.[Number(entry.pitch)]:null;
+ const coords=[...(Array.isArray(pitch)&&pitch.length===2?[pitch]:[]),...(Array.isArray(entry.seat)&&entry.seat.length===2?[entry.seat]:[])];
+ return {entry,coords};
+});
+function footballCell(coord){
+ const lat=coord[1],x=coord[0]*111320*Math.cos(50*Math.PI/180),y=lat*111320;
+ return [Math.floor(x/footballSpatialCellSize),Math.floor(y/footballSpatialCellSize)];
+}
+for(let i=0;i<footballSpatialEntries.length;i++)for(const coord of footballSpatialEntries[i].coords){
+ const [x,y]=footballCell(coord),key=x+'|'+y,list=footballSpatialIndex.get(key)||[];
+ list.push(i);footballSpatialIndex.set(key,list);
+}
+function nearbyFootballEntries(coord,radius=1500){
+ const [x,y]=footballCell(coord),steps=Math.ceil(radius/footballSpatialCellSize),ids=new Set();
+ for(let dx=-steps;dx<=steps;dx++)for(let dy=-steps;dy<=steps;dy++)
+  for(const id of footballSpatialIndex.get((x+dx)+'|'+(y+dy))||[])ids.add(id);
+ return [...ids].map(id=>footballSpatialEntries[id].entry);
+}
 const clubsBySport=new Map();
 for(const club of clubDirectory)for(const sport of new Set([...(club.sports||[]),...(club.sport?[club.sport]:[])])){
  const bucket=clubsBySport.get(sport)||[];bucket.push(club);clubsBySport.set(sport,bucket);
@@ -311,7 +334,7 @@ function associateClubs(facility){
    }
    return mapped;
   };
-  const nearby=(footballMap.clubs||[]).map(entry=>{
+  const nearby=nearbyFootballEntries(facility.coord).map(entry=>{
    const pitch=entry.pitch!=null&&Number.isInteger(Number(entry.pitch))?footballMap.pitches?.[Number(entry.pitch)]:null;
    const pitchValid=Array.isArray(pitch)&&pitch.length===2;
    const pitchDistance=pitchValid?distanceMeters(facility.coord,pitch):Infinity;
@@ -436,24 +459,40 @@ for(const facility of allFacilities){
 }
 // Collapse adjacent courts/fields of the same sport into one map point.
 function groupNearbyFacilities(records){
- const remaining=new Set(records.map((_,i)=>i)),groups=[];
+ // 35 m spatial buckets replace the old all-pairs scan (O(n²)), which
+ // could keep a 30k-facility import busy for tens of minutes.
+ const cellSize=35,latScale=111320,lonScale=111320*Math.cos(50*Math.PI/180);
+ const cell=(coord)=>[Math.floor(coord[0]*lonScale/cellSize),Math.floor(coord[1]*latScale/cellSize)];
+ const buckets=new Map(),cells=new Array(records.length);
+ for(let i=0;i<records.length;i++){
+  const item=records[i],[x,y]=cell(item.coord),prefix=item.sport+'|'+item.type;
+  cells[i]={x,y,prefix};
+  const key=prefix+'|'+x+'|'+y,list=buckets.get(key)||[];
+  list.push(i);buckets.set(key,list);
+ }
+ const visited=new Uint8Array(records.length),groups=[];
  const unitFor=type=>/kurt|tenis|padel|squash|badminton/i.test(type)?'kurtů':
   /baz[eé]n/i.test(type)?'bazénů':
   /dráh|dráha/i.test(type)?'dráhy':
   /hřišt|hřiště/i.test(type)?'hřišť':'částí areálu';
- while(remaining.size){
-  const first=remaining.values().next().value,queue=[first],members=[];
-  remaining.delete(first);
+ for(let first=0;first<records.length;first++){
+  if(visited[first])continue;
+  const queue=[first],members=[];visited[first]=1;
   while(queue.length){
-   const i=queue.pop(),current=records[i];members.push(current);
-   for(const j of [...remaining]){
-    const candidate=records[j];
-    if(current.sport===candidate.sport&&current.type===candidate.type&&distanceMeters(current.coord,candidate.coord)<=35){
-     remaining.delete(j);queue.push(j);
+   const index=queue.pop(),current=records[index],position=cells[index];members.push(current);
+   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    const nearby=buckets.get(position.prefix+'|'+(position.x+dx)+'|'+(position.y+dy))||[];
+    for(const candidateIndex of nearby){
+     if(visited[candidateIndex])continue;
+     const candidate=records[candidateIndex];
+     if(distanceMeters(current.coord,candidate.coord)<=35){
+      visited[candidateIndex]=1;queue.push(candidateIndex);
+     }
     }
    }
   }
-  const base=members[0],uniqueClubs=[...new Map(members.flatMap(x=>x.clubIds||[]).map(id=>[id,clubById.get(id)]).filter(([,c])=>c).map(([id,c])=>[id,c])).values()];
+  const base=members[0],clubIds=[...new Set(members.flatMap(x=>x.clubIds||[]))];
+  const uniqueClubs=clubIds.map(id=>clubById.get(id)).filter(Boolean);
   const count=members.length;
   const coord=[members.reduce((n,x)=>n+x.coord[0],0)/count,members.reduce((n,x)=>n+x.coord[1],0)/count];
   groups.push({...base,coord,facilityCount:count,facilityUnit:unitFor(base.type),
