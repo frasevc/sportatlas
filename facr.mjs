@@ -1,11 +1,17 @@
 import {denikState,denikFixtures} from './denik.mjs';
 import {createRequire} from 'node:module';import{readFile}from'node:fs/promises';const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
 const clubDirectory=JSON.parse(await readFile(new URL('./facr-clubs.json',import.meta.url),'utf8'));
-const clubKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek)\b/g,'').replace(/\s+/g,' ').trim();
-const directoryClubIds=new Map();
+const clubKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|klub|z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,'').replace(/\s+/g,' ').trim();
+const directoryGroups=new Map();
 for(const [id,club]of Object.entries(clubDirectory)){
  const key=clubKey(club.name);if(!key)continue;
- if(directoryClubIds.has(key))directoryClubIds.set(key,null);else directoryClubIds.set(key,id);
+ const rows=directoryGroups.get(key)||[];rows.push({id,club});directoryGroups.set(key,rows);
+}
+const directoryClubIds=new Map();
+const identityText=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+for(const [key,rows]of directoryGroups){
+ const identities=new Set(rows.map(({club})=>identityText(club.name)+'|'+identityText(club.city)));
+ directoryClubIds.set(key,identities.size===1?rows[0].id:null);
 }
 const at=(n,k)=>n?.attrs?.find(x=>x.name===k)?.value||'';
 const tx=n=>['script','style'].includes(n?.tagName)?'':(n?.value||(n?.childNodes||[]).map(tx).join('')).replace(/\s+/g,' ').trim();
