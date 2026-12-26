@@ -12,10 +12,10 @@
   "excludedWithoutPublicAccessEvidence": 9250,
   "linkedToClubs": 2557,
   "withoutLinkedClub": 27492,
-  "classified": 25868,
-  "unclassified": 4181,
+  "classified": 25880,
+  "unclassified": 4169,
   "bySport": {
-    "unclassified": 4181,
+    "unclassified": 4169,
     "disc-golf": 51,
     "football": 7561,
     "handball": 206,
@@ -39,8 +39,8 @@
     "biathlon": 21,
     "canoeing": 15,
     "orienteering": 3,
-    "figure-skating": 82,
-    "hockey": 168,
+    "figure-skating": 94,
+    "hockey": 180,
     "rowing": 10,
     "basketball": 1317,
     "roller-sports": 543,
@@ -192,5 +192,12 @@
     "wakeskating",
     "wellness",
     "zdrava_zada"
-  ]
+  ],
+  "hockeyIceRinksInferred": 12,
+  "iceRinkClassification": {
+    "source": "OpenStreetMap leisure=ice_rink / amenity=ice_rink",
+    "method": "Facility-type inference only; not an aerial-image review",
+    "appliedAt": "2026-12-26T13:49:47.642Z",
+    "count": 12
+  }
 }
