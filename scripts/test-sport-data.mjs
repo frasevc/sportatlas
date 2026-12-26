@@ -23,6 +23,7 @@ const baseVenues = await readJson('venues.json');
 const facilitySyncSource = await readFile(new URL('./sync-sport-facilities-osm.mjs', import.meta.url), 'utf8');
 const clubSyncSource = await readFile(new URL('./sync-multisport-directory.mjs', import.meta.url), 'utf8');
 const biathlonSyncSource = await readFile(new URL('./sync-biathlon-clubs.mjs', import.meta.url), 'utf8');
+const clubWebSource = await readFile(new URL('../club-web.mjs', import.meta.url), 'utf8');
 
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 const activeHockeyTeams = baseClubs.filter(club => club.sport === 'hockey');
@@ -102,6 +103,12 @@ assert(appSource.includes("raw.biathlonEvidenceId")&&appSource.includes("raw.bia
 assert(appSource.includes("if(!map.getSource('biathlon-clubs'))")&&appSource.includes("id:'biathlon-club-dot'")&&appSource.includes("biathlonSource.setData({type:'FeatureCollection',features})"), 'Active official biathlon clubs must use a dedicated independent map source and visible marker layer');
 assert(appSource.includes("clubs.filter(isOfficialBiathlonClub)")&&appSource.includes("showEvidenceBiathlon&&isOfficialBiathlonClub(club)"), 'Dedicated biathlon markers must display in All/Biatlon filters without duplicate generic venue markers');
 assert(appSource.includes("map.on('click','biathlon-club-dot'"), 'Dedicated biathlon markers must open the correct club detail');
+assert(appSource.includes("const biathlonOfficialWebsites={")&&appSource.includes("114:'https://biatlon-prostejov.webnode.cz/'")&&appSource.includes("46:'https://www.strelkabrno.cz/'"), 'Official biathlon club websites must be linked from the Czech Biathlon Union club directory');
+assert(appSource.includes("const clubLogo=webProfile?.logo||c.logo?.url")&&appSource.includes("profile.logo||profile.image"), 'Club details must prefer an actual logo over generic page imagery');
+assert(clubWebSource.includes("function findSchemaLogo")&&clubWebSource.includes("logo, image,tickets,calendar"), 'The club website parser must separately return a logo and a social preview image');
+assert(appSource.includes("const events=active==='biathlon'?upcomingBiathlonEvents")&&appSource.includes(".slice(0,3)"), 'Biathlon club details must show no more than the three nearest future races');
+assert(appSource.includes("clubImageHtml=clubLogo?'<div class="hero club-logo-hero">"), 'Club logos must use contained, uncropped display styling');
+assert(appSource.includes("'circle-stroke-width':['interpolate',['linear'],['zoom'],14,2,17,.6]"), 'Biathlon club marker outlines must match ordinary club marker styling');
 for(const [id,coord] of Object.entries({'csb-114':[16.9863539,49.5144450],'csb-141':[17.988613888889,49.328945555556],'csb-214':[17.992096499957086,49.3307829924649],'csb-133':[17.4705425,49.169328333333],'csb-63':[16.395789166667,49.2129075]})){
  assert(appSource.includes("'"+id+"':{coord:["+coord.join(",")+"]"), 'Biathlon club needs a verified location override: '+id);
 }
