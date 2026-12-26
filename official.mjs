@@ -31,8 +31,8 @@ export const sources={
  F1:{table:'https://www.chanceliga.cz/tabulka',games:'https://www.chanceliga.cz/zapasy'},
  F2:{table:'https://www.chnliga.cz/tabulka',games:'https://www.chnliga.cz/zapasy/'+(new Date().getFullYear()-(new Date().getMonth()<6?1:0))+'?id_round=999'},
  H1:{table:'https://www.czehockey.cz/competition/standings/14',games:'https://www.czehockey.cz/competition/games/14'},
- H2:{page:'https://ceskyhokej.cz/souteze-muzi/maxa-liga',table:'https://ceskyhokej.cz/competition/standings/2',games:'https://ceskyhokej.cz/competition/games/2'},
- H3:{page:'https://ceskyhokej.cz/souteze-muzi/2-liga',table:'https://ceskyhokej.cz/competition/standings/18',games:'https://ceskyhokej.cz/competition/games/18'}
+ H2:{page:'https://www.czehockey.cz/souteze-muzi/maxa-liga',table:'https://www.czehockey.cz/competition/standings/2',games:'https://www.czehockey.cz/competition/games/2'},
+ H3:{page:'https://www.czehockey.cz/souteze-muzi/2-liga',table:'https://www.czehockey.cz/competition/standings/18',games:'https://www.czehockey.cz/competition/games/18'}
 };
 async function get(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
