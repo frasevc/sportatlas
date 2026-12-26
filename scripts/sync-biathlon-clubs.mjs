@@ -112,7 +112,9 @@ if(evidenceCount!==active.length)throw Error('Not all active Evidence clubs were
 await writeFile(new URL('../multisport-clubs.json',import.meta.url),JSON.stringify(output,null,2)+'\n');
 const metaPath=new URL('../multisport-meta.json',import.meta.url);
 let meta={};try{meta=JSON.parse(await readFile(metaPath,'utf8'))}catch{}
+const lastCusFetchedAt=meta.cusFetchedAt||meta.fetchedAt||null;
 meta.fetchedAt=new Date().toISOString();
+meta.cusFetchedAt=lastCusFetchedAt;
 meta.clubs=output.length;
 meta.federationSources={...(meta.federationSources||{}),biathlon:{
  source:'Český svaz biatlonu – Evidence',
