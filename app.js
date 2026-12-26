@@ -459,6 +459,47 @@ const biathlonLocationOverrides={
  'csb-133':{coord:[17.4705425,49.169328333333],label:'Halenkovice 470 · sídlo klubu',approximate:false,source:'https://obec.halenkovice.cz/zivot-v-obci/kluby-a-spolkova-cinnost',coordinateSource:'https://firmy.euro.cz/misto-halenkovice-470-0-3923975'},
  'csb-63':{coord:[16.395789166667,49.2129075],label:'Zahradní 525 · Říčany u Brna',approximate:false,source:'https://www.ricanyubrna.cz/organizace/klub-biatlonu/',coordinateSource:'https://firmy.euro.cz/misto-ricany-zahradni-525-0-13246682'}
 };
+const biathlonOfficialWebsites={
+ 2:'https://kapslovna.cz/',
+ 64:'https://www.biatlonpraha.cz/',
+ 215:'https://skrover.cz/',
+ 217:'https://www.atomtemelin.cz/',
+ 190:'https://www.skistrakonice.cz/',
+ 208:'https://www.biatlonzadov.cz/',
+ 84:'https://biatlon-stmpl.tode.cz/',
+ 196:'https://www.skisumava.cz/',
+ 12:'https://www.biatlon-blansko.cz/',
+ 46:'https://www.strelkabrno.cz/',
+ 207:'https://bk-ostrov.cz/',
+ 209:'https://www.bcm-krusnehory.cz/',
+ 57:'https://www.arealeduard.cz/',
+ 203:'https://biatlon.atletika-sokolov.com/',
+ 195:'https://www.lkjasan.cz/',
+ 193:'https://www.krkonose-vrchlabi.cz/',
+ 111:'https://www.kbjilemnice.cz/',
+ 120:'https://www.biatlonliberec.cz/',
+ 73:'https://bkmanusice.estranky.cz/',
+ 113:'https://sgjablonec.wordpress.com/',
+ 33:'https://www.skpjablonec.cz/',
+ 198:'https://biatlon-ostrava.webnode.cz/',
+ 79:'https://www.biatlon-bridlicna.cz/',
+ 175:'https://biatlonporuba.webnode.cz/',
+ 177:'https://biatlonorlova.websnadno.cz/',
+ 210:'https://www.msk-orlova.cz/',
+ 218:'https://teampustevny.cz/',
+ 197:'https://www.avzo-cr.cz/',
+ 114:'https://biatlon-prostejov.webnode.cz/',
+ 181:'https://www.fortex-ski.cz/',
+ 11:'https://www.biatlonletohrad.cz/',
+ 55:'https://www.elanzruc.cz/',
+ 52:'https://www.kbchlumcany.cz/',
+ 116:'https://www.biatlonlitice.cz/',
+ 88:'https://www.tatran-alpalouka.cz/tatran',
+ 65:'https://www.biatlonberoun.cz/',
+ 194:'https://www.biatlonklecany.banda.cz/',
+ 106:'https://www.kbtrefa.8u.cz/'
+};
+const biathlonWebsiteSource='https://www.biatlon.cz/kde-zacit-s-biatlonem/';
 const isOfficialBiathlonClub=club=>Number(club?.biathlonEvidenceId)>0&&club?.biathlonEvidenceStatus==='ACTIVE'&&club?.biathlonEvidenceSource==='https://evidence.biatlon.cz/';
 function mergeMultisportDirectory(records){
  if(!Array.isArray(records)||!records.length)return;
@@ -485,6 +526,8 @@ function mergeMultisportDirectory(records){
   const officialBiathlon=Number(raw.biathlonEvidenceId)>0&&raw.biathlonEvidenceStatus==='ACTIVE'&&raw.biathlonEvidenceSource==='https://evidence.biatlon.cz/';
   const relevantSports=rawSports.filter(id=>id==='football'||id==='hockey'||(id==='biathlon'&&officialBiathlon));
   const mapLocation=biathlonLocationOverrides[raw.id]||raw.location||null;
+  const listedBiathlonWebsite=officialBiathlon?biathlonOfficialWebsites[Number(raw.biathlonEvidenceId)]||null:null;
+  const clubWebsite=listedBiathlonWebsite||raw.website||null;
   if(!relevantSports.length)continue;
   const key=raw.city?clubKey(raw.name)+'|'+norm(raw.city):'';
   const matches=key?byNameCity.get(key)||[]:[];
@@ -499,8 +542,9 @@ function mergeMultisportDirectory(records){
    existing.disciplines=[...new Set([...(existing.disciplines||[]),...(raw.disciplines||[])])];
    if(!existing.address&&raw.address)existing.address=raw.address;
    if(!existing.venue&&raw.venue)existing.venue=raw.venue;
-   if(raw.website&&(!existing.website||!existing.officialWebsite)){existing.website=raw.website;existing.officialWebsite=true}
+   if(clubWebsite&&(!existing.website||listedBiathlonWebsite)){existing.website=clubWebsite;existing.officialWebsite=true}
    else if(existing.website&&!/(iscus\.cz|cus\.cz|fotbal\.cz|chanceliga\.cz|chnliga\.cz|czehockey\.cz|ceskyhokej\.cz|hokej\.cz|cbf\.cz|biatlon\.cz|cz\.basketball)/i.test(existing.website))existing.officialWebsite=true;
+   if(listedBiathlonWebsite)existing.biathlonWebsiteSource=biathlonWebsiteSource;
    if(mapLocation?.coord&&((biathlonLocationOverrides[raw.id])||!venues[existing.id]?.coord)){
     venues[existing.id]=mapLocation;
     existing.location=mapLocation;
@@ -520,7 +564,8 @@ function mergeMultisportDirectory(records){
   const sports=relevantSports;
   const primary=sports.includes(raw.sport)?raw.sport:(sports.includes('football')?'football':sports.includes('hockey')?'hockey':'biathlon');
   const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:raw.city||'',venue:raw.venue||raw.address||'',
-   address:raw.address||'',website:raw.website||'',officialWebsite:!!raw.website,
+   address:raw.address||'',website:clubWebsite||'',officialWebsite:!!clubWebsite,
+   ...(listedBiathlonWebsite?{biathlonWebsiteSource}:{}),
    location:mapLocation,
    directoryOnly:true,multisportOnly:true,cusSource:true,cusProfileUrl:raw.profileUrl};
   clubs.push(club);indexClub(club);
@@ -666,7 +711,7 @@ function initLayers(){
  if(!map.getLayer('venue-dot'))map.addLayer({id:'venue-dot',type:'circle',source:'venues',filter:['all',['!has','point_count'],['!=',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.7,9,4,14,7,17,2],'circle-color':sportColorExpression(),'circle-stroke-color':['case',['boolean',['feature-state','selected'],false],'#ffce70','#fff6db'],'circle-stroke-width':['interpolate',['linear'],['zoom'],14,2,17,.6]}});
  if(!map.getLayer('venue-candidate'))map.addLayer({id:'venue-candidate',type:'circle',source:'venues',minzoom:8,filter:['all',['!has','point_count'],['==',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3.5,15,6,18,3],'circle-color':sportColorExpression(),'circle-opacity':.62,'circle-stroke-color':'#fffdf0','circle-stroke-width':1.5}});
  if(!map.getLayer('sport-facility-dot'))map.addLayer({id:'sport-facility-dot',type:'circle',source:'sport-facilities',minzoom:8,filter:['!has','point_count'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],9,3.8,14,6,17,8],'circle-color':sportColorExpression(),'circle-stroke-color':['case',['boolean',['get','linked'],false],'#d94b45','rgba(0,0,0,0)'],'circle-stroke-width':['case',['boolean',['get','linked'],false],1.8,0]}});
- if(!map.getLayer('biathlon-club-dot'))map.addLayer({id:'biathlon-club-dot',type:'circle',source:'biathlon-clubs',minzoom:7,paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.4,8,4.8,12,7,16,6],'circle-color':sportConfig('biathlon')?.color||'#4c8b62','circle-opacity':.97,'circle-stroke-color':'#fffdf0','circle-stroke-width':2.1}});
+ if(!map.getLayer('biathlon-club-dot'))map.addLayer({id:'biathlon-club-dot',type:'circle',source:'biathlon-clubs',minzoom:7,paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.7,9,4,14,7,17,2],'circle-color':sportConfig('biathlon')?.color||'#4c8b62','circle-opacity':.95,'circle-stroke-color':['case',['boolean',['feature-state','selected'],false],'#ffce70','#fff6db'],'circle-stroke-width':['interpolate',['linear'],['zoom'],14,2,17,.6]}});
  if(!map.getLayer('biathlon-club-label'))map.addLayer({id:'biathlon-club-label',type:'symbol',source:'biathlon-clubs',minzoom:12,layout:{'text-field':['get','name'],'text-size':11,'text-offset':[0,1.15],'text-anchor':'top','text-max-width':10,'text-allow-overlap':false},paint:{'text-color':'#284e36','text-halo-color':'#fffdf0','text-halo-width':1.4}});
  if(!map.getSource('pitch-markings'))map.addSource('pitch-markings',{type:'geojson',data:empty()});
  if(!map.getSource('stadium-stands'))map.addSource('stadium-stands',{type:'geojson',data:empty()});
@@ -809,7 +854,7 @@ async function loadClubWebProfile(c){
   if(!response.ok)throw Error('Oficiální web klubu neposkytl veřejná metadata.');
   const profile=await response.json();
   clubWebProfiles[c.id]=profile;
-  if(profile.image&&!c.logo)c.logo={url:profile.image,page:profile.website||c.website};
+  if((profile.logo||profile.image)&&!c.logo)c.logo={url:profile.logo||profile.image,page:profile.website||c.website};
   if(selected===c)renderDetail();
  }catch(error){clubWebProfiles[c.id]={error:error.message}}
  finally{delete clubWebRequests[c.id]}
@@ -825,7 +870,12 @@ function renderMultisportDetail(c){
   const s=sportConfig(id);return s?'<span class="sport-club-tag"><i style="background:'+s.color+'"></i>'+esc(s.label)+'</span>':'';
  }).join('');
  const eventsData=multisportEvents[active];
- const events=(eventsData?.events||[]).slice(0,8);
+ const today=new Date();today.setHours(0,0,0,0);
+ const upcomingBiathlonEvents=(eventsData?.events||[]).filter(event=>{
+  const endDate=new Date(String(event.endDate||event.date||'')+'T23:59:59');
+  return Number.isFinite(endDate.getTime())&&endDate>=today;
+ }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).slice(0,3);
+ const events=active==='biathlon'?upcomingBiathlonEvents:(eventsData?.events||[]).slice(0,8);
  const dateLabel=value=>{
   if(!value)return '';
   const d=new Date(value);return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat('cs-CZ',{day:'numeric',month:'numeric',year:'numeric'}).format(d);
@@ -833,7 +883,7 @@ function renderMultisportDetail(c){
  const eventsHtml=events.length?events.map(event=>{
   const dateStart=dateLabel(event.date||event.start);
   const date=dateStart+(event.endDate?'–'+dateLabel(event.endDate):'');
-  const raceLinks=(event.races||[]).filter(r=>r.resultsUrl||r.startListUrl).slice(0,8).map(r=>{
+  const raceLinks=(event.races||[]).filter(r=>r.resultsUrl||r.startListUrl).slice(0,active==='biathlon'?3:8).map(r=>{
    const url=r.resultsUrl||r.startListUrl;
    return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.name||'Závod')+(r.resultsUrl?' · výsledky':' · startovní listina')+' ↗</a>';
   }).join(' · ');
@@ -944,8 +994,10 @@ function renderMultisportDetail(c){
  const approximation=venue?.facilityDerived?'<p class="approx-note">Bod na mapě je umístěn na evidovaném sportovišti přiřazeném ke klubu.</p>':venue?.approximate?'<p class="approx-note">Klub nemá dohledané konkrétní sportoviště; bod je proto umístěn přibližně do středu obce.</p>':'';
 
  const placeButton=venue?.coord?'<button class="primary" id="fly">Přiblížit polohu</button>':'';
- const clubImage=webProfile?.image||c.logo?.url||null;
- const clubImageHtml=clubImage?'<div class="hero"><img src="'+esc(clubImage)+'" alt="Logo nebo fotografie klubu '+esc(c.name)+'" loading="lazy"></div>':'';
+ const clubLogo=webProfile?.logo||c.logo?.url||null;
+ const clubImage=webProfile?.image||null;
+ const clubImageHtml=clubLogo?'<div class="hero club-logo-hero"><img src="'+esc(clubLogo)+'" alt="Logo klubu '+esc(c.name)+'" loading="lazy"></div>':
+  clubImage?'<div class="hero"><img src="'+esc(clubImage)+'" alt="Fotografie klubu '+esc(c.name)+'" loading="lazy"></div>':'';
  const clubEvents=Array.isArray(webProfile?.events)?webProfile.events:[];
  const pastClubEvent=clubEvents.filter(e=>e.timestamp&&e.timestamp<Date.now()).sort((a,b)=>b.timestamp-a.timestamp)[0];
  const nextClubEvent=clubEvents.filter(e=>e.timestamp&&e.timestamp>=Date.now()).sort((a,b)=>a.timestamp-b.timestamp)[0];
