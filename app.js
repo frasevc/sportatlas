@@ -276,8 +276,15 @@ function updateVenueFeatureStates(){
  try{
   if(lastSelectedFeatureId&&lastSelectedFeatureId!==selected?.id)map.setFeatureState({source:'venues',id:lastSelectedFeatureId},{selected:false});
   if(selected?.id)map.setFeatureState({source:'venues',id:selected.id},{selected:true});
-  const current=new Set();
-  for(const club of clubs)if(verifiedLive(club)&&venues[club.id]?.coord&&!venues[club.id]?.approximate)current.add(club.id);
+  const current=new Set(),seen=new Set();
+  const sources=[...Object.values(feed?.fixtures||{}).flat(),...Object.values(regionalFeed).flatMap(entry=>entry?.fixtures||[]),...(europeFixtures||[])];
+  for(const match of sources){
+   if(match?.status!=='live'||!match.homeId||seen.has(match.homeId))continue;
+   seen.add(match.homeId);
+   const club=lookup(match.homeId),venue=club&&venues[club.id];
+   if(!club||club.facr||club.directoryOnly||!venue?.coord||venue.approximate)continue;
+   if((match.venueVerified||venueMatches(match,club))&&Date.now()-(catalog[club.league]?regionalFeed[club.league]?.checkedAt:feed?.checkedAt)<120000)current.add(club.id);
+  }
   for(const id of lastLiveFeatureIds)if(!current.has(id))map.setFeatureState({source:'venues',id},{live:false});
   for(const id of current)if(!lastLiveFeatureIds.has(id))map.setFeatureState({source:'venues',id},{live:true});
   lastLiveFeatureIds=current;lastSelectedFeatureId=selected?.id||null;
@@ -535,24 +542,39 @@ function initLayers(){
 }
 function updateMarkers(){
  if(!map?.getSource('venues'))return;
- const showFootballGrounds=filter==='all'||filter==='football';
- for(const layer of ['football-pitches','football-pitch-clusters','football-pitch-cluster-count'])if(map.getLayer(layer))map.setLayoutProperty(layer,'visibility',showFootballGrounds?'visible':'none');
+ const zoom=map.getZoom(),showFacilities=zoom>=9.2;
+ const showFootballGrounds=(filter==='all'||filter==='football')&&(!showFacilities||!sportFacilities.length);
+ for(const layer of ['football-pitches','football-pitch-clusters','football-pitch-cluster-count'])
+  if(map.getLayer(layer))map.setLayoutProperty(layer,'visibility',showFootballGrounds?'visible':'none');
  if(!footballPitchDataLoaded&&map.getSource('football-pitches')&&(footballMap.pitches||[]).length){
-  const linkedPitches=new Set((footballMap.clubs||[]).filter(c=>c.pitch!=null).map(c=>Number(c.pitch)));
-  map.getSource('football-pitches').setData({type:'FeatureCollection',features:footballMap.pitches.map((p,i)=>({p,i})).filter(x=>linkedPitches.has(x.i)).map(({p,i})=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{index:i,clubLinked:true,sport:'football',facilityType:'Fotbalové hřiště'}}))});
-  footballPitchDataLoaded=true;
+  const linkedPitches=new Set((footballMap.clubs||[]).filter(club=>club.pitch!=null).map(club=>Number(club.pitch)));
+  const features=footballMap.pitches.map((coord,index)=>({coord,index}))
+   .filter(item=>linkedPitches.has(item.index)&&Array.isArray(item.coord)&&item.coord.length===2&&item.coord.every(Number.isFinite))
+   .map(({coord,index})=>({type:'Feature',geometry:{type:'Point',coordinates:coord},properties:{index,clubLinked:true,sport:'football',facilityType:'Fotbalové hřiště'}}));
+  map.getSource('football-pitches').setData({type:'FeatureCollection',features});footballPitchDataLoaded=true;
  }
- const venueKey=[filter,clubsDataVersion,clubs.length].join('|');
+ const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',linkedClubIds.size].join('|');
  if(venueKey!==lastVenueDataKey){
-  const features=clubs.filter(c=>venues[c.id]?.coord&&clubMatchesFilter(c)).map(c=>({type:'Feature',id:c.id,geometry:{type:'Point',coordinates:venues[c.id].coord},properties:{id:c.id,sport:filter!=='all'&&sportsForClub(c).includes(filter)?filter:(c.sport||sportsForClub(c)[0]||'other'),live:!!verifiedLive(c),selected:c.id===selected?.id,approximate:!!venues[c.id]?.approximate}}));
+  const features=clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)&&!(showFacilities&&linkedClubIds.has(club.id))).map(club=>({
+   type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venues[club.id].coord},
+   properties:{id:club.id,sport:filter!=='all'&&sportsForClub(club).includes(filter)?filter:(club.sport||sportsForClub(club)[0]||'other'),
+    live:false,selected:club.id===selected?.id,approximate:!!venues[club.id]?.approximate}
+  }));
   map.getSource('venues').setData({type:'FeatureCollection',features});
-  lastVenueDataKey=venueKey;
-  lastSelectedFeatureId=null;lastLiveFeatureIds=new Set();
+  lastVenueDataKey=venueKey;lastSelectedFeatureId=null;lastLiveFeatureIds=new Set();
   map.once('idle',updateVenueFeatureStates);
  }else updateVenueFeatureStates();
- const facilityKey=[filter,clubsDataVersion,sportFacilities.length].join('|');
+ const bounds=showFacilities?map.getBounds():null;
+ const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
+ const viewportKey=bounds?[bounds.getWest().toFixed(2),bounds.getSouth().toFixed(2),bounds.getEast().toFixed(2),bounds.getNorth().toFixed(2)].join(','):'overview';
+ const facilityKey=[filter,clubsDataVersion,sportFacilities.length,showFacilities?'visible':'hidden',viewportKey].join('|');
  if(facilityKey!==lastFacilityDataKey){
-  const facilityFeatures=sportFacilities.filter(f=>Array.isArray(f.coord)&&(filter==='all'||(f.sports||[f.sport]).includes(filter))).map(f=>({type:'Feature',id:f.id,geometry:{type:'Point',coordinates:f.coord},properties:{id:f.id,sport:filter!=='all'&&(f.sports||[f.sport]).includes(filter)?filter:f.sport,type:f.type,linked:!!f.clubId,approximate:!!f.approximate}}));
+  const facilityFeatures=showFacilities?facilitiesInBounds(bounds,pad).filter(f=>
+   Array.isArray(f.coord)&&(filter==='all'||(f.sports||[f.sport]).includes(filter))
+  ).map(f=>({type:'Feature',id:f.id,geometry:{type:'Point',coordinates:f.coord},properties:{
+   id:f.id,sport:filter!=='all'&&(f.sports||[f.sport]).includes(filter)?filter:f.sport,
+   type:f.type,linked:!!(f.clubIds?.length||f.clubId||f.clubNames?.length),approximate:!!f.approximate
+  }})):[];
   if(map.getSource('sport-facilities'))map.getSource('sport-facilities').setData({type:'FeatureCollection',features:facilityFeatures});
   lastFacilityDataKey=facilityKey;
  }
@@ -984,6 +1006,11 @@ function createMap(){
  map.on('moveend',()=>{if(!rotationActive){updateSettlement();setTimeout(updateSettlement,700)}});
  let walkRefresh;map.on('sourcedata',e=>{if(e.sourceId==='openmaptiles'&&e.isSourceLoaded){clearTimeout(walkRefresh);walkRefresh=setTimeout(()=>{updatePitch();updateStadium();updateSettlement()},300)}});
  map.on('moveend',()=>{if(!rotationActive){updatePitch();updateStadium()}});
+ let facilityMarkerTimer=null;
+ map.on('moveend',()=>{
+  clearTimeout(facilityMarkerTimer);
+  facilityMarkerTimer=setTimeout(()=>{lastFacilityDataKey='';updateMarkers()},180);
+ });
  let rasterFallbackActive=false;
  function activateRasterFallback(reason){
   if(rasterFallbackActive)return;
