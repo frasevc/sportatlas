@@ -450,8 +450,7 @@ function anchorClubsToFacilities(){
   if(!club||current?.coord&&!current.approximate&&!current.municipalityCentroid)continue;
   const primary=club.sport||sportsForClub(club)[0];
   const sameSport=anchors.filter(f=>(f.sports||[f.sport]).includes(primary));
-  const preferred=sameSport.find(f=>f.clubMatch==='name-or-operator')||sameSport[0]||
-   anchors.find(f=>f.clubMatch==='name-or-operator')||anchors[0];
+  const preferred=sameSport.find(f=>f.clubMatch==='name-or-operator')||sameSport[0];
   if(!preferred?.coord)continue;
   venues[id]={coord:preferred.coord,label:preferred.name||preferred.type||'Sportovní areál',
    approximate:false,facilityDerived:true,source:preferred.source||null};
@@ -589,9 +588,17 @@ function updateMarkers(){
    .map(({coord,index})=>({type:'Feature',geometry:{type:'Point',coordinates:coord},properties:{index,clubLinked:true,sport:'football',facilityType:'Fotbalové hřiště'}}));
   map.getSource('football-pitches').setData({type:'FeatureCollection',features});footballPitchDataLoaded=true;
  }
- const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',linkedClubIds.size].join('|');
+ const mapBounds=showFacilities?map.getBounds():null;
+ const linkedInView=new Set();
+ if(showFacilities&&mapBounds){
+  for(const [clubId,items] of facilitiesByClub){
+   if(items.some(f=>Array.isArray(f.coord)&&mapBounds.contains(f.coord)&&
+    (filter==='all'||(f.sports||[f.sport]).includes(filter))))linkedInView.add(clubId);
+  }
+ }
+ const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',linkedInView.size].join('|');
  if(venueKey!==lastVenueDataKey){
-  const features=clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)&&!(showFacilities&&linkedClubIds.has(club.id))).map(club=>({
+  const features=clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)&&!(showFacilities&&linkedInView.has(club.id))).map(club=>({
    type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venues[club.id].coord},
    properties:{id:club.id,sport:filter!=='all'&&sportsForClub(club).includes(filter)?filter:(club.sport||sportsForClub(club)[0]||'other'),
     live:false,selected:club.id===selected?.id,approximate:!!venues[club.id]?.approximate}
