@@ -113,7 +113,7 @@ assert.equal(lazyLogoMedia.image,'https://cdn.example/social-cover.jpg','Generic
 const cssLogoMedia=extractClubMedia('<html><body><div class="brand-logo" style="background-image:url(\'/assets/brand.svg\')"></div></body></html>','https://club.example/');
 assert.equal(cssLogoMedia.logo,'https://club.example/assets/brand.svg','CSS background logos must be detected');
 assert(appSource.includes("const events=active==='biathlon'?upcomingBiathlonEvents")&&appSource.includes(".slice(0,3)"), 'Biathlon club details must show no more than the three nearest future races');
-assert(appSource.includes("clubImageHtml=clubLogo?'<div class="hero club-logo-hero">"), 'Club logos must use contained, uncropped display styling');
+assert(appSource.includes(`clubImageHtml=clubLogo?'<div class="hero club-logo-hero"> `.trim()), 'Club logos must use contained, uncropped display styling');
 assert(appSource.includes("'circle-stroke-color':['case',['boolean',['get','selected'],false],'#ffce70','rgba(0,0,0,0)']")&&appSource.includes("'circle-stroke-width':['case',['boolean',['get','selected'],false],1.1,0]")&&appSource.includes("selected:club.id===selected?.id"), 'Unselected biathlon dots must have no extra white rim; only selected club gets a thin gold edge');
 for(const [id,coord] of Object.entries({'csb-114':[16.9863539,49.5144450],'csb-141':[17.988613888889,49.328945555556],'csb-214':[17.992096499957086,49.3307829924649],'csb-133':[17.4705425,49.169328333333],'csb-63':[16.395789166667,49.2129075]})){
  assert(appSource.includes("'"+id+"':{coord:["+coord.join(",")+"]"), 'Biathlon club needs a verified location override: '+id);
