@@ -6,8 +6,10 @@ on:
     branches: [main]
     paths:
       - "scripts/sync-multisport-directory.mjs"
+      - "scripts/sync-biathlon-clubs.mjs"
       - "scripts/sync-sport-facilities-osm.mjs"
       - "scripts/sync-basketball-data.mjs"
+      - "scripts/test-sport-data.mjs"
       - "basketball.mjs"
       - "sports.json"
       - ".github/workflows/sync-multisport-directory.yml"
@@ -32,6 +34,8 @@ jobs:
           node-version: 20
       - name: Fetch ČUS sport-specific club directories
         run: node scripts/sync-multisport-directory.mjs
+      - name: Enrich biathlon clubs from the official Evidence directory
+        run: node scripts/sync-biathlon-clubs.mjs
       - name: Fetch nationwide sport facilities from OpenStreetMap
         run: node scripts/sync-sport-facilities-osm.mjs
       - name: Fetch ČBF basketball tables and fixtures
