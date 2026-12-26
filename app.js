@@ -1047,9 +1047,23 @@ function createMap(){
  map.on('mouseleave','sport-facility-dot',()=>map.getCanvas().style.cursor='');
  map.on('mouseenter','venue-dot',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','venue-dot',()=>map.getCanvas().style.cursor='');
  }
- map.on('moveend',()=>{if(!rotationActive){updateSettlement();setTimeout(updateSettlement,700)}});
- let walkRefresh;map.on('sourcedata',e=>{if(e.sourceId==='openmaptiles'&&e.isSourceLoaded){clearTimeout(walkRefresh);walkRefresh=setTimeout(()=>{updatePitch();updateStadium();updateSettlement()},300)}});
- map.on('moveend',()=>{if(!rotationActive){updatePitch();updateStadium()}});
+ let walkRefresh;
+ map.on('moveend',()=>{
+  if(rotationActive)return;
+  updateSettlement();
+  updatePitch();updateStadium();
+ });
+ // Detailed pitch/arena geometry is expensive and only useful at close zoom.
+ // Do not repeatedly query all vector features while the user is looking at the country.
+ map.on('sourcedata',e=>{
+  if(e.sourceId!=='openmaptiles'||!e.isSourceLoaded||map.getZoom()<14.8)return;
+  clearTimeout(walkRefresh);
+  walkRefresh=setTimeout(()=>{
+   if(!map?.isStyleLoaded()||map.getZoom()<14.8)return;
+   if(selected?.sport==='football')updatePitch();
+   else if(selected?.sport==='hockey')updateStadium();
+  },450);
+ });
  let facilityMarkerTimer=null;
  map.on('moveend',()=>{
   clearTimeout(facilityMarkerTimer);
