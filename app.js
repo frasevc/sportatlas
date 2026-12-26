@@ -1224,7 +1224,7 @@ async function start(){
   // catalogues and club metadata are loaded afterwards without holding up it.
   let [v,s,initialSports]=await Promise.all([
    fetch('/venues.json').then(r=>{if(!r.ok)throw Error('venues');return r.json()}),
-   fetch('/assets/base-style.json').then(r=>{if(!r.ok)throw Error('style');return r.json()}),
+   fetch('/assets/base-style.json?v=backup-vector-20261226').then(r=>{if(!r.ok)throw Error('style');return r.json()}),
    fetch('/sports.json').then(r=>{if(!r.ok)throw Error('sports');return r.json()})
   ]);
   venues=v;baseStyle=s;sportTypes=Array.isArray(initialSports)?initialSports:[];updateSportFilterOptions();
