@@ -1254,67 +1254,114 @@ async function start(){
   facrCatalog=Object.fromEntries(fc.map(c=>[c.id,c]));
   rebuildFacrDirectoryIndex(cc);
   footballMap={pitches:[],clubs:[]};catalog={};
+  const byName=new Map(),byId=new Map(),byRawName=new Map();
+  const addClubToIndices=club=>{
+   if(!club)return;
+   for(const id of [club.id,club.facrId,club.cusDirectoryId,club.cusId,...(club.aliases||[])])
+    if(id!=null)byId.set(String(id),club);
+   const nameKey=club.sport+'|'+clubKey(club.name),bucket=byName.get(nameKey)||[];
+   if(!bucket.includes(club))bucket.push(club);
+   byName.set(nameKey,bucket);
+   const rawKey=club.sport+'|'+norm(club.name),rawBucket=byRawName.get(rawKey)||[];
+   if(!rawBucket.includes(club))rawBucket.push(club);
+   byRawName.set(rawKey,rawBucket);
+  };
+  const rebuildNameIndices=()=>{
+   byName.clear();byRawName.clear();byId.clear();
+   for(const club of clubs)addClubToIndices(club);
+  };
+  for(const club of clubs)addClubToIndices(club);
   function sameClub(c,other){
    if(c.sport!==other.sport||clubKey(c.name)!==clubKey(other.name))return false;
    return !!(c.city&&other.city&&norm(c.city)===norm(other.city))||c.name.length>=10&&norm(c.name)===norm(other.name);
   }
-  for(let c of Object.values(cc)){
-   let matches=clubs.filter(x=>sameClub(x,c)),existing=matches.length===1?matches[0]:null;
+  function sameClubCandidates(other){
+   const bucket=byName.get(other.sport+'|'+clubKey(other.name))||[];
+   return bucket.filter(club=>sameClub(club,other));
+  }
+  function footballClubCandidates(entry){
+   const bucket=byName.get('football|'+clubKey(entry.name))||[];
+   const city=norm(entry.city||''),raw=norm(entry.name||'');
+   return bucket.filter(club=>(club.city&&norm(club.city)===city)||norm(club.name)===raw);
+  }
+  for(const clubRecord of Object.values(cc)){
+   const matches=sameClubCandidates(clubRecord),existing=matches.length===1?matches[0]:null;
    if(existing){
     // A matched map club must inherit its FAČR competition, not only its old ID.
-    // Without these flags select() never starts the official table/match loaders.
     existing.facr=true;existing.directoryOnly=false;
-    existing.facrId=c.facrId||c.id;
-    existing.league=c.leagues?.[0]||existing.league;
-    existing.leagues=[...new Set([...(existing.leagues||[]),...(c.leagues||[])])];
-    if(!existing.officialWebsite)existing.website=facrCatalog[existing.league]?.url||c.website||'https://www.fotbal.cz/souteze';
-    if(!existing.city&&c.city)existing.city=c.city;
-    if(!existing.venue&&c.venue)existing.venue=c.venue;
-    if(c.location&&!venues[existing.id])venues[existing.id]=c.location;
+    existing.facrId=clubRecord.facrId||clubRecord.id;
+    existing.league=clubRecord.leagues?.[0]||existing.league;
+    existing.leagues=[...new Set([...(existing.leagues||[]),...(clubRecord.leagues||[])])];
+    if(!existing.officialWebsite)existing.website=facrCatalog[existing.league]?.url||clubRecord.website||'https://www.fotbal.cz/souteze';
+    if(!existing.city&&clubRecord.city)existing.city=clubRecord.city;
+    if(!existing.venue&&clubRecord.venue)existing.venue=clubRecord.venue;
+    if(clubRecord.location&&!venues[existing.id])venues[existing.id]=clubRecord.location;
+    addClubToIndices(existing);
     continue;
    }
-   c.facr=true;c.league=c.leagues?.[0];c.facrId=c.facrId||c.id;
-   c.website=facrCatalog[c.league]?.url||'https://www.fotbal.cz/souteze';
-   clubs.push(c);if(c.location)venues[c.id]=c.location
+   clubRecord.facr=true;clubRecord.league=clubRecord.leagues?.[0];clubRecord.facrId=clubRecord.facrId||clubRecord.id;
+   clubRecord.website=facrCatalog[clubRecord.league]?.url||'https://www.fotbal.cz/souteze';
+   clubs.push(clubRecord);addClubToIndices(clubRecord);
+   if(clubRecord.location)venues[clubRecord.id]=clubRecord.location;
   }
-  for(let addition of (Array.isArray(extraClubs)?extraClubs:[])){
-   let existing=clubs.find(x=>x.id===addition.id)||clubs.find(x=>x.sport===addition.sport&&clubKey(x.name)===clubKey(addition.name)&&x.city&&norm(x.city)===norm(addition.city));
-   let target=existing||{...addition};
+  for(const addition of (Array.isArray(extraClubs)?extraClubs:[])){
+   const key=''+addition.sport+'|'+clubKey(addition.name)+'|'+norm(addition.city||'');
+   const nameBucket=byName.get(addition.sport+'|'+clubKey(addition.name))||[];
+   const cityMatches=nameBucket.filter(club=>club.city&&addition.city&&norm(club.city)===norm(addition.city));
+   const existing=byId.get(String(addition.id))||(cityMatches.length===1?cityMatches[0]:null);
+   const target=existing||{...addition};
    if(existing)Object.assign(existing,addition,{id:existing.id});else clubs.push(target);
    if(addition.location)venues[target.id]=addition.location;
-   for(let facility of sportFacilities)if(facility.clubId===addition.id&&target.id!==addition.id)facility.clubId=target.id;
+   addClubToIndices(target);
   }
-  // Render the map with the initial club catalogue before waiting for
-  // the much larger regional and nationwide football datasets.
+  // Draw the first usable map before waiting for regional and nationwide indexes.
   renderDetail();updateMarkers();
   const [regions,fm]=await Promise.all([regionalPromise,footballMapPromise]);
   catalog=regions;footballMap=fm;
-  for(let l of Object.values(catalog)){leagues[l.id]=l.title;for(let c of l.clubs){let existing=clubs.find(x=>sameClub(x,c));if(existing){(existing.aliases??=[]).push(c.id);if(c.location&&!venues[existing.id])venues[existing.id]=c.location;continue}clubs.push(c);if(c.location)venues[c.id]=c.location}}
-  for(let f of footballMap.clubs){
-   let candidates=clubs.filter(x=>x.sport==='football'&&clubKey(x.name)===clubKey(f.name)&&((x.city&&norm(x.city)===norm(f.city))||norm(x.name)===norm(f.name)));
-   let c=f.match?lookup(f.match):candidates.length===1?candidates[0]:null;
-   if(!c){c={id:f.id,name:f.name,city:f.city,venue:'',sport:'football',league:'',directoryOnly:true,website:f.source};clubs.push(c)}
-   f.clubId=c.id;
-   if(f.logo&&!c.logo)c.logo=f.logo;
-   if(!c.city)c.city=f.city;
-   if(f.officialWebsite&&!c.officialWebsite){c.website=f.officialWebsite;c.officialWebsite=true;c.profileSource=f.source}
-   if(f.venueData&&(!venues[c.id]||venues[c.id].approximate)){
-    venues[c.id]=f.venueData;c.venue=f.venueData.label;
+  for(const league of Object.values(catalog)){
+   leagues[league.id]=league.title;
+   for(const regionalClub of league.clubs){
+    const matches=sameClubCandidates(regionalClub),existing=matches.length===1?matches[0]:null;
+    if(existing){
+     (existing.aliases??=[]).push(regionalClub.id);
+     if(regionalClub.location&&!venues[existing.id])venues[existing.id]=regionalClub.location;
+     addClubToIndices(existing);
+     continue;
+    }
+    clubs.push(regionalClub);addClubToIndices(regionalClub);
+    if(regionalClub.location)venues[regionalClub.id]=regionalClub.location;
+   }
+  }
+  for(const entry of footballMap.clubs){
+   const candidates=footballClubCandidates(entry);
+   let club=entry.match?byId.get(String(entry.match))||lookup(entry.match):(candidates.length===1?candidates[0]:null);
+   if(!club){
+    club={id:entry.id,name:entry.name,city:entry.city,venue:'',sport:'football',league:'',directoryOnly:true,website:entry.source};
+    clubs.push(club);addClubToIndices(club);
+   }
+   entry.clubId=club.id;
+   if(entry.logo&&!club.logo)club.logo=entry.logo;
+   if(!club.city)club.city=entry.city;
+   if(entry.officialWebsite&&!club.officialWebsite){club.website=entry.officialWebsite;club.officialWebsite=true;club.profileSource=entry.source}
+   if(entry.venueData&&(!venues[club.id]||venues[club.id].approximate)){
+    venues[club.id]=entry.venueData;club.venue=entry.venueData.label;
    }
    let hasMappedPitch=false;
-   if(f.pitch!=null&&(!venues[c.id]?.coord||venues[c.id].approximate)){
-    let coord=footballMap.pitches[f.pitch];
+   if(entry.pitch!=null&&(!venues[club.id]?.coord||venues[club.id].approximate)){
+    const coord=footballMap.pitches[entry.pitch];
     if(Array.isArray(coord)&&coord.length===2&&coord.every(Number.isFinite)){
-     venues[c.id]={coord,label:'Hřiště přiřazené podle polohy',approximate:true,pitchCandidate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=17/'+coord[1]+'/'+coord[0]};
+     venues[club.id]={coord,label:'Hřiště přiřazené podle vzdálenosti',approximate:true,pitchCandidate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=17/'+coord[1]+'/'+coord[0]};
      hasMappedPitch=true;
     }
    }
    // Prefer a mapped club-seat coordinate over a city-centroid fallback when
    // no linked pitch is available; keep exact venue coordinates untouched.
-   if(!hasMappedPitch&&Array.isArray(f.seat)&&f.seat.length===2&&f.seat.every(Number.isFinite)&&(!venues[c.id]?.coord||venues[c.id].approximate)){
-    venues[c.id]={coord:f.seat,label:'Orientační poloha sídla klubu',approximate:true,pitchCandidate:true,source:f.source||null};
+   if(!hasMappedPitch&&Array.isArray(entry.seat)&&entry.seat.length===2&&entry.seat.every(Number.isFinite)&&(!venues[club.id]?.coord||venues[club.id].approximate)){
+    venues[club.id]={coord:entry.seat,label:'Orientační poloha sídla klubu',approximate:true,pitchCandidate:true,source:entry.source||null};
    }
+   addClubToIndices(club);
   }
+  rebuildClubLookupIndex();
   for(let [id,o] of Object.entries(overrides)){
    let c=lookup(id);if(!c)continue;
    if(o.name)c.name=o.name;if(o.city)c.city=o.city;if(o.venue)c.venue=o.venue;
