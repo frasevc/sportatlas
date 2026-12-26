@@ -35,6 +35,7 @@ assert(baseVenues['club-49']?.facilityId === 'osm-way-58252878' && Math.abs(base
 assert(baseVenues['club-80']?.facilityId === baseVenues['club-84']?.facilityId, 'Both Prostějov hockey clubs must share the same winter stadium');
 assert(appSource.includes("venues[club.id]?.facilityId") && appSource.includes('hockeyFacilityIsLocal') && appSource.includes('distance(clubCoord,facility.coord)<=15000'), 'Curated hockey rink links must be applied and hockey name/ID matches must be geographically checked');
 assert(appSource.includes("new Set(['osm-way-57392317|cus-3602244'])"), 'The Nový Jičín rink must not inherit the unrelated Nový Bydžov club link');
+assert(appSource.includes("facility.classificationMethod='curated-hockey-rink'") && appSource.includes("confidenceType==='curated-hockey-home-rink'"), 'Curated hockey rink details must identify ice hockey and its verified club relationship');
 assert(appSource.includes("for(let c of clubs.filter(x=>x.sport==='hockey'))"), 'An approximate city fallback must remain available if a future hockey club lacks a precise rink coordinate');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
 assert(facilityMeta.facilities === facilities.length, 'Sport facility metadata count must match the facility dataset');
