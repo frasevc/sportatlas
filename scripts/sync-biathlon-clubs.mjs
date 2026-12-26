@@ -1,0 +1,123 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const evidence='https://evidence.biatlon.cz/';
+const clubDirectoryUrl='https://www.biatlon.cz/o-svazu/kluby';
+const normalize=value=>String(value||'').toLowerCase().normalize('NFD')
+ .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+const nameKey=value=>normalize(value)
+ .replace(/\b(klub biatlonu|biatlonovy klub|biatlon|klub|sportovni klub|sportovni|kb|tj|sk|p s|z s|spolek|oddil)\b/g,' ')
+ .replace(/\s+/g,' ').trim();
+async function getJson(url){
+ const response=await fetch(url,{headers:{'User-Agent':'Sportatlas Czech Biathlon Evidence sync/1.0','Accept':'application/json','x-lang':'cs'},signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw Error('Evidence HTTP '+response.status+' for '+url);
+ const body=await response.json();
+ if(body.result!=='OK')throw Error(body.message||'Evidence API returned a non-OK result.');
+ return body.data;
+}
+async function fetchText(url){
+ const response=await fetch(url,{headers:{'User-Agent':'Sportatlas Czech Biathlon Evidence sync/1.0','Accept':'text/csv'},signal:AbortSignal.timeout(25000)});
+ if(!response.ok)throw Error('Municipality data HTTP '+response.status);
+ return response.text();
+}
+function parseCsvRow(line){
+ const out=[];let value='',quoted=false;
+ for(let i=0;i<line.length;i++){
+  const ch=line[i];
+  if(ch==='"'&&quoted&&line[i+1]==='"'){value+='"';i++}
+  else if(ch==='"')quoted=!quoted;
+  else if(ch===','&&!quoted){out.push(value);value=''}
+  else value+=ch;
+ }
+ out.push(value);return out;
+}
+function municipalityIndex(csv){
+ const [header,...lines]=csv.trim().split(/\r?\n/),fields=parseCsvRow(header),idx=Object.fromEntries(fields.map((x,i)=>[x,i]));
+ const byCity=new Map(),byPostcode=new Map();
+ for(const line of lines){
+  const row=parseCsvRow(line),city=row[idx.obec],lat=Number(row[idx.lat]),lon=Number(row[idx.lon]);
+  if(!city||!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+  const item={city,coord:[lon,lat]};
+  if(!byCity.has(normalize(city)))byCity.set(normalize(city),item);
+  for(const psc of String(row[idx.psc]||'').split(';').map(x=>x.replace(/\s/g,'')))
+   if(/^\d{5}$/.test(psc)&&!byPostcode.has(psc))byPostcode.set(psc,item);
+ }
+ return {byCity,byPostcode};
+}
+const directory=JSON.parse(await readFile(new URL('../multisport-clubs.json',import.meta.url),'utf8'));
+if(!Array.isArray(directory))throw Error('multisport-clubs.json is not an array.');
+const count=Number(await getJson(evidence+'rest/club/count'));
+if(!Number.isFinite(count)||count<100||count>2000)throw Error('Unexpected Czech Biathlon Evidence club count: '+count);
+const pageSize=100,starts=[];
+for(let start=0;start<count;start+=pageSize)starts.push(start);
+const pages=await Promise.all(starts.map(start=>getJson(evidence+'rest/club/list?start='+start+'&rows='+pageSize)));
+const records=pages.flat();
+if(records.length<count)throw Error('Evidence pagination incomplete: '+records.length+'/'+count);
+const active=records.filter(c=>Number(c.clubId)>0&&c.countryCode==='CZE'&&c.status==='ACTIVE');
+if(active.length<60)throw Error('Too few active Czech biathlon clubs returned: '+active.length);
+const municipalities=municipalityIndex(await fetchText('https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv'));
+const exact=new Map(),byName=new Map();
+for(const club of directory){
+ const key=normalize(club.name)+'|'+normalize(club.city),list=exact.get(key)||[];
+ list.push(club);exact.set(key,list);
+ const nk=nameKey(club.name),names=byName.get(nk)||[];names.push(club);byName.set(nk,names);
+}
+let matched=0,created=0,located=0;
+for(const item of active){
+ const title=String(item.title||item.abbr||'').trim();
+ const city=String(item.city||'').trim();
+ const key=normalize(title)+'|'+normalize(city);
+ let candidates=exact.get(key)||[];
+ if(candidates.length!==1){
+  candidates=(byName.get(nameKey(title))||[]).filter(club=>!city||normalize(club.city)===normalize(city));
+ }
+ const club=candidates.length===1?candidates[0]:null;
+ const zip=String(item.zip||'').replace(/\s/g,'');
+ const address=[item.street,zip,city].filter(Boolean).join(', ');
+ const municipality=(zip&&municipalities.byPostcode.get(zip))||municipalities.byCity.get(normalize(city))||null;
+ const location=club?.location?.coord?club.location:municipality?{
+  coord:municipality.coord,label:'Orientační poloha sídla · '+municipality.city,
+  approximate:true,source:'https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv'
+ }:null;
+ const target=club||{
+  id:'csb-'+item.clubId,name:title,city,address,venue:address,location,
+  sports:['biathlon'],sport:'biathlon',disciplines:['Biatlon'],
+  website:null,officialWebsite:null,source:'ČSB Evidence',sourceUrl:evidence,
+  profileUrl:clubDirectoryUrl,locationAccuracy:location?'municipality-centroid':'address-only'
+ };
+ if(club)matched++;else{directory.push(target);created++}
+ target.name=title||target.name;
+ target.city=city||target.city;
+ target.address=address||target.address;
+ target.venue=target.venue||target.address;
+ target.sports=[...new Set([...(target.sports||[target.sport]).filter(Boolean),'biathlon'])];
+ target.disciplines=[...new Set([...(target.disciplines||[]),'Biatlon'])];
+ target.sport=target.sport||'biathlon';
+ target.biathlonEvidenceId=Number(item.clubId);
+ target.biathlonEvidenceStatus=item.status;
+ target.biathlonEvidenceAddress=address;
+ target.biathlonEvidenceSource=evidence;
+ target.source='ČSB Evidence';
+ target.sourceUrl=evidence;
+ target.cusProfileUrl=target.cusProfileUrl||target.profileUrl||null;
+ target.profileUrl=clubDirectoryUrl;
+ target.officialWebsite=target.officialWebsite||target.website||null;
+ if(!target.location&&location)target.location=location;
+ if(target.location?.coord)located++;
+}
+const unique=new Map();
+for(const club of directory)unique.set(club.id,club);
+const output=[...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,'cs'));
+const evidenceCount=output.filter(c=>c.biathlonEvidenceId).length;
+if(evidenceCount!==active.length)throw Error('Not all active Evidence clubs were merged: '+evidenceCount+'/'+active.length);
+await writeFile(new URL('../multisport-clubs.json',import.meta.url),JSON.stringify(output,null,2)+'\n');
+const metaPath=new URL('../multisport-meta.json',import.meta.url);
+let meta={};try{meta=JSON.parse(await readFile(metaPath,'utf8'))}catch{}
+meta.fetchedAt=new Date().toISOString();
+meta.clubs=output.length;
+meta.federationSources={...(meta.federationSources||{}),biathlon:{
+ source:'Český svaz biatlonu – Evidence',
+ sourceUrl:evidence,clubDirectoryUrl,
+ fetchedAt:new Date().toISOString(),clubs:active.length,matched,created,located
+}};
+await writeFile(metaPath,JSON.stringify(meta,null,2)+'\n');
+console.log(JSON.stringify({totalEvidenceRecords:records.length,activeCzechClubs:active.length,matched,created,located,totalDirectory:output.length},null,2));
