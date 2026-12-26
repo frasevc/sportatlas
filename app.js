@@ -26,6 +26,9 @@ function rebuildFacilityClubIndex(){
   if(venueKey.length>=8){const venues=byVenueName.get(venueKey)||[];venues.push(club);byVenueName.set(venueKey,venues)}
  }
  const compatible=(club,facility)=>sportsForClub(club).some(id=>(facility.sports||[facility.sport]).includes(id));
+ // This OSM rink is in Nový Jičín; its legacy CUS relation pointed to a
+ // different club in Nový Bydžov. Never restore that cross-city association.
+ const invalidHockeyFacilityLinks=new Set(['osm-way-57392317|cus-3602244']);
  const hockeyFacilityIsLocal=(club,facility)=>{
   if(!sportsForClub(club).includes('hockey')||!(facility.sports||[facility.sport]).includes('hockey'))return true;
   const clubCoord=venues[club.id]?.coord||cities[club.city];
@@ -46,6 +49,7 @@ function rebuildFacilityClubIndex(){
   const facility=facilityId?facilitiesById.get(String(facilityId)):null;
   if(!facility||!Array.isArray(facility.coord))continue;
   const existingHockeyIds=[...(facility.clubIds||[]),...(facility.clubId?[facility.clubId]:[])].filter(rawId=>{
+   if(invalidHockeyFacilityLinks.has(String(facility.id)+'|'+String(rawId)))return false;
    const linkedClub=lookup(rawId);
    return !linkedClub||!sportsForClub(linkedClub).includes('hockey')||hockeyFacilityIsLocal(linkedClub,facility);
   });
@@ -65,6 +69,7 @@ function rebuildFacilityClubIndex(){
  }
  for(const facility of sportFacilities){
   for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[])){
+   if(invalidHockeyFacilityLinks.has(String(facility.id)+'|'+String(rawId)))continue;
    const club=lookup(rawId);
    if(club&&!hockeyFacilityIsLocal(club,facility))continue;
    add(club,facility);
