@@ -213,12 +213,31 @@ function sportColorExpression(){
  for(const s of sportTypes)e.push(s.id,s.color);
  e.push('#81908f');return e;
 }
+function ensureSportIcons(){
+ if(!map)return;
+ const draw=(id,color)=>{
+  const name='club-triangle-'+id;
+  if(map.hasImage(name))return;
+  const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,32,32);
+  ctx.beginPath();ctx.moveTo(16,2);ctx.lineTo(30,29);ctx.lineTo(2,29);ctx.closePath();
+  ctx.fillStyle=color||'#81908f';ctx.strokeStyle='#fff8e8';ctx.lineWidth=2.2;ctx.lineJoin='round';
+  ctx.fill();ctx.stroke();map.addImage(name,canvas,{pixelRatio:2});
+ };
+ for(const sport of sportTypes)draw(sport.id,sport.color);
+ draw('other','#81908f');
+}
+function clubTriangleExpression(){
+ const expression=['match',['get','sport']];
+ for(const sport of sportTypes)expression.push(sport.id,'club-triangle-'+sport.id);
+ expression.push('club-triangle-other');return expression;
+}
 function updateSportMapStyles(){
  if(!map)return;
+ ensureSportIcons();
  const color=sportColorExpression();
  for(const id of ['venue-dot','venue-candidate','sport-facility-dot','football-pitches'])if(map.getLayer(id)){
-  const paint=id==='venue-dot'?['case',['boolean',['feature-state','live'],false],'#e66c32',color]:color;
-  try{map.setPaintProperty(id,'circle-color',paint)}catch{}
+  try{map.setPaintProperty(id,'circle-color',color)}catch{}
  }
  const selectedColor=filter==='all'?'#344e54':sportConfig(filter)?.color||'#344e54';
  for(const id of ['venue-clusters','sport-facility-clusters'])if(map.getLayer(id))try{map.setPaintProperty(id,'circle-color',selectedColor)}catch{}
@@ -236,11 +255,7 @@ function updateVenueFeatureStates(){
  try{
   if(lastSelectedFeatureId&&lastSelectedFeatureId!==selected?.id)map.setFeatureState({source:'venues',id:lastSelectedFeatureId},{selected:false});
   if(selected?.id)map.setFeatureState({source:'venues',id:selected.id},{selected:true});
-  const current=new Set();
-  for(const club of clubs)if(verifiedLive(club)&&venues[club.id]?.coord&&!venues[club.id]?.approximate)current.add(club.id);
-  for(const id of lastLiveFeatureIds)if(!current.has(id))map.setFeatureState({source:'venues',id},{live:false});
-  for(const id of current)if(!lastLiveFeatureIds.has(id))map.setFeatureState({source:'venues',id},{live:true});
-  lastLiveFeatureIds=current;lastSelectedFeatureId=selected?.id||null;
+  lastSelectedFeatureId=selected?.id||null;
  }catch{}
 }
 function updateSportFilterOptions(){
@@ -482,8 +497,11 @@ function updateMarkers(){
 }
 function cameraHome(){
  if(!map)return;
- let mobile=innerWidth<700;
- map.flyTo({center:[15.45,49.8],zoom:mobile?6.8:7.4,pitch:mobile?48:54,bearing:-12,padding:{left:mobile?0:310,right:0,top:0,bottom:0},duration:1100});
+ const mobile=innerWidth<700;
+ map.fitBounds([[12.0897,48.5762],[18.8323,51.0378]],{
+  padding:mobile?{top:38,right:48,bottom:24,left:18}:{top:44,right:78,bottom:44,left:350},
+  maxZoom:mobile?6.9:8.2,duration:650
+ });
 }
 function select(id,fly=true){
  let c=lookup(id);if(!c)return;if(selected?.id!==id)metric('club',c);selected=c;$('#search').value='';$('#results').innerHTML='';renderDetail();updateMarkers();updatePitch();updateStadium();
@@ -858,15 +876,15 @@ function updateLighting(){
 }
 function createMap(){
  night=dark();$('#themeText').textContent=night?'Noc · auto':'Den · auto';
- map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?6.8:7.4,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:54,bearing:-12,maxPitch:75,dragRotate:false,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
+ map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?6.5:7.5,minZoom:5.8,maxZoom:18,maxBounds:[[12.02,48.50],[18.91,51.11]],renderWorldCopies:false,pitch:0,bearing:0,maxPitch:0,dragRotate:false,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
+ if('ResizeObserver' in window){const resizeObserver=new ResizeObserver(()=>map?.resize());resizeObserver.observe($('#map'))}
+ window.addEventListener('orientationchange',()=>setTimeout(()=>map?.resize(),180),{passive:true});
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
  function syncTerrain(){
-  const zoom=map.getZoom();
-  // Avoid loading elevation tiles for the first country-wide view.
-  if((zoom<8||zoom>=12)&&map.getTerrain())map.setTerrain(null);
-  else if(zoom>=8&&zoom<12&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:1.15});
+  // Keep the discovery map flat: no DEM requests or terrain mesh on mobile.
+  if(map.getTerrain())map.setTerrain(null);
  }
  map.on('style.load',()=>{
    syncTerrain();
@@ -875,16 +893,16 @@ function createMap(){
    try{initLayers();updateLighting();bindMapInteractions()}
    catch(error){console.error('Map layer initialization failed:',error);$('#mapError').hidden=false;$('#mapError').textContent='Vrstvy mapy se nepodařilo načíst. Zkouším je obnovit.';setTimeout(()=>{try{if(map?.isStyleLoaded())initLayers()}catch(retryError){console.error('Map layer retry failed:',retryError)}},500)}
   });
- map.on('zoomend',()=>{syncTerrain();updateMarkers()});
+ map.on('zoomend',()=>{syncTerrain()});
  let mapInteractionsBound=false;
  function bindMapInteractions(){
   if(mapInteractionsBound)return;
   mapInteractionsBound=true;
   function selectVenuePoint(e){
-  let p=e.point,features=map.queryRenderedFeatures([[p.x-10,p.y-10],[p.x+10,p.y+10]],{layers:['venue-dot','venue-candidate']}),ids=[...new Set(features.map(f=>f.properties.id))];
+  let p=e.point,features=map.queryRenderedFeatures([[p.x-10,p.y-10],[p.x+10,p.y+10]],{layers:['venue-dot','venue-candidate','venue-club-triangles']}),ids=[...new Set(features.map(f=>f.properties.id))];
   if(ids.length===1)select(ids[0]);else if(ids.length){modal('Stadiony v okolí',listButtons(ids.map(lookup).filter(Boolean)));wireList()}
  }
- map.on('click','venue-dot',selectVenuePoint);map.on('click','venue-candidate',selectVenuePoint);
+ map.on('click','venue-dot',selectVenuePoint);map.on('click','venue-candidate',selectVenuePoint);map.on('click','venue-club-triangles',selectVenuePoint);
  map.on('click','venue-clusters',e=>expandCluster('venues',e.features[0]));
  map.on('click','sport-facility-clusters',e=>expandCluster('sport-facilities',e.features[0]));
  map.on('click','football-pitch-clusters',e=>expandCluster('football-pitches',e.features[0]));
@@ -902,11 +920,14 @@ function createMap(){
  map.on('click','sport-facility-dot',e=>showSportFacility(String(e.features[0].properties.id)));
  map.on('mouseenter','sport-facility-dot',()=>map.getCanvas().style.cursor='pointer');
  map.on('mouseleave','sport-facility-dot',()=>map.getCanvas().style.cursor='');
- map.on('mouseenter','venue-dot',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','venue-dot',()=>map.getCanvas().style.cursor='');
+ for(const id of ['venue-dot','venue-candidate','venue-club-triangles']){map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',id,()=>map.getCanvas().style.cursor='')}
  }
- map.on('moveend',()=>{if(!rotationActive){updateSettlement();setTimeout(updateSettlement,700)}});
- let walkRefresh;map.on('sourcedata',e=>{if(e.sourceId==='openmaptiles'&&e.isSourceLoaded){clearTimeout(walkRefresh);walkRefresh=setTimeout(()=>{updatePitch();updateStadium();updateSettlement()},300)}});
- map.on('moveend',()=>{if(!rotationActive){updatePitch();updateStadium()}});
+ let markerRefreshTimer=null;
+ map.on('moveend',()=>{
+  clearTimeout(markerRefreshTimer);
+  markerRefreshTimer=setTimeout(()=>updateMarkers(),140);
+  if(sound&&!rotationActive)updateSettlement();
+ });
  let rasterFallbackActive=false;
  function activateRasterFallback(reason){
   if(rasterFallbackActive)return;
@@ -927,12 +948,19 @@ function createMap(){
    ]
   });
  }
+ let styleReadyTimer=setTimeout(()=>{
+  if(!rasterFallbackActive&&!map.isStyleLoaded())activateRasterFallback('časový limit načítání mapového stylu');
+ },10000);
+ map.on('style.load',()=>{clearTimeout(styleReadyTimer)});
+ map.on('load',()=>cameraHome());
  map.on('error',e=>{
   const message=e.error?.message||'';
-  if(e.sourceId==='openmaptiles'&&!rasterFallbackActive){activateRasterFallback(message);return}
+  if(!rasterFallbackActive&&(e.sourceId==='openmaptiles'||!map.isStyleLoaded())){
+   activateRasterFallback(message||'chyba při načítání mapových podkladů');return;
+  }
   if(!map.loaded()&&!rasterFallbackActive&&message){
    $('#mapError').hidden=false;
-   $('#mapError').textContent='Mapové podklady se nepodařilo načíst. Zkontrolujte případné blokování mapových služeb.';
+   $('#mapError').textContent='Mapové podklady se nepodařilo načíst. Přepínám na záložní mapu…';
   }
  });
  map.on('idle',()=>{$('#mapError').hidden=true});
