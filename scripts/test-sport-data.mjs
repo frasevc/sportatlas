@@ -99,6 +99,12 @@ assert(evidenceBiathlonClubs.length>=60, 'Active Czech biathlon clubs must come 
 assert(multisportMeta.federationSources?.biathlon?.clubs===evidenceBiathlonClubs.length, 'Biathlon Evidence metadata count must match the club directory');
 assert(evidenceBiathlonClubs.every(club=>club.biathlonEvidenceStatus==='ACTIVE'&&club.biathlonEvidenceSource==='https://evidence.biatlon.cz/'&&Array.isArray(club.location?.coord)&&club.location.coord.length===2&&club.location.coord.every(Number.isFinite)), 'Every active official biathlon club must have Evidence provenance and a usable map location');
 assert(appSource.includes("raw.biathlonEvidenceId")&&appSource.includes("raw.biathlonEvidenceStatus==='ACTIVE'")&&appSource.includes("raw.biathlonEvidenceSource==='https://evidence.biatlon.cz/'")&&appSource.includes("id==='biathlon'&&officialBiathlon"), 'The map must merge only active official Evidence biathlon clubs');
+assert(appSource.includes("if(!map.getSource('biathlon-clubs'))")&&appSource.includes("id:'biathlon-club-dot'")&&appSource.includes("biathlonSource.setData({type:'FeatureCollection',features})"), 'Active official biathlon clubs must use a dedicated independent map source and visible marker layer');
+assert(appSource.includes("clubs.filter(isOfficialBiathlonClub)")&&appSource.includes("showEvidenceBiathlon&&isOfficialBiathlonClub(club)"), 'Dedicated biathlon markers must display in All/Biatlon filters without duplicate generic venue markers');
+assert(appSource.includes("map.on('click','biathlon-club-dot'"), 'Dedicated biathlon markers must open the correct club detail');
+for(const [id,coord] of Object.entries({'csb-114':[16.9863539,49.5144450],'csb-141':[17.988613888889,49.328945555556],'csb-214':[17.992096499957086,49.3307829924649],'csb-133':[17.4705425,49.169328333333],'csb-63':[16.395789166667,49.2129075]})){
+ assert(appSource.includes("'"+id+"':{coord:["+coord.join(",")+"]"), 'Biathlon club needs a verified location override: '+id);
+}
 assert(appSource.includes("id==='football'||id==='hockey'||id==='biathlon'"), 'Merged clubs must preserve the biathlon sport tag');
 assert(appSource.includes("sports.includes('hockey')?'hockey':'biathlon'"), 'Official biathlon-only records must receive biathlon as their primary map sport');
 assert(appSource.includes("const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter)")&&appSource.includes("clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)"), 'Biathlon clubs must appear in sport filtering and map marker generation');
