@@ -79,7 +79,7 @@ for(const item of active){
   approximate:true,source:'https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv'
  }:null;
  const target=club||{
-  id:'csb-'+item.clubId,name:title,city,address,venue:address,location,
+  id:'csb-'+item.clubId,name:title,city,address,venue:address,location,multisportOnly:true,
   sports:['biathlon'],sport:'biathlon',disciplines:['Biatlon'],
   website:null,officialWebsite:null,source:'ČSB Evidence',sourceUrl:evidence,
   profileUrl:clubDirectoryUrl,locationAccuracy:location?'municipality-centroid':'address-only'
