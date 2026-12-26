@@ -499,6 +499,9 @@ const biathlonOfficialWebsites={
  194:'https://www.biatlonklecany.banda.cz/',
  106:'https://www.kbtrefa.8u.cz/'
 };
+const biathlonOfficialLogos={
+ 114:{url:'https://www.skmpv.cz/wp-content/uploads/2023/06/klub-biatlonu-pv-logo.jpg',page:'https://www.skmpv.cz/biatlon/'}
+};
 const biathlonWebsiteSource='https://www.biatlon.cz/kde-zacit-s-biatlonem/';
 const isOfficialBiathlonClub=club=>Number(club?.biathlonEvidenceId)>0&&club?.biathlonEvidenceStatus==='ACTIVE'&&club?.biathlonEvidenceSource==='https://evidence.biatlon.cz/';
 function mergeMultisportDirectory(records){
@@ -528,6 +531,7 @@ function mergeMultisportDirectory(records){
   const mapLocation=biathlonLocationOverrides[raw.id]||raw.location||null;
   const listedBiathlonWebsite=officialBiathlon?biathlonOfficialWebsites[Number(raw.biathlonEvidenceId)]||null:null;
   const clubWebsite=listedBiathlonWebsite||raw.website||null;
+  const officialLogo=officialBiathlon?biathlonOfficialLogos[Number(raw.biathlonEvidenceId)]||null:null;
   if(!relevantSports.length)continue;
   const key=raw.city?clubKey(raw.name)+'|'+norm(raw.city):'';
   const matches=key?byNameCity.get(key)||[]:[];
@@ -545,6 +549,7 @@ function mergeMultisportDirectory(records){
    if(clubWebsite&&(!existing.website||listedBiathlonWebsite)){existing.website=clubWebsite;existing.officialWebsite=true}
    else if(existing.website&&!/(iscus\.cz|cus\.cz|fotbal\.cz|chanceliga\.cz|chnliga\.cz|czehockey\.cz|ceskyhokej\.cz|hokej\.cz|cbf\.cz|biatlon\.cz|cz\.basketball)/i.test(existing.website))existing.officialWebsite=true;
    if(listedBiathlonWebsite)existing.biathlonWebsiteSource=biathlonWebsiteSource;
+   if(officialLogo)existing.logo=officialLogo;
    if(mapLocation?.coord&&((biathlonLocationOverrides[raw.id])||!venues[existing.id]?.coord)){
     venues[existing.id]=mapLocation;
     existing.location=mapLocation;
@@ -566,6 +571,7 @@ function mergeMultisportDirectory(records){
   const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:raw.city||'',venue:raw.venue||raw.address||'',
    address:raw.address||'',website:clubWebsite||'',officialWebsite:!!clubWebsite,
    ...(listedBiathlonWebsite?{biathlonWebsiteSource}:{}),
+   ...(officialLogo?{logo:officialLogo}:{}),
    location:mapLocation,
    directoryOnly:true,multisportOnly:true,cusSource:true,cusProfileUrl:raw.profileUrl};
   clubs.push(club);indexClub(club);
@@ -711,7 +717,7 @@ function initLayers(){
  if(!map.getLayer('venue-dot'))map.addLayer({id:'venue-dot',type:'circle',source:'venues',filter:['all',['!has','point_count'],['!=',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.7,9,4,14,7,17,2],'circle-color':sportColorExpression(),'circle-stroke-color':['case',['boolean',['feature-state','selected'],false],'#ffce70','#fff6db'],'circle-stroke-width':['interpolate',['linear'],['zoom'],14,2,17,.6]}});
  if(!map.getLayer('venue-candidate'))map.addLayer({id:'venue-candidate',type:'circle',source:'venues',minzoom:8,filter:['all',['!has','point_count'],['==',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3.5,15,6,18,3],'circle-color':sportColorExpression(),'circle-opacity':.62,'circle-stroke-color':'#fffdf0','circle-stroke-width':1.5}});
  if(!map.getLayer('sport-facility-dot'))map.addLayer({id:'sport-facility-dot',type:'circle',source:'sport-facilities',minzoom:8,filter:['!has','point_count'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],9,3.8,14,6,17,8],'circle-color':sportColorExpression(),'circle-stroke-color':['case',['boolean',['get','linked'],false],'#d94b45','rgba(0,0,0,0)'],'circle-stroke-width':['case',['boolean',['get','linked'],false],1.8,0]}});
- if(!map.getLayer('biathlon-club-dot'))map.addLayer({id:'biathlon-club-dot',type:'circle',source:'biathlon-clubs',minzoom:7,paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.7,9,4,14,7,17,2],'circle-color':sportConfig('biathlon')?.color||'#4c8b62','circle-opacity':.95,'circle-stroke-color':['case',['boolean',['feature-state','selected'],false],'#ffce70','#fff6db'],'circle-stroke-width':['interpolate',['linear'],['zoom'],14,2,17,.6]}});
+ if(!map.getLayer('biathlon-club-dot'))map.addLayer({id:'biathlon-club-dot',type:'circle',source:'biathlon-clubs',minzoom:7,paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.7,9,4,14,7,17,2],'circle-color':sportConfig('biathlon')?.color||'#4c8b62','circle-opacity':.95,'circle-stroke-color':['case',['boolean',['get','selected'],false],'#ffce70','rgba(0,0,0,0)'],'circle-stroke-width':['case',['boolean',['get','selected'],false],1.1,0]}});
  if(!map.getLayer('biathlon-club-label'))map.addLayer({id:'biathlon-club-label',type:'symbol',source:'biathlon-clubs',minzoom:12,layout:{'text-field':['get','name'],'text-size':11,'text-offset':[0,1.15],'text-anchor':'top','text-max-width':10,'text-allow-overlap':false},paint:{'text-color':'#284e36','text-halo-color':'#fffdf0','text-halo-width':1.4}});
  if(!map.getSource('pitch-markings'))map.addSource('pitch-markings',{type:'geojson',data:empty()});
  if(!map.getSource('stadium-stands'))map.addSource('stadium-stands',{type:'geojson',data:empty()});
@@ -733,7 +739,7 @@ function updateMarkers(){
   }).map(club=>{
    const coord=venues[club.id]?.coord||club.location.coord;
    return {type:'Feature',id:club.id,geometry:{type:'Point',coordinates:coord},properties:{
-    id:club.id,name:club.name,city:club.city||'',sport:'biathlon',approximate:!!(venues[club.id]||club.location)?.approximate
+    id:club.id,name:club.name,city:club.city||'',sport:'biathlon',selected:club.id===selected?.id,approximate:!!(venues[club.id]||club.location)?.approximate
    }};
   }):[];
   biathlonSource.setData({type:'FeatureCollection',features});
@@ -994,7 +1000,7 @@ function renderMultisportDetail(c){
  const approximation=venue?.facilityDerived?'<p class="approx-note">Bod na mapě je umístěn na evidovaném sportovišti přiřazeném ke klubu.</p>':venue?.approximate?'<p class="approx-note">Klub nemá dohledané konkrétní sportoviště; bod je proto umístěn přibližně do středu obce.</p>':'';
 
  const placeButton=venue?.coord?'<button class="primary" id="fly">Přiblížit polohu</button>':'';
- const clubLogo=webProfile?.logo||c.logo?.url||null;
+ const clubLogo=c.logo?.url||webProfile?.logo||null;
  const clubImage=webProfile?.image||null;
  const clubImageHtml=clubLogo?'<div class="hero club-logo-hero"><img src="'+esc(clubLogo)+'" alt="Logo klubu '+esc(c.name)+'" loading="lazy"></div>':
   clubImage?'<div class="hero"><img src="'+esc(clubImage)+'" alt="Fotografie klubu '+esc(c.name)+'" loading="lazy"></div>':'';

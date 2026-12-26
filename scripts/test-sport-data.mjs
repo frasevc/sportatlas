@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { extractClubMedia } from '../club-web.mjs';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 const clubs = await readJson('supplemental-clubs.json');
@@ -104,11 +105,16 @@ assert(appSource.includes("if(!map.getSource('biathlon-clubs'))")&&appSource.inc
 assert(appSource.includes("clubs.filter(isOfficialBiathlonClub)")&&appSource.includes("showEvidenceBiathlon&&isOfficialBiathlonClub(club)"), 'Dedicated biathlon markers must display in All/Biatlon filters without duplicate generic venue markers');
 assert(appSource.includes("map.on('click','biathlon-club-dot'"), 'Dedicated biathlon markers must open the correct club detail');
 assert(appSource.includes("const biathlonOfficialWebsites={")&&appSource.includes("114:'https://biatlon-prostejov.webnode.cz/'")&&appSource.includes("46:'https://www.strelkabrno.cz/'"), 'Official biathlon club websites must be linked from the Czech Biathlon Union club directory');
-assert(appSource.includes("const clubLogo=webProfile?.logo||c.logo?.url")&&appSource.includes("if(profile.logo&&!c.logo)c.logo={url:profile.logo"), 'Club details must prefer an actual logo and keep social preview images separate');
-assert(clubWebSource.includes("function findSchemaLogo")&&clubWebSource.includes("logo, image,tickets,calendar"), 'The club website parser must separately return a logo and a social preview image');
+assert(appSource.includes("const clubLogo=c.logo?.url||webProfile?.logo||null")&&appSource.includes("114:{url:'https://www.skmpv.cz/wp-content/uploads/2023/06/klub-biatlonu-pv-logo.jpg'"), 'A verified club logo must take priority over generic page imagery');
+assert(clubWebSource.includes("function findSchemaLogo")&&clubWebSource.includes("export function extractClubMedia")&&clubWebSource.includes("logo, image,tickets,calendar"), 'The club website parser must separately return a logo and a social preview image');
+const lazyLogoMedia=extractClubMedia('<html><head><meta property="og:image" content="https://cdn.example/social-cover.jpg"></head><body><img class="club-logo" src="/images/placeholder.gif" data-src="/images/club-logo.png"></body></html>','https://club.example/');
+assert.equal(lazyLogoMedia.logo,'https://club.example/images/club-logo.png','Lazy-loaded club logos must be preferred over placeholder images');
+assert.equal(lazyLogoMedia.image,'https://cdn.example/social-cover.jpg','Generic social preview imagery must remain separate from logos');
+const cssLogoMedia=extractClubMedia('<html><body><div class="brand-logo" style="background-image:url(\'/assets/brand.svg\')"></div></body></html>','https://club.example/');
+assert.equal(cssLogoMedia.logo,'https://club.example/assets/brand.svg','CSS background logos must be detected');
 assert(appSource.includes("const events=active==='biathlon'?upcomingBiathlonEvents")&&appSource.includes(".slice(0,3)"), 'Biathlon club details must show no more than the three nearest future races');
 assert(appSource.includes("clubImageHtml=clubLogo?'<div class="hero club-logo-hero">"), 'Club logos must use contained, uncropped display styling');
-assert(appSource.includes("'circle-stroke-width':['interpolate',['linear'],['zoom'],14,2,17,.6]"), 'Biathlon club marker outlines must match ordinary club marker styling');
+assert(appSource.includes("'circle-stroke-color':['case',['boolean',['get','selected'],false],'#ffce70','rgba(0,0,0,0)']")&&appSource.includes("'circle-stroke-width':['case',['boolean',['get','selected'],false],1.1,0]")&&appSource.includes("selected:club.id===selected?.id"), 'Unselected biathlon dots must have no extra white rim; only selected club gets a thin gold edge');
 for(const [id,coord] of Object.entries({'csb-114':[16.9863539,49.5144450],'csb-141':[17.988613888889,49.328945555556],'csb-214':[17.992096499957086,49.3307829924649],'csb-133':[17.4705425,49.169328333333],'csb-63':[16.395789166667,49.2129075]})){
  assert(appSource.includes("'"+id+"':{coord:["+coord.join(",")+"]"), 'Biathlon club needs a verified location override: '+id);
 }
