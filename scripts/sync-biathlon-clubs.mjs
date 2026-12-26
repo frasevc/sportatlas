@@ -61,6 +61,13 @@ function municipalityIndex(csv){
 }
 const directory=JSON.parse(await readFile(new URL('../multisport-clubs.json',import.meta.url),'utf8'));
 if(!Array.isArray(directory))throw Error('multisport-clubs.json is not an array.');
+const verifiedMapLocations={
+ '114':{coord:[16.9863539,49.5144450],label:'Střelnice Zdětín · tréninkový areál',approximate:false,source:'https://biatlon-prostejov.webnode.cz/nas-tym/mapa-/',coordinateSource:'https://vikendo.cz/events/orientacni-beh-hanacka-oblast',city:'Zdětín',address:'Zdětín 65, 798 43 Zdětín'},
+ '141':{coord:[17.988613888889,49.328945555556],label:'Rokytnice 439 · Vsetín',approximate:false,source:clubDirectoryUrl,coordinateSource:'https://firmy.euro.cz/misto-vsetin-michala-urbanka-439-0-24291676',city:'Vsetín',address:'Rokytnice 439, 755 01 Vsetín'},
+ '214':{coord:[17.992096499957086,49.3307829924649],label:'Rokytnice 490 · Vsetín',approximate:false,source:clubDirectoryUrl,coordinateSource:'https://regiony.kurzy.cz/vsetin/rokytnice-cast/490/',city:'Vsetín',address:'Rokytnice 490, 755 01 Vsetín'},
+ '133':{coord:[17.4705425,49.169328333333],label:'Halenkovice 470 · sídlo klubu',approximate:false,source:clubDirectoryUrl,coordinateSource:'https://firmy.euro.cz/misto-halenkovice-470-0-3923975',city:'Halenkovice',address:'Halenkovice 470, 763 63 Halenkovice'},
+ '63':{coord:[16.395789166667,49.2129075],label:'Zahradní 525 · Říčany u Brna',approximate:false,source:'https://www.ricanyubrna.cz/organizace/klub-biatlonu/',coordinateSource:'https://firmy.euro.cz/misto-ricany-zahradni-525-0-13246682',city:'Říčany',address:'Zahradní 525, 664 82 Říčany'}
+};
 const count=Number(await getJson(evidence+'rest/club/count'));
 if(!Number.isFinite(count)||count<100||count>2000)throw Error('Unexpected Czech Biathlon Evidence club count: '+count);
 const pageSize=100,starts=[];
@@ -93,31 +100,36 @@ for(const item of active){
  }
  const club=candidates.length===1?candidates[0]:null;
  const zip=String(item.zip||'').replace(/\s/g,'');
- const address=[item.street,zip,city].filter(Boolean).join(', ');
+ const verifiedLocation=verifiedMapLocations[String(item.clubId)]||null;
+ const address=verifiedLocation?.address||[item.street,zip,city].filter(Boolean).join(', ');
+ const clubCity=verifiedLocation?.city||city;
  // Prefer the registered municipality. Postal codes may be shared by nearby
  // towns (or mapped to a larger post office), which can move a club marker
  // several kilometres away from the city supplied by the federation.
- const cityKey=normalize(city).replace(/\s+\d+$/,'');
+ const cityKey=normalize(clubCity).replace(/\s+\d+$/,'');
  const cityAliases={'bystrice p h':'bystrice pod hostynem','hlinsko v c':'hlinsko','mor beroun':'moravsky beroun','jablonec n nisou':'jablonec nad nisou'};
- const cityPlace=municipalities.byCity.get(normalize(city))||municipalities.byCity.get(cityKey)||municipalities.byCity.get(cityAliases[cityKey]||'')||null;
+ const cityPlace=municipalities.byCity.get(normalize(clubCity))||municipalities.byCity.get(cityKey)||municipalities.byCity.get(cityAliases[cityKey]||'')||null;
  const postcodePlace=zip?municipalities.byPostcode.get(zip):null;
  const postcodeCity=normalize(postcodePlace?.city),requestedCity=normalize(city);
  const postcodeMatchesCity=!!postcodePlace&&(requestedCity===postcodeCity||requestedCity.startsWith(postcodeCity+' ')||postcodeCity.startsWith(requestedCity+' '));
  const municipality=cityPlace||(postcodeMatchesCity?postcodePlace:null);
  const exactExistingLocation=!!club?.location?.coord&&club.location.approximate!==true&&!club.location.municipalityCentroid;
- const location=exactExistingLocation?club.location:municipality?{
+ const location=verifiedLocation?{
+  coord:verifiedLocation.coord,label:verifiedLocation.label,approximate:false,
+  source:verifiedLocation.source,coordinateSource:verifiedLocation.coordinateSource
+ }:exactExistingLocation?club.location:municipality?{
   coord:municipality.coord,label:'Orientační poloha sídla · '+municipality.city,
   approximate:true,source:'https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv'
  }:club?.location||null;
  const target=club||{
-  id:'csb-'+item.clubId,name:title,city,address,venue:address,location,multisportOnly:true,
+  id:'csb-'+item.clubId,name:title,city:clubCity,address,venue:address,location,multisportOnly:true,
   sports:['biathlon'],sport:'biathlon',disciplines:['Biatlon'],
   website:null,officialWebsite:null,source:'ČSB Evidence',sourceUrl:evidence,
   profileUrl:clubDirectoryUrl,locationAccuracy:location?'municipality-centroid':'address-only'
  };
  if(club)matched++;else{directory.push(target);created++}
  target.name=title||target.name;
- target.city=city||target.city;
+ target.city=clubCity||target.city;
  target.address=address||target.address;
  target.venue=target.venue||target.address;
  target.sports=[...new Set([...(target.sports||[target.sport]).filter(Boolean),'biathlon'])];
