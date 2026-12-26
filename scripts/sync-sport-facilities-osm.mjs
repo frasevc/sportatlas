@@ -285,7 +285,17 @@ function associateClubs(facility){
  if(sports.has('swimming')&&/baz[eé]n|plaveck/i.test(facility.type||''))return {clubs:[],confidence:null};
  if(sports.has('football')){
   const resolveEntry=entry=>{
-   return footballEntryClubById.get(entry.id)||clubById.get(entry.match)||clubById.get(entry.clubId)||clubById.get(entry.id)||null;
+   const mapped=footballEntryClubById.get(entry.id)||clubById.get(entry.match)||clubById.get(entry.clubId)||clubById.get(entry.id)||null;
+   if(!mapped)return null;
+   // Prefer the matching ČUS record when the mapped FAČR/football-map entry
+   // refers to the same real-world club. This keeps one consistent club ID
+   // across sport facilities and the multisport club directory.
+   const key=clubNameKey(mapped.name);
+   if(key.length>5){
+    const equivalents=sameSport.filter(club=>String(club.id).startsWith('cus-')&&clubNameKey(club.name)===key);
+    if(equivalents.length===1)return equivalents[0];
+   }
+   return mapped;
   };
   const nearby=(footballMap.clubs||[]).map(entry=>{
    const pitch=entry.pitch!=null&&Number.isInteger(Number(entry.pitch))?footballMap.pitches?.[Number(entry.pitch)]:null;
@@ -296,6 +306,16 @@ function associateClubs(facility){
    return {entry,club:resolveEntry(entry),anchor,hasPitch:usePitch,distance:Array.isArray(anchor)?distanceMeters(facility.coord,anchor):Infinity};
   }).filter(item=>item.club&&item.distance<=(item.hasPitch?650:1500))
    .sort((a,b)=>(a.hasPitch===b.hasPitch?0:a.hasPitch?-1:1)||a.distance-b.distance);
+  // A mapped football club seat within 100 m of the facility is a strong
+  // home-ground signal. Do not reject it just because another club has a
+  // similarly close municipality-centre estimate.
+  const mappedHomeGrounds=nearby.filter(x=>!x.hasPitch&&x.distance<=100);
+  if(mappedHomeGrounds.length){
+   const best=mappedHomeGrounds[0];
+   const sameGround=mappedHomeGrounds.filter(x=>x.distance<=Math.max(35,best.distance+20));
+   const unique=[...new Map(sameGround.map(x=>[x.club.id,x.club])).values()];
+   if(unique.length)return {clubs:unique,confidence:'football-map-home-ground'};
+  }
   const pitchCandidates=nearby.filter(x=>x.hasPitch&&x.distance<=650);
   if(pitchCandidates.length){
    const best=pitchCandidates[0];
