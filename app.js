@@ -40,6 +40,42 @@ function rebuildFacilityClubIndex(){
   if(!list.some(item=>item.id===facility.id))list.push(facility);
   byId.set(club.id,list);
  };
+  // Link only explicitly biathlon-tagged shooting ranges. Generic hunting or
+  // target-shooting venues are never assumed to be biathlon training sites.
+  const isBiathlonShootingRange=facility=>{
+   const sports=facility.sports||[facility.sport];
+   const identity=norm([facility.name,facility.operator,facility.type,facility.sportLabel].filter(Boolean).join(' '));
+   return sports.includes('biathlon')&&(sports.includes('shooting')||/\b(strelnice|strelna|strelby|shooting)\b/.test(identity));
+  };
+  const officialBiathlonClubs=clubs.filter(isOfficialBiathlonClub);
+  for(const facility of sportFacilities){
+   if(!isBiathlonShootingRange(facility)||(facility.clubIds||[]).length||facility.clubId||(facility.clubNames||[]).length)continue;
+   let candidate=null,matchType='';
+   const cityKey=norm(facility.city).replace(/\s+/g,' ').trim();
+   if(cityKey){
+    const cityMatches=officialBiathlonClubs.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===cityKey);
+    if(cityMatches.length===1){candidate=cityMatches[0];matchType='biathlon-range-in-municipality'}
+   }
+   if(!candidate){
+    const genericTokens=new Set(['biatlon','biatlonu','biatlonovy','biatlonova','biatlonove','strelnice','strelnici','strelna','strelby','shooting','range','sportovni','areal','sport','hriste']);
+    const facilityTokens=clubKey([facility.name,facility.operator].filter(Boolean).join(' ')).split(' ').filter(token=>token.length>=5&&!genericTokens.has(token));
+    const nameMatches=officialBiathlonClubs.filter(club=>facilityTokens.some(token=>clubKey(club.name).split(' ').includes(token)));
+    if(facilityTokens.length&&nameMatches.length===1){candidate=nameMatches[0];matchType='biathlon-range-name-match'}
+   }
+   if(!candidate&&Array.isArray(facility.coord)){
+    const nearby=officialBiathlonClubs.map(club=>({club,coord:venues[club.id]?.coord||club.location?.coord}))
+     .filter(item=>Array.isArray(item.coord)&&item.coord.length===2)
+     .map(item=>({...item,distance:distance(facility.coord,item.coord)}))
+     .filter(item=>item.distance<=1500);
+    if(nearby.length===1){candidate=nearby[0].club;matchType='biathlon-range-unique-nearby'}
+   }
+   if(!candidate)continue;
+   facility.clubIds=[candidate.id];facility.clubId=candidate.id;facility.clubNames=[candidate.name];facility.clubMatch=matchType;
+   facility._atlasClubIds=[...(facility._atlasClubIds||[]),candidate.id];
+   facility._atlasClubNames=[...(facility._atlasClubNames||[]),candidate.name];
+   facility._atlasClubMatch=matchType;
+   add(candidate,facility);
+  }
  // Exact hockey rink relationships are maintained next to their verified
  // venue coordinates in venues.json. This covers rinks whose OSM sport tag is
  // missing or incorrectly says figure skating, and clubs sharing one rink.
@@ -597,17 +633,22 @@ function anchorClubsToFacilities(){
   if(!club||current?.coord&&!current.approximate&&!current.municipalityCentroid)continue;
   const primary=club.sport||sportsForClub(club)[0];
   const sameSport=anchors.filter(f=>(f.sports||[f.sport]).includes(primary));
-  const preferred=sameSport.find(f=>f.clubMatch==='name-or-operator')||sameSport.find(f=>f._atlasClubMatch==='exact-club-name-in-municipality')||sameSport[0];
+  const preferred=sameSport.find(f=>String(f._atlasClubMatch||'').startsWith('biathlon-range-'))||
+   sameSport.find(f=>f.clubMatch==='name-or-operator')||sameSport.find(f=>f._atlasClubMatch==='exact-club-name-in-municipality')||sameSport[0];
   if(!preferred?.coord)continue;
   venues[id]={coord:preferred.coord,label:preferred.name||preferred.type||'Sportovní areál',
    approximate:false,facilityDerived:true,source:preferred.source||null};
  }
 }
-async function loadSportFacilities(){
+async function loadSportFacilities(recordsPromise=null){
  try{
-  const response=await fetch('/sport-facilities.json?v=5',{cache:'no-cache'});
-  if(!response.ok)throw Error('Sportoviště nejsou dostupná.');
-  const records=await response.json();
+  let records;
+  if(recordsPromise)records=await recordsPromise;
+  else{
+   const response=await fetch('/sport-facilities.json?v=6',{cache:'default'});
+   if(!response.ok)throw Error('Sportoviště nejsou dostupná.');
+   records=await response.json();
+  }
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   sportFacilities=records;
   for(const facility of sportFacilities){
@@ -624,12 +665,13 @@ async function loadSportFacilities(){
   console.warn('Sport facilities could not be loaded:',error.message);
  }
 }
-async function loadMultisportDirectory(){
+async function loadMultisportDirectory(recordsPromise=null){
  try{
   const [records,meta]=await Promise.all([
-   fetch('/multisport-clubs.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error('multisport directory');return r.json()}),
+   recordsPromise||fetch('/multisport-clubs.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error('multisport directory');return r.json()}),
    fetch('/multisport-meta.json',{cache:'default'}).then(r=>r.ok?r.json():{})
   ]);
+  if(!Array.isArray(records))throw Error('Adresář klubů nemá očekávaný formát.');
   multisportMeta=meta||{};
   mergeMultisportDirectory(records);
  }catch(error){console.warn('Multisport directory is not available:',error.message)}
@@ -1118,7 +1160,10 @@ function showSportFacility(id){
    'Dostupné mapové údaje neupřesňují druh sportu.'))+
   (f.aerialReviewStatus==='not-reviewed'?' Předběžné určení zatím nebylo ručně ověřeno na leteckém snímku.':'');
  const confidenceType=f.clubMatch||f._atlasClubMatch;
- const confidence=confidenceType==='name-or-operator'?'podle názvu nebo provozovatele':
+ const confidence=confidenceType==='biathlon-range-in-municipality'?'jediný aktivní biatlonový klub v obci':
+  confidenceType==='biathlon-range-name-match'?'podle jednoznačné shody názvu biatlonového areálu':
+  confidenceType==='biathlon-range-unique-nearby'?'jediný aktivní biatlonový klub do 1,5 km':
+  confidenceType==='name-or-operator'?'podle názvu nebo provozovatele':
   confidenceType==='unique-club-in-municipality'?'jediný klub daného sportu v obci':
   confidenceType==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':
   confidenceType==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':
@@ -1521,6 +1566,15 @@ async function start(){
   if(!si||typeof si!=='object')si={};
   if(!overrides||typeof overrides!=='object')overrides={};
   if(!Array.isArray(extraClubs))extraClubs=[];
+  // Start downloading the two large nationwide data sets now, while club
+  // catalogues are being merged. Their processing stays non-blocking and is
+  // applied as soon as the initial map data are ready.
+  const preloadJson=(url,label)=>fetch(url,{cache:'default'}).then(response=>{
+   if(!response.ok)throw Error(label+' · HTTP '+response.status);
+   return response.json();
+  }).catch(error=>{console.warn(label+' could not be preloaded:',error.message);return null});
+  const multisportDirectoryPromise=preloadJson('/multisport-clubs.json','Adresář klubů');
+  const sportFacilitiesPromise=preloadJson('/sport-facilities.json?v=6','Sportoviště');
   ticketPortals=tp;sportmapIndex=si;sportFacilities=[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
@@ -1659,10 +1713,10 @@ async function start(){
   rebuildClubLookupIndex();rebuildFacilityClubIndex();
   startupPhase='závěrečné obnovení mapy a dat';
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
-  // Hydrate the large nationwide directories only after the first map paint.
-  const hydrateDirectories=()=>{loadMultisportDirectory();loadSportFacilities()};
-  if('requestIdleCallback' in window)requestIdleCallback(hydrateDirectories,{timeout:2500});
-  else setTimeout(hydrateDirectories,1800);
+  // Both large files were fetched in parallel with catalogue preparation.
+  // Apply them immediately; do not add another idle-time delay.
+  loadMultisportDirectory(multisportDirectoryPromise);
+  loadSportFacilities(sportFacilitiesPromise);
  }catch(e){
   $('#mapError').hidden=false;
   const stack=e?.stack||String(e);
