@@ -304,6 +304,20 @@ function associateClubs(facility){
  const sports=new Set(facility.sports||[facility.sport]);
  const name=clubNameKey([facility.name,facility.operator].filter(Boolean).join(' '));
  const sameSport=[...new Set([...sports].flatMap(id=>clubsBySport.get(id)||[]))];
+ const swimmingPool=sports.has('swimming')&&/baz[eé]n|plaveck|swimming pool/i.test(facility.type||'');
+ if(swimmingPool){
+  const aquaticSports=new Set(['swimming','water-sports','water-polo','triathlon']);
+  const namedAquatic=sameSport.filter(club=>{
+   if(!clubSports(club).some(id=>aquaticSports.has(id)))return false;
+   const key=clubNameKey(club.name);
+   return name.length>5&&key.length>5&&(name.includes(key)||key.includes(name));
+  });
+  if(namedAquatic.length){
+   const preferred=namedAquatic.find(club=>club.website)||namedAquatic.find(club=>club.id.startsWith('cus-'))||namedAquatic[0];
+   return {clubs:[preferred],confidence:'name-or-operator'};
+  }
+  return {clubs:[],confidence:null};
+ }
  const named=sameSport.filter(club=>{
   const key=clubNameKey(club.name);
   return name.length>5&&key.length>5&&(name.includes(key)||key.includes(name));
@@ -316,10 +330,6 @@ function associateClubs(facility){
    return {clubs:[preferred],confidence:'name-or-operator'};
   }
  }
- // Swimming pools need stronger evidence than a club merely being the only
- // same-sport entry in town. This avoids assigning public pools to tennis
- // clubs and residential pools to unrelated swimming clubs.
- if(sports.has('swimming')&&/baz[eé]n|plaveck/i.test(facility.type||''))return {clubs:[],confidence:null};
  if(sports.has('football')){
   const resolveEntry=entry=>{
    const mapped=footballEntryClubById.get(entry.id)||clubById.get(entry.match)||clubById.get(entry.clubId)||clubById.get(entry.id)||null;
