@@ -59,6 +59,10 @@ function rebuildFacilityClubIndex(){
   facility.sport='hockey';
   facility.sports=[...new Set([...(facility.sports||[]).filter(sport=>sport!=='unclassified'),'hockey'])];
   facility.sportLabel='Lední hokej';
+  facility.classificationMethod='curated-hockey-rink';
+  facility.classificationConfidence='high';
+  facility.classificationNote='Domovský zimní stadion hokejového klubu přiřazen podle ověřené adresy klubu a polohy stadionu.';
+  facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[]).join(' ')].join(' '));
   facility.clubIds=hockeyIds;
   if(hockeyIds.length===1)facility.clubId=hockeyIds[0];else delete facility.clubId;
   facility.clubNames=[...new Set([...localNames,club.name])];
@@ -1013,7 +1017,8 @@ function showSportFacility(id){
   confidenceType==='football-map-pitch'?'přesná poloha hřiště podle fotbalové mapy':
   confidenceType==='nearest-football-club-estimate'?'odhad podle nejbližšího fotbalového klubu (do 400 m); domácí využití není potvrzené':
   confidenceType==='precise-nearest-club'?'přesná poloha klubu a sportoviště':
-  confidenceType==='exact-club-name-in-municipality'?'přesná shoda názvu klubu a sportoviště ve stejné obci':'ověřená vazba';
+  confidenceType==='exact-club-name-in-municipality'?'přesná shoda názvu klubu a sportoviště ve stejné obci':
+  confidenceType==='curated-hockey-home-rink'?'ověřená domácí hala podle údajů hokejového klubu':'ověřená vazba';
  let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
   (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
   (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
