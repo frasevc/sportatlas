@@ -265,7 +265,7 @@ function updateSportMapStyles(){
  ensureSportIcons();
  const color=sportColorExpression();
  for(const id of ['venue-dot','venue-candidate','sport-facility-dot','football-pitches'])if(map.getLayer(id)){
-  try{map.setPaintProperty(id,'circle-color',color)}catch{}
+  try{map.setPaintProperty(id,'circle-color',id==='venue-dot'?['case',['boolean',['get','live'],false],'#e66c32',color]:color)}catch{}
  }
  const selectedColor=filter==='all'?'#344e54':sportConfig(filter)?.color||'#344e54';
  for(const id of ['venue-clusters','sport-facility-clusters'])if(map.getLayer(id))try{map.setPaintProperty(id,'circle-color',selectedColor)}catch{}
@@ -496,7 +496,7 @@ function initLayers(){
  if(!map.getLayer('venue-cluster-count'))map.addLayer({id:'venue-cluster-count',type:'symbol',source:'venues',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-size':11,'text-font':['Open Sans Bold','Arial Unicode MS Bold'],'text-allow-overlap':true},paint:{'text-color':'#fffdf3'}});
  if(!map.getLayer('sport-facility-clusters'))map.addLayer({id:'sport-facility-clusters',type:'circle',source:'sport-facilities',filter:['has','point_count'],paint:{'circle-radius':['step',['get','point_count'],9,10,13,40,18],'circle-color':'#8b8b83','circle-stroke-color':'#fff7e6','circle-stroke-width':1.5}});
  if(!map.getLayer('sport-facility-cluster-count'))map.addLayer({id:'sport-facility-cluster-count',type:'symbol',source:'sport-facilities',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-size':10,'text-allow-overlap':true},paint:{'text-color':'#ffffff'}});
- if(!map.getLayer('venue-halo'))map.addLayer({id:'venue-halo',type:'circle',source:'venues',filter:['all',['!has','point_count'],['!=',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,5,9,7,14,14,17,4],'circle-color':'#ffffff','circle-opacity':['interpolate',['linear'],['zoom'],14,.55,16.5,0],'circle-blur':.35}});
+ if(!map.getLayer('venue-halo'))map.addLayer({id:'venue-halo',type:'circle',source:'venues',filter:['all',['!has','point_count'],['==',['get','linked'],true],['!=',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,5,9,7,14,14,17,4],'circle-color':'#ffffff','circle-opacity':['interpolate',['linear'],['zoom'],14,.55,16.5,0],'circle-blur':.35}});
  if(!map.getLayer('venue-dot'))map.addLayer({id:'venue-dot',type:'circle',source:'venues',filter:['all',['!has','point_count'],['==',['get','linked'],true],['!=',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,3.2,9,5,14,8,17,9],'circle-color':sportColorExpression(),'circle-stroke-color':'#cf4139','circle-stroke-width':2.7}});
  if(!map.getLayer('venue-candidate'))map.addLayer({id:'venue-candidate',type:'circle',source:'venues',filter:['all',['!has','point_count'],['==',['get','linked'],true],['==',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,3.2,9,5,14,8,17,9],'circle-color':sportColorExpression(),'circle-opacity':.72,'circle-stroke-color':'#cf4139','circle-stroke-width':2.7}});
  if(!map.getLayer('venue-club-triangles'))map.addLayer({id:'venue-club-triangles',type:'symbol',source:'venues',filter:['all',['!has','point_count'],['!=',['get','linked'],true]],layout:{'icon-image':clubTriangleExpression(),'icon-size':['interpolate',['linear'],['zoom'],5,.45,9,.72,14,.92],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-anchor':'center'},paint:{'icon-opacity':['case',['boolean',['get','approximate'],false],.72,1]}});
@@ -953,7 +953,7 @@ function createMap(){
  map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?6.5:7.5,minZoom:5.8,maxZoom:18,maxBounds:[[12.02,48.50],[18.91,51.11]],renderWorldCopies:false,pitch:0,bearing:0,maxPitch:0,dragRotate:false,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
- if('ResizeObserver' in window){const resizeObserver=new ResizeObserver(()=>map?.resize());resizeObserver.observe($('#map'))}
+ if('ResizeObserver' in window){window.atlasResizeObserver=new ResizeObserver(()=>map?.resize());window.atlasResizeObserver.observe($('#map'))}
  window.addEventListener('orientationchange',()=>setTimeout(()=>map?.resize(),180),{passive:true});
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
  function syncTerrain(){
