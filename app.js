@@ -95,7 +95,7 @@ function facilitiesInBounds(bounds,pad=0){
  return found;
 }
 rebuildClubLookupIndex();
-let stateWarmupTimer=null,stateWarmupStartedAt=Date.now();
+let startupPhase='načítání základních dat',stateWarmupTimer=null,stateWarmupStartedAt=Date.now();
 const randomId=()=>globalThis.crypto?.randomUUID?.()||('atlas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
 let visitor,session=randomId();
 try{visitor=localStorage.getItem('atlasVisitor')||randomId();localStorage.setItem('atlasVisitor',visitor)}catch{visitor=randomId()}
@@ -1301,7 +1301,7 @@ setInterval(()=>{
  let n=dark();if(mode==='auto'&&n!==night&&map)setTheme('auto');
 },60000);
 async function start(){
- let startupPhase='načítání základních dat';
+ startupPhase='načítání základních dat';
  try{
   // Only the two map-critical files block the first visible map. Competition
   // catalogues and club metadata are loaded afterwards without holding up it.
