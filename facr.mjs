@@ -8,7 +8,7 @@ for(const [id,club]of Object.entries(clubDirectory)){
  const rows=directoryGroups.get(key)||[];rows.push({id,club});directoryGroups.set(key,rows);
 }
 const directoryClubIds=new Map();
-const identityText=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+const identityText=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/^\s*\d+\s*/,'').replace(/\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ').replace(/\s+/g,' ').trim();
 for(const [key,rows]of directoryGroups){
  const identities=new Set(rows.map(({club})=>clubKey(club.name)+'|'+identityText(club.city)));
  directoryClubIds.set(key,identities.size===1?rows[0].id:null);
