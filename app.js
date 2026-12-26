@@ -542,7 +542,7 @@ function updateMarkers(){
   const features=clubs.filter(c=>venues[c.id]?.coord&&clubMatchesFilter(c)&&!(showFacilities&&linkedClubIds.has(c.id))).map(c=>({
    type:'Feature',id:c.id,geometry:{type:'Point',coordinates:venues[c.id].coord},
    properties:{id:c.id,sport:filter!=='all'&&sportsForClub(c).includes(filter)?filter:(c.sport||sportsForClub(c)[0]||'other'),
-    linked:linkedClubIds.has(c.id),live:!!verifiedLive(c),selected:c.id===selected?.id,approximate:!!venues[c.id]?.approximate}
+    linked:linkedClubIds.has(c.id),selected:c.id===selected?.id,approximate:!!venues[c.id]?.approximate}
   }));
   map.getSource('venues').setData({type:'FeatureCollection',features});
   lastVenueDataKey=venueKey;lastSelectedFeatureId=null;
