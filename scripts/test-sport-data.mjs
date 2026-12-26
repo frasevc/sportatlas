@@ -121,7 +121,7 @@ assert(!appSource.includes('Členové v oddílu'), 'Multisport club cards must n
 assert(!clubSyncSource.includes('membersBySport') && !clubSyncSource.includes('const members='), 'The club directory must not collect or store member counts');
 assert(appSource.includes("'/api/club-web?url='"), 'Multisport club profiles must load public metadata from their official website');
 assert(appSource.includes('const regionalPromise=') && appSource.includes('const footballMapPromise='), 'Initial map markers must not wait for large nationwide indexes');
-assert(appSource.includes('nejbližším fotbalovým klubem (do 1,5 km)'), 'Estimated football links must be visibly labelled as estimates');
+assert(appSource.includes('nejbližším fotbalovým klubem (do 400 m)'), 'Estimated football links must be visibly labelled as estimates');
 for (const facility of facilities) {
   assert(facility.id && facility.name && facility.type && facility.sport, 'Every facility needs a typed identity');
   assert(sportIds.has(facility.sport), 'Unknown primary facility sport for ' + facility.id);
