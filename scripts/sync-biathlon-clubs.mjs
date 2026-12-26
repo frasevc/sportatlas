@@ -94,11 +94,21 @@ for(const item of active){
  const club=candidates.length===1?candidates[0]:null;
  const zip=String(item.zip||'').replace(/\s/g,'');
  const address=[item.street,zip,city].filter(Boolean).join(', ');
- const municipality=(zip&&municipalities.byPostcode.get(zip))||municipalities.byCity.get(normalize(city))||null;
- const location=club?.location?.coord?club.location:municipality?{
+ // Prefer the registered municipality. Postal codes may be shared by nearby
+ // towns (or mapped to a larger post office), which can move a club marker
+ // several kilometres away from the city supplied by the federation.
+ const cityKey=normalize(city).replace(/\s+\d+$/,'');
+ const cityAliases={'bystrice p h':'bystrice pod hostynem','hlinsko v c':'hlinsko','mor beroun':'moravsky beroun','jablonec n nisou':'jablonec nad nisou'};
+ const cityPlace=municipalities.byCity.get(normalize(city))||municipalities.byCity.get(cityKey)||municipalities.byCity.get(cityAliases[cityKey]||'')||null;
+ const postcodePlace=zip?municipalities.byPostcode.get(zip):null;
+ const postcodeCity=normalize(postcodePlace?.city),requestedCity=normalize(city);
+ const postcodeMatchesCity=!!postcodePlace&&(requestedCity===postcodeCity||requestedCity.startsWith(postcodeCity+' ')||postcodeCity.startsWith(requestedCity+' '));
+ const municipality=cityPlace||(postcodeMatchesCity?postcodePlace:null);
+ const exactExistingLocation=!!club?.location?.coord&&club.location.approximate!==true&&!club.location.municipalityCentroid;
+ const location=exactExistingLocation?club.location:municipality?{
   coord:municipality.coord,label:'Orientační poloha sídla · '+municipality.city,
   approximate:true,source:'https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv'
- }:null;
+ }:club?.location||null;
  const target=club||{
   id:'csb-'+item.clubId,name:title,city,address,venue:address,location,multisportOnly:true,
   sports:['biathlon'],sport:'biathlon',disciplines:['Biatlon'],
@@ -122,8 +132,11 @@ for(const item of active){
  target.cusProfileUrl=target.cusProfileUrl||target.profileUrl||null;
  target.profileUrl=clubDirectoryUrl;
  target.officialWebsite=target.officialWebsite||target.website||null;
- if(!target.location&&location)target.location=location;
- if(target.location?.coord)located++;
+ if(location)target.location=location;
+ if(target.location?.coord){
+  target.locationAccuracy=target.location.approximate?'municipality-centroid':'exact-club-coordinate';
+  located++;
+ }
 }
 const unique=new Map();
 for(const club of directory)unique.set(club.id,club);
