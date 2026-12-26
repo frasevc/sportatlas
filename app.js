@@ -749,7 +749,7 @@ function renderMultisportDetail(c){
     competitionSection='<section class="multisport-section"><h3>Fotbalová soutěž</h3><p class="multisport-note">Klub zatím není jednoznačně přiřazen k ID soutěže FAČR. Nejdříve ověřím shodu podle názvu a obce v adresáři FAČR.</p><a href="https://www.fotbal.cz/souteze" target="_blank" rel="noopener">Oficiální soutěže FAČR ↗</a></section>';
    }
   }else if(info?.mode==='league'&&active==='hockey'){
-   const teamKey=value=>clubKey(value).replace(/^(hc|hockey club|bk|hk|lhk|vhk|shkm|ihc|hhk)\\s+/,'').replace(/\\s+(z s|zs)$/,'').trim();
+   const teamKey=value=>clubKey(value).replace(/^(hc|hockey club|bk|hk|lhk|vhk|shkm|ihc|hhk)\s+/,'').replace(/\s+(z s|zs)$/,'').trim();
    const aliases=clubs.filter(team=>team.sport==='hockey'&&norm(team.city||'')===norm(c.city||'')&&teamKey(team.name)===teamKey(c.name)).map(team=>team.name);
    const keys=new Set([c.name,...aliases].map(teamKey));
    const rows=Object.entries(feed?.tables||{}).flatMap(([league,list])=>(list||[]).filter(row=>keys.has(teamKey(row.name))).map(row=>({...row,league})));
@@ -897,7 +897,7 @@ function showSportFacility(id){
   (f.aerialReviewStatus==='not-reviewed'?' Předběžné určení zatím nebylo ručně ověřeno na leteckém snímku.':'');
  const confidence=f.clubMatch==='name-or-operator'?'podle názvu nebo provozovatele':
   f.clubMatch==='unique-club-in-municipality'?'jediný klub daného sportu v obci':
-  f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':f.clubMatch==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':f.clubMatch==='football-map-pitch'?'přesná poloha hřiště podle fotbalové mapy':f.clubMatch==='nearest-football-club-estimate'?'odhad podle nejbližšího fotbalového klubu (do 1,5 km)':f.clubMatch==='precise-nearest-club'?'přesná poloha klubu a sportoviště':'ověřená vazba';
+  f.clubMatch==='nearest-club'?'nejbližší jednoznačný klub stejného sportu':f.clubMatch==='football-map-home-ground'?'domácí hřiště podle fotbalového adresáře':f.clubMatch==='football-map-pitch'?'přesná poloha hřiště podle fotbalové mapy':f.clubMatch==='nearest-football-club-estimate'?'odhad podle nejbližšího fotbalového klubu (do 400 m); domácí využití není potvrzené':f.clubMatch==='precise-nearest-club'?'přesná poloha klubu a sportoviště':'ověřená vazba';
  let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
   (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
   (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
