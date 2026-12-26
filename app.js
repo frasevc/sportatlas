@@ -462,7 +462,6 @@ function styleFor(isNight){
  delete s.sources.dem;
  s.terrain=null;
  for(let l of s.layers){
-  if(l.id==='building-3d')l.layout={...(l.layout||{}),visibility:'none'};
   if(l.type==='symbol'&&l.layout?.['text-field']&&['place','transportation_name'].includes(l['source-layer']))
    l.layout['text-field']=['coalesce',['get','name:cs'],['get','name_cs'],['get','name']];
   if(l.type==='symbol'&&(/poi_|highway-shield|road_shield/i.test(l.id)))l.layout={...l.layout,visibility:'none'};
@@ -533,7 +532,6 @@ function initLayers(){
 }
 function updateMarkers(){
  if(!map?.getSource('venues'))return;
- for(const layer of ['football-pitches','football-pitch-clusters','football-pitch-cluster-count'])if(map.getLayer(layer))map.setLayoutProperty(layer,'visibility','none');
  const zoom=map.getZoom(),showFacilities=zoom>=9.2;
  // At country scale show club markers; zoomed in, replace linked club
  // duplicates with facility markers and keep standalone clubs as triangles.
@@ -1077,8 +1075,11 @@ function createMap(){
  map.on('load',()=>cameraHome());
  map.on('error',e=>{
   const message=e.error?.message||'';
-  if(!rasterFallbackActive&&(e.sourceId==='openmaptiles'||!map.isStyleLoaded())){
-   activateRasterFallback(message||'chyba při načítání mapových podkladů');return;
+  // A failed vector-tile request must not replace the complete 3D map style.
+  // Keep the original style and overlays; only use the emergency fallback if
+  // the style itself never finishes loading.
+  if(!rasterFallbackActive&&!map.isStyleLoaded()){
+   activateRasterFallback(message||'nepodařilo se načíst původní mapový styl');return;
   }
   if(!map.loaded()&&!rasterFallbackActive&&message){
    $('#mapError').hidden=false;
