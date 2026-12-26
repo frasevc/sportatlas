@@ -656,9 +656,9 @@ function renderMultisportDetail(c){
  }).join('');
  const eventsData=multisportEvents[active];
  const allEvents=eventsData?.events||[];
- const clubEvents=active==='biathlon'&&c.biathlonEvidenceId?allEvents.filter(event=>(event.clubIds||[]).some(id=>Number(id)===Number(c.biathlonEvidenceId))):[];
- const events=(clubEvents.length?clubEvents:allEvents).slice(0,8);
- const eventScopeNote=active==='biathlon'?(clubEvents.length?'Závody evidované v Evidenci u tohoto klubu.':'Klub nemá v tomto výpisu přiřazený vlastní pořádaný závod; níže je celostátní kalendář ČSB.') : '';
+ const evidenceClubEvents=active==='biathlon'&&c.biathlonEvidenceId?allEvents.filter(event=>(event.clubIds||[]).some(id=>Number(id)===Number(c.biathlonEvidenceId))):[];
+ const events=(evidenceClubEvents.length?evidenceClubEvents:allEvents).slice(0,8);
+ const eventScopeNote=active==='biathlon'?(evidenceClubEvents.length?'Závody evidované v Evidenci u tohoto klubu.':'Klub nemá v tomto výpisu přiřazený vlastní pořádaný závod; níže je celostátní kalendář ČSB.') : '';
  const dateLabel=value=>{
   if(!value)return '';
   const d=new Date(value);return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat('cs-CZ',{day:'numeric',month:'numeric',year:'numeric'}).format(d);
