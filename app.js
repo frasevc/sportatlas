@@ -471,7 +471,11 @@ function mergeMultisportDirectory(records){
  for(const raw of records){
   if(!raw?.id||!raw.name)continue;
   const rawSports=[...new Set(raw.sports||[raw.sport])].filter(Boolean);
-  const relevantSports=rawSports.filter(id=>id==='football'||id==='hockey');
+  // Biathlon clubs are admitted only when they carry an active record from
+  // the official Czech Biathlon Evidence directory. Other CUS biathlon tags
+  // stay outside this dedicated club layer.
+  const officialBiathlon=Number(raw.biathlonEvidenceId)>0&&raw.biathlonEvidenceStatus==='ACTIVE'&&raw.biathlonEvidenceSource==='https://evidence.biatlon.cz/';
+  const relevantSports=rawSports.filter(id=>id==='football'||id==='hockey'||(id==='biathlon'&&officialBiathlon));
   if(!relevantSports.length)continue;
   const key=raw.city?clubKey(raw.name)+'|'+norm(raw.city):'';
   const matches=key?byNameCity.get(key)||[]:[];
@@ -481,8 +485,8 @@ function mergeMultisportDirectory(records){
    existing.cusDirectoryId=raw.id;
    existing.cusProfileUrl=raw.profileUrl||existing.cusProfileUrl;
    existing.cusSource=true;
-   existing.sports=[...new Set([...sportsForClub(existing).filter(id=>id==='football'||id==='hockey'),...relevantSports])];
-   if(!['football','hockey'].includes(existing.sport))existing.sport=relevantSports.includes('football')?'football':'hockey';
+   existing.sports=[...new Set([...sportsForClub(existing).filter(id=>id==='football'||id==='hockey'||id==='biathlon'),...relevantSports])];
+   if(!['football','hockey','biathlon'].includes(existing.sport))existing.sport=relevantSports.includes('football')?'football':relevantSports.includes('hockey')?'hockey':'biathlon';
    existing.disciplines=[...new Set([...(existing.disciplines||[]),...(raw.disciplines||[])])];
    if(!existing.address&&raw.address)existing.address=raw.address;
    if(!existing.venue&&raw.venue)existing.venue=raw.venue;
@@ -497,7 +501,7 @@ function mergeMultisportDirectory(records){
    continue;
   }
   const sports=relevantSports;
-  const primary=sports.includes(raw.sport)?raw.sport:(sports.includes('football')?'football':'hockey');
+  const primary=sports.includes(raw.sport)?raw.sport:(sports.includes('football')?'football':sports.includes('hockey')?'hockey':'biathlon');
   const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:raw.city||'',venue:raw.venue||raw.address||'',
    address:raw.address||'',website:raw.website||'',officialWebsite:!!raw.website,
    directoryOnly:true,multisportOnly:true,cusSource:true,cusProfileUrl:raw.profileUrl};
