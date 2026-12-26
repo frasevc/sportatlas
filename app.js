@@ -1011,35 +1011,18 @@ function createMap(){
   clearTimeout(facilityMarkerTimer);
   facilityMarkerTimer=setTimeout(()=>{lastFacilityDataKey='';updateMarkers()},180);
  });
- let rasterFallbackActive=false;
- function activateRasterFallback(reason){
-  if(rasterFallbackActive)return;
-  rasterFallbackActive=true;
-  console.warn('OpenFreeMap vector tiles unavailable; switching to OpenStreetMap raster fallback:',reason);
-  $('#mapError').hidden=false;
-  $('#mapError').textContent='Původní mapový zdroj není dostupný. Přepínám na záložní mapové podklady…';
-  map.setStyle({
-   version:8,
-   sources:{
-    'osm-raster':{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap contributors'},
-    dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15},
-    'fallback-empty':{type:'geojson',data:{type:'FeatureCollection',features:[]}}
-   },
-   layers:[
-    {id:'osm-raster-layer',type:'raster',source:'osm-raster',paint:{'raster-fade-duration':0}},
-    {id:'building-3d',type:'fill-extrusion',source:'fallback-empty',paint:{'fill-extrusion-height':0,'fill-extrusion-base':0,'fill-extrusion-opacity':0}}
-   ]
-  });
- }
+ let mapHasSourceError=false;
  map.on('error',e=>{
-  const message=e.error?.message||'';
-  if(e.sourceId==='openmaptiles'&&!rasterFallbackActive){activateRasterFallback(message);return}
-  if(!map.loaded()&&!rasterFallbackActive&&message){
+  const message=String(e.error?.message||'Neznámá chyba').replace(/\\s+/g,' ').slice(0,220);
+  const source=String(e.sourceId||'neznámý zdroj');
+  console.warn('3D map source/tile error:',source,message,e.error);
+  if(['openmaptiles','ne2_shaded','dem'].includes(source)){
+   mapHasSourceError=true;
    $('#mapError').hidden=false;
-   $('#mapError').textContent='Mapové podklady se nepodařilo načíst. Zkontrolujte případné blokování mapových služeb.';
+   $('#mapError').textContent='Nepodařilo se načíst 3D mapové podklady ('+source+'): '+message+'. Vizuální styl mapy zůstává beze změny.';
   }
  });
- map.on('idle',()=>{$('#mapError').hidden=true});
+ map.on('idle',()=>{if(!mapHasSourceError)$('#mapError').hidden=true});
 }
 $('#overview').onclick=cameraHome;$('#reset').onclick=cameraHome;$('#plus').onclick=()=>map?.zoomIn();
 $('#imageryBtn').onclick=()=>{
