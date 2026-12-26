@@ -6,6 +6,11 @@ const candidates=[
  'organization/count','organization/list?start=0&rows=100','club/search?start=0&rows=100',
  'race/count','race/list?start=0&rows=5'
 ];
+const safeFields=['id','clubId','clubTitle','name','shortName','shortTitle','nation','residence','address','city','town','zip','postalCode','state','status','isActive','website','url'];
+const safeSample=value=>{
+ if(!Array.isArray(value))return value&&typeof value==='object'?Object.keys(value):value;
+ return value.slice(0,2).map(item=>Object.fromEntries(Object.entries(item||{}).filter(([key])=>safeFields.includes(key))));
+};
 const results=[];
 for(const path of candidates){
  try{
@@ -15,7 +20,7 @@ for(const path of candidates){
   results.push({path,status:response.status,ok:response.ok,length:body.length,
    keys:json&&typeof json==='object'?Object.keys(json):null,
    result:json?.result??null,total:json?.data?.total??json?.total??null,
-   sample:Array.isArray(json?.data)?json.data.slice(0,2):json?.data??body.slice(0,220)});
+   sample:safeSample(json?.data)??body.slice(0,220)});
  }catch(error){results.push({path,error:error.message})}
 }
 const output={checkedAt:new Date().toISOString(),results};
