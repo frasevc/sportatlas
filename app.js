@@ -703,7 +703,7 @@ function renderMultisportDetail(c){
    if(data?.competitions?.length){
     const comps=data.competitions.slice(0,8);
     competitionSection='<section class="multisport-section"><h3>Basketbalové soutěže</h3>'+
-     '<p class="multisport-note">Oficiální data České basketbalové federace · sezóna '+esc(data.season||'2026/27')+'. Pořadí i zápasy jsou přiřazené podle názvu týmu v soutěžním exportu.</p>'+
+     '<p class="multisport-note">Oficiální data České basketbalové federace · sezóna '+esc(data.season||'2026/27')+'. Pořadí i zápasy jsou přiřazené podle názvu týmu v soutěžním exportu. <a href="https://cbf.cz/" target="_blank" rel="noopener">ČBF ↗</a></p>'+
      comps.map(basketballCompetitionHtml).join('')+
      (data.competitions.length>comps.length?'<p>Další soutěže: '+(data.competitions.length-comps.length)+'</p>':'')+
      '</section>';
@@ -730,6 +730,7 @@ function renderMultisportDetail(c){
    const matchHtml=(match,label)=>match?'<div class="multisport-event"><strong>'+esc(label)+': '+esc(match.home)+' '+esc(match.score?.join?.(' : ')||match.score||'–')+' '+esc(match.away)+'</strong><small>'+esc(match.start||'')+(match.url?' · <a href="'+esc(match.url)+'" target="_blank" rel="noopener">Detail zápasu ↗</a>':'')+'</small></div>':'';
    if(rows.length||last||next){
     teamLeagueSection='<section class="multisport-section"><h3>Postavení a zápasy v soutěži</h3>'+
+     '<p class="multisport-note">Zdroj: <a href="https://www.ceskyhokej.cz/" target="_blank" rel="noopener">Český hokej – oficiální soutěže ↗</a></p>'+
      rows.map(row=>'<div class="multisport-event"><strong>'+esc(row.rank)+'. místo · '+esc(row.name)+'</strong><small>'+esc(row.points)+' bodů · '+esc(row.played)+' odehraných zápasů · oficiální soutěž '+esc(row.league)+'</small></div>').join('')+
      matchHtml(last,'Poslední zápas')+matchHtml(next,'Nadcházející zápas')+'</section>';
    }
