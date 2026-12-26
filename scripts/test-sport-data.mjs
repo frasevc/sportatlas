@@ -37,8 +37,8 @@ assert(clubs.some(c => c.id === 'supp-sk-ricany' && c.name === 'SK Říčany'), 
 assert(footballMap.clubs.some(c => c.match === 'supp-sk-ricany' && Number(c.pitch) === 1602), 'SK Říčany must be linked to its mapped football pitch');
 assert(footballMap.clubs.length >= 1500, 'The national football map must retain its broad lower-league club directory');
 assert(footballMap.clubs.every(c => Array.isArray(c.seat) && c.seat.length === 2 && c.seat.every(Number.isFinite)), 'Every mapped football club must retain a fallback seat coordinate');
-assert(appSource.includes('Array.isArray(f.seat)'), 'Football clubs without a linked pitch must still use their mapped seat coordinate');
-assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("id:'venue-club-triangles'") && appSource.includes("source:'sport-facilities',minzoom:9"), 'Club and facility markers must use the new zoom-aware symbol layers');
+assert(appSource.includes('Array.isArray(entry.seat)'), 'Football clubs without a linked pitch must still use their mapped seat coordinate');
+assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("id:'venue-clusters'") && appSource.includes("id:'sport-facility-dot'") && appSource.includes("const zoom=map.getZoom(),showFacilities=zoom>=9.2") && appSource.includes('facilitiesInBounds(bounds,pad)'), 'Club and facility markers must be clustered and limited to the visible map area');
 assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
