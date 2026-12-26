@@ -308,7 +308,6 @@ function updateSportMapStyles(){
   const paint=id==='venue-dot'?['case',['boolean',['feature-state','live'],false],'#e66c32',color]:color;
   try{map.setPaintProperty(id,'circle-color',paint)}catch{}
  }
- if(map.getLayer('sport-facility-unlinked'))try{map.setPaintProperty('sport-facility-unlinked','text-color',color)}catch{}
  const selectedColor=filter==='all'?'#344e54':sportConfig(filter)?.color||'#344e54';
  for(const id of ['venue-clusters','sport-facility-clusters'])if(map.getLayer(id))try{map.setPaintProperty(id,'circle-color',selectedColor)}catch{}
  if(map.getLayer('football-pitch-clusters'))try{map.setPaintProperty('football-pitch-clusters','circle-color',sportConfig('football')?.color||'#c64b48')}catch{}
@@ -588,8 +587,7 @@ function initLayers(){
  if(!map.getLayer('venue-halo'))map.addLayer({id:'venue-halo',type:'circle',source:'venues',filter:['all',['!has','point_count'],['!=',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,5,9,7,14,14,17,4],'circle-color':'#ffffff','circle-opacity':['interpolate',['linear'],['zoom'],14,.55,16.5,0],'circle-blur':.35}});
  if(!map.getLayer('venue-dot'))map.addLayer({id:'venue-dot',type:'circle',source:'venues',filter:['all',['!has','point_count'],['!=',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],5,2.7,9,4,14,7,17,2],'circle-color':sportColorExpression(),'circle-stroke-color':['case',['boolean',['feature-state','selected'],false],'#ffce70','#fff6db'],'circle-stroke-width':['interpolate',['linear'],['zoom'],14,2,17,.6]}});
  if(!map.getLayer('venue-candidate'))map.addLayer({id:'venue-candidate',type:'circle',source:'venues',minzoom:8,filter:['all',['!has','point_count'],['==',['get','approximate'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3.5,15,6,18,3],'circle-color':sportColorExpression(),'circle-opacity':.62,'circle-stroke-color':'#fffdf0','circle-stroke-width':1.5}});
- if(!map.getLayer('sport-facility-dot'))map.addLayer({id:'sport-facility-dot',type:'circle',source:'sport-facilities',minzoom:8,filter:['all',['!has','point_count'],['==',['get','linked'],true]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],9,3.8,14,6,17,8],'circle-color':sportColorExpression(),'circle-stroke-color':'#fff7e6','circle-stroke-width':1.8}});
- if(!map.getLayer('sport-facility-unlinked'))map.addLayer({id:'sport-facility-unlinked',type:'symbol',source:'sport-facilities',minzoom:8,filter:['all',['!has','point_count'],['==',['get','linked'],false]],layout:{'text-field':'■','text-font':['Open Sans Bold','Arial Unicode MS Bold'],'text-size':['interpolate',['linear'],['zoom'],9,9,14,13,17,17],'text-allow-overlap':true,'text-ignore-placement':true,'text-padding':0},paint:{'text-color':sportColorExpression(),'text-halo-color':'#fff7e6','text-halo-width':1.15,'text-opacity':0.98}});
+ if(!map.getLayer('sport-facility-dot'))map.addLayer({id:'sport-facility-dot',type:'circle',source:'sport-facilities',minzoom:8,filter:['!has','point_count'],paint:{'circle-radius':['interpolate',['linear'],['zoom'],9,3.8,14,6,17,8],'circle-color':sportColorExpression(),'circle-stroke-color':['case',['boolean',['get','linked'],false],'#d94b45','rgba(0,0,0,0)'],'circle-stroke-width':['case',['boolean',['get','linked'],false],1.8,0]}});
  if(!map.getSource('pitch-markings'))map.addSource('pitch-markings',{type:'geojson',data:empty()});
  if(!map.getSource('stadium-stands'))map.addSource('stadium-stands',{type:'geojson',data:empty()});
  if(!map.getLayer('pitch-markings'))map.addLayer({id:'pitch-markings',type:'line',source:'pitch-markings',minzoom:15,paint:{'line-color':night?'#a6bd95':'#f8f2d8','line-width':['interpolate',['linear'],['zoom'],15,.5,18,2.4],'line-opacity':.8}},'building-3d');
@@ -1123,11 +1121,8 @@ function createMap(){
   modal(title,'<p><b>Typ sportoviště:</b> Fotbalové hřiště</p><p>'+note+'</p>'+(candidates.length?listButtons(candidates):'')+'<p><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+coord[1]+'&amp;mlon='+coord[0]+'#map=17/'+coord[1]+'/'+coord[0]+'">Otevřít polohu v OpenStreetMap ↗</a></p>');wireList();
  });
  map.on('click','sport-facility-dot',e=>showSportFacility(String(e.features[0].properties.id)));
- map.on('click','sport-facility-unlinked',e=>showSportFacility(String(e.features[0].properties.id)));
- for(const id of ['sport-facility-dot','sport-facility-unlinked']){
-  map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');
-  map.on('mouseleave',id,()=>map.getCanvas().style.cursor='');
- }
+ map.on('mouseenter','sport-facility-dot',()=>map.getCanvas().style.cursor='pointer');
+ map.on('mouseleave','sport-facility-dot',()=>map.getCanvas().style.cursor='');
  map.on('mouseenter','venue-dot',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','venue-dot',()=>map.getCanvas().style.cursor='');
  }
  let walkRefresh;
