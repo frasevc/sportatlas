@@ -659,6 +659,7 @@ function renderMultisportDetail(c){
  const evidenceClubEvents=active==='biathlon'&&c.biathlonEvidenceId?allEvents.filter(event=>(event.clubIds||[]).some(id=>Number(id)===Number(c.biathlonEvidenceId))):[];
  const events=(evidenceClubEvents.length?evidenceClubEvents:allEvents).slice(0,8);
  const eventScopeNote=active==='biathlon'?(evidenceClubEvents.length?'Závody evidované v Evidenci u tohoto klubu.':'Klub nemá v tomto výpisu přiřazený vlastní pořádaný závod; níže je celostátní kalendář ČSB.') : '';
+ const eventSourceUrl=eventsData?.resultsUrl||eventsData?.calendarUrl||'';
  const dateLabel=value=>{
   if(!value)return '';
   const d=new Date(value);return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat('cs-CZ',{day:'numeric',month:'numeric',year:'numeric'}).format(d);
@@ -683,7 +684,7 @@ function renderMultisportDetail(c){
   const sourceUrl=info.calendarUrl||info.competitionUrl||info.federationUrl;
   if(events.length){
    eventSection='<section class="multisport-section"><h3>'+(events.some(event=>event.resultsFiles?.length)?'Závody a výsledky':'Nadcházející závody v ČR')+'</h3>'+
-    '<p class="multisport-note">Zdroj: '+esc(eventsData?.source||'Oficiální svaz')+(eventsData?.season?' · sezóna '+esc(eventsData.season):'')+'. Jde o závody tohoto sportu, nikoli o potvrzenou účast klubu. Účast je potvrzená pouze tehdy, pokud ji uvádí přímo pořadatel nebo startovní listina.</p>'+
+    '<p class="multisport-note">Zdroj: '+esc(eventsData?.source||'Oficiální svaz')+(eventsData?.season?' · sezóna '+esc(eventsData.season):'')+'. Jde o závody tohoto sportu, nikoli o potvrzenou účast klubu. Účast je potvrzená pouze tehdy, pokud ji uvádí přímo pořadatel nebo startovní listina.'+(eventSourceUrl?' <a href="'+esc(eventSourceUrl)+'" target="_blank" rel="noopener">Oficiální zdroj ↗</a>':'')+'</p>'+
     (eventScopeNote?'<p class="multisport-note">'+esc(eventScopeNote)+'</p>':'')+
     eventsHtml+
     (eventsData?.resultsUrl?'<p><a href="'+esc(eventsData.resultsUrl)+'" target="_blank" rel="noopener">Evidence výsledků ↗</a></p>':'')+
