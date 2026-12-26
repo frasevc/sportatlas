@@ -301,10 +301,10 @@ function clubNameKey(value){
  return normalize(value).replace(/\b(telovychovna jednota|sportovni klub|sportovni spolek|fotbalovy klub|fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|fotbalova|klub|zs|z s|zapsany spolek|spolek|oddil)\b/g,' ').replace(/\s+/g,' ').trim();
 }
 function associateClubs(facility){
- const sports=new Set(facility.sports||[facility.sport]);
+ const sports=new Set([...(facility.sports||[]),...(facility.sport?[facility.sport]:[])]);
  const name=clubNameKey([facility.name,facility.operator].filter(Boolean).join(' '));
  const sameSport=[...new Set([...sports].flatMap(id=>clubsBySport.get(id)||[]))];
- const swimmingPool=sports.has('swimming')&&/baz[eé]n|plaveck|swimming pool/i.test(facility.type||'');
+ const swimmingPool=sports.has('swimming');
  if(swimmingPool){
   const aquaticSports=new Set(['swimming','water-sports','water-polo','triathlon']);
   const namedAquatic=sameSport.filter(club=>{
