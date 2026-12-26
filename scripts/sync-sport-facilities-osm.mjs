@@ -218,21 +218,21 @@ async function fetchOverpassRegion(bounds,index,depth=0){
 async function fetchOverpass(){
  // A whole-country Overpass request regularly hits gateway limits. Split
  // Czechia into small overlapping-safe bounding boxes and deduplicate by OSM ID.
- const south=48.4,north=51.4,west=11.8,east=19.1,latStep=.5,lonStep=.75;
+ const south=48.4,north=51.4,west=11.8,east=19.1,latStep=1.5,lonStep=1.825;
  const chunks=[];
  for(let lat=south;lat<north-1e-8;lat+=latStep)
   for(let lon=west;lon<east-1e-8;lon+=lonStep)
    chunks.push([lat,lon,Math.min(north,lat+latStep),Math.min(east,lon+lonStep)]);
  const results=new Array(chunks.length),usedEndpoints=new Set();
  let next=0;
- const workers=Array.from({length:3},async()=>{
+ const workers=Array.from({length:1},async()=>{
   while(true){
    const index=next++;if(index>=chunks.length)return;
    const result=await fetchOverpassRegion(chunks[index],index);
    results[index]=result.data.elements;
    for(const endpoint of result.endpoints||[result.endpoint])usedEndpoints.add(endpoint);
    console.info('Overpass chunks: '+(results.filter(Boolean).length)+'/'+chunks.length);
-   await sleep(250);
+   await sleep(3500);
   }
  });
  await Promise.all(workers);
@@ -568,7 +568,7 @@ const metadata={
  sourceUrl:'https://www.openstreetmap.org/copyright',
  endpoint,
  fetchedAt:new Date().toISOString(),
- queryVersion:5,
+ queryVersion:6,
  inclusionPolicy:'Retain public or plausibly public non-private facilities with or without a linked club; include tagged public recreation/sports areas, label access conditions, and group adjacent facilities.',
  facilities:facilities.length,
  sourceFacilities:allFacilities.length,
