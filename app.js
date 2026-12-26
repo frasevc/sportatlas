@@ -592,6 +592,7 @@ function updateMarkers(){
   map.getSource('football-pitches').setData({type:'FeatureCollection',features});footballPitchDataLoaded=true;
  }
  const mapBounds=showFacilities?map.getBounds():null;
+ const viewportKey=mapBounds?[mapBounds.getWest().toFixed(4),mapBounds.getSouth().toFixed(4),mapBounds.getEast().toFixed(4),mapBounds.getNorth().toFixed(4)].join(','):'overview';
  const linkedInView=new Set();
  if(showFacilities&&mapBounds){
   for(const [clubId,items] of facilitiesByClub){
@@ -599,7 +600,7 @@ function updateMarkers(){
     (filter==='all'||(f.sports||[f.sport]).includes(filter))))linkedInView.add(clubId);
   }
  }
- const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',linkedInView.size].join('|');
+ const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',viewportKey,linkedInView.size].join('|');
  if(venueKey!==lastVenueDataKey){
   const features=clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)&&!(showFacilities&&linkedInView.has(club.id))).map(club=>({
    type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venues[club.id].coord},
@@ -610,9 +611,8 @@ function updateMarkers(){
   lastVenueDataKey=venueKey;lastSelectedFeatureId=null;lastLiveFeatureIds=new Set();
   map.once('idle',updateVenueFeatureStates);
  }else updateVenueFeatureStates();
- const bounds=showFacilities?map.getBounds():null;
+ const bounds=mapBounds;
  const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
- const viewportKey=bounds?[bounds.getWest().toFixed(2),bounds.getSouth().toFixed(2),bounds.getEast().toFixed(2),bounds.getNorth().toFixed(2)].join(','):'overview';
  const facilityKey=[filter,clubsDataVersion,sportFacilities.length,showFacilities?'visible':'hidden',viewportKey].join('|');
  if(facilityKey!==lastFacilityDataKey){
   const facilityFeatures=showFacilities?facilitiesInBounds(bounds,pad).filter(f=>
