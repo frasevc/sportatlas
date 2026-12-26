@@ -27,8 +27,14 @@ const biathlonSyncSource = await readFile(new URL('./sync-biathlon-clubs.mjs', i
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 const activeHockeyTeams = baseClubs.filter(club => club.sport === 'hockey');
 assert(activeHockeyTeams.length === 56, 'The map directory must retain all 56 active H1/H2/H3 hockey teams');
-assert(activeHockeyTeams.every(club => baseVenues[club.id]?.coord || baseCities[club.city]), 'Every active hockey team must have an arena coordinate or a clearly approximate city fallback');
-assert(appSource.includes("for(let c of clubs.filter(x=>x.sport==='hockey'))"), 'Hockey clubs without a precise rink coordinate must retain a visible city-level map marker');
+assert(activeHockeyTeams.every(club => Array.isArray(baseVenues[club.id]?.coord) && !baseVenues[club.id]?.approximate), 'Every active H1/H2/H3 hockey club must have a precise rink coordinate, not a city-centre fallback');
+const hockeyFacilityIds = activeHockeyTeams.map(club => baseVenues[club.id]?.facilityId).filter(Boolean);
+const facilityIds = new Set(facilities.map(facility => facility.id));
+assert(hockeyFacilityIds.every(id => facilityIds.has(id)), 'Every curated hockey rink link must resolve to a real OSM facility record');
+assert(baseVenues['club-49']?.facilityId === 'osm-way-58252878' && Math.abs(baseVenues['club-49'].coord[0] - 15.8038393) < 0.0001, 'Dynamo Pardubice B must be located at its Chrudim home rink, not enteria arena');
+assert(baseVenues['club-80']?.facilityId === baseVenues['club-84']?.facilityId, 'Both Prostějov hockey clubs must share the same winter stadium');
+assert(appSource.includes("venues[club.id]?.facilityId") && appSource.includes('hockeyFacilityIsLocal') && appSource.includes('distance(clubCoord,facility.coord)<=15000'), 'Curated hockey rink links must be applied and hockey name/ID matches must be geographically checked');
+assert(appSource.includes("for(let c of clubs.filter(x=>x.sport==='hockey'))"), 'An approximate city fallback must remain available if a future hockey club lacks a precise rink coordinate');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
 assert(facilityMeta.facilities === facilities.length, 'Sport facility metadata count must match the facility dataset');
 assert(facilityMeta.classified + facilityMeta.unclassified === facilities.length, 'Classified and unclassified facilities must cover the entire dataset');
