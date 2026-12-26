@@ -644,7 +644,7 @@ function updateMarkers(){
 function cameraHome(){
  if(!map)return;
  let mobile=innerWidth<700;
- map.flyTo({center:[15.45,49.8],zoom:mobile?6.8:7.4,pitch:mobile?48:54,bearing:-12,padding:{left:mobile?0:310,right:0,top:0,bottom:0},duration:1100});
+ map.flyTo({center:[15.45,49.8],zoom:mobile?6.8:7.5,pitch:mobile?48:54,bearing:-12,padding:{left:mobile?0:310,right:0,top:0,bottom:0},duration:1100});
 }
 function select(id,fly=true){
  let c=lookup(id);if(!c)return;if(selected?.id!==id)metric('club',c);selected=c;$('#search').value='';$('#results').innerHTML='';renderDetail();updateMarkers();updatePitch();updateStadium();
@@ -1075,15 +1075,17 @@ function updateLighting(){
 }
 function createMap(){
  night=dark();$('#themeText').textContent=night?'Noc · auto':'Den · auto';
- map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?6.8:7.4,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:54,bearing:-12,maxPitch:75,dragRotate:false,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
+ map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?7.6:8.2,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:54,bearing:-12,maxPitch:75,dragRotate:false,renderWorldCopies:false,maxTileCacheZoomLevels:3,fadeDuration:0,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
  function syncTerrain(){
   const zoom=map.getZoom();
   // Avoid loading elevation tiles for the first country-wide view.
-  if((zoom<8||zoom>=12)&&map.getTerrain())map.setTerrain(null);
-  else if(zoom>=8&&zoom<12&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:1.15});
+  // Defer elevation tiles until close regional navigation; the 3D
+  // buildings are part of the original vector style and remain unchanged.
+  if((zoom<10.5||zoom>=12)&&map.getTerrain())map.setTerrain(null);
+  else if(zoom>=10.5&&zoom<12&&!map.getTerrain())map.setTerrain({source:'dem',exaggeration:1.15});
  }
  map.on('style.load',()=>{
    syncTerrain();
@@ -1143,18 +1145,24 @@ function createMap(){
   clearTimeout(facilityMarkerTimer);
   facilityMarkerTimer=setTimeout(()=>{lastFacilityDataKey='';updateMarkers()},180);
  });
- let mapHasSourceError=false;
+ const mapSourceErrors=new Set();
  map.on('error',e=>{
-  const message=String(e.error?.message||'Neznámá chyba').replace(/\\s+/g,' ').slice(0,220);
+  const message=String(e.error?.message||'Neznámá chyba').replace(/\s+/g,' ').slice(0,220);
   const source=String(e.sourceId||'neznámý zdroj');
   console.warn('3D map source/tile error:',source,message,e.error);
   if(['openmaptiles','ne2_shaded','dem'].includes(source)){
-   mapHasSourceError=true;
+   mapSourceErrors.add(source);
    $('#mapError').hidden=false;
-   $('#mapError').textContent='Nepodařilo se načíst 3D mapové podklady ('+source+'): '+message+'. Vizuální styl mapy zůstává beze změny.';
+   $('#mapError').textContent='Mapové podklady se načítají s chybou ('+source+'): '+message+'. Zkouším načíst dostupnou část mapy.';
   }
  });
- map.on('idle',()=>{if(!mapHasSourceError)$('#mapError').hidden=true});
+ map.on('sourcedata',e=>{
+  if(e.isSourceLoaded&&['openmaptiles','ne2_shaded','dem'].includes(e.sourceId)){
+   mapSourceErrors.delete(e.sourceId);
+   if(!mapSourceErrors.size)$('#mapError').hidden=true;
+  }
+ });
+ map.on('idle',()=>{if(!mapSourceErrors.size)$('#mapError').hidden=true});
 }
 $('#overview').onclick=cameraHome;$('#reset').onclick=cameraHome;$('#plus').onclick=()=>map?.zoomIn();
 $('#imageryBtn').onclick=()=>{
@@ -1294,11 +1302,31 @@ async function start(){
  try{
   // Only the two map-critical files block the first visible map. Competition
   // catalogues and club metadata are loaded afterwards without holding up it.
+  const loadJson=async(url,fallback,critical=false)=>{
+   const attempts=critical?3:1;
+   let lastError=null;
+   for(let attempt=0;attempt<attempts;attempt++){
+    try{
+     const response=await fetch(url,{cache:critical?'no-cache':'default'});
+     if(!response.ok)throw Error(url+' · HTTP '+response.status);
+     return await response.json();
+    }catch(error){
+     lastError=error;
+     if(attempt+1<attempts)await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
+    }
+   }
+   console.warn('Atlas data unavailable:',url,lastError?.message||lastError);
+   if(critical)throw lastError||Error('Nepodařilo se načíst '+url);
+   return fallback;
+  };
   let [v,s,initialSports]=await Promise.all([
-   fetch('/venues.json').then(r=>{if(!r.ok)throw Error('venues');return r.json()}),
-   fetch('/assets/base-style.json?v=backup-vector-20261226').then(r=>{if(!r.ok)throw Error('style');return r.json()}),
-   fetch('/sports.json').then(r=>{if(!r.ok)throw Error('sports');return r.json()})
+   loadJson('/venues.json',{},true),
+   loadJson('/assets/base-style.json?v=viewport-start-20261226',null,true),
+   loadJson('/sports.json',[],true)
   ]);
+  if(!s?.sources?.openmaptiles||!Array.isArray(s.layers))throw Error('Základní 3D styl mapy nemá platnou strukturu.');
+  if(!v||typeof v!=='object')v={};
+  if(!Array.isArray(initialSports))initialSports=[];
   venues=v;baseStyle=s;sportTypes=Array.isArray(initialSports)?initialSports:[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
@@ -1308,16 +1336,24 @@ async function start(){
   createMap();
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
-  const regionalPromise=fetch('/regional.json').then(r=>{if(!r.ok)throw Error('regional');return r.json()});
-  const footballMapPromise=fetch('/football-map.json').then(r=>{if(!r.ok)throw Error('football map');return r.json()});
+  // National catalogues are optional for the first paint. A failed data feed
+  // must never turn an already-created map into a full-page startup error.
+  const regionalPromise=loadJson('/regional.json',{},false);
+  const footballMapPromise=loadJson('/football-map.json',{pitches:[],clubs:[]},false);
   let [fc,cc,tp,si,overrides,extraClubs]=await Promise.all([
-   fetch('/facr-catalog.json').then(r=>r.json()),
-   fetch('/facr-clubs.json').then(r=>r.json()),
-   fetch('/ticket-portals.json').then(r=>r.json()),
-   fetch('/sportmap-index.json').then(r=>r.json()),
-   fetch('/club-overrides.json').then(r=>r.json()),
-   fetch('/supplemental-clubs.json').then(r=>r.json())
+   loadJson('/facr-catalog.json',[],false),
+   loadJson('/facr-clubs.json',{},false),
+   loadJson('/ticket-portals.json',{},false),
+   loadJson('/sportmap-index.json',{},false),
+   loadJson('/club-overrides.json',{},false),
+   loadJson('/supplemental-clubs.json',[],false)
   ]);
+  if(!Array.isArray(fc))fc=[];
+  if(!cc||typeof cc!=='object')cc={};
+  if(!tp||typeof tp!=='object')tp={};
+  if(!si||typeof si!=='object')si={};
+  if(!overrides||typeof overrides!=='object')overrides={};
+  if(!Array.isArray(extraClubs))extraClubs=[];
   ticketPortals=tp;sportmapIndex=si;sportFacilities=[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
@@ -1389,7 +1425,8 @@ async function start(){
   // Draw the first usable map before waiting for regional and nationwide indexes.
   renderDetail();updateMarkers();
   const [regions,fm]=await Promise.all([regionalPromise,footballMapPromise]);
-  catalog=regions;footballMap=fm;
+  catalog=regions&&typeof regions==='object'?regions:{};
+  footballMap=fm&&Array.isArray(fm.pitches)&&Array.isArray(fm.clubs)?fm:{pitches:[],clubs:[]};
   for(const league of Object.values(catalog)){
    leagues[league.id]=league.title;
    for(const regionalClub of league.clubs){
@@ -1455,7 +1492,11 @@ async function start(){
   const hydrateDirectories=()=>{loadMultisportDirectory();loadSportFacilities()};
   if('requestIdleCallback' in window)requestIdleCallback(hydrateDirectories,{timeout:2500});
   else setTimeout(hydrateDirectories,1800);
- }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
+ }catch(e){
+  $('#mapError').hidden=false;
+  $('#mapError').textContent='Mapové soubory se nepodařilo připravit: '+(e?.message||'neznámá chyba')+'. Zkuste stránku obnovit.';
+  console.error('Atlas startup failed:',e);
+ }
 }
 start();
 
