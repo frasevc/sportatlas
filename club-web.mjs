@@ -109,7 +109,8 @@ export async function clubWebProfile(input){
  if(!/text\/html|application\/xhtml\+xml/i.test(response.headers.get('content-type')||''))throw Error('Oficiální web nevrátil HTML.');
  const html=await response.text();
  if(html.length>4_000_000)throw Error('Stránka klubu je příliš velká.');
- const doc=parse(html),links=find(doc,node=>node.tagName==='a');
+ const doc=parse(html),metas=find(doc,node=>node.tagName==='meta'),links=find(doc,node=>node.tagName==='a');
+ const meta=(keys)=>{for(const [field] of keys){const node=metas.find(item=>(attr(item,'property')||attr(item,'name')||'').toLowerCase()===field);if(node&&attr(node,'content'))return attr(node,'content')}return ''};
  const {logo,image}=extractClubMedia(doc,finalUrl.href);
  const scripts=find(doc,node=>node.tagName==='script'&&/ld\+json/i.test(attr(node,'type')));
  const events=[];

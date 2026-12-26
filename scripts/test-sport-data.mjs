@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { extractClubMedia } from '../club-web.mjs';
+import { extractClubMedia, clubWebProfile } from '../club-web.mjs';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 const clubs = await readJson('supplemental-clubs.json');
@@ -112,6 +112,18 @@ assert.equal(lazyLogoMedia.logo,'https://club.example/images/club-logo.png','Laz
 assert.equal(lazyLogoMedia.image,'https://cdn.example/social-cover.jpg','Generic social preview imagery must remain separate from logos');
 const cssLogoMedia=extractClubMedia('<html><body><div class="brand-logo" style="background-image:url(\'/assets/brand.svg\')"></div></body></html>','https://club.example/');
 assert.equal(cssLogoMedia.logo,'https://club.example/assets/brand.svg','CSS background logos must be detected');
+const realFetch=globalThis.fetch;
+globalThis.fetch=async input=>({
+ ok:true,status:200,url:String(input),
+ headers:{get:()=> 'text/html; charset=utf-8'},
+ text:async()=>'<html><head><title>Testovací klub</title><meta property="og:image" content="https://cdn.example/cover.jpg"></head><body><img class="club-logo" src="/placeholder.gif" data-src="/assets/club-logo.svg"></body></html>'
+});
+try{
+ const loadedProfile=await clubWebProfile('https://profile-test.example/');
+ assert.equal(loadedProfile.title,'Testovací klub','Official club profile must preserve the page title');
+ assert.equal(loadedProfile.logo,'https://profile-test.example/assets/club-logo.svg','Official club profile must finish loading when logo metadata is present');
+ assert.equal(loadedProfile.image,'https://cdn.example/cover.jpg','Profile must keep a generic social preview image separate from its logo');
+}finally{globalThis.fetch=realFetch}
 assert(appSource.includes("const events=active==='biathlon'?upcomingBiathlonEvents")&&appSource.includes(".slice(0,3)"), 'Biathlon club details must show no more than the three nearest future races');
 assert(appSource.includes(`clubImageHtml=clubLogo?'<div class="hero club-logo-hero"> `.trim()), 'Club logos must use contained, uncropped display styling');
 assert(appSource.includes("'circle-stroke-color':['case',['boolean',['get','selected'],false],'#ffce70','rgba(0,0,0,0)']")&&appSource.includes("'circle-stroke-width':['case',['boolean',['get','selected'],false],1.1,0]")&&appSource.includes("selected:club.id===selected?.id"), 'Unselected biathlon dots must have no extra white rim; only selected club gets a thin gold edge');
