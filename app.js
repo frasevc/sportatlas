@@ -45,7 +45,11 @@ function rebuildFacilityClubIndex(){
   const facilityId=venues[club.id]?.facilityId;
   const facility=facilityId?facilitiesById.get(String(facilityId)):null;
   if(!facility||!Array.isArray(facility.coord))continue;
-  const hockeyIds=[...new Set([...(facility.clubIds||[]),...(facility.clubId?[facility.clubId]:[]),club.id])];
+  const existingHockeyIds=[...(facility.clubIds||[]),...(facility.clubId?[facility.clubId]:[])].filter(rawId=>{
+   const linkedClub=lookup(rawId);
+   return !linkedClub||!sportsForClub(linkedClub).includes('hockey')||hockeyFacilityIsLocal(linkedClub,facility);
+  });
+  const hockeyIds=[...new Set([...existingHockeyIds,club.id])];
   const localNames=(facility.clubNames||[]).filter(name=>(byName.get(clubKey(name))||[])
    .some(candidate=>sportsForClub(candidate).includes('hockey')&&hockeyFacilityIsLocal(candidate,facility)));
   facility.sport='hockey';
@@ -60,7 +64,11 @@ function rebuildFacilityClubIndex(){
   add(club,facility);
  }
  for(const facility of sportFacilities){
-  for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[]))add(lookup(rawId),facility);
+  for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[])){
+   const club=lookup(rawId);
+   if(club&&!hockeyFacilityIsLocal(club,facility))continue;
+   add(club,facility);
+  }
   for(const name of facility.clubNames||[]){
    let matches=(byName.get(clubKey(name))||[]).filter(club=>compatible(club,facility)&&hockeyFacilityIsLocal(club,facility));
    if(matches.length>1&&facility.city){
