@@ -181,12 +181,14 @@ async function biathlonEvents(){
      place:row.eventLocation,city:row.eventLocation,
      organizer:row.clubTitle&&row.clubTitle!=='---'?row.clubTitle:'Český svaz biatlonu',
      category:row.categoryTitles||'',seasonId:row.seasonId,
-     races:[],participants:0,resultsFiles:[],startFiles:[],
+     clubIds:[],clubNames:[],races:[],participants:0,resultsFiles:[],startFiles:[],
      calendarUrl:sportInfo.biathlon.calendarUrl,
      source:'Evidence ČSB · oficiální výsledkový systém'
     };
     grouped.set(key,event);
    }
+   if(Number(row.clubId)>0&&!event.clubIds.includes(Number(row.clubId)))event.clubIds.push(Number(row.clubId));
+   if(row.clubTitle&&row.clubTitle!=='---'&&!event.clubNames.includes(row.clubTitle))event.clubNames.push(row.clubTitle);
    const resultFiles=(row.files||[]).filter(file=>file.type==='RACE_RESULTS'&&file.raceId===row.id);
    const startFiles=(row.files||[]).filter(file=>file.type==='RACE_START'&&file.raceId===row.id);
    event.races.push({
