@@ -65,3 +65,7 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 
 .map-pill.selected{background:#263f43;color:#fff4d6;border-color:#263f43}.map-pill{white-space:nowrap}
 @media(max-width:700px){.map-tools{gap:4px}.map-pill{padding:6px 7px;font-size:11px}}
+
+/* Club logos are displayed as marks, not cropped like cover photographs. */
+.club-logo-hero{background:#f4f4eb}
+.club-logo-hero img{width:auto;height:auto;max-width:76%;max-height:82%;object-fit:contain;padding:14px}
