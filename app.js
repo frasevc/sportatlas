@@ -557,7 +557,7 @@ function updateMarkers(){
    filter==='all'||(f.sports||[f.sport]).includes(filter)
   ).map(f=>({type:'Feature',id:f.id,geometry:{type:'Point',coordinates:f.coord},properties:{
    id:f.id,sport:filter!=='all'&&(f.sports||[f.sport]).includes(filter)?filter:f.sport,
-   type:f.type,linked:!!(f.clubIds?.length||f.clubId),approximate:!!f.approximate
+   type:f.type,linked:!!(f.clubIds?.length||f.clubId||f.clubNames?.length),approximate:!!f.approximate
   }})):[];
   if(map.getSource('sport-facilities'))map.getSource('sport-facilities').setData({type:'FeatureCollection',features:facilityFeatures});
   lastFacilityDataKey=facilityKey;
