@@ -409,9 +409,10 @@ function verifiedLive(c){
 function styleFor(isNight){
  let s=structuredClone(baseStyle);
  s.transition={duration:0,delay:0};
- s.sources.dem={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15,attribution:'Terrain © <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen / AWS</a>, Copernicus, USGS'};
+ delete s.sources.dem;
  s.terrain=null;
  for(let l of s.layers){
+  if(l.id==='building-3d')l.layout={...(l.layout||{}),visibility:'none'};
   if(l.type==='symbol'&&l.layout?.['text-field']&&['place','transportation_name'].includes(l['source-layer']))
    l.layout['text-field']=['coalesce',['get','name:cs'],['get','name_cs'],['get','name']];
   if(l.type==='symbol'&&(/poi_|highway-shield|road_shield/i.test(l.id)))l.layout={...l.layout,visibility:'none'};
@@ -479,6 +480,7 @@ function initLayers(){
 }
 function updateMarkers(){
  if(!map?.getSource('venues'))return;
+ for(const layer of ['football-pitches','football-pitch-clusters','football-pitch-cluster-count'])if(map.getLayer(layer))map.setLayoutProperty(layer,'visibility','none');
  const zoom=map.getZoom(),showFacilities=zoom>=9.2;
  const linkedClubIds=new Set();
  for(const facility of sportFacilities){
@@ -501,7 +503,7 @@ function updateMarkers(){
   map.once('idle',updateVenueFeatureStates);
  }else updateVenueFeatureStates();
  const bounds=showFacilities?map.getBounds():null;
- const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
+ const pad=zoom>=12?0.035:zoom>=10.5?0.08:0.18;
  const viewportKey=bounds?[bounds.getWest().toFixed(2),bounds.getSouth().toFixed(2),bounds.getEast().toFixed(2),bounds.getNorth().toFixed(2)].join(','):'overview';
  const facilityKey=[filter,clubsDataVersion,sportFacilities.length,showFacilities?'visible':'hidden',viewportKey].join('|');
  if(facilityKey!==lastFacilityDataKey){
