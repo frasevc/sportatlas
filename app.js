@@ -26,16 +26,43 @@ function rebuildFacilityClubIndex(){
   if(venueKey.length>=8){const venues=byVenueName.get(venueKey)||[];venues.push(club);byVenueName.set(venueKey,venues)}
  }
  const compatible=(club,facility)=>sportsForClub(club).some(id=>(facility.sports||[facility.sport]).includes(id));
+ const hockeyFacilityIsLocal=(club,facility)=>{
+  if(!sportsForClub(club).includes('hockey')||!(facility.sports||[facility.sport]).includes('hockey'))return true;
+  const clubCoord=venues[club.id]?.coord||cities[club.city];
+  return Array.isArray(clubCoord)&&Array.isArray(facility.coord)&&distance(clubCoord,facility.coord)<=15000;
+ };
  const add=(club,facility)=>{
   if(!club||!compatible(club,facility))return;
   const list=byId.get(club.id)||[];
   if(!list.some(item=>item.id===facility.id))list.push(facility);
   byId.set(club.id,list);
  };
+ // Exact hockey rink relationships are maintained next to their verified
+ // venue coordinates in venues.json. This covers rinks whose OSM sport tag is
+ // missing or incorrectly says figure skating, and clubs sharing one rink.
+ const facilitiesById=new Map(sportFacilities.map(facility=>[String(facility.id),facility]));
+ for(const club of clubs.filter(item=>item.sport==='hockey')){
+  const facilityId=venues[club.id]?.facilityId;
+  const facility=facilityId?facilitiesById.get(String(facilityId)):null;
+  if(!facility||!Array.isArray(facility.coord))continue;
+  const hockeyIds=[...new Set([...(facility.clubIds||[]),...(facility.clubId?[facility.clubId]:[]),club.id])];
+  const localNames=(facility.clubNames||[]).filter(name=>(byName.get(clubKey(name))||[])
+   .some(candidate=>sportsForClub(candidate).includes('hockey')&&hockeyFacilityIsLocal(candidate,facility)));
+  facility.sport='hockey';
+  facility.sports=[...new Set([...(facility.sports||[]).filter(sport=>sport!=='unclassified'),'hockey'])];
+  facility.sportLabel='Lední hokej';
+  facility.clubIds=hockeyIds;
+  if(hockeyIds.length===1)facility.clubId=hockeyIds[0];else delete facility.clubId;
+  facility.clubNames=[...new Set([...localNames,club.name])];
+  facility._atlasClubIds=[...new Set([...(facility._atlasClubIds||[]),club.id])];
+  facility._atlasClubNames=[...new Set([...(facility._atlasClubNames||[]),club.name])];
+  facility._atlasClubMatch='curated-hockey-home-rink';
+  add(club,facility);
+ }
  for(const facility of sportFacilities){
   for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[]))add(lookup(rawId),facility);
   for(const name of facility.clubNames||[]){
-   let matches=(byName.get(clubKey(name))||[]).filter(club=>compatible(club,facility));
+   let matches=(byName.get(clubKey(name))||[]).filter(club=>compatible(club,facility)&&hockeyFacilityIsLocal(club,facility));
    if(matches.length>1&&facility.city){
     const city=norm(facility.city).replace(/\s+/g,' ').trim();
     const local=matches.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===city);
@@ -49,7 +76,7 @@ function rebuildFacilityClubIndex(){
   const city=norm(facility.city).replace(/\s+/g,' ').trim();
   const facilityName=clubKey(facility.name||facility.operator||'');
   if(facilityName.length>=8){
-   const venueMatches=(byVenueName.get(facilityName)||[]).filter(club=>compatible(club,facility));
+   const venueMatches=(byVenueName.get(facilityName)||[]).filter(club=>compatible(club,facility)&&hockeyFacilityIsLocal(club,facility));
    if(city){
     const local=venueMatches.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===city);
     for(const club of local)add(club,facility);
@@ -62,7 +89,7 @@ function rebuildFacilityClubIndex(){
   // municipality; without a municipality, accept only one global candidate.
   const identityName=clubKey(facility.name||'');
   if(identityName.length>=8){
-   const nameMatches=(byName.get(identityName)||[]).filter(club=>compatible(club,facility));
+   const nameMatches=(byName.get(identityName)||[]).filter(club=>compatible(club,facility)&&hockeyFacilityIsLocal(club,facility));
    const identityMatches=city
     ?nameMatches.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===city)
     :nameMatches.length===1?nameMatches:[];
