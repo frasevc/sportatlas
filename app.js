@@ -655,7 +655,10 @@ function renderMultisportDetail(c){
   const s=sportConfig(id);return s?'<span class="sport-club-tag"><i style="background:'+s.color+'"></i>'+esc(s.label)+'</span>':'';
  }).join('');
  const eventsData=multisportEvents[active];
- const events=(eventsData?.events||[]).slice(0,8);
+ const allEvents=eventsData?.events||[];
+ const clubEvents=active==='biathlon'&&c.biathlonEvidenceId?allEvents.filter(event=>(event.clubIds||[]).some(id=>Number(id)===Number(c.biathlonEvidenceId))):[];
+ const events=(clubEvents.length?clubEvents:allEvents).slice(0,8);
+ const eventScopeNote=active==='biathlon'?(clubEvents.length?'Závody evidované v Evidenci u tohoto klubu.':'Klub nemá v tomto výpisu přiřazený vlastní pořádaný závod; níže je celostátní kalendář ČSB.') : '';
  const dateLabel=value=>{
   if(!value)return '';
   const d=new Date(value);return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat('cs-CZ',{day:'numeric',month:'numeric',year:'numeric'}).format(d);
@@ -681,6 +684,7 @@ function renderMultisportDetail(c){
   if(events.length){
    eventSection='<section class="multisport-section"><h3>'+(events.some(event=>event.resultsFiles?.length)?'Závody a výsledky':'Nadcházející závody v ČR')+'</h3>'+
     '<p class="multisport-note">Zdroj: '+esc(eventsData?.source||'Oficiální svaz')+(eventsData?.season?' · sezóna '+esc(eventsData.season):'')+'. Jde o závody tohoto sportu, nikoli o potvrzenou účast klubu. Účast je potvrzená pouze tehdy, pokud ji uvádí přímo pořadatel nebo startovní listina.</p>'+
+    (eventScopeNote?'<p class="multisport-note">'+esc(eventScopeNote)+'</p>':'')+
     eventsHtml+
     (eventsData?.resultsUrl?'<p><a href="'+esc(eventsData.resultsUrl)+'" target="_blank" rel="noopener">Evidence výsledků ↗</a></p>':'')+
     (eventsData?.resultsPage?'<p><a href="'+esc(eventsData.resultsPage)+'" target="_blank" rel="noopener">Oficiální výsledky svazu ↗</a></p>':'')+
