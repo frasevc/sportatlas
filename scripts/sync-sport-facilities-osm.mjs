@@ -330,7 +330,9 @@ function associateClubs(facility){
    return {clubs:[preferred],confidence:'name-or-operator'};
   }
  }
- if(sports.has('football')){
+ const footballSpecific=sports.has('football')&&facility.sport==='football'&&
+  ((facility.sports||[]).length===1||/fotbal|football/i.test(facility.type||''));
+ if(footballSpecific){
   const resolveEntry=entry=>{
    const mapped=footballEntryClubById.get(entry.id)||clubById.get(entry.match)||clubById.get(entry.clubId)||clubById.get(entry.id)||null;
    if(!mapped)return null;
@@ -370,10 +372,10 @@ function associateClubs(facility){
    const unique=[...new Map(sameGround.map(x=>[x.club.id,x.club])).values()];
    if(unique.length)return {clubs:unique,confidence:'football-map-pitch'};
   }
-  const seatCandidates=nearby.filter(x=>!x.hasPitch).sort((a,b)=>a.distance-b.distance);
+  const seatCandidates=nearby.filter(x=>!x.hasPitch&&x.distance<=400).sort((a,b)=>a.distance-b.distance);
   if(seatCandidates.length){
    const best=seatCandidates[0],second=seatCandidates[1];
-   if(!second||second.distance-best.distance>=250)
+   if(!second||second.distance-best.distance>=180)
     return {clubs:[best.club],confidence:'nearest-football-club-estimate'};
   }
  }
@@ -522,7 +524,7 @@ const metadata={
  sourceUrl:'https://www.openstreetmap.org/copyright',
  endpoint,
  fetchedAt:new Date().toISOString(),
- queryVersion:3,
+ queryVersion:4,
  inclusionPolicy:'Retain public or plausibly public non-private facilities with or without a linked club; include tagged public recreation/sports areas, label access conditions, and group adjacent facilities.',
  facilities:facilities.length,
  sourceFacilities:allFacilities.length,
