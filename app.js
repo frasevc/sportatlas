@@ -532,6 +532,14 @@ function initLayers(){
 }
 function updateMarkers(){
  if(!map?.getSource('venues'))return;
+ // The map style can finish loading before the nationwide football index.
+ // Hydrate the pitch source once that data arrives instead of leaving it empty.
+ if(!footballPitchDataLoaded&&map.getSource('football-pitches')&&footballMap?.pitches?.length){
+  const linkedPitches=new Set((footballMap.clubs||[]).filter(club=>club.pitch!=null).map(club=>Number(club.pitch)));
+  const features=footballMap.pitches.map((coord,index)=>({coord,index})).filter(item=>linkedPitches.has(item.index)&&Array.isArray(item.coord)&&item.coord.length===2&&item.coord.every(Number.isFinite)).map(({coord,index})=>({type:'Feature',geometry:{type:'Point',coordinates:coord},properties:{index,clubLinked:true,sport:'football',facilityType:'Fotbalové hřiště'}}));
+  map.getSource('football-pitches').setData({type:'FeatureCollection',features});
+  footballPitchDataLoaded=true;
+ }
  const zoom=map.getZoom(),showFacilities=zoom>=9.2;
  // At country scale show club markers; zoomed in, replace linked club
  // duplicates with facility markers and keep standalone clubs as triangles.
