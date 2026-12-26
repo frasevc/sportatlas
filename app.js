@@ -20,7 +20,7 @@ function rebuildClubLookupIndex(){
  }
  clubLookupIndex=index;
 }
-let lookup=id=>clubLookupIndex.get(String(id))||clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||String(c.biathlonEvidenceId)===String(id)||c.aliases?.includes(id));
+let lookup=id=>id==null?undefined:(clubLookupIndex.get(String(id))||clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||String(c.biathlonEvidenceId)===String(id)||c.aliases?.includes(id)));
 rebuildClubLookupIndex();
 function rebuildFacilityClubIndex(){
  const byId=new Map(),byName=new Map();
