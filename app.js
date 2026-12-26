@@ -9,8 +9,32 @@ async function loadJson(url,fallback){
 const clubKey=s=>norm(s).replace(/\b(telovychovna jednota|sportovni klub|sportovni spolek|fotbalovy klub|fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|fotbalova|klub|z s|zs|zapsany spolek|spolek)\b/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
 const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
-let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
-let lookup=id=>clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||c.aliases?.includes(id));
+let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},facilitiesByClub=new Map();let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
+let clubLookupIndex=new Map();
+function rebuildClubLookupIndex(){
+ const index=new Map();
+ for(const club of clubs)for(const id of [club.id,club.facrId,club.cusDirectoryId,club.cusId,...(club.aliases||[])])
+  if(id!=null&&!index.has(String(id)))index.set(String(id),club);
+ clubLookupIndex=index;
+}
+let lookup=id=>clubLookupIndex.get(String(id))||clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||c.aliases?.includes(id));
+rebuildClubLookupIndex();
+function rebuildFacilityClubIndex(){
+ const byId=new Map(),byName=new Map();
+ for(const club of clubs){const key=clubKey(club.name),list=byName.get(key)||[];list.push(club);byName.set(key,list)}
+ const add=(id,facility)=>{const list=byId.get(id)||[];if(!list.some(x=>x.id===facility.id))list.push(facility);byId.set(id,list)};
+ for(const facility of sportFacilities){
+  for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[])){
+   const club=lookup(rawId);if(club)add(club.id,facility);
+  }
+  for(const name of facility.clubNames||[]){
+   let matches=byName.get(clubKey(name))||[];
+   if(matches.length>1&&facility.city){const local=matches.filter(club=>norm(club.city)===norm(facility.city));if(local.length)matches=local}
+   if(matches.length===1)add(matches[0].id,facility);
+  }
+ }
+ facilitiesByClub=byId;
+}
 let stateWarmupTimer=null,stateWarmupStartedAt=Date.now();
 const randomId=()=>globalThis.crypto?.randomUUID?.()||('atlas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
 let visitor,session=randomId();
@@ -331,7 +355,9 @@ function mergeMultisportDirectory(records){
   if(raw.location?.coord)venues[club.id]=raw.location;
   added++;
  }
+ rebuildClubLookupIndex();
  anchorClubsToFacilities();
+ rebuildFacilityClubIndex();
  if(added||merged){
   clubsDataVersion++;
   lastVenueDataKey='';
@@ -367,6 +393,8 @@ async function loadSportFacilities(){
   const records=await response.json();
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   sportFacilities=records;
+  rebuildClubLookupIndex();
+  rebuildFacilityClubIndex();
   anchorClubsToFacilities();
   lastVenueDataKey='';lastFacilityDataKey='';
   updateMarkers();
@@ -1246,7 +1274,8 @@ async function start(){
    let coord=cities[c.city];
    venues[c.id]={coord,label:'Přibližná poloha · '+c.city,approximate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
   }
-  metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
+  rebuildClubLookupIndex();rebuildFacilityClubIndex();
+  metric('club',selected);renderDetail();updateMarkers();refresh();
   // Hydrate the large nationwide directories only after the first map paint.
   const hydrateDirectories=()=>{loadMultisportDirectory();loadSportFacilities()};
   if('requestIdleCallback' in window)requestIdleCallback(hydrateDirectories,{timeout:2500});
