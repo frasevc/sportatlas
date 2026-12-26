@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "scripts/sync-multisport-directory.mjs"
+      - "scripts/should-sync-cus.mjs"
       - "scripts/sync-biathlon-clubs.mjs"
       - "scripts/sync-sport-facilities-osm.mjs"
       - "scripts/sync-basketball-data.mjs"
@@ -32,7 +33,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check whether the ČUS directory needs refreshing
+        id: cusfresh
+        run: node scripts/should-sync-cus.mjs
       - name: Fetch ČUS sport-specific club directories
+        if: steps.cusfresh.outputs.refresh == 'true'
         run: node scripts/sync-multisport-directory.mjs
       - name: Enrich biathlon clubs from the official Evidence directory
         run: node scripts/sync-biathlon-clubs.mjs
