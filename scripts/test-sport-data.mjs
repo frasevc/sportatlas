@@ -15,6 +15,7 @@ const basketballData = await readJson('basketball-data.json');
 const appSource = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 const facilitySyncSource = await readFile(new URL('./sync-sport-facilities-osm.mjs', import.meta.url), 'utf8');
 const clubSyncSource = await readFile(new URL('./sync-multisport-directory.mjs', import.meta.url), 'utf8');
+const biathlonSyncSource = await readFile(new URL('./sync-biathlon-clubs.mjs', import.meta.url), 'utf8');
 
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
@@ -41,7 +42,7 @@ assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("source:'ven
 assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
-const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id), ...(footballMap.clubs || []).map(c => c.id)]);
+const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id), ...multisportClubs.map(c => c.biathlonEvidenceId).filter(Boolean).map(String), ...(footballMap.clubs || []).map(c => c.id)]);
 const brodekClub = multisportClubs.find(c => c.id === 'cus-3709014');
 assert(brodekClub, 'TJ Sokol Brodek u Prostějova must exist in the ČUS directory');
 const brodekGround = facilities.find(f => f.sport === 'football' && Array.isArray(f.coord) &&
@@ -62,10 +63,19 @@ for (const club of multisportClubs) {
     assert(Number.isFinite(lat) && lat >= -90 && lat <= 90, 'Invalid ČUS latitude for ' + club.id);
     assert(club.location.approximate === true, 'Municipality-centroid coordinates must be marked approximate');
   }
-  assert(club.profileUrl?.startsWith('https://iscus.cz/web/sportovni-subjekty/'), 'ČUS club needs its source profile link');
+  if(club.biathlonEvidenceId){
+    assert(club.profileUrl?.startsWith('https://www.biatlon.cz/o-svazu/kluby'), 'Evidence biathlon club needs its official federation profile link');
+    assert(club.sourceUrl === 'https://evidence.biatlon.cz/' && club.biathlonEvidenceStatus === 'ACTIVE', 'Biathlon club needs active official Evidence provenance');
+  }else{
+    assert(club.profileUrl?.startsWith('https://iscus.cz/web/sportovni-subjekty/'), 'ČUS club needs its source profile link');
+  }
 }
 if (multisportMeta.clubs != null) assert(multisportMeta.clubs === multisportClubs.length, 'Multisport metadata club count must match the directory');
 if (multisportClubs.length) assert(multisportMeta.clubs === multisportClubs.length, 'A non-empty multisport directory requires matching metadata');
+const evidenceBiathlonClubs=multisportClubs.filter(club=>club.biathlonEvidenceId&&club.sports.includes('biathlon'));
+assert(evidenceBiathlonClubs.length>=60, 'Active Czech biathlon clubs must come from the official Evidence directory');
+assert(multisportMeta.federationSources?.biathlon?.clubs===evidenceBiathlonClubs.length, 'Biathlon Evidence metadata count must match the club directory');
+assert(biathlonSyncSource.includes("rest/club/count")&&biathlonSyncSource.includes("rest/club/list?start="), 'Biathlon club directory must use the official Evidence API');
 const coverageByCusId = new Map((multisportMeta.coverage || []).map(item => [String(item.cusSportId), item]));
 for (const sport of sports.filter(item => item.cusSportId)) {
   const coverage = coverageByCusId.get(String(sport.cusSportId));
@@ -96,12 +106,14 @@ for (const club of clubs) {
 }
 assert(facilities.some(f => f.facilityCount > 1), 'Adjacent courts or fields must be grouped into a single map point');
 assert(appSource.includes("(f.address?'<p><b>Adresa:</b> '" ) && appSource.includes("</p>':'')+\n  (f.operator?"), 'Sport facility detail must concatenate address and operator sections safely');
-assert(appSource.includes("sport-facilities.json?v=4"), 'Sport facility data must use the refreshed cache version');
+assert(appSource.includes("sport-facilities.json?v=5"), 'Sport facility data must use the refreshed cache version');
 assert(facilities.filter(f => f.sport === 'swimming' && /baz[eé]n|plaveck/i.test(f.type || '')).every(f => !!f.poolAccessEvidence), 'Every published swimming pool must carry public-access evidence');
 assert(!facilities.some(f => f.sport === 'swimming' && f.clubNames?.some(name => /tenis|tennis/i.test(name))), 'Swimming pools must not be assigned to tennis clubs');
 assert(facilitySyncSource.includes('residentialBuildings.has(tags.building)'), 'Residential swimming pools must be excluded');
 assert(facilitySyncSource.includes('nearest-football-club-estimate') && facilitySyncSource.includes('football-map-pitch'), 'Lower-league football facilities must support mapped-pitch and explicitly labelled nearest-club fallback matching');
 assert(facilitySyncSource.includes('clubsBySport.get(id)'), 'Nationwide football matching must use prebuilt sport indexes rather than repeatedly scanning the full directory');
+assert(facilitySyncSource.includes('footballSpatialIndex')&&facilitySyncSource.includes('function groupNearbyFacilities(records)'), 'Nationwide facility matching must use spatial indexes for large imports');
+assert(!facilitySyncSource.includes('for(const j of [...remaining])'), 'Facility grouping must not use a quadratic all-pairs scan');
 assert(facilitySyncSource.includes('name.length>5&&key.length>5'), 'Empty facility names must never match arbitrary clubs');
 assert(facilitySyncSource.includes('publicAccessStatus(tags,facility)'), 'Public facilities without a club must be retained when public access is evidenced');
 assert(appSource.includes('f.accessStatus'), 'Standalone facility details must explain public access conditions');
