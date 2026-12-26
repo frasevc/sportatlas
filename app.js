@@ -397,7 +397,7 @@ async function loadSportFacilities(){
   rebuildFacilityClubIndex();
   anchorClubsToFacilities();
   lastVenueDataKey='';lastFacilityDataKey='';
-  updateMarkers();
+  updateMarkers();if(selected)renderDetail();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
   console.info('Sport facilities loaded:',sportFacilities.length);
  }catch(error){
@@ -634,6 +634,7 @@ function renderMultisportDetail(c){
  const active=filter!=='all'&&available.includes(filter)?filter:(c.sport||available[0]);
  const info=sportConfig(active)||sportTypes.find(s=>available.includes(s.id));
  const venue=venues[c.id];
+ const linkedFacilities=linkedFacilitySection(c);
  const webProfile=clubWebProfiles[c.id];
  if(c.officialWebsite&&!webProfile&&!clubWebRequests[c.id])loadClubWebProfile(c);
  const tags=available.map(id=>{
@@ -741,12 +742,29 @@ function renderMultisportDetail(c){
   '<div class="venue">'+esc(locationText)+'</div>'+approximation+
   '<div class="sport-club-tags">'+tags+'</div>'+
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
-  clubEventSection+teamLeagueSection+competitionSection+eventSection+
+  clubEventSection+linkedFacilities+teamLeagueSection+competitionSection+eventSection+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
   '<div class="detail-actions">'+placeButton+'</div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
   '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
  $('#fly')?.addEventListener('click',()=>{if(venue?.coord)map?.flyTo({center:venue.coord,zoom:Math.max(14,map.getZoom()),duration:650})});
+ wireFacilityButtons();
+}
+function linkedFacilitySection(club){
+ const facilities=(facilitiesByClub.get(club.id)||[]).slice(0,8);
+ if(!facilities.length)return '';
+ return '<section class="multisport-section"><h3>Sportoviště spojená s klubem</h3>'+
+  facilities.map(f=>{
+   const sport=f.sportLabel||(f.sports||[f.sport]).map(id=>sportConfig(id)?.label||id).join(', ');
+   return '<div class="multisport-event"><strong>'+esc(f.name||f.type||'Sportovní areál')+'</strong><small>'+
+    esc(f.type||'Sportoviště')+(sport?' · '+esc(sport):'')+
+    (f.accessStatus?' · '+esc(f.accessStatus):' · Přístupnost není ověřena')+
+    (f.address?' · '+esc(f.address):'')+'</small>'+
+    '<button class="secondary" data-open-facility="'+esc(f.id)+'">Detail sportoviště</button></div>';
+  }).join('')+'</section>';
+}
+function wireFacilityButtons(){
+ $('[data-open-facility]').forEach(button=>button.onclick=()=>showSportFacility(button.dataset.openFacility));
 }
 function renderDetail(){
  let c=selected;
@@ -791,6 +809,7 @@ function renderDetail(){
  $('#detail').innerHTML='<div class="hero">'+photo+'</div><div class="detail-content"><div class="detail-kicker">'+esc(c.city==='Viktoria Žižkov'?'Praha':c.city)+'</div><h2>'+esc(c.name)+'</h2><div class="venue">'+esc(v?.approximate?(c.venue||'Fotbalové hřiště'):v?.label||c.venue)+'</div>'+
  (v?.approximate?'<p class="approx-note">○ '+(v.pitchCandidate?'Hřiště přiřazeno podle vzdálenosti. Domácí využití není ověřeno.':'Orientační poloha obce podle názvu klubu. Přesná poloha hřiště není ověřena.')+'</p>':'')+
  (c.profileAddress?'<p class="approx-note">Adresa v klubovém profilu · '+esc(c.profileAddress)+'</p>':'')+
+ linkedFacilitySection(c)+
  (c.disciplines?.length?'<div class="fact-label">Sportovní oddíly</div><p class="match-note">'+esc(c.disciplines.join(' · '))+'</p>':'')+
  (peers.length>1?'<select class="club-select" id="peer" aria-label="Klub na tomto stadionu">'+peers.map(p=>'<option value="'+p.id+'" '+(p.id===c.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>':'')+
  ticketBox+match+'<div class="facts"><div class="rank-badge">'+(r?.rank?esc(r.rank)+'.':'–')+'</div><div><div class="fact-label">Pořadí v soutěži</div><div class="fact-name">'+esc(leagues[c.league]||facrCatalog[c.league]?.name||'Soutěž nepotvrzena')+(r?.points!=null?' · '+esc(r.points)+' b.':'')+'</div>'+(r?'<div class="match-note">Odehráno '+esc(r.played)+(r.stats?.score?' · Skóre '+esc(r.stats.score):r.stats?.goalsFor!=null?' · Skóre '+esc(r.stats.goalsFor)+':'+esc(r.stats.goalsAgainst):'')+'</div>':'')+'</div></div>'+
@@ -800,6 +819,7 @@ function renderDetail(){
  (c.venueInfo?'<div class="project-note"><a href="'+esc(c.venueInfo)+'" target="_blank" rel="noopener">Podrobnosti stadionu ↗</a></div>':'')+
  '<div class="source-note"><a href="'+esc(facrCatalog[c.league]?.table||catalog[c.league]?.source||feed?.sources?.[c.league]?.table||'#')+'" target="_blank" rel="noopener">Zdroj tabulky</a>'+(c.profileSource?' · <a href="'+esc(c.profileSource)+'" target="_blank" rel="noopener">Profil Sportmap</a>':'')+(v?.source?' · <a href="'+esc(v.source)+'" target="_blank" rel="noopener">Zdroj stadionu</a>':'')+(v?.credit?' · <a href="'+esc(v.credit.license)+'" target="_blank" rel="noopener">Zdroj fotografie</a>':'')+'</div></div>';
  $('#peer')?.addEventListener('change',e=>select(e.target.value,false));$('#fly')?.addEventListener('click',()=>select(c.id));
+  wireFacilityButtons();
  $('#clubTable')?.addEventListener('click',()=>c.facr?showCompetitionTable(c.league,c.facrId||c.id):showLeague(c.league,c.id));
  $('#findCompetition')?.addEventListener('click',()=>showClubCompetition(c));
  $('#venuePhoto')?.addEventListener('error',e=>{e.target.replaceWith(Object.assign(document.createElement('span'),{className:'photo-empty',textContent:'Fotografii se nepodařilo načíst.'}))});
