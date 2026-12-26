@@ -1,0 +1,27 @@
+name: Probe official biathlon club directory
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/probe-biathlon-clubs.mjs"
+      - ".github/workflows/probe-biathlon-clubs.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/probe-biathlon-clubs.mjs
+      - name: Save probe result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add biathlon-directory-probe.json
+          git commit -m "Save official biathlon directory probe" || exit 0
+          git push
