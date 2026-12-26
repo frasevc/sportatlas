@@ -6,7 +6,47 @@ const clubKey=s=>norm(s).replace(/\b(telovychovna jednota|sportovni klub|sportov
 const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
 let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
-let lookup=id=>clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||c.aliases?.includes(id));
+let clubLookupIndex=new Map(),facilitiesByClub=new Map(),linkedClubIds=new Set(),facilitySpatialIndex=new Map();
+let facrDirectoryByNameCity=new Map(),facrDirectoryByName=new Map();
+function rebuildClubLookupIndex(){
+ const index=new Map();
+ for(const club of clubs)for(const id of [club.id,club.facrId,club.cusDirectoryId,club.cusId,...(club.aliases||[])])
+  if(id!=null&&!index.has(String(id)))index.set(String(id),club);
+ clubLookupIndex=index;
+}
+let lookup=id=>id==null?undefined:(clubLookupIndex.get(String(id))||clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||c.aliases?.includes(id)));
+function rebuildFacilityClubIndex(){
+ const byId=new Map(),byName=new Map();
+ for(const club of clubs){const key=clubKey(club.name),list=byName.get(key)||[];list.push(club);byName.set(key,list)}
+ const add=(id,facility)=>{const list=byId.get(id)||[];if(!list.some(item=>item.id===facility.id))list.push(facility);byId.set(id,list)};
+ for(const facility of sportFacilities){
+  for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[])){const club=lookup(rawId);if(club)add(club.id,facility)}
+  for(const name of facility.clubNames||[]){
+   let matches=byName.get(clubKey(name))||[];
+   if(matches.length>1&&facility.city){const local=matches.filter(club=>norm(club.city)===norm(facility.city));if(local.length)matches=local}
+   if(matches.length===1)add(matches[0].id,facility);
+  }
+ }
+ facilitiesByClub=byId;linkedClubIds=new Set(byId.keys());
+}
+function rebuildFacilitySpatialIndex(){
+ const index=new Map(),cellSize=.1;
+ for(const facility of sportFacilities){
+  if(!Array.isArray(facility.coord)||facility.coord.length!==2)continue;
+  const x=Math.floor(facility.coord[0]/cellSize),y=Math.floor(facility.coord[1]/cellSize),key=x+'|'+y;
+  const list=index.get(key)||[];list.push(facility);index.set(key,list);
+ }
+ facilitySpatialIndex=index;
+}
+function facilitiesInBounds(bounds,pad=0){
+ if(!bounds)return [];
+ const cellSize=.1,xMin=Math.floor((bounds.getWest()-pad)/cellSize),xMax=Math.floor((bounds.getEast()+pad)/cellSize);
+ const yMin=Math.floor((bounds.getSouth()-pad)/cellSize),yMax=Math.floor((bounds.getNorth()+pad)/cellSize);
+ const found=[];
+ for(let x=xMin;x<=xMax;x++)for(let y=yMin;y<=yMax;y++){const bucket=facilitySpatialIndex.get(x+'|'+y);if(bucket)found.push(...bucket)}
+ return found;
+}
+rebuildClubLookupIndex();
 let stateWarmupTimer=null,stateWarmupStartedAt=Date.now();
 const randomId=()=>globalThis.crypto?.randomUUID?.()||('atlas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
 let visitor,session=randomId();
@@ -264,6 +304,31 @@ function setSportFilter(value){
  if(selected)renderDetail();
  if($('#search'))$('#search').oninput({target:$('#search')});
 }
+function rebuildFacrDirectoryIndex(records){
+ facrDirectoryByNameCity=new Map();facrDirectoryByName=new Map();
+ for(const club of Object.values(records||{})){
+  if(!club?.name||!club?.city)continue;
+  const name=clubKey(club.name),city=norm(club.city),key=name+'|'+city;
+  const list=facrDirectoryByNameCity.get(key)||[];list.push(club);facrDirectoryByNameCity.set(key,list);
+  const names=facrDirectoryByName.get(name)||[];names.push(club);facrDirectoryByName.set(name,names);
+ }
+}
+function linkClubToFacrCompetition(club,raw,sports){
+ if(!sports.includes('football')||(club.facr&&club.league))return false;
+ const name=clubKey(raw.name||club.name),city=norm(raw.city||club.city);
+ let matches=city?facrDirectoryByNameCity.get(name+'|'+city)||[]:[];
+ if(matches.length!==1){const sameName=facrDirectoryByName.get(name)||[];matches=sameName.length===1?sameName:[]}
+ if(matches.length!==1)return false;
+ const official=matches[0],validLeagues=(official.leagues||[]).filter(id=>facrCatalog[id]);
+ if(!validLeagues.length)return false;
+ const league=validLeagues.find(id=>/Muži/i.test(facrCatalog[id]?.type||''))||validLeagues[0];
+ club.facr=true;club.directoryOnly=false;club.facrId=official.id||official.facrId||club.facrId;
+ club.league=club.league&&validLeagues.includes(club.league)?club.league:league;
+ club.leagues=[...new Set([...(club.leagues||[]),...validLeagues])];
+ club.aliases=[...new Set([...(club.aliases||[]),official.id].filter(Boolean))];
+ if(!club.officialWebsite)club.website=facrCatalog[club.league]?.url||official.website||'https://www.fotbal.cz/souteze';
+ return true;
+}
 function mergeMultisportDirectory(records){
  if(!Array.isArray(records)||!records.length)return;
  let added=0,merged=0;
@@ -282,6 +347,9 @@ function mergeMultisportDirectory(records){
  for(const c of clubs)indexClub(c);
  for(const raw of records){
   if(!raw?.id||!raw.name)continue;
+  const rawSports=[...new Set(raw.sports||[raw.sport])].filter(Boolean);
+  const relevantSports=rawSports.filter(id=>id==='football'||id==='hockey');
+  if(!relevantSports.length)continue;
   const key=raw.city?clubKey(raw.name)+'|'+norm(raw.city):'';
   const matches=key?byNameCity.get(key)||[]:[];
   const existing=byCusId.get(raw.cusId)||byId.get(raw.id)||(matches.length===1?matches[0]:null);
@@ -290,29 +358,34 @@ function mergeMultisportDirectory(records){
    existing.cusDirectoryId=raw.id;
    existing.cusProfileUrl=raw.profileUrl||existing.cusProfileUrl;
    existing.cusSource=true;
-   existing.sports=[...new Set([...sportsForClub(existing),...(raw.sports||[])])];
+   existing.sports=[...new Set([...sportsForClub(existing).filter(id=>id==='football'||id==='hockey'),...relevantSports])];
+   if(!['football','hockey'].includes(existing.sport))existing.sport=relevantSports.includes('football')?'football':'hockey';
    existing.disciplines=[...new Set([...(existing.disciplines||[]),...(raw.disciplines||[])])];
    if(!existing.address&&raw.address)existing.address=raw.address;
    if(!existing.venue&&raw.venue)existing.venue=raw.venue;
    if(raw.website&&(!existing.website||!existing.officialWebsite)){existing.website=raw.website;existing.officialWebsite=true}
    else if(existing.website&&!/(iscus\.cz|cus\.cz|fotbal\.cz|chanceliga\.cz|chnliga\.cz|czehockey\.cz|ceskyhokej\.cz|hokej\.cz|cbf\.cz|biatlon\.cz|cz\.basketball)/i.test(existing.website))existing.officialWebsite=true;
    if(raw.location?.coord&&!venues[existing.id]?.coord)venues[existing.id]=raw.location;
+   linkClubToFacrCompetition(existing,raw,relevantSports);
    if(!['football','hockey'].includes(existing.sport)&&!existing.facr)existing.multisportOnly=true;
    if(raw.cusId)byCusId.set(raw.cusId,existing);
    byId.set(raw.id,existing);
    merged++;
    continue;
   }
-  const sports=[...new Set(raw.sports||[raw.sport])].filter(Boolean);
-  const primary=raw.sport||sports[0]||'other';
+  const sports=relevantSports;
+  const primary=sports.includes(raw.sport)?raw.sport:(sports.includes('football')?'football':'hockey');
   const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:raw.city||'',venue:raw.venue||raw.address||'',
    address:raw.address||'',website:raw.website||'',officialWebsite:!!raw.website,
    directoryOnly:true,multisportOnly:true,cusSource:true,cusProfileUrl:raw.profileUrl};
   clubs.push(club);indexClub(club);
+  linkClubToFacrCompetition(club,raw,relevantSports);
   if(raw.location?.coord)venues[club.id]=raw.location;
   added++;
  }
+ rebuildClubLookupIndex();
  anchorClubsToFacilities();
+ rebuildFacilityClubIndex();rebuildFacilitySpatialIndex();
  if(added||merged){
   clubsDataVersion++;
   lastVenueDataKey='';
@@ -348,9 +421,13 @@ async function loadSportFacilities(){
   const records=await response.json();
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   sportFacilities=records;
-  anchorClubsToFacilities();
-  lastFacilityDataKey='';
-  updateMarkers();
+  for(const facility of sportFacilities){
+   facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
+  }
+  rebuildClubLookupIndex();anchorClubsToFacilities();
+  rebuildFacilityClubIndex();rebuildFacilitySpatialIndex();
+  lastVenueDataKey='';lastFacilityDataKey='';
+  updateMarkers();if(selected)renderDetail();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
   console.info('Sport facilities loaded:',sportFacilities.length);
  }catch(error){
@@ -1105,6 +1182,7 @@ async function start(){
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
   }catch{}
   facrCatalog=Object.fromEntries(fc.map(c=>[c.id,c]));
+  rebuildFacrDirectoryIndex(cc);
   footballMap={pitches:[],clubs:[]};catalog={};
   function sameClub(c,other){
    if(c.sport!==other.sport||clubKey(c.name)!==clubKey(other.name))return false;
@@ -1182,6 +1260,7 @@ async function start(){
    let coord=cities[c.city];
    venues[c.id]={coord,label:'Přibližná poloha · '+c.city,approximate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
   }
+  rebuildClubLookupIndex();rebuildFacilityClubIndex();
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
   // Hydrate the large nationwide directories only after the first map paint.
   const hydrateDirectories=()=>{loadMultisportDirectory();loadSportFacilities()};
