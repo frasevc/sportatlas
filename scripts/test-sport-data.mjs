@@ -42,7 +42,7 @@ assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("source:'ven
 assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
-const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id), ...multisportClubs.map(c => c.biathlonEvidenceId).filter(Boolean).map(String), ...(footballMap.clubs || []).map(c => c.id)]);
+const knownClubs = new Set([...Object.keys(directory), ...clubs.map(c => c.id), ...multisportClubs.map(c => c.id), ...multisportClubs.map(c => c.biathlonEvidenceId).filter(Boolean), ...(footballMap.clubs || []).map(c => c.id)].filter(Boolean).map(String));
 const brodekClub = multisportClubs.find(c => c.id === 'cus-3709014');
 assert(brodekClub, 'TJ Sokol Brodek u Prostějova must exist in the ČUS directory');
 const brodekGround = facilities.find(f => f.sport === 'football' && Array.isArray(f.coord) &&
@@ -140,7 +140,7 @@ for (const facility of facilities) {
   }
   const linkedClubIds = [...new Set([...(facility.clubIds || []), ...(facility.clubId ? [facility.clubId] : [])])];
   if (linkedClubIds.length) {
-    for (const clubId of linkedClubIds) assert(knownClubs.has(clubId), 'Unknown parent club ' + clubId + ' for ' + facility.id);
+    for (const clubId of linkedClubIds) assert(knownClubs.has(String(clubId)), 'Unknown parent club ' + clubId + ' for ' + facility.id);
   } else {
     assert(facility.publicAccess === true, 'A facility without a club must have public-access evidence: ' + facility.id);
     assert(typeof facility.accessStatus === 'string' && facility.accessStatus.length > 5, 'A standalone public facility must explain its access conditions: ' + facility.id);
