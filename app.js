@@ -28,7 +28,7 @@ function rebuildFacilityClubIndex(){
  const compatible=(club,facility)=>sportsForClub(club).some(id=>(facility.sports||[facility.sport]).includes(id));
  // This OSM rink is in Nový Jičín; its legacy CUS relation pointed to a
  // different club in Nový Bydžov. Never restore that cross-city association.
- const invalidHockeyFacilityLinks=new Set(['osm-way-57392317|cus-3602244']);
+ const invalidHockeyFacilityLinks=new Set(['osm-way-57392317|cus-3602244','osm-way-52213600|cus-3602244']);
  const hockeyFacilityIsLocal=(club,facility)=>{
   if(!sportsForClub(club).includes('hockey')||!(facility.sports||[facility.sport]).includes('hockey'))return true;
   const clubCoord=venues[club.id]?.coord||cities[club.city];
@@ -44,8 +44,19 @@ function rebuildFacilityClubIndex(){
  // venue coordinates in venues.json. This covers rinks whose OSM sport tag is
  // missing or incorrectly says figure skating, and clubs sharing one rink.
  const facilitiesById=new Map(sportFacilities.map(facility=>[String(facility.id),facility]));
- for(const club of clubs.filter(item=>item.sport==='hockey')){
-  const facilityId=venues[club.id]?.facilityId;
+ // Additional exact-address matches from the ČUS directory. These are
+ // deliberately explicit; other clubs are not assigned to a rink by proximity.
+ const additionalHockeyFacilityIds={
+  'cus-3509121':'osm-way-85425116',       // Draci Bílina · Litoměřická 904
+  'cus-3109974':'osm-way-16277279',       // HC Letci Letňany · Tupolevova 669
+  'cus-3812422':'osm-way-52213600',       // Hokejový klub Jičín · Kollárova 356
+  'cus-3813780':'osm-way-38597651',       // HK Kralupy · Mostní 812
+  'cus-3503077':'osm-way-187865333',      // Piráti Chomutov · Mostecká 5773
+  'cus-3505039':'osm-node-2080175675',    // Bílí Tygři · Jeronýmova 494/20
+  'cus-3209071':'osm-way-181169806'       // TJ Slavoj Velké Popovice · Ringhofferova 336
+ };
+ for(const club of clubs.filter(item=>sportsForClub(item).includes('hockey'))){
+  const facilityId=venues[club.id]?.facilityId||additionalHockeyFacilityIds[club.id];
   const facility=facilityId?facilitiesById.get(String(facilityId)):null;
   if(!facility||!Array.isArray(facility.coord))continue;
   const existingHockeyIds=[...(facility.clubIds||[]),...(facility.clubId?[facility.clubId]:[])].filter(rawId=>{
