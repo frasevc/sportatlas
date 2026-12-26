@@ -1059,13 +1059,12 @@ function createMap(){
   if(sound&&!rotationActive)updateSettlement();
  });
  map.on('error',e=>{
-  const message=e.error?.message||'';
-  if(message){
-   console.error('Original 3D map source error:',e.sourceId||'unknown',message);
-   if(!map.loaded()){
-    $('#mapError').hidden=false;
-    $('#mapError').textContent='Původní 3D mapové podklady se nepodařilo načíst. Styl mapy nebyl nahrazen 2D mapou.';
-   }
+  const message=String(e.error?.message||'Neznámá chyba mapového zdroje').replace(/\\s+/g,' ').slice(0,220);
+  const source=String(e.sourceId||'neznámý zdroj');
+  console.error('Original 3D map source error:',source,message,e.error);
+  if(!map.loaded()){
+   $('#mapError').hidden=false;
+   $('#mapError').textContent='Mapa se nenačetla — '+source+': '+message;
   }
  });
  map.on('idle',()=>{$('#mapError').hidden=true});
