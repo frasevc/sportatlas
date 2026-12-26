@@ -50,7 +50,8 @@ assert(footballMap.clubs.length >= 1500, 'The national football map must retain 
 assert(footballMap.clubs.every(c => Array.isArray(c.seat) && c.seat.length === 2 && c.seat.every(Number.isFinite)), 'Every mapped football club must retain a fallback seat coordinate');
 assert(appSource.includes('Array.isArray(entry.seat)'), 'Football clubs without a linked pitch must still use their mapped seat coordinate');
 assert(appSource.includes("clusterMaxZoom:10,promoteId:'id'") && appSource.includes("id:'venue-clusters'") && appSource.includes("id:'sport-facility-dot'") && appSource.includes("const zoom=map.getZoom(),showFacilities=zoom>=7.5") && appSource.includes('facilitiesInBounds(bounds,pad)'), 'Club and facility markers must cluster from the initial Czechia view and remain limited to the visible map area');
-assert(appSource.includes("['==',['get','linked'],true]") && appSource.includes("['==',['get','linked'],false]") && appSource.includes("'text-field':'■'") && appSource.includes("map.on('click','sport-facility-unlinked'"), 'Facilities with a linked club must remain round; unlinked facilities must use clickable square markers');
+assert(appSource.includes("'circle-stroke-color':['case',['boolean',['get','linked'],false],'#d94b45'") && appSource.includes("'circle-stroke-width':['case',['boolean',['get','linked'],false],1.8,0]"), 'Linked facilities must have a red circular outline; unlinked facilities must have no outline');
+assert(!appSource.includes('sport-facility-unlinked') && !appSource.includes("'text-field':'■'"), 'All sport facilities must use circular markers, never square glyph markers');
 assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
