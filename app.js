@@ -939,7 +939,7 @@ function linkedFacilitiesHtml(club){
   '</section>';
 }
 function wireFacilityLinks(){
- $('[data-facility-id]').forEach(button=>button.addEventListener('click',()=>{
+ $$('[data-facility-id]').forEach(button=>button.addEventListener('click',()=>{
   const id=button.dataset.facilityId;
   showSportFacility(id);
  }));
