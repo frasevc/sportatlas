@@ -52,7 +52,7 @@ HC Vítkovice Ridera|Ostrava|Ostravar Aréna|H1|hc-vitkovice.cz|#39769a
 Piráti Chomutov|Chomutov|Rocknet Aréna|H2|piratichomutov.cz|#a54042
 HC Baník Sokolov|Sokolov|Zimní stadion Sokolov|H2|hc-baniksokolov.cz|#3c7864
 HC Dukla Jihlava|Jihlava|Horácká aréna|H2|hcdukla.cz|#ae403c
-HC Dynamo Pardubice B|Pardubice|enteria arena|H2|hcdynamo.cz|#a53c40
+HC Dynamo Pardubice B|Pardubice|Zimní stadion Chrudim|H2|hcdynamo.cz|#a53c40
 HC Frýdek-Místek|Frýdek-Místek|Hala Polárka|H2|hokejfm.cz|#a54042
 HC Slavia Praha|Praha|Zimní stadion Eden|H2|hc-slavia.cz|#b43d43
 HC Stadion Litoměřice|Litoměřice|Zimní stadion Litoměřice|H2|hc-litomerice.cz|#4274a1
@@ -64,7 +64,7 @@ SK Horácká Slavia Třebíč|Třebíč|Stadion TJ Spartak|H2|hkhorackaslavia.cz
 AZ Havířov|Havířov|Havířovská aréna|H2|azhokej.cz|#3d6d9a
 SC Marimex Kolín|Kolín|Zimní stadion Kolín|H2|sckolin.cz|#397298
 BK Havlíčkův Brod|Havlíčkův Brod|Zimní stadion Kotlina|H3|czehockey.cz|#397298
-DRACI PARS ŠUMPERK|Šumperk|Zimní stadion Šumperk|H3|czehockey.cz|#397298
+DRACI PARS ŠUMPERK|Šumperk|Škoda aréna|H3|czehockey.cz|#397298
 HC Benátky n.J.|Benátky nad Jizerou|Zimní stadion Benátky|H3|czehockey.cz|#397298
 HC Bobři Val. Meziříčí|Valašské Meziříčí|Zimní stadion Valašské Meziříčí|H3|czehockey.cz|#397298
 HC Děčín|Děčín|Zimní stadion Děčín|H3|czehockey.cz|#397298
@@ -84,7 +84,7 @@ HK Kroměříž|Kroměříž|Zimní stadion Kroměříž|H3|czehockey.cz|#397298
 HK Nový Jičín|Nový Jičín|Zimní stadion Nový Jičín|H3|czehockey.cz|#397298
 IHC Králové Písek|Písek|Zimní stadion Písek|H3|czehockey.cz|#397298
 LHK Jestřábi Prostějov|Prostějov|Zimní stadion Prostějov|H3|czehockey.cz|#397298
-MOSTEČTÍ LVI|Most|A-Benet Arena|H3|czehockey.cz|#397298
+MOSTEČTÍ LVI|Most|SUTOR Arena|H3|czehockey.cz|#397298
 SHKM Hodonín|Hodonín|Zimní stadion Václava Nedomanského|H3|czehockey.cz|#397298
 SK Kadaň|Kadaň|Zimní stadion Kadaň|H3|czehockey.cz|#397298
 SK Prostějov 1913|Prostějov|Zimní stadion Prostějov|H3|czehockey.cz|#397298
