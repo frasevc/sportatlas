@@ -485,6 +485,7 @@ async function loadSportFacilities(){
   for(const facility of sportFacilities){
    facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
   }
+  startupPhase='propojování klubů se sportovišti';
   rebuildClubLookupIndex();rebuildFacilityClubIndex();anchorClubsToFacilities();
   rebuildFacilitySpatialIndex();
   lastVenueDataKey='';lastFacilityDataKey='';
@@ -1300,6 +1301,7 @@ setInterval(()=>{
  let n=dark();if(mode==='auto'&&n!==night&&map)setTheme('auto');
 },60000);
 async function start(){
+ let startupPhase='načítání základních dat';
  try{
   // Only the two map-critical files block the first visible map. Competition
   // catalogues and club metadata are loaded afterwards without holding up it.
@@ -1328,17 +1330,20 @@ async function start(){
   if(!s?.sources?.openmaptiles||!Array.isArray(s.layers))throw Error('Základní 3D styl mapy nemá platnou strukturu.');
   if(!v||typeof v!=='object')v={};
   if(!Array.isArray(initialSports))initialSports=[];
+  startupPhase='příprava základního vzhledu mapy';
   venues=v;baseStyle=s;sportTypes=Array.isArray(initialSports)?initialSports:[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
   }catch{}
+  startupPhase='vytváření mapy';
   renderDetail();
   createMap();
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
   // National catalogues are optional for the first paint. A failed data feed
   // must never turn an already-created map into a full-page startup error.
+  startupPhase='načítání katalogů klubů a soutěží';
   const regionalPromise=loadJson('/regional.json',{},false);
   const footballMapPromise=loadJson('/football-map.json',{pitches:[],clubs:[]},false);
   let [fc,cc,tp,si,overrides,extraClubs]=await Promise.all([
@@ -1360,6 +1365,7 @@ async function start(){
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
   }catch{}
+  startupPhase='příprava katalogu soutěží a klubů';
   facrCatalog=Object.fromEntries(fc.map(c=>[c.id,c]));
   rebuildFacrDirectoryIndex(cc);
   footballMap={pitches:[],clubs:[]};catalog={};
@@ -1423,8 +1429,10 @@ async function start(){
    if(addition.location)venues[target.id]=addition.location;
    addClubToIndices(target);
   }
+  startupPhase='vykreslování prvních klubů';
   // Draw the first usable map before waiting for regional and nationwide indexes.
   renderDetail();updateMarkers();
+  startupPhase='dokončení načítání regionálních dat';
   const [regions,fm]=await Promise.all([regionalPromise,footballMapPromise]);
   catalog=regions&&typeof regions==='object'?regions:{};
   footballMap=fm&&Array.isArray(fm.pitches)&&Array.isArray(fm.clubs)?fm:{pitches:[],clubs:[]};
@@ -1488,6 +1496,7 @@ async function start(){
    venues[c.id]={coord,label:'Přibližná poloha · '+c.city,approximate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
   }
   rebuildClubLookupIndex();rebuildFacilityClubIndex();
+  startupPhase='závěrečné obnovení mapy a dat';
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
   // Hydrate the large nationwide directories only after the first map paint.
   const hydrateDirectories=()=>{loadMultisportDirectory();loadSportFacilities()};
@@ -1495,8 +1504,13 @@ async function start(){
   else setTimeout(hydrateDirectories,1800);
  }catch(e){
   $('#mapError').hidden=false;
-  $('#mapError').textContent='Inicializace atlasu selhala: '+(e?.message||'neznámá chyba')+'. Podrobnosti jsou v konzoli prohlížeče.';
-  console.error('Atlas startup failed (full stack):',e?.stack||e);
+  const stack=e?.stack||String(e);
+  $('#mapError').style.whiteSpace='pre-wrap';
+  $('#mapError').style.maxWidth='min(760px, calc(100vw - 24px))';
+  $('#mapError').style.maxHeight='48vh';
+  $('#mapError').style.overflow='auto';
+  $('#mapError').textContent='Inicializace atlasu selhala při kroku: '+startupPhase+'\n'+(e?.message||'neznámá chyba')+'\n\n'+stack;
+  console.error('Atlas startup failed at '+startupPhase+':',e);
  }
 }
 start();
