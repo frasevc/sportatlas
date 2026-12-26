@@ -2,15 +2,15 @@
   "season": "2026/2027",
   "source": "Česká basketbalová federace · oficiální XML export",
   "sourceUrl": "https://www.cbf.cz/xml-exporty/p58",
-  "fetchedAt": "2026-12-25T22:35:27.277Z",
+  "fetchedAt": "2026-12-26T13:45:37.877Z",
   "summary": {
     "divisions": 330,
     "publicPhases": 380,
     "successfulPhases": 380,
     "failedPhases": 0,
-    "mappedPhases": 139,
-    "clubsMapped": 36,
-    "competitions": 139
+    "mappedPhases": 138,
+    "clubsMapped": 35,
+    "competitions": 138
   },
   "clubPhases": {
     "cus-3605112": [
@@ -51,9 +51,6 @@
       "10274",
       "10557",
       "10267"
-    ],
-    "cus-3810045": [
-      "10319"
     ],
     "cus-3802167": [
       "10320",
@@ -109,8 +106,8 @@
       "10234",
       "10548",
       "10232",
-      "10151",
       "10196",
+      "10151",
       "10302",
       "10298",
       "10317",
@@ -164,6 +161,9 @@
       "10256",
       "10555"
     ],
+    "cus-3606014": [
+      "10226"
+    ],
     "cus-3814615": [
       "10207",
       "10156",
@@ -177,18 +177,12 @@
       "10561",
       "10267"
     ],
-    "cus-3606014": [
-      "10226"
-    ],
     "cus-3602069": [
       "10354",
       "10344"
     ],
     "cus-3606004": [
       "10354"
-    ],
-    "cus-3110077": [
-      "10475"
     ],
     "cus-3211161": [
       "10322",
@@ -197,10 +191,8 @@
       "10396",
       "10368"
     ],
-    "cus-3403084": [
-      "10212",
-      "10535",
-      "10215"
+    "cus-3110077": [
+      "10475"
     ],
     "cus-3811176": [
       "10505",
@@ -213,6 +205,11 @@
       "10274",
       "10561",
       "10267"
+    ],
+    "cus-3403084": [
+      "10212",
+      "10535",
+      "10215"
     ],
     "cus-3506043": [
       "10235",
@@ -85443,869 +85440,6 @@
           "clubId": "cus-3814321",
           "teamId": "12780",
           "teamName": "Basketpoint Frýdek-Místek"
-        }
-      ]
-    },
-    "10319": {
-      "id": "10319",
-      "divisionId": "5387",
-      "division": "Severomoravská liga mužů - 2.třída",
-      "league": "Oblasti",
-      "category": "muži",
-      "phase": "Skupina A",
-      "phaseType": "1",
-      "source": "ČBF · oficiální XML export",
-      "scheduleUrl": "https://www.cbf.cz/xml/sched.php?p=10319",
-      "tableUrl": "https://www.cbf.cz/xml/table.php?p=10319",
-      "table": [
-        {
-          "position": 1,
-          "teamId": "13068",
-          "teamName": "BC Nový Jičín C",
-          "played": 6,
-          "wins": 5,
-          "losses": 1,
-          "points": 11,
-          "scored": 499,
-          "conceded": 405
-        },
-        {
-          "position": 2,
-          "teamId": "13094",
-          "teamName": "BK Labrador Ostrava",
-          "played": 6,
-          "wins": 4,
-          "losses": 2,
-          "points": 10,
-          "scored": 405,
-          "conceded": 372
-        },
-        {
-          "position": 3,
-          "teamId": "15724",
-          "teamName": "BC Slavia Havířov B",
-          "played": 6,
-          "wins": 4,
-          "losses": 2,
-          "points": 10,
-          "scored": 411,
-          "conceded": 391
-        },
-        {
-          "position": 4,
-          "teamId": "14349",
-          "teamName": "TJ Sigma Hranice",
-          "played": 7,
-          "wins": 3,
-          "losses": 4,
-          "points": 10,
-          "scored": 457,
-          "conceded": 467
-        },
-        {
-          "position": 5,
-          "teamId": "14350",
-          "teamName": "BK Odry",
-          "played": 6,
-          "wins": 3,
-          "losses": 3,
-          "points": 9,
-          "scored": 402,
-          "conceded": 437
-        },
-        {
-          "position": 6,
-          "teamId": "10347",
-          "teamName": "TJ Rožnov pod Radhoštěm",
-          "played": 7,
-          "wins": 0,
-          "losses": 7,
-          "points": 7,
-          "scored": 433,
-          "conceded": 535
-        }
-      ],
-      "fixtures": [
-        {
-          "id": "536131",
-          "round": 1,
-          "date": "2026-09-23",
-          "time": "19:00",
-          "place": "SH Krytý bazén",
-          "city": "Nový Jičín",
-          "home": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "away": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "score": [
-            86,
-            63
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536132",
-          "round": 1,
-          "date": "2026-09-24",
-          "time": "18:45",
-          "place": "Trojhalí",
-          "city": "Ostrava",
-          "home": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "away": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "score": [
-            65,
-            49
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536133",
-          "round": 1,
-          "date": "2026-09-23",
-          "time": "19:15",
-          "place": "Městská SH ZŠ Žákovská",
-          "city": "Havířov",
-          "home": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "away": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "score": [
-            47,
-            46
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536134",
-          "round": 2,
-          "date": "2026-10-09",
-          "time": "20:00",
-          "place": "SEZŠ Rožnov p/R",
-          "city": "Rožnov p/R",
-          "home": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "away": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "score": [
-            61,
-            70
-          ],
-          "points": [
-            1,
-            2
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536135",
-          "round": 2,
-          "date": "2026-10-13",
-          "time": "19:00",
-          "place": "Odry",
-          "city": "Odry",
-          "home": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "away": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "score": [
-            73,
-            71
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536136",
-          "round": 2,
-          "date": "2026-10-09",
-          "time": "19:00",
-          "place": "SH Krytý bazén",
-          "city": "Nový Jičín",
-          "home": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "away": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "score": [
-            83,
-            68
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536137",
-          "round": 3,
-          "date": "2026-10-21",
-          "time": "20:15",
-          "place": "SH Ostrava-Tatran",
-          "city": "Ostrava",
-          "home": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "away": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "score": [
-            69,
-            61
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536138",
-          "round": 3,
-          "date": "2026-10-21",
-          "time": "19:15",
-          "place": "Městská SH ZŠ Žákovská",
-          "city": "Havířov",
-          "home": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "away": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "score": [
-            90,
-            74
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536139",
-          "round": 3,
-          "date": "2026-10-23",
-          "time": "20:00",
-          "place": "Gymnázium Hranice",
-          "city": "Hranice na Moravě",
-          "home": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "away": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "score": [
-            64,
-            73
-          ],
-          "points": [
-            1,
-            2
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536140",
-          "round": 4,
-          "date": "2026-11-06",
-          "time": "20:00",
-          "place": "SEZŠ Rožnov p/R",
-          "city": "Rožnov p/R",
-          "home": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "away": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "score": [
-            90,
-            94
-          ],
-          "points": [
-            1,
-            2
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536141",
-          "round": 4,
-          "date": "2026-11-04",
-          "time": "19:00",
-          "place": "SH Krytý bazén",
-          "city": "Nový Jičín",
-          "home": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "away": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "score": [
-            97,
-            67
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536142",
-          "round": 4,
-          "date": "2026-11-05",
-          "time": "18:45",
-          "place": "Trojhalí",
-          "city": "Ostrava",
-          "home": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "away": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "score": [
-            73,
-            63
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536143",
-          "round": 5,
-          "date": "2026-11-18",
-          "time": "19:15",
-          "place": "Městská SH ZŠ Žákovská",
-          "city": "Havířov",
-          "home": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "away": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "score": [
-            61,
-            52
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536144",
-          "round": 5,
-          "date": "2026-11-20",
-          "time": "20:00",
-          "place": "Gymnázium Hranice",
-          "city": "Hranice na Moravě",
-          "home": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "away": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "score": [
-            69,
-            55
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536145",
-          "round": 5,
-          "date": "2026-11-20",
-          "time": "19:30",
-          "place": "Odry",
-          "city": "Odry",
-          "home": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "away": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "score": [
-            66,
-            72
-          ],
-          "points": [
-            1,
-            2
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536146",
-          "round": 6,
-          "date": "2026-12-04",
-          "time": "20:00",
-          "place": "SEZŠ Rožnov p/R",
-          "city": "Rožnov p/R",
-          "home": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "away": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "score": [
-            51,
-            87
-          ],
-          "points": [
-            1,
-            2
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536147",
-          "round": 6,
-          "date": "2026-12-04",
-          "time": "19:30",
-          "place": "Odry",
-          "city": "Odry",
-          "home": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "away": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "score": [
-            47,
-            75
-          ],
-          "points": [
-            1,
-            2
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536148",
-          "round": 6,
-          "date": "2026-12-04",
-          "time": "20:00",
-          "place": "Gymnázium Hranice",
-          "city": "Hranice na Moravě",
-          "home": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "away": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "score": [
-            73,
-            79
-          ],
-          "points": [
-            1,
-            2
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536149",
-          "round": 7,
-          "date": "2026-12-18",
-          "time": "20:00",
-          "place": "Gymnázium Hranice",
-          "city": "Hranice na Moravě",
-          "home": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "away": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "score": [
-            68,
-            55
-          ],
-          "points": [
-            2,
-            1
-          ],
-          "status": "finished",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536150",
-          "round": 7,
-          "date": "2027-01-13",
-          "time": "19:15",
-          "place": "Městská SH ZŠ Žákovská",
-          "city": "Havířov",
-          "home": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "away": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536151",
-          "round": 7,
-          "date": "0000-00-00",
-          "time": null,
-          "place": "SH Ostrava-Tatran",
-          "city": "Ostrava",
-          "home": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "away": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "score": null,
-          "points": null,
-          "status": "postponed",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536152",
-          "round": 8,
-          "date": "2027-01-08",
-          "time": "20:00",
-          "place": "SEZŠ Rožnov p/R",
-          "city": "Rožnov p/R",
-          "home": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "away": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536153",
-          "round": 8,
-          "date": "2027-01-13",
-          "time": "19:00",
-          "place": "SH Krytý bazén",
-          "city": "Nový Jičín",
-          "home": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "away": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536154",
-          "round": 8,
-          "date": "2027-01-10",
-          "time": null,
-          "place": "Odry",
-          "city": "Odry",
-          "home": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "away": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536155",
-          "round": 9,
-          "date": "2027-01-24",
-          "time": null,
-          "place": "Odry",
-          "city": "Odry",
-          "home": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "away": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536156",
-          "round": 9,
-          "date": "2027-01-20",
-          "time": "20:15",
-          "place": "Gymnázium Hranice",
-          "city": "Hranice na Moravě",
-          "home": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "away": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536157",
-          "round": 9,
-          "date": "2027-01-24",
-          "time": null,
-          "place": "Městská SH ZŠ Žákovská",
-          "city": "Havířov",
-          "home": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "away": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536158",
-          "round": 10,
-          "date": "2027-02-07",
-          "time": null,
-          "place": "SEZŠ Rožnov p/R",
-          "city": "Rožnov p/R",
-          "home": {
-            "id": "10347",
-            "name": "TJ Rožnov pod Radhoštěm"
-          },
-          "away": {
-            "id": "15724",
-            "name": "BC Slavia Havířov B"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536159",
-          "round": 10,
-          "date": "2027-02-07",
-          "time": null,
-          "place": "Trojhalí",
-          "city": "Ostrava",
-          "home": {
-            "id": "13094",
-            "name": "BK Labrador Ostrava"
-          },
-          "away": {
-            "id": "14349",
-            "name": "TJ Sigma Hranice"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        },
-        {
-          "id": "536160",
-          "round": 10,
-          "date": "2027-02-07",
-          "time": null,
-          "place": "SH Krytý bazén",
-          "city": "Nový Jičín",
-          "home": {
-            "id": "13068",
-            "name": "BC Nový Jičín C"
-          },
-          "away": {
-            "id": "14350",
-            "name": "BK Odry"
-          },
-          "score": null,
-          "points": null,
-          "status": "scheduled",
-          "competition": "Severomoravská liga mužů - 2.třída",
-          "phase": "Skupina A",
-          "url": "https://www.cbf.cz/xml/sched.php?p=10319"
-        }
-      ],
-      "matchedTeams": [
-        {
-          "clubId": "cus-3810045",
-          "teamId": "10347",
-          "teamName": "TJ Rožnov pod Radhoštěm"
         }
       ]
     },
@@ -181711,8 +180845,8 @@
         },
         {
           "position": 17,
-          "teamId": "11506",
-          "teamName": "BBK Blansko",
+          "teamId": "11987",
+          "teamName": "Sokol Šlapanice",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -181722,8 +180856,8 @@
         },
         {
           "position": 18,
-          "teamId": "11987",
-          "teamName": "Sokol Šlapanice",
+          "teamId": "11506",
+          "teamName": "BBK Blansko",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -186581,50 +185715,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "368",
-          "teamName": "Sokol Hradec Králové",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "15244",
-          "teamName": "SBŠ Třinec",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "374",
-          "teamName": "SBŠ Ostrava",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
-          "teamId": "611",
-          "teamName": "Žabiny Brno",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 5,
           "teamId": "15875",
           "teamName": "KP Brno",
           "played": 0,
@@ -186635,7 +185725,7 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 2,
           "teamId": "370",
           "teamName": "Jiskra Kyjov",
           "played": 0,
@@ -186646,7 +185736,7 @@
           "conceded": 0
         },
         {
-          "position": 7,
+          "position": 3,
           "teamId": "14010",
           "teamName": "Basket Opava 2010",
           "played": 0,
@@ -186657,9 +185747,53 @@
           "conceded": 0
         },
         {
-          "position": 8,
+          "position": 4,
           "teamId": "602",
           "teamName": "BK Brandýs nad Labem",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "368",
+          "teamName": "Sokol Hradec Králové",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "15244",
+          "teamName": "SBŠ Třinec",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 7,
+          "teamId": "374",
+          "teamName": "SBŠ Ostrava",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 8,
+          "teamId": "611",
+          "teamName": "Žabiny Brno",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -188953,50 +188087,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "725",
-          "teamName": "SBŠ Ostrava B",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "892",
-          "teamName": "BK Frýdek-Místek",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "371",
-          "teamName": "OSK Olomouc",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
-          "teamId": "13768",
-          "teamName": "BK START Ostrava",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 5,
           "teamId": "9463",
           "teamName": "Basket Ostrava",
           "played": 0,
@@ -189007,9 +188097,53 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 2,
           "teamId": "8161",
           "teamName": "BK Havířov",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 3,
+          "teamId": "725",
+          "teamName": "SBŠ Ostrava B",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 4,
+          "teamId": "892",
+          "teamName": "BK Frýdek-Místek",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "371",
+          "teamName": "OSK Olomouc",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "13768",
+          "teamName": "BK START Ostrava",
           "played": 0,
           "wins": 0,
           "losses": 0,

@@ -5598,6 +5598,41 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-203",
+    "name": "Atletický klub Sokolov, spolek",
+    "city": "Sokolov",
+    "address": "B. Němcové 1780, 35601, Sokolov",
+    "venue": "B. Němcové 1780, 35601, Sokolov",
+    "location": {
+      "coord": [
+        12.640102,
+        50.181298
+      ],
+      "label": "Orientační poloha sídla · Sokolov",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 203,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "B. Němcové 1780, 35601, Sokolov",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3405085",
     "name": "Atletický klub Škoda Plzeň z.s.",
     "sport": "athletics",
@@ -6238,11 +6273,11 @@
       "Biatlon"
     ],
     "city": "Temelín",
-    "address": "Temelín 10, 37301 Temelín",
+    "address": "Temelín 10, 37301, Temelín",
     "venue": "Temelín 10, 37301 Temelín",
     "website": null,
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3813936",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 17
     },
@@ -6255,7 +6290,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 217,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Temelín 10, 37301, Temelín",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3813936",
+    "officialWebsite": null
   },
   {
     "id": "cus-3815974",
@@ -6316,6 +6358,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-197",
+    "name": "AVZO TSČ ČR Bělá pod Pradědem p.s.",
+    "city": "Bělá pod Pradědem",
+    "address": "9. května 505, 79070, Bělá pod Pradědem",
+    "venue": "9. května 505, 79070, Bělá pod Pradědem",
+    "location": {
+      "coord": [
+        17.002716,
+        50.390772
+      ],
+      "label": "Orientační poloha sídla · Javorník",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 197,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "9. května 505, 79070, Bělá pod Pradědem",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3813572",
@@ -9172,11 +9249,11 @@
       "Biatlon"
     ],
     "city": "Ostrov",
-    "address": "Májová 844/7, 36301 Ostrov",
+    "address": "Májová 844, 36301, Ostrov",
     "venue": "Májová 844/7, 36301 Ostrov",
     "website": "http://www.bk-ostrov.cz",
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3812811",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 33
     },
@@ -9189,7 +9266,224 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 207,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Májová 844, 36301, Ostrov",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3812811",
+    "officialWebsite": "http://www.bk-ostrov.cz"
+  },
+  {
+    "id": "csb-198",
+    "name": "Biatlon Ostrava, z.s.",
+    "city": "Ostrava-Třebovice",
+    "address": "Kpt.Jaroše 5572/35, 72200, Ostrava-Třebovice",
+    "venue": "Kpt.Jaroše 5572/35, 72200, Ostrava-Třebovice",
+    "location": {
+      "coord": [
+        18.282043,
+        49.834645
+      ],
+      "label": "Orientační poloha sídla · Ostrava",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 198,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Kpt.Jaroše 5572/35, 72200, Ostrava-Třebovice",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-190",
+    "name": "Biatlon Strakonice, z.s.",
+    "city": "Strakonice",
+    "address": "Máchova 585, 38601, Strakonice",
+    "venue": "Máchova 585, 38601, Strakonice",
+    "location": {
+      "coord": [
+        13.90237,
+        49.261407
+      ],
+      "label": "Orientační poloha sídla · Strakonice",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 190,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Máchova 585, 38601, Strakonice",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-208",
+    "name": "Biatlon Zadov, z.s.",
+    "city": "Stachy",
+    "address": "Stachy 200, 38473, Stachy",
+    "venue": "Stachy 200, 38473, Stachy",
+    "location": {
+      "coord": [
+        13.774256,
+        49.052433
+      ],
+      "label": "Orientační poloha sídla · Vimperk",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 208,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Stachy 200, 38473, Stachy",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-93",
+    "name": "Biatlonklub Chotýšany, z.s.",
+    "city": "Chotýšany",
+    "address": "Chotýšany 54, 25728, Chotýšany",
+    "venue": "Chotýšany 54, 25728, Chotýšany",
+    "location": {
+      "coord": [
+        14.814577,
+        49.7441
+      ],
+      "label": "Orientační poloha sídla · Chotýšany",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 93,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Chotýšany 54, 25728, Chotýšany",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-209",
+    "name": "Biatlonové centrum mládeže Krušné hory, z.s.",
+    "city": "Dolní Rychnov",
+    "address": "Černý vrch 455, 35604, Dolní Rychnov",
+    "venue": "Černý vrch 455, 35604, Dolní Rychnov",
+    "location": {
+      "coord": [
+        12.645074,
+        50.164619
+      ],
+      "label": "Orientační poloha sídla · Dolní Rychnov",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 209,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Černý vrch 455, 35604, Dolní Rychnov",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-57",
+    "name": "Biatlonový spolek Eduard, p.s.",
+    "city": "Jáchymov",
+    "address": "Nové Město 103, 36301, Jáchymov",
+    "venue": "Nové Město 103, 36301, Jáchymov",
+    "location": {
+      "coord": [
+        12.939067,
+        50.305925
+      ],
+      "label": "Orientační poloha sídla · Ostrov",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 57,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Nové Město 103, 36301, Jáchymov",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3407098",
@@ -9768,6 +10062,41 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-213",
+    "name": "BK Kalibr Benátky, z.s.",
+    "city": "Benátky nad Jizerou",
+    "address": "Šnajdrova 361/8, 29471, Benátky nad Jizerou",
+    "venue": "Šnajdrova 361/8, 29471, Benátky nad Jizerou",
+    "location": {
+      "coord": [
+        14.823431,
+        50.290853
+      ],
+      "label": "Orientační poloha sídla · Benátky nad Jizerou",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 213,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Šnajdrova 361/8, 29471, Benátky nad Jizerou",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3802103",
     "name": "BK Klasik z.s.",
     "sport": "baseball",
@@ -10306,6 +10635,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-223",
+    "name": "Blind Sport Club Praha, z.s.",
+    "city": "Praha 5 Košíře",
+    "address": "Na Stárce 1200/10, 15000, Praha 5 Košíře",
+    "venue": "Na Stárce 1200/10, 15000, Praha 5 Košíře",
+    "location": {
+      "coord": [
+        14.417781,
+        50.084552
+      ],
+      "label": "Orientační poloha sídla · Praha",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 223,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Na Stárce 1200/10, 15000, Praha 5 Košíře",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3504087",
@@ -12085,6 +12449,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-222",
+    "name": "Centrum handicapovaných lyžařů, z.s.",
+    "city": "Janské Lázně",
+    "address": "Lesní 321, 54225, Janské Lázně",
+    "venue": "Lesní 321, 54225, Janské Lázně",
+    "location": {
+      "coord": [
+        15.781809,
+        50.631089
+      ],
+      "label": "Orientační poloha sídla · Janské Lázně",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 222,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Lesní 321, 54225, Janské Lázně",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3811058",
@@ -35629,6 +36028,41 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-147",
+    "name": "FSpS Masarykovy Univerzity Brno",
+    "city": "Brno",
+    "address": "Kamenice 5, 62500, Brno",
+    "venue": "Kamenice 5, 62500, Brno",
+    "location": {
+      "coord": [
+        16.611091,
+        49.191859
+      ],
+      "label": "Orientační poloha sídla · Brno",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 147,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Kamenice 5, 62500, Brno",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3814811",
     "name": "Futsal Club Mnichovo Hradiště, z.s.",
     "sport": "football",
@@ -53473,6 +53907,1577 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-65",
+    "name": "Klub biatlonu Beroun, p.s.",
+    "city": "Beroun",
+    "address": "Na Máchovně 116, 26601, Beroun",
+    "venue": "Na Máchovně 116, 26601, Beroun",
+    "location": {
+      "coord": [
+        14.071996,
+        49.963824
+      ],
+      "label": "Orientační poloha sídla · Beroun",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 65,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Na Máchovně 116, 26601, Beroun",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-12",
+    "name": "Klub biatlonu Blansko, p.s.",
+    "city": "Blansko",
+    "address": "Obůrka 315, 67801, Blansko",
+    "venue": "Obůrka 315, 67801, Blansko",
+    "location": {
+      "coord": [
+        16.643155,
+        49.36313
+      ],
+      "label": "Orientační poloha sídla · Blansko",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 12,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Obůrka 315, 67801, Blansko",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-79",
+    "name": "Klub biatlonu Břidličná, p.s.",
+    "city": "Břidličná",
+    "address": "Dlouhá 451, 79351, Břidličná",
+    "venue": "Dlouhá 451, 79351, Břidličná",
+    "location": {
+      "coord": [
+        17.271766,
+        49.931829
+      ],
+      "label": "Orientační poloha sídla · Rýmařov",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 79,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Dlouhá 451, 79351, Břidličná",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-86",
+    "name": "Klub biatlonu Bystřice pod Hostýnem, p.s.",
+    "city": "Bystřice p. H",
+    "address": "Lázně 1420, 76861, Bystřice p. H",
+    "venue": "Lázně 1420, 76861, Bystřice p. H",
+    "location": {
+      "coord": [
+        17.67402,
+        49.399237
+      ],
+      "label": "Orientační poloha sídla · Bystřice pod Hostýnem",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 86,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Lázně 1420, 76861, Bystřice p. H",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-187",
+    "name": "Klub biatlonu dětí a mládeže Děčín",
+    "city": "Děčín VI",
+    "address": "Teplická 344/38, 40502, Děčín VI",
+    "venue": "Teplická 344/38, 40502, Děčín VI",
+    "location": {
+      "coord": [
+        14.214781,
+        50.782153
+      ],
+      "label": "Orientační poloha sídla · Děčín",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 187,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Teplická 344/38, 40502, Děčín VI",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-55",
+    "name": "Klub biatlonu Elán Zruč, p.s.",
+    "city": "Zruč - Senec",
+    "address": "Školní 186, 33008, Zruč - Senec",
+    "venue": "Školní 186, 33008, Zruč - Senec",
+    "location": {
+      "coord": [
+        13.42638,
+        49.8077
+      ],
+      "label": "Orientační poloha sídla · Zruč-Senec",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 55,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Školní 186, 33008, Zruč - Senec",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-16",
+    "name": "Klub biatlonu Elite Varnsdorf, p.s.",
+    "city": "Varnsdorf",
+    "address": "Štursova 3194   , 40747, Varnsdorf",
+    "venue": "Štursova 3194   , 40747, Varnsdorf",
+    "location": {
+      "coord": [
+        14.618235,
+        50.911544
+      ],
+      "label": "Orientační poloha sídla · Varnsdorf",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 16,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Štursova 3194   , 40747, Varnsdorf",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-133",
+    "name": "Klub biatlonu Halenkovice, p.s.",
+    "city": "Halenkovice",
+    "address": "Záhumení 470, 76363, Halenkovice",
+    "venue": "Záhumení 470, 76363, Halenkovice",
+    "location": {
+      "coord": [
+        17.471565,
+        49.17102
+      ],
+      "label": "Orientační poloha sídla · Halenkovice",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 133,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Záhumení 470, 76363, Halenkovice",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-219",
+    "name": "Klub biatlonu Harrachov, p.s.",
+    "city": "Harrachov",
+    "address": "Harrachov 512, 51246, Harrachov",
+    "venue": "Harrachov 512, 51246, Harrachov",
+    "location": {
+      "coord": [
+        15.431412,
+        50.772086
+      ],
+      "label": "Orientační poloha sídla · Harrachov",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 219,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Harrachov 512, 51246, Harrachov",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-52",
+    "name": "Klub biatlonu Chlumčany, p.s.",
+    "city": "Chlumčany",
+    "address": "B. Němcové 322, 33442, Chlumčany",
+    "venue": "B. Němcové 322, 33442, Chlumčany",
+    "location": {
+      "coord": [
+        13.313227,
+        49.632557
+      ],
+      "label": "Orientační poloha sídla · Chlumčany",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 52,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "B. Němcové 322, 33442, Chlumčany",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "cus-3601096",
+    "name": "Klub biatlonu Chotěboř, p.s.",
+    "sport": "orienteering",
+    "sports": [
+      "orienteering",
+      "athletics",
+      "biathlon"
+    ],
+    "disciplines": [
+      "Atletika",
+      "Orientační sporty",
+      "Biatlon"
+    ],
+    "city": "Chotěboř",
+    "address": "Maková 1942, 58301, Chotěboř",
+    "venue": "Železnohorská 801, 58301 Chotěboř",
+    "website": "http://www.skchotebor.cz",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
+    "membersBySport": {
+      "athletics": 3,
+      "orienteering": 62
+    },
+    "location": {
+      "coord": [
+        15.670181,
+        49.720718
+      ],
+      "label": "Orientační poloha sídla · Chotěboř",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 74,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Maková 1942, 58301, Chotěboř",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3601096",
+    "officialWebsite": "http://www.skchotebor.cz"
+  },
+  {
+    "id": "csb-32",
+    "name": "Klub biatlonu Jablonec nad Nisou, p.s.",
+    "city": "Jablonec nad Nisou",
+    "address": "Podzimní 2670/11, 46601, Jablonec nad Nisou",
+    "venue": "Podzimní 2670/11, 46601, Jablonec nad Nisou",
+    "location": {
+      "coord": [
+        15.171077,
+        50.724308
+      ],
+      "label": "Orientační poloha sídla · Jablonec nad Nisou",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 32,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Podzimní 2670/11, 46601, Jablonec nad Nisou",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-111",
+    "name": "Klub biatlonu Jilemnice, z.s.",
+    "city": "Jilemnice",
+    "address": "Jilemnice 1174, 51401, Jilemnice",
+    "venue": "Jilemnice 1174, 51401, Jilemnice",
+    "location": {
+      "coord": [
+        15.506529,
+        50.608896
+      ],
+      "label": "Orientační poloha sídla · Jilemnice",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 111,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Jilemnice 1174, 51401, Jilemnice",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-8",
+    "name": "Klub biatlonu Jílové, z.s.",
+    "city": "Jílové u Děčína",
+    "address": "Teplická 118, 40701, Jílové u Děčína",
+    "venue": "Teplická 118, 40701, Jílové u Děčína",
+    "location": {
+      "coord": [
+        14.103834,
+        50.76082
+      ],
+      "label": "Orientační poloha sídla · Jílové",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 8,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Teplická 118, 40701, Jílové u Děčína",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-2",
+    "name": "Klub biatlonu Kapslovna",
+    "city": "Praha 3",
+    "address": "Sauerova 2744/3, 13000, Praha 3",
+    "venue": "Sauerova 2744/3, 13000, Praha 3",
+    "location": {
+      "coord": [
+        14.417781,
+        50.084552
+      ],
+      "label": "Orientační poloha sídla · Praha",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 2,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Sauerova 2744/3, 13000, Praha 3",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-194",
+    "name": "Klub biatlonu Klecany p.s.",
+    "city": "Klecany",
+    "address": "Do Klecánek 52, 25067, Klecany",
+    "venue": "Do Klecánek 52, 25067, Klecany",
+    "location": {
+      "coord": [
+        14.411481,
+        50.175988
+      ],
+      "label": "Orientační poloha sídla · Klecany",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 194,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Do Klecánek 52, 25067, Klecany",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-11",
+    "name": "Klub biatlonu Letohrad, p.s.",
+    "city": "Letohrad",
+    "address": "Šedivská 839, 56151, Letohrad",
+    "venue": "Šedivská 839, 56151, Letohrad",
+    "location": {
+      "coord": [
+        16.498784,
+        50.035801
+      ],
+      "label": "Orientační poloha sídla · Letohrad",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 11,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Šedivská 839, 56151, Letohrad",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-120",
+    "name": "Klub biatlonu Liberec, p.s.",
+    "city": "Liberec 14",
+    "address": "Krakonošova 330, 46014, Liberec 14",
+    "venue": "Krakonošova 330, 46014, Liberec 14",
+    "location": {
+      "coord": [
+        15.058449,
+        50.769997
+      ],
+      "label": "Orientační poloha sídla · Liberec",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 120,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Krakonošova 330, 46014, Liberec 14",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-204",
+    "name": "Klub biatlonu Litvínov, z.s.",
+    "city": "Lom",
+    "address": "Spojeneckých letců 797, 43511, Lom",
+    "venue": "Spojeneckých letců 797, 43511, Lom",
+    "location": {
+      "coord": [
+        13.657288,
+        50.593277
+      ],
+      "label": "Orientační poloha sídla · Lom",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 204,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Spojeneckých letců 797, 43511, Lom",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-73",
+    "name": "Klub biatlonu Manušice, p.s.",
+    "city": "Kamenický Šenov",
+    "address": "Švermova 739, 47114, Kamenický Šenov",
+    "venue": "Švermova 739, 47114, Kamenický Šenov",
+    "location": {
+      "coord": [
+        14.472867,
+        50.773589
+      ],
+      "label": "Orientační poloha sídla · Kamenický Šenov",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 73,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Švermova 739, 47114, Kamenický Šenov",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-104",
+    "name": "Klub biatlonu Míkovice, p.s.",
+    "city": "Uherské Hradiště",
+    "address": "Lesní 180, 68609, Uherské Hradiště",
+    "venue": "Lesní 180, 68609, Uherské Hradiště",
+    "location": {
+      "coord": [
+        17.459696,
+        49.069747
+      ],
+      "label": "Orientační poloha sídla · Uherské Hradiště",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 104,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Lesní 180, 68609, Uherské Hradiště",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-1",
+    "name": "Klub biatlonu Mikulášovice - p.s.",
+    "city": "Mikulášovice",
+    "address": "Mikulášovice 312, 40779, Mikulášovice",
+    "venue": "Mikulášovice 312, 40779, Mikulášovice",
+    "location": {
+      "coord": [
+        14.363679,
+        50.965073
+      ],
+      "label": "Orientační poloha sídla · Mikulášovice",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 1,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Mikulášovice 312, 40779, Mikulášovice",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-175",
+    "name": "Klub biatlonu Moravia, p.s.",
+    "city": "Ostrava",
+    "address": "Francouzská 6022, 70800, Ostrava",
+    "venue": "Francouzská 6022, 70800, Ostrava",
+    "location": {
+      "coord": [
+        18.282043,
+        49.834645
+      ],
+      "label": "Orientační poloha sídla · Ostrava",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 175,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Francouzská 6022, 70800, Ostrava",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-216",
+    "name": "Klub biatlonu Muška Ostrava, p.s.",
+    "city": "Ostrava",
+    "address": "Nad Mlýnkem 741, 71100, Ostrava",
+    "venue": "Nad Mlýnkem 741, 71100, Ostrava",
+    "location": {
+      "coord": [
+        18.282043,
+        49.834645
+      ],
+      "label": "Orientační poloha sídla · Ostrava",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 216,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Nad Mlýnkem 741, 71100, Ostrava",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-75",
+    "name": "Klub biatlonu Olomouc, p.s.",
+    "city": "Olomouc",
+    "address": "Erenburgova 297/46, 77900, Olomouc",
+    "venue": "Erenburgova 297/46, 77900, Olomouc",
+    "location": {
+      "coord": [
+        17.250875,
+        49.593867
+      ],
+      "label": "Orientační poloha sídla · Olomouc",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 75,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Erenburgova 297/46, 77900, Olomouc",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-177",
+    "name": "Klub biatlonu Orlová, p.s.",
+    "city": "Orlová-Lutyně",
+    "address": "Masarykova 916, 73514, Orlová-Lutyně",
+    "venue": "Masarykova 916, 73514, Orlová-Lutyně",
+    "location": {
+      "coord": [
+        18.430109,
+        49.845266
+      ],
+      "label": "Orientační poloha sídla · Orlová",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 177,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Masarykova 916, 73514, Orlová-Lutyně",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-116",
+    "name": "Klub biatlonu Plzeň-Litice, p.s.",
+    "city": "Plzeň-Litice",
+    "address": "Veveří 881, 32100, Plzeň-Litice",
+    "venue": "Veveří 881, 32100, Plzeň-Litice",
+    "location": {
+      "coord": [
+        13.377587,
+        49.747475
+      ],
+      "label": "Orientační poloha sídla · Plzeň",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 116,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Veveří 881, 32100, Plzeň-Litice",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-114",
+    "name": "Klub biatlonu Prostějov",
+    "city": "Zdětín",
+    "address": "Zdětín 65, 79843, Zdětín",
+    "venue": "Zdětín 65, 79843, Zdětín",
+    "location": {
+      "coord": [
+        16.961103,
+        49.511627
+      ],
+      "label": "Orientační poloha sídla · Ptení",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 114,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Zdětín 65, 79843, Zdětín",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-36",
+    "name": "Klub biatlonu Roškopov p.s.",
+    "city": "Stará Paka",
+    "address": "Roškopov 83, 50791, Stará Paka",
+    "venue": "Roškopov 83, 50791, Stará Paka",
+    "location": {
+      "coord": [
+        15.515031,
+        50.494494
+      ],
+      "label": "Orientační poloha sídla · Nová Paka",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 36,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Roškopov 83, 50791, Stará Paka",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "cus-3810045",
+    "name": "Klub biatlonu Rožnov pod Radhoštěm, p.s.",
+    "sport": "handball",
+    "sports": [
+      "handball",
+      "gymnastics",
+      "volleyball",
+      "basketball",
+      "skiing",
+      "badminton",
+      "judo",
+      "hiking",
+      "baseball",
+      "table-tennis",
+      "swimming",
+      "karate",
+      "fitness",
+      "martial-arts",
+      "figure-skating",
+      "cycling",
+      "roller-sports",
+      "biathlon"
+    ],
+    "disciplines": [
+      "Basketbal",
+      "Cyklistika",
+      "Plavání",
+      "Volejbal",
+      "Házená",
+      "Badminton",
+      "Stolní tenis",
+      "Judo",
+      "Karate",
+      "Baseball",
+      "Lyžování",
+      "Krasobruslení",
+      "Gymnastika",
+      "Kolečkové sporty",
+      "Turistika",
+      "Fitness a kulturistika",
+      "Ostatní bojové sporty",
+      "Biatlon"
+    ],
+    "city": "Rožnov pod Radhoštěm",
+    "address": "Horní Dráhy 2765, 75661, Rožnov pod Radhoštěm",
+    "venue": "Sokolská 497, 75661 Rožnov pod Radhoštěm",
+    "website": "http://tjroznov.eu",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
+    "membersBySport": {
+      "basketball": 130,
+      "cycling": 9,
+      "swimming": 43,
+      "volleyball": 151,
+      "handball": 544,
+      "badminton": 117,
+      "table-tennis": 60,
+      "judo": 117,
+      "karate": 37,
+      "baseball": 69,
+      "skiing": 128,
+      "figure-skating": 14,
+      "gymnastics": 303,
+      "roller-sports": 0,
+      "hiking": 79,
+      "fitness": 28,
+      "martial-arts": 21
+    },
+    "location": {
+      "coord": [
+        18.143029,
+        49.458529
+      ],
+      "label": "Orientační poloha sídla · Rožnov pod Radhoštěm",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 115,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Horní Dráhy 2765, 75661, Rožnov pod Radhoštěm",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3810045",
+    "officialWebsite": "http://tjroznov.eu"
+  },
+  {
+    "id": "csb-63",
+    "name": "Klub biatlonu Říčany p.s.",
+    "city": "Říčany",
+    "address": "Zahradní 525, 66482, Říčany",
+    "venue": "Zahradní 525, 66482, Říčany",
+    "location": {
+      "coord": [
+        16.393617,
+        49.214975
+      ],
+      "label": "Orientační poloha sídla · Říčany",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 63,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Zahradní 525, 66482, Říčany",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-113",
+    "name": "Klub biatlonu SG Jablonec, p.s.",
+    "city": "Jablonec n.Nisou",
+    "address": "Dr. Randy 13, 46601, Jablonec n.Nisou",
+    "venue": "Dr. Randy 13, 46601, Jablonec n.Nisou",
+    "location": {
+      "coord": [
+        15.171077,
+        50.724308
+      ],
+      "label": "Orientační poloha sídla · Jablonec nad Nisou",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 113,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Dr. Randy 13, 46601, Jablonec n.Nisou",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-220",
+    "name": "Klub biatlonu SiMi Praha, z.s.",
+    "city": "Praha 8",
+    "address": "Nad Rokoskou 1376/26, 18200, Praha 8",
+    "venue": "Nad Rokoskou 1376/26, 18200, Praha 8",
+    "location": {
+      "coord": [
+        14.417781,
+        50.084552
+      ],
+      "label": "Orientační poloha sídla · Praha",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 220,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Nad Rokoskou 1376/26, 18200, Praha 8",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-181",
+    "name": "Klub biatlonu SKI Moravský Beroun",
+    "city": "Mor. Beroun",
+    "address": "Partyzánská 537, 79305, Mor. Beroun",
+    "venue": "Partyzánská 537, 79305, Mor. Beroun",
+    "location": {
+      "coord": [
+        17.442115,
+        49.793742
+      ],
+      "label": "Orientační poloha sídla · Moravský Beroun",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 181,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Partyzánská 537, 79305, Mor. Beroun",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-84",
+    "name": "Klub biatlonu Staré Město pod Landštejnem, p.s.",
+    "city": "Staré Město pod Landštejnem",
+    "address": "Staré Město 18, 37882, Staré Město pod Landštejnem",
+    "venue": "Staré Město 18, 37882, Staré Město pod Landštejnem",
+    "location": {
+      "coord": [
+        15.254128,
+        49.003348
+      ],
+      "label": "Orientační poloha sídla · Staré Město pod Landštejnem",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 84,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Staré Město 18, 37882, Staré Město pod Landštejnem",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-46",
+    "name": "Klub biatlonu STŘELKA p.s.",
+    "city": "Brno",
+    "address": "Kneslova 28, 61800, Brno",
+    "venue": "Kneslova 28, 61800, Brno",
+    "location": {
+      "coord": [
+        16.611091,
+        49.191859
+      ],
+      "label": "Orientační poloha sídla · Brno",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 46,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Kneslova 28, 61800, Brno",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "cus-3308049",
+    "name": "Klub biatlonu Tábor",
+    "sport": "swimming",
+    "sports": [
+      "swimming",
+      "water-polo",
+      "biathlon"
+    ],
+    "disciplines": [
+      "Vodní pólo",
+      "Plavání",
+      "Biatlon"
+    ],
+    "city": "Tábor",
+    "address": "Havanská 2814, 39005, Tábor",
+    "venue": "Kvapilova 2500, 39003 Tábor",
+    "website": null,
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
+    "membersBySport": {
+      "water-polo": 54,
+      "swimming": 188
+    },
+    "location": {
+      "coord": [
+        14.657803,
+        49.414413
+      ],
+      "label": "Orientační poloha sídla · Tábor",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 80,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Havanská 2814, 39005, Tábor",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3308049",
+    "officialWebsite": null
+  },
+  {
+    "id": "csb-169",
+    "name": "Klub biatlonu Těrlicko 169, p.s.",
+    "city": "Těrlicko",
+    "address": "Těrlicko 455, 73542, Těrlicko",
+    "venue": "Těrlicko 455, 73542, Těrlicko",
+    "location": {
+      "coord": [
+        18.482894,
+        49.751765
+      ],
+      "label": "Orientační poloha sídla · Těrlicko",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 169,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Těrlicko 455, 73542, Těrlicko",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-106",
+    "name": "Klub biatlonu Trefa, p.s.",
+    "city": "Kosmonosy",
+    "address": "Jizerská 916, 29306, Kosmonosy",
+    "venue": "Jizerská 916, 29306, Kosmonosy",
+    "location": {
+      "coord": [
+        14.941487,
+        50.482305
+      ],
+      "label": "Orientační poloha sídla · Bakov nad Jizerou",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 106,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Jizerská 916, 29306, Kosmonosy",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-85",
+    "name": "Klub biatlonu Vítanov",
+    "city": "Hlinsko v Č.",
+    "address": "Vítanov 138, 53901, Hlinsko v Č.",
+    "venue": "Vítanov 138, 53901, Hlinsko v Č.",
+    "location": {
+      "coord": [
+        15.907556,
+        49.762131
+      ],
+      "label": "Orientační poloha sídla · Hlinsko",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 85,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Vítanov 138, 53901, Hlinsko v Č.",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-141",
+    "name": "Klub biatlonu Vsetín - Bobrky, p.s.",
+    "city": "Lhota u Vsetína",
+    "address": "Lhota u Vsetína 150, 75501, Lhota u Vsetína",
+    "venue": "Lhota u Vsetína 150, 75501, Lhota u Vsetína",
+    "location": {
+      "coord": [
+        17.996199,
+        49.33871
+      ],
+      "label": "Orientační poloha sídla · Vsetín",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 141,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Lhota u Vsetína 150, 75501, Lhota u Vsetína",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-47",
+    "name": "Klub biatlonu Vyškov, p.s.",
+    "city": "Ivanovice na Hané",
+    "address": "Chvalkovice na Hané č.12, 68323, Ivanovice na Hané",
+    "venue": "Chvalkovice na Hané č.12, 68323, Ivanovice na Hané",
+    "location": {
+      "coord": [
+        17.093437,
+        49.305415
+      ],
+      "label": "Orientační poloha sídla · Ivanovice na Hané",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 47,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Chvalkovice na Hané č.12, 68323, Ivanovice na Hané",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
+    "id": "csb-214",
+    "name": "Klub biatlonu WOCO Vsetín, z.s.",
+    "city": "Vsetín",
+    "address": "Tyršova 1328, 75501, Vsetín",
+    "venue": "Tyršova 1328, 75501, Vsetín",
+    "location": {
+      "coord": [
+        17.996199,
+        49.33871
+      ],
+      "label": "Orientační poloha sídla · Vsetín",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 214,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Tyršova 1328, 75501, Vsetín",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3506113",
     "name": "Klub cyklistů roudnických, z.s.",
     "sport": "cycling",
@@ -56734,6 +58739,41 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-202",
+    "name": "KONKORDIA Děčín z.s.",
+    "city": "Děčín",
+    "address": "Dvořákova 1324/21, 40502, Děčín",
+    "venue": "Dvořákova 1324/21, 40502, Děčín",
+    "location": {
+      "coord": [
+        14.214781,
+        50.782153
+      ],
+      "label": "Orientační poloha sídla · Děčín",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 202,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Dvořákova 1324/21, 40502, Děčín",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3702124",
     "name": "Korfbal klub Brno, z.s.",
     "sport": "korfball",
@@ -59554,11 +61594,11 @@
       "Lyžování"
     ],
     "city": "Aš",
-    "address": "U Rozhledny 2757, 35201 Aš",
+    "address": "U Rozhledny 2757, 35201, Aš",
     "venue": "U Rozhledny 2757, 35201 Aš",
     "website": "http://www.lkjasan.cz",
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3402126",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 26,
       "skiing": 62
@@ -59572,7 +61612,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 195,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "U Rozhledny 2757, 35201, Aš",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3402126",
+    "officialWebsite": "http://www.lkjasan.cz"
   },
   {
     "id": "cus-3808107",
@@ -62423,6 +64470,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-210",
+    "name": "Městský sportovní klub Orlová, příspěvková organizace",
+    "city": "Orlová-Lutyně",
+    "address": "Osvobození 796, 73514, Orlová-Lutyně",
+    "venue": "Osvobození 796, 73514, Orlová-Lutyně",
+    "location": {
+      "coord": [
+        18.430109,
+        49.845266
+      ],
+      "label": "Orientační poloha sídla · Orlová",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 210,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Osvobození 796, 73514, Orlová-Lutyně",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3510038",
@@ -69133,6 +71215,41 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-64",
+    "name": "Pražský biatlonový klub, p.s.",
+    "city": "Praha 6",
+    "address": "Vlastina 530/9, 16100, Praha 6",
+    "venue": "Vlastina 530/9, 16100, Praha 6",
+    "location": {
+      "coord": [
+        14.417781,
+        50.084552
+      ],
+      "label": "Orientační poloha sídla · Praha",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 64,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Vlastina 530/9, 16100, Praha 6",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3811057",
     "name": "PRAŽSKÝ LEDNÍ CLUB z.s.",
     "sport": "curling",
@@ -72557,6 +74674,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-211",
+    "name": "Severočeská biatlonová akademie, z.s.",
+    "city": "Teplice",
+    "address": "Kollárova 1879/11, 41501, Teplice",
+    "venue": "Kollárova 1879/11, 41501, Teplice",
+    "location": {
+      "coord": [
+        13.824507,
+        50.640398
+      ],
+      "label": "Orientační poloha sídla · Teplice",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 211,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Kollárova 1879/11, 41501, Teplice",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3510017",
@@ -85981,6 +88133,41 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-218",
+    "name": "SK Rossignol team Pustevny, z.s.",
+    "city": "Frenštát pod Radhoštěm",
+    "address": "Kopaná 2034, 74401, Frenštát pod Radhoštěm",
+    "venue": "Kopaná 2034, 74401, Frenštát pod Radhoštěm",
+    "location": {
+      "coord": [
+        18.210788,
+        49.548349
+      ],
+      "label": "Orientační poloha sídla · Frenštát pod Radhoštěm",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 218,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Kopaná 2034, 74401, Frenštát pod Radhoštěm",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3602065",
     "name": "SK Roudnice, z.s.",
     "sport": "football",
@@ -86009,6 +88196,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-215",
+    "name": "SK Rover Praha z.s.",
+    "city": "Praha 2",
+    "address": "Vratislavova 22/20, 12800, Praha 2",
+    "venue": "Vratislavova 22/20, 12800, Praha 2",
+    "location": {
+      "coord": [
+        14.417781,
+        50.084552
+      ],
+      "label": "Orientační poloha sídla · Praha",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 215,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Vratislavova 22/20, 12800, Praha 2",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3603047",
@@ -92971,6 +95193,41 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-191",
+    "name": "SKB Velké Karlovice, z.s.",
+    "city": "Velké Karlovice",
+    "address": "1204, 75606, Velké Karlovice",
+    "venue": "1204, 75606, Velké Karlovice",
+    "location": {
+      "coord": [
+        18.283563,
+        49.360638
+      ],
+      "label": "Orientační poloha sídla · Velké Karlovice",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 191,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "1204, 75606, Velké Karlovice",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3709088",
     "name": "SKC Prostějov z. s.",
     "sport": "cycling",
@@ -93848,7 +96105,7 @@
   },
   {
     "id": "cus-3306066",
-    "name": "Ski klub Šumava Vimperk, z.s.",
+    "name": "SKI KLUB ŠUMAVA VIMPERK, z.s.",
     "sport": "skiing",
     "sports": [
       "skiing",
@@ -93859,11 +96116,11 @@
       "Lyžování"
     ],
     "city": "Vimperk",
-    "address": "1.máje 182 , 38501 Vimperk",
+    "address": "1.máje 182/16, 38501, Vimperk",
     "venue": "1.máje 182 , 38501 Vimperk",
     "website": "http://www.skisumava.cz",
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3306066",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 11,
       "skiing": 149
@@ -93877,7 +96134,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 196,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "1.máje 182/16, 38501, Vimperk",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3306066",
+    "officialWebsite": "http://www.skisumava.cz"
   },
   {
     "id": "cus-3809104",
@@ -94541,6 +96805,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-33",
+    "name": "SKP KORNSPITZ Jablonec z.s.",
+    "city": "Jablonec n. Nisou",
+    "address": "Pod Skalkou 40, 46601, Jablonec n. Nisou",
+    "venue": "Pod Skalkou 40, 46601, Jablonec n. Nisou",
+    "location": {
+      "coord": [
+        15.171077,
+        50.724308
+      ],
+      "label": "Orientační poloha sídla · Jablonec nad Nisou",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 33,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Pod Skalkou 40, 46601, Jablonec n. Nisou",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3702362",
@@ -97016,6 +99315,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-189",
+    "name": "Sokol Stachy, z.s.",
+    "city": "Stachy 200",
+    "address": "Stachy, 38473, Stachy 200",
+    "venue": "Stachy, 38473, Stachy 200",
+    "location": {
+      "coord": [
+        13.774256,
+        49.052433
+      ],
+      "label": "Orientační poloha sídla · Vimperk",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 189,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Stachy, 38473, Stachy 200",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3402045",
@@ -103905,11 +106239,11 @@
       "Biatlon"
     ],
     "city": "Týn nad Vltavou",
-    "address": "Tyršova 26, 375 01 Týn nad Vltavou",
+    "address": "Tyršova 26, 37501, Týn nad Vltavou",
     "venue": "Tyršova 26, 375 01 Týn nad Vltavou",
     "website": null,
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3815322",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 13
     },
@@ -103922,7 +106256,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 224,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Tyršova 26, 37501, Týn nad Vltavou",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3815322",
+    "officialWebsite": null
   },
   {
     "id": "cus-3407008",
@@ -105329,39 +107670,6 @@
         49.825258
       ],
       "label": "Orientační poloha sídla · Hostomice",
-      "approximate": true,
-      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
-    },
-    "locationAccuracy": "municipality-centroid"
-  },
-  {
-    "id": "cus-3601096",
-    "name": "Sportovní klub Chotěboř z.s.",
-    "sport": "orienteering",
-    "sports": [
-      "orienteering",
-      "athletics"
-    ],
-    "disciplines": [
-      "Atletika",
-      "Orientační sporty"
-    ],
-    "city": "Chotěboř",
-    "address": "Železnohorská 801, 58301 Chotěboř",
-    "venue": "Železnohorská 801, 58301 Chotěboř",
-    "website": "http://www.skchotebor.cz",
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3601096",
-    "source": "ČUS",
-    "membersBySport": {
-      "athletics": 3,
-      "orienteering": 62
-    },
-    "location": {
-      "coord": [
-        15.670181,
-        49.720718
-      ],
-      "label": "Orientační poloha sídla · Chotěboř",
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
@@ -108517,11 +110825,11 @@
       "Lyžování"
     ],
     "city": "Valašské Meziříčí",
-    "address": "Svěrákova 531/32, 75701 Valašské Meziříčí",
+    "address": "Svěrákova 531/32, 75701, Valašské Meziříčí",
     "venue": "Svěrákova 531/32, 75701 Valašské Meziříčí",
     "website": "http://skmvm.sweb.cz",
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3810124",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 18,
       "athletics": 140,
@@ -108536,7 +110844,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 199,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Svěrákova 531/32, 75701, Valašské Meziříčí",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3810124",
+    "officialWebsite": "http://skmvm.sweb.cz"
   },
   {
     "id": "cus-3814802",
@@ -109308,7 +111623,7 @@
   },
   {
     "id": "cus-3714093",
-    "name": "SPORTOVNÍ KLUB NOVÉ MĚSTO NA MORAVĚ, z.s.",
+    "name": "SPORTOVNÍ KLUB NOVÉ MĚSTO NA MORAVĚ z.s.",
     "sport": "skiing",
     "sports": [
       "skiing",
@@ -109319,11 +111634,11 @@
       "Lyžování"
     ],
     "city": "Nové Město na Moravě",
-    "address": "Vlachovická 1200, 59231 Nové Město na Mor.",
+    "address": "Vlachovická, 1200, 59231, Nové Město na Moravě",
     "venue": "Vlachovická 1200, 59231 Nové Město na Mor.",
     "website": null,
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3714093",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 94,
       "skiing": 115
@@ -109337,7 +111652,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 137,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Vlachovická, 1200, 59231, Nové Město na Moravě",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3714093",
+    "officialWebsite": null
   },
   {
     "id": "cus-3605109",
@@ -110349,6 +112671,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-182",
+    "name": "Sportovní klub policie Harrachov z.s.",
+    "city": "Harrachov",
+    "address": "Nový Svět 100, 51246, Harrachov",
+    "venue": "Nový Svět 100, 51246, Harrachov",
+    "location": {
+      "coord": [
+        15.431412,
+        50.772086
+      ],
+      "label": "Orientační poloha sídla · Harrachov",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 182,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Nový Svět 100, 51246, Harrachov",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3708080",
@@ -131077,11 +133434,11 @@
       "Fitness a kulturistika"
     ],
     "city": "Klášterec nad Ohří",
-    "address": "Stadion 417, 43151 Klášterec nad Ohří",
+    "address": "Stadion 417, 43151, Klášterec nad Ohří",
     "venue": "Stadion 417, 43151 Klášterec nad Ohří",
     "website": "http://www.telovychovna-jednota-klasterec-nad-ohri.webnode.cz/",
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3503027",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 28,
       "aviation-sports": 13,
@@ -131102,7 +133459,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 221,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Stadion 417, 43151, Klášterec nad Ohří",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3503027",
+    "officialWebsite": "http://www.telovychovna-jednota-klasterec-nad-ohri.webnode.cz/"
   },
   {
     "id": "cus-3404022",
@@ -136527,26 +138891,28 @@
   },
   {
     "id": "cus-3403058",
-    "name": "Tělovýchovná jednota SLAVIA Karlovy Vary, z.s",
+    "name": "Tělovýchovná jednota SLAVIA Karlovy Vary, z.s.",
     "sport": "canoeing",
     "sports": [
       "canoeing",
       "cycling",
       "archery",
-      "triathlon"
+      "triathlon",
+      "biathlon"
     ],
     "disciplines": [
       "Triatlon",
       "Cyklistika",
       "Kanoistika",
-      "Lukostřelba"
+      "Lukostřelba",
+      "Biatlon"
     ],
     "city": "Karlovy Vary",
-    "address": "Zeyerova 275/9, 36001 Karlovy Vary",
+    "address": "Zeyerova 275/9, 36001, Karlovy Vary",
     "venue": "Zeyerova 275/9, 36001 Karlovy Vary",
     "website": null,
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3403058",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "triathlon": 11,
       "cycling": 28,
@@ -136562,7 +138928,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 200,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Zeyerova 275/9, 36001, Karlovy Vary",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3403058",
+    "officialWebsite": null
   },
   {
     "id": "cus-3505035",
@@ -140271,26 +142644,28 @@
   },
   {
     "id": "cus-3608014",
-    "name": "Tělovýchovná jednota Sokol Horní Branná, z.s.",
+    "name": "Tělovýchovná jednota Sokol Horní Branná z.s.",
     "sport": "skiing",
     "sports": [
       "skiing",
       "football",
       "table-tennis",
-      "tennis"
+      "tennis",
+      "biathlon"
     ],
     "disciplines": [
       "Fotbal",
       "Tenis",
       "Stolní tenis",
-      "Lyžování"
+      "Lyžování",
+      "Biatlon"
     ],
     "city": "Horní Branná",
-    "address": "318 , 51236 Horní Branná",
+    "address": "Horní Branná 218, 51236, Horní Branná",
     "venue": "318 , 51236 Horní Branná",
     "website": null,
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3608014",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "football": 23,
       "tennis": 10,
@@ -140306,7 +142681,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 192,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Horní Branná 218, 51236, Horní Branná",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3608014",
+    "officialWebsite": null
   },
   {
     "id": "cus-3508011",
@@ -149730,7 +152112,7 @@
   },
   {
     "id": "cus-3610083",
-    "name": "Tělovýchovná jednota středisko vrcholového sportu Krkonoše z. s.",
+    "name": "Tělovýchovná jednota středisko vrcholového sportu Krkonoše z.s.",
     "sport": "skiing",
     "sports": [
       "skiing",
@@ -149741,11 +152123,11 @@
       "Lyžování"
     ],
     "city": "Vrchlabí",
-    "address": "Fügnerova 1288, 543 01 Vrchlabí",
+    "address": "Fügnerova 1288, 54301, Vrchlabí",
     "venue": "Fügnerova 1288, 543 01 Vrchlabí",
     "website": null,
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3610083",
-    "source": "ČUS",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "source": "ČSB Evidence",
     "membersBySport": {
       "biathlon": 41,
       "skiing": 47
@@ -149759,7 +152141,14 @@
       "approximate": true,
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
-    "locationAccuracy": "municipality-centroid"
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 193,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Fügnerova 1288, 54301, Vrchlabí",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://iscus.cz/web/sportovni-subjekty/3610083",
+    "officialWebsite": null
   },
   {
     "id": "cus-3109918",
@@ -176240,84 +178629,6 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
-    "id": "cus-3810045",
-    "name": "TJ Rožnov pod Radhoštěm, spolek",
-    "sport": "handball",
-    "sports": [
-      "handball",
-      "gymnastics",
-      "volleyball",
-      "basketball",
-      "skiing",
-      "badminton",
-      "judo",
-      "hiking",
-      "baseball",
-      "table-tennis",
-      "swimming",
-      "karate",
-      "fitness",
-      "martial-arts",
-      "figure-skating",
-      "cycling",
-      "roller-sports"
-    ],
-    "disciplines": [
-      "Basketbal",
-      "Cyklistika",
-      "Plavání",
-      "Volejbal",
-      "Házená",
-      "Badminton",
-      "Stolní tenis",
-      "Judo",
-      "Karate",
-      "Baseball",
-      "Lyžování",
-      "Krasobruslení",
-      "Gymnastika",
-      "Kolečkové sporty",
-      "Turistika",
-      "Fitness a kulturistika",
-      "Ostatní bojové sporty"
-    ],
-    "city": "Rožnov pod Radhoštěm",
-    "address": "Sokolská 497, 75661 Rožnov pod Radhoštěm",
-    "venue": "Sokolská 497, 75661 Rožnov pod Radhoštěm",
-    "website": "http://tjroznov.eu",
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3810045",
-    "source": "ČUS",
-    "membersBySport": {
-      "basketball": 130,
-      "cycling": 9,
-      "swimming": 43,
-      "volleyball": 151,
-      "handball": 544,
-      "badminton": 117,
-      "table-tennis": 60,
-      "judo": 117,
-      "karate": 37,
-      "baseball": 69,
-      "skiing": 128,
-      "figure-skating": 14,
-      "gymnastics": 303,
-      "roller-sports": 0,
-      "hiking": 79,
-      "fitness": 28,
-      "martial-arts": 21
-    },
-    "location": {
-      "coord": [
-        18.143029,
-        49.458529
-      ],
-      "label": "Orientační poloha sídla · Rožnov pod Radhoštěm",
-      "approximate": true,
-      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
-    },
-    "locationAccuracy": "municipality-centroid"
-  },
-  {
     "id": "cus-3610050",
     "name": "TJ Rudník, z.s.",
     "sport": "football",
@@ -201431,6 +203742,41 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
+    "id": "csb-3",
+    "name": "TJ Spartak Třebíč, spolek",
+    "city": "Třebíč",
+    "address": "Manželů Curieových 1112, 67401, Třebíč",
+    "venue": "Manželů Curieových 1112, 67401, Třebíč",
+    "location": {
+      "coord": [
+        15.881656,
+        49.214923
+      ],
+      "label": "Orientační poloha sídla · Třebíč",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 3,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Manželů Curieových 1112, 67401, Třebíč",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
+  },
+  {
     "id": "cus-3711059",
     "name": "TJ Spartak Uherský Brod, z.s.",
     "sport": "basketball",
@@ -203708,39 +206054,6 @@
     "locationAccuracy": "municipality-centroid"
   },
   {
-    "id": "cus-3308049",
-    "name": "TJ Tábor, z.s.",
-    "sport": "swimming",
-    "sports": [
-      "swimming",
-      "water-polo"
-    ],
-    "disciplines": [
-      "Vodní pólo",
-      "Plavání"
-    ],
-    "city": "Tábor",
-    "address": "Kvapilova 2500, 39003 Tábor",
-    "venue": "Kvapilova 2500, 39003 Tábor",
-    "website": null,
-    "profileUrl": "https://iscus.cz/web/sportovni-subjekty/3308049",
-    "source": "ČUS",
-    "membersBySport": {
-      "water-polo": 54,
-      "swimming": 188
-    },
-    "location": {
-      "coord": [
-        14.657803,
-        49.414413
-      ],
-      "label": "Orientační poloha sídla · Tábor",
-      "approximate": true,
-      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
-    },
-    "locationAccuracy": "municipality-centroid"
-  },
-  {
     "id": "cus-3504052",
     "name": "TJ Tanvald z.s.",
     "sport": "skiing",
@@ -205047,6 +207360,41 @@
       "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
     },
     "locationAccuracy": "municipality-centroid"
+  },
+  {
+    "id": "csb-88",
+    "name": "TJ Tatran Železná Ruda, z.s.",
+    "city": "Železná Ruda",
+    "address": "Špičák 151, 34004, Železná Ruda",
+    "venue": "Špičák 151, 34004, Železná Ruda",
+    "location": {
+      "coord": [
+        13.235199,
+        49.137433
+      ],
+      "label": "Orientační poloha sídla · Železná Ruda",
+      "approximate": true,
+      "source": "https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv"
+    },
+    "multisportOnly": true,
+    "sports": [
+      "biathlon"
+    ],
+    "sport": "biathlon",
+    "disciplines": [
+      "Biatlon"
+    ],
+    "website": null,
+    "officialWebsite": null,
+    "source": "ČSB Evidence",
+    "sourceUrl": "https://evidence.biatlon.cz/",
+    "profileUrl": "https://www.biatlon.cz/o-svazu/kluby",
+    "locationAccuracy": "municipality-centroid",
+    "biathlonEvidenceId": 88,
+    "biathlonEvidenceStatus": "ACTIVE",
+    "biathlonEvidenceAddress": "Špičák 151, 34004, Železná Ruda",
+    "biathlonEvidenceSource": "https://evidence.biatlon.cz/",
+    "cusProfileUrl": "https://www.biatlon.cz/o-svazu/kluby"
   },
   {
     "id": "cus-3212055",
