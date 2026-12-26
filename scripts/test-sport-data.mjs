@@ -13,11 +13,17 @@ const multisportClubs = await readJson('multisport-clubs.json');
 const multisportMeta = await readJson('multisport-meta.json');
 const basketballData = await readJson('basketball-data.json');
 const appSource = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+const { clubs: baseClubs, cities: baseCities } = await import('../data.js');
+const baseVenues = await readJson('venues.json');
 const facilitySyncSource = await readFile(new URL('./sync-sport-facilities-osm.mjs', import.meta.url), 'utf8');
 const clubSyncSource = await readFile(new URL('./sync-multisport-directory.mjs', import.meta.url), 'utf8');
 const biathlonSyncSource = await readFile(new URL('./sync-biathlon-clubs.mjs', import.meta.url), 'utf8');
 
 assert(Array.isArray(clubs), 'supplemental-clubs.json must be an array');
+const activeHockeyTeams = baseClubs.filter(club => club.sport === 'hockey');
+assert(activeHockeyTeams.length === 56, 'The map directory must retain all 56 active H1/H2/H3 hockey teams');
+assert(activeHockeyTeams.every(club => baseVenues[club.id]?.coord || baseCities[club.city]), 'Every active hockey team must have an arena coordinate or a clearly approximate city fallback');
+assert(appSource.includes("for(let c of clubs.filter(x=>x.sport==='hockey'))"), 'Hockey clubs without a precise rink coordinate must retain a visible city-level map marker');
 assert(Array.isArray(facilities), 'sport-facilities.json must be an array');
 assert(facilityMeta.facilities === facilities.length, 'Sport facility metadata count must match the facility dataset');
 assert(facilityMeta.classified + facilityMeta.unclassified === facilities.length, 'Classified and unclassified facilities must cover the entire dataset');
@@ -38,7 +44,7 @@ assert(footballMap.clubs.some(c => c.match === 'supp-sk-ricany' && Number(c.pitc
 assert(footballMap.clubs.length >= 1500, 'The national football map must retain its broad lower-league club directory');
 assert(footballMap.clubs.every(c => Array.isArray(c.seat) && c.seat.length === 2 && c.seat.every(Number.isFinite)), 'Every mapped football club must retain a fallback seat coordinate');
 assert(appSource.includes('Array.isArray(entry.seat)'), 'Football clubs without a linked pitch must still use their mapped seat coordinate');
-assert(appSource.includes('clusterMaxZoom:8') && appSource.includes("id:'venue-clusters'") && appSource.includes("id:'sport-facility-dot'") && appSource.includes("const zoom=map.getZoom(),showFacilities=zoom>=9.2") && appSource.includes('facilitiesInBounds(bounds,pad)'), 'Club and facility markers must be clustered and limited to the visible map area');
+assert(appSource.includes("clusterMaxZoom:10,promoteId:'id'") && appSource.includes("id:'venue-clusters'") && appSource.includes("id:'sport-facility-dot'") && appSource.includes("const zoom=map.getZoom(),showFacilities=zoom>=7.5") && appSource.includes('facilitiesInBounds(bounds,pad)'), 'Club and facility markers must cluster from the initial Czechia view and remain limited to the visible map area');
 assert(appSource.includes('sportColorExpression()'), 'Map markers must use the selected sport colour');
 assert(multisportClubs.filter(c => (c.sports || [c.sport]).includes('football')).length >= 3000, 'The extended directory must retain lower-league football clubs');
 
