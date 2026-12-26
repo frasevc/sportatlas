@@ -7,7 +7,7 @@ on:
       - ".github/workflows/probe-biathlon-clubs.yml"
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -18,10 +18,3 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/probe-biathlon-clubs.mjs
-      - name: Save probe result
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add biathlon-directory-probe.json
-          git commit -m "Save official biathlon directory probe" || exit 0
-          git push
