@@ -880,7 +880,27 @@ $('#search').oninput=e=>{
  let clubHits=clubs.filter(c=>clubMatchesFilter(c)&&norm(c.name+' '+c.city+' '+c.venue+' '+(c.disciplines||[]).join(' ')).includes(q)).slice(0,80);
  let facilityHits=sportFacilities.filter(f=>(filter==='all'||(f.sports||[f.sport]).includes(filter))&&norm(f.name+' '+f.city+' '+f.address+' '+f.type+' '+(f.sportLabel||(f.sports||[f.sport]).map(id=>sportConfig(id)?.label||id).join(' '))+' '+(f.disciplines||[]).join(' ')).includes(q)).slice(0,30);
  $('#results').innerHTML=(clubHits.length?listButtons(clubHits):'')+(facilityHits.length?'<div class="results-list">'+facilityHits.map(f=>'<button data-facility="'+esc(f.id)+'"><b>'+esc(f.name)+'</b> · '+esc(f.type)+'<small>'+esc(f.city||'')+'</small></button>').join('')+'</div>':'');
- wireList();$$('[data-facility]').forEach(b=>b.onclick=()=>showSportFacility(b.dataset.facility));
+ wireList();$$('[data-facility]').forEach(b=>b.onclick=()=>{
+  const facility=sportFacilities.find(f=>f.id===b.dataset.facility);
+  if(facility?.coord)map?.flyTo({center:facility.coord,zoom:Math.max(13,map.getZoom()),duration:550});
+  showSportFacility(b.dataset.facility);
+ });
+};
+$('#nearMe').onclick=()=>{
+ if(!navigator.geolocation){$('#results').textContent='Tento prohlížeč nepodporuje zjištění polohy.';return}
+ const button=$('#nearMe');button.disabled=true;button.textContent='Zjišťuji…';
+ navigator.geolocation.getCurrentPosition(position=>{
+  button.disabled=false;button.textContent='V mém okolí';
+  const center=[position.coords.longitude,position.coords.latitude];
+  if(center[0]<12.02||center[0]>18.91||center[1]<48.50||center[1]>51.11){
+   $('#results').textContent='Tvoje poloha je mimo Českou republiku.';return;
+  }
+  map?.flyTo({center,zoom:12,duration:700});
+  $('#results').textContent='Mapa je zaměřena na tvoje okolí. Vyber sport nebo vyhledej klub či sportoviště.';
+ },error=>{
+  button.disabled=false;button.textContent='V mém okolí';
+  $('#results').textContent=error.code===1?'Přístup k poloze nebyl povolen.':'Polohu se nepodařilo zjistit. Zkus to znovu.';
+ },{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
 };
 $('#sportFilter').onchange=e=>setSportFilter(e.target.value);
 updateSportFilterOptions();
