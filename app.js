@@ -15,12 +15,12 @@ function rebuildClubLookupIndex(){
  const index=new Map();
  for(const club of clubs){
   club._searchText=norm([club.name,club.city,club.venue,club.address,(club.disciplines||[]).join(' '),(club.sports||[]).join(' '),club.sport].join(' '));
-  for(const id of [club.id,club.facrId,club.cusDirectoryId,club.cusId,...(club.aliases||[])])
+  for(const id of [club.id,club.facrId,club.cusDirectoryId,club.cusId,club.biathlonEvidenceId,...(club.aliases||[])])
    if(id!=null&&!index.has(String(id)))index.set(String(id),club);
  }
  clubLookupIndex=index;
 }
-let lookup=id=>clubLookupIndex.get(String(id))||clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||c.aliases?.includes(id));
+let lookup=id=>clubLookupIndex.get(String(id))||clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||String(c.biathlonEvidenceId)===String(id)||c.aliases?.includes(id));
 rebuildClubLookupIndex();
 function rebuildFacilityClubIndex(){
  const byId=new Map(),byName=new Map();
@@ -732,9 +732,12 @@ function renderMultisportDetail(c){
   }
   const sources=[];
  if(c.website&&c.officialWebsite&&/^https?:\/\//i.test(c.website))sources.push('<a href="'+esc(c.website)+'" target="_blank" rel="noopener">Oficiální web klubu ↗</a>');
- if(!c.officialWebsite){
-  const fallback=c.cusProfileUrl||c.profileUrl;
-  if(fallback)sources.push('<a href="'+esc(fallback)+'" target="_blank" rel="noopener">Doplňující profil v ČUS ↗</a>');
+ if(c.biathlonEvidenceId){
+  sources.push('<a href="https://evidence.biatlon.cz/" target="_blank" rel="noopener">Evidence Českého svazu biatlonu ↗</a>');
+  sources.push('<a href="https://www.biatlon.cz/o-svazu/kluby" target="_blank" rel="noopener">Seznam klubů ČSB ↗</a>');
+ }else if(!c.officialWebsite){
+  const fallback=c.cusProfileUrl||c.profileUrl||c.sourceUrl;
+  if(fallback)sources.push('<a href="'+esc(fallback)+'" target="_blank" rel="noopener">Doplňující profil klubu ↗</a>');
  }
  if(webProfile?.tickets)sources.push('<a href="'+esc(webProfile.tickets)+'" target="_blank" rel="noopener">Prodej vstupenek ↗</a>');
  if(webProfile?.calendar)sources.push('<a href="'+esc(webProfile.calendar)+'" target="_blank" rel="noopener">Kalendář klubu ↗</a>');
