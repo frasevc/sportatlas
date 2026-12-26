@@ -198,6 +198,7 @@ await writeFile(new URL('../multisport-meta.json',import.meta.url),JSON.stringif
  source:'ČUS – sportovní kluby a tělovýchovné jednoty',
  sourceUrl:'https://iscus.cz/web/sportovni-subjekty/?is_map_active=0',
  fetchedAt:new Date().toISOString(),
+ cusFetchedAt:new Date().toISOString(),
  clubs:output.length,located,successfulPages,failedPages,
  coverage:Object.values(sportCoverage),pageErrors
 },null,2)+'\n');
