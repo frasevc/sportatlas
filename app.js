@@ -286,7 +286,7 @@ function updateSportMapStyles(){
  ensureSportIcons();
  const color=sportColorExpression();
  for(const id of ['venue-dot','venue-candidate','sport-facility-dot','football-pitches'])if(map.getLayer(id)){
-  try{map.setPaintProperty(id,'circle-color',id==='venue-dot'?['case',['boolean',['get','live'],false],'#e66c32',color]:color)}catch{}
+  try{map.setPaintProperty(id,'circle-color',color)}catch{}
  }
  const selectedColor=filter==='all'?'#344e54':sportConfig(filter)?.color||'#344e54';
  for(const id of ['venue-clusters','sport-facility-clusters'])if(map.getLayer(id))try{map.setPaintProperty(id,'circle-color',selectedColor)}catch{}
