@@ -486,7 +486,6 @@ function applyLook(){
   for(let k of Object.keys(current.get(l.id)?.paint||{}))if(!(k in (l.paint||{})))try{map.setPaintProperty(l.id,k,null)}catch{}
   for(let [k,v] of Object.entries(l.paint||{}))try{map.setPaintProperty(l.id,k,v)}catch{}
  }
- if(map.getLayer('cz-mask'))map.setPaintProperty('cz-mask','fill-color',night?'#263b48':'#e7e8df');
  if(map.getLayer('cz-border'))map.setPaintProperty('cz-border','line-color',night?'#e7c889':'#94754d');
  if(map.getLayer('pitch-markings'))map.setPaintProperty('pitch-markings','line-color',night?'#a6bd95':'#f8f2d8');
  if(map.getLayer('stadium-roofs'))map.setPaintProperty('stadium-roofs','fill-extrusion-color',night?'#e4be83':'#ead09a');
@@ -501,8 +500,6 @@ function initLayers(){
   const firstOverlay=map.getStyle().layers.find(layer=>layer.type!=='background'&&layer.type!=='raster')?.id;
   map.addLayer({id:'cuzk-ortho-layer',type:'raster',source:'cuzk-ortho',layout:{visibility:orthophotoVisible?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':0}},firstOverlay);
  }
- if(!map.getSource('cz-mask'))map.addSource('cz-mask',{type:'geojson',data:'/assets/czech-mask.json'});
- if(!map.getLayer('cz-mask'))map.addLayer({id:'cz-mask',type:'fill',source:'cz-mask',paint:{'fill-color':night?'#263b48':'#e7e8df','fill-opacity':.97}});
  if(!map.getSource('cz-border'))map.addSource('cz-border',{type:'geojson',data:'/assets/czech-border.json'});
  if(!map.getLayer('cz-border'))map.addLayer({id:'cz-border',type:'line',source:'cz-border',maxzoom:11,paint:{'line-color':night?'#e7c889':'#94754d','line-width':['interpolate',['linear'],['zoom'],5,1.1,9,2.1],'line-opacity':.8,'line-dasharray':[3,2]}});
  const linkedPitches=new Set((footballMap.clubs||[]).filter(c=>c.pitch!=null).map(c=>Number(c.pitch)));
@@ -1007,7 +1004,7 @@ function updateLighting(){
 }
 function createMap(){
  night=dark();$('#themeText').textContent=night?'Noc · auto':'Den · auto';
- map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?6.8:7.4,minZoom:5.8,maxZoom:18,maxBounds:[[12.02,48.50],[18.91,51.11]],renderWorldCopies:false,pitch:innerWidth<700?48:54,bearing:-12,maxPitch:75,dragRotate:false,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
+ map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?6.8:7.4,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:54,bearing:-12,maxPitch:75,dragRotate:false,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
  if('ResizeObserver' in window){window.atlasResizeObserver=new ResizeObserver(()=>map?.resize());window.atlasResizeObserver.observe($('#map'))}
@@ -1061,42 +1058,14 @@ function createMap(){
   markerRefreshTimer=setTimeout(()=>updateMarkers(),140);
   if(sound&&!rotationActive)updateSettlement();
  });
- let rasterFallbackActive=false;
- function activateRasterFallback(reason){
-  if(rasterFallbackActive)return;
-  rasterFallbackActive=true;
-  console.warn('OpenFreeMap vector tiles unavailable; switching to OpenStreetMap raster fallback:',reason);
-  $('#mapError').hidden=false;
-  $('#mapError').textContent='Původní mapový zdroj není dostupný. Přepínám na záložní mapové podklady…';
-  map.setStyle({
-   version:8,
-   sources:{
-    'osm-raster':{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap contributors'},
-    dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15},
-    'fallback-empty':{type:'geojson',data:{type:'FeatureCollection',features:[]}}
-   },
-   layers:[
-    {id:'osm-raster-layer',type:'raster',source:'osm-raster',paint:{'raster-fade-duration':0}},
-    {id:'building-3d',type:'fill-extrusion',source:'fallback-empty',paint:{'fill-extrusion-height':0,'fill-extrusion-base':0,'fill-extrusion-opacity':0}}
-   ]
-  });
- }
- let styleReadyTimer=setTimeout(()=>{
-  if(!rasterFallbackActive&&!map.isStyleLoaded())activateRasterFallback('časový limit načítání mapového stylu');
- },10000);
- map.on('style.load',()=>{clearTimeout(styleReadyTimer)});
- map.on('load',()=>cameraHome());
  map.on('error',e=>{
   const message=e.error?.message||'';
-  // A failed vector-tile request must not replace the complete 3D map style.
-  // Keep the original style and overlays; only use the emergency fallback if
-  // the style itself never finishes loading.
-  if(!rasterFallbackActive&&!map.isStyleLoaded()){
-   activateRasterFallback(message||'nepodařilo se načíst původní mapový styl');return;
-  }
-  if(!map.loaded()&&!rasterFallbackActive&&message){
-   $('#mapError').hidden=false;
-   $('#mapError').textContent='Mapové podklady se nepodařilo načíst. Přepínám na záložní mapu…';
+  if(message){
+   console.error('Original 3D map source error:',e.sourceId||'unknown',message);
+   if(!map.loaded()){
+    $('#mapError').hidden=false;
+    $('#mapError').textContent='Původní 3D mapové podklady se nepodařilo načíst. Styl mapy nebyl nahrazen 2D mapou.';
+   }
   }
  });
  map.on('idle',()=>{$('#mapError').hidden=true});
@@ -1246,12 +1215,11 @@ setInterval(()=>{
 },60000);
 async function start(){
  try{
-  // The map should remain usable even if an optional JSON catalogue is slow
-  // or temporarily unavailable. The base raster style is a last-resort fallback.
-  const fallbackStyle={version:8,sources:{'osm-raster':{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'}},layers:[{id:'background',type:'background',paint:{'background-color':'#e7e8df'}},{id:'osm-raster-layer',type:'raster',source:'osm-raster'}]};
+  // The original vector style is map-critical: never replace it with a 2D raster
+  // map when the request is slow or temporarily fails.
   let [v,s,initialSports]=await Promise.all([
    loadJson('/venues.json',{}),
-   loadJson('/assets/base-style.json',fallbackStyle),
+   fetch('/assets/base-style.json',{cache:'no-store'}).then(response=>{if(!response.ok)throw Error('Původní mapový styl HTTP '+response.status);return response.json()}),
    loadJson('/sports.json',[])
   ]);
   venues=v;baseStyle=s;sportTypes=Array.isArray(initialSports)?initialSports:[];updateSportFilterOptions();
