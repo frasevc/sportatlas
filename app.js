@@ -2,7 +2,7 @@ import {clubs,leagues,cities} from './data.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(telovychovna jednota|sportovni klub|sportovni spolek|fotbalovy klub|fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|fotbalova|klub|z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ').replace(/\s+/g,' ').trim();
+const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/^\s*\d+\s*/,'').replace(/\b(telovychovna jednota|sportovni klub|sportovni spolek|fotbalovy klub|fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|fotbalova|klub|z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ').replace(/\s+/g,' ').trim();
 const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
 let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
@@ -362,8 +362,8 @@ function linkClubToFacrCompetition(club,raw,sports){
  if(!matches.length)return false;
  // Some FAČR registrations have duplicate whitespace variants. Merge only
  // identical official club names in the same municipality.
- const canonical=value=>norm(value).replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
- const identities=new Set(matches.map(item=>canonical(item.name)+'|'+canonical(item.city)));
+ const canonical=value=>clubKey(value);
+ const identities=new Set(matches.map(item=>canonical(item.name)+'|'+norm(item.city).replace(/\s+/g,' ').trim()));
  if(identities.size!==1)return false;
  const official=matches[0];
  const validLeagues=[...new Set(matches.flatMap(item=>item.leagues||[]).filter(id=>facrCatalog[id]))];
