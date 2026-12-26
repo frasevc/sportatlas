@@ -365,8 +365,8 @@ function linkClubToFacrCompetition(club,raw,sports){
  if(!matches.length)return false;
  // Some FAČR registrations have duplicate whitespace variants. Merge only
  // identical official club names in the same municipality.
- const canonical=value=>clubKey(value);
- const identities=new Set(matches.map(item=>canonical(item.name)+'|'+norm(item.city).replace(/\s+/g,' ').trim()));
+ const canonical=value=>norm(value).replace(/[^a-z0-9]+/g,' ').replace(/^\s*\d+\s*/,'').replace(/\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ').replace(/\s+/g,' ').trim();
+ const identities=new Set(matches.map(item=>canonical(item.name)+'|'+canonical(item.city)));
  if(identities.size!==1)return false;
  const official=matches[0];
  const validLeagues=[...new Set(matches.flatMap(item=>item.leagues||[]).filter(id=>facrCatalog[id]))];
