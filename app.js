@@ -531,8 +531,17 @@ function styleFor(isNight){
  s.sources.dem={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15,attribution:'Terrain © <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen / AWS</a>, Copernicus, USGS'};
  delete s.terrain;
  for(let l of s.layers){
-  if(l.type==='symbol'&&l.layout?.['text-field']&&['place','transportation_name'].includes(l['source-layer']))
-   l.layout['text-field']=['coalesce',['get','name:cs'],['get','name_cs'],['get','name']];
+  if(l.type==='symbol'&&l.layout?.['text-field']){
+   if(['place','transportation_name'].includes(l['source-layer'])){
+    // Some vector features have no Czech or default name. Never pass null
+    // into the text shaper: older MapLibre builds dereference text sections.
+    l.layout['text-field']=['coalesce',['get','name:cs'],['get','name_cs'],['get','name'],''];
+   }else{
+    // Other label layers also encounter unnamed features. Keep the original
+    // expression and suppress only features whose label evaluates to null.
+    l.layout['text-field']=['coalesce',l.layout['text-field'],''];
+   }
+  }
   if(l.type==='symbol'&&(/poi_|highway-shield|road_shield/i.test(l.id)))l.layout={...l.layout,visibility:'none'};
  }
  if(isNight)for(let l of s.layers){
