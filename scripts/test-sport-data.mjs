@@ -104,7 +104,7 @@ assert(appSource.includes("if(!map.getSource('biathlon-clubs'))")&&appSource.inc
 assert(appSource.includes("clubs.filter(isOfficialBiathlonClub)")&&appSource.includes("showEvidenceBiathlon&&isOfficialBiathlonClub(club)"), 'Dedicated biathlon markers must display in All/Biatlon filters without duplicate generic venue markers');
 assert(appSource.includes("map.on('click','biathlon-club-dot'"), 'Dedicated biathlon markers must open the correct club detail');
 assert(appSource.includes("const biathlonOfficialWebsites={")&&appSource.includes("114:'https://biatlon-prostejov.webnode.cz/'")&&appSource.includes("46:'https://www.strelkabrno.cz/'"), 'Official biathlon club websites must be linked from the Czech Biathlon Union club directory');
-assert(appSource.includes("const clubLogo=webProfile?.logo||c.logo?.url")&&appSource.includes("profile.logo||profile.image"), 'Club details must prefer an actual logo over generic page imagery');
+assert(appSource.includes("const clubLogo=webProfile?.logo||c.logo?.url")&&appSource.includes("if(profile.logo&&!c.logo)c.logo={url:profile.logo"), 'Club details must prefer an actual logo and keep social preview images separate');
 assert(clubWebSource.includes("function findSchemaLogo")&&clubWebSource.includes("logo, image,tickets,calendar"), 'The club website parser must separately return a logo and a social preview image');
 assert(appSource.includes("const events=active==='biathlon'?upcomingBiathlonEvents")&&appSource.includes(".slice(0,3)"), 'Biathlon club details must show no more than the three nearest future races');
 assert(appSource.includes("clubImageHtml=clubLogo?'<div class="hero club-logo-hero">"), 'Club logos must use contained, uncropped display styling');
