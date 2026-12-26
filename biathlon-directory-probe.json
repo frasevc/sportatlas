@@ -1,0 +1,205 @@
+{
+  "checkedAt": "2026-12-26T09:19:54.086Z",
+  "results": [
+    {
+      "path": "club/count",
+      "status": 200,
+      "ok": true,
+      "length": 37,
+      "keys": [
+        "result",
+        "data"
+      ],
+      "result": "OK",
+      "total": null,
+      "sample": 235
+    },
+    {
+      "path": "club/list?start=0&rows=100",
+      "status": 200,
+      "ok": true,
+      "length": 33611,
+      "keys": [
+        "result",
+        "data"
+      ],
+      "result": "OK",
+      "total": null,
+      "sample": [
+        {
+          "clubId": 0,
+          "status": "ACTIVE"
+        },
+        {
+          "clubId": 1,
+          "city": "Mikulášovice",
+          "zip": "407 79",
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "path": "clubs/count",
+      "status": 500,
+      "ok": false,
+      "length": 139,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276790198: No endpoint GET /rest/clubs/count.\"\n}"
+    },
+    {
+      "path": "clubs/list?start=0&rows=100",
+      "status": 500,
+      "ok": false,
+      "length": 138,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276790302: No endpoint GET /rest/clubs/list.\"\n}"
+    },
+    {
+      "path": "team/count",
+      "status": 500,
+      "ok": false,
+      "length": 138,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276790727: No endpoint GET /rest/team/count.\"\n}"
+    },
+    {
+      "path": "team/list?start=0&rows=100",
+      "status": 500,
+      "ok": false,
+      "length": 137,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276791032: No endpoint GET /rest/team/list.\"\n}"
+    },
+    {
+      "path": "organisation/count",
+      "status": 500,
+      "ok": false,
+      "length": 146,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276791415: No endpoint GET /rest/organisation/count.\"\n}"
+    },
+    {
+      "path": "organisation/list?start=0&rows=100",
+      "status": 500,
+      "ok": false,
+      "length": 145,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276791792: No endpoint GET /rest/organisation/list.\"\n}"
+    },
+    {
+      "path": "organization/count",
+      "status": 500,
+      "ok": false,
+      "length": 146,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276792172: No endpoint GET /rest/organization/count.\"\n}"
+    },
+    {
+      "path": "organization/list?start=0&rows=100",
+      "status": 500,
+      "ok": false,
+      "length": 145,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276792558: No endpoint GET /rest/organization/list.\"\n}"
+    },
+    {
+      "path": "club/search?start=0&rows=100",
+      "status": 500,
+      "ok": false,
+      "length": 246,
+      "keys": [
+        "result",
+        "error",
+        "message"
+      ],
+      "result": "ERROR",
+      "total": null,
+      "sample": "{\n  \"result\" : \"ERROR\",\n  \"error\" : \"E500_SERVER_ERROR\",\n  \"message\" : \"Internal error 1798276792865: Method parameter 'clubId': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'; For i"
+    },
+    {
+      "path": "race/count",
+      "status": 200,
+      "ok": true,
+      "length": 38,
+      "keys": [
+        "result",
+        "data"
+      ],
+      "result": "OK",
+      "total": null,
+      "sample": 1218
+    },
+    {
+      "path": "race/list?start=0&rows=5",
+      "status": 200,
+      "ok": true,
+      "length": 4698,
+      "keys": [
+        "result",
+        "data"
+      ],
+      "result": "OK",
+      "total": null,
+      "sample": [
+        {
+          "id": 44,
+          "clubId": 0,
+          "clubTitle": "---"
+        },
+        {
+          "id": 45,
+          "clubId": 0,
+          "clubTitle": "---"
+        }
+      ]
+    }
+  ]
+}
