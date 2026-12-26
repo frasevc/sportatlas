@@ -17,6 +17,7 @@ jobs:
           node --check data.js
           node --check denik.mjs
           node --check scripts/sync-sport-facilities-osm.mjs
+          node --check scripts/should-sync-cus.mjs
           node --check scripts/sync-biathlon-clubs.mjs
           node --check scripts/probe-biathlon-clubs.mjs
           node --check multisport.mjs
