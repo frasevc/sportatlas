@@ -854,7 +854,7 @@ async function loadClubWebProfile(c){
   if(!response.ok)throw Error('Oficiální web klubu neposkytl veřejná metadata.');
   const profile=await response.json();
   clubWebProfiles[c.id]=profile;
-  if((profile.logo||profile.image)&&!c.logo)c.logo={url:profile.logo||profile.image,page:profile.website||c.website};
+  if(profile.logo&&!c.logo)c.logo={url:profile.logo,page:profile.website||c.website};
   if(selected===c)renderDetail();
  }catch(error){clubWebProfiles[c.id]={error:error.message}}
  finally{delete clubWebRequests[c.id]}
