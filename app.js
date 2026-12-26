@@ -2,7 +2,7 @@ import {clubs,leagues,cities} from './data.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const clubKey=s=>norm(s).replace(/\b(telovychovna jednota|sportovni klub|sportovni spolek|fotbalovy klub|fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|fotbalova|klub|z s|zs|zapsany spolek|spolek)\b/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(telovychovna jednota|sportovni klub|sportovni spolek|fotbalovy klub|fc|fk|sk|tj|afc|mfk|sokol|fotbalovy|fotbalova|klub|z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ').replace(/\s+/g,' ').trim();
 const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
 let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
@@ -18,13 +18,22 @@ let lookup=id=>id==null?undefined:(clubLookupIndex.get(String(id))||clubs.find(c
 function rebuildFacilityClubIndex(){
  const byId=new Map(),byName=new Map();
  for(const club of clubs){const key=clubKey(club.name),list=byName.get(key)||[];list.push(club);byName.set(key,list)}
- const add=(id,facility)=>{const list=byId.get(id)||[];if(!list.some(item=>item.id===facility.id))list.push(facility);byId.set(id,list)};
+ const compatible=(club,facility)=>sportsForClub(club).some(id=>(facility.sports||[facility.sport]).includes(id));
+ const add=(club,facility)=>{
+  if(!club||!compatible(club,facility))return;
+  const list=byId.get(club.id)||[];
+  if(!list.some(item=>item.id===facility.id))list.push(facility);
+  byId.set(club.id,list);
+ };
  for(const facility of sportFacilities){
-  for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[])){const club=lookup(rawId);if(club)add(club.id,facility)}
+  for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[]))add(lookup(rawId),facility);
   for(const name of facility.clubNames||[]){
-   let matches=byName.get(clubKey(name))||[];
-   if(matches.length>1&&facility.city){const local=matches.filter(club=>norm(club.city)===norm(facility.city));if(local.length)matches=local}
-   if(matches.length===1)add(matches[0].id,facility);
+   let matches=(byName.get(clubKey(name))||[]).filter(club=>compatible(club,facility));
+   if(matches.length>1&&facility.city){
+    const local=matches.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===norm(facility.city).replace(/\s+/g,' ').trim());
+    if(local.length)matches=local;
+   }
+   if(matches.length===1)add(matches[0],facility);
   }
  }
  facilitiesByClub=byId;linkedClubIds=new Set(byId.keys());
@@ -322,17 +331,30 @@ function rebuildFacrDirectoryIndex(records){
 }
 function linkClubToFacrCompetition(club,raw,sports){
  if(!sports.includes('football')||(club.facr&&club.league))return false;
- const name=clubKey(raw.name||club.name),city=norm(raw.city||club.city);
+ const name=clubKey(raw.name||club.name),city=norm(raw.city||club.city).replace(/\s+/g,' ').trim();
+ if(name.length<4)return false;
  let matches=city?facrDirectoryByNameCity.get(name+'|'+city)||[]:[];
- if(matches.length!==1){const sameName=facrDirectoryByName.get(name)||[];matches=sameName.length===1?sameName:[]}
- if(matches.length!==1)return false;
- const official=matches[0],validLeagues=(official.leagues||[]).filter(id=>facrCatalog[id]);
+ if(!matches.length){
+  const sameName=facrDirectoryByName.get(name)||[];
+  const uniquePlaces=new Set(sameName.map(item=>norm(item.city).replace(/\s+/g,' ').trim()));
+  if(uniquePlaces.size===1)matches=sameName;
+ }
+ if(!matches.length)return false;
+ // Some FAČR registrations have duplicate whitespace variants. Merge only
+ // identical official club names in the same municipality.
+ const canonical=value=>norm(value).replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+ const identities=new Set(matches.map(item=>canonical(item.name)+'|'+canonical(item.city)));
+ if(identities.size!==1)return false;
+ const official=matches[0];
+ const validLeagues=[...new Set(matches.flatMap(item=>item.leagues||[]).filter(id=>facrCatalog[id]))];
  if(!validLeagues.length)return false;
  const league=validLeagues.find(id=>/Muži/i.test(facrCatalog[id]?.type||''))||validLeagues[0];
- club.facr=true;club.directoryOnly=false;club.facrId=official.id||official.facrId||club.facrId;
+ const officialIds=matches.map(item=>item.id||item.facrId).filter(Boolean);
+ club.facr=true;club.directoryOnly=false;
+ if(!club.facrId||!officialIds.includes(club.facrId))club.facrId=officialIds[0]||club.facrId;
  club.league=club.league&&validLeagues.includes(club.league)?club.league:league;
  club.leagues=[...new Set([...(club.leagues||[]),...validLeagues])];
- club.aliases=[...new Set([...(club.aliases||[]),official.id].filter(Boolean))];
+ club.aliases=[...new Set([...(club.aliases||[]),...officialIds])];
  if(!club.officialWebsite)club.website=facrCatalog[club.league]?.url||official.website||'https://www.fotbal.cz/souteze';
  return true;
 }
@@ -409,14 +431,17 @@ function anchorClubsToFacilities(){
    const club=lookup(id);if(!club)continue;
    const current=venues[club.id];
    if(current?.coord&&!current.approximate&&!current.municipalityCentroid)continue;
-   const sports=sportsForClub(club),facilitySports=facility.sports||[facility.sport];
-   if(!sports.some(s=>facilitySports.includes(s)))continue;
+   const facilitySports=facility.sports||[facility.sport];
+   if(!sportsForClub(club).some(s=>facilitySports.includes(s)))continue;
    const anchors=facilityAnchors.get(club.id)||[];
    anchors.push(facility);facilityAnchors.set(club.id,anchors);
   }
  }
  for(const [id,anchors] of facilityAnchors){
-  const preferred=anchors.find(f=>f.sport==='football')||anchors.find(f=>f.clubMatch==='name-or-operator')||anchors[0];
+  const club=lookup(id),primary=club?.sport||sportsForClub(club)[0];
+  const sameSport=anchors.filter(f=>(f.sports||[f.sport]).includes(primary));
+  const preferred=sameSport.find(f=>f.clubMatch==='name-or-operator')||sameSport[0]||
+   anchors.find(f=>f.clubMatch==='name-or-operator')||anchors[0];
   venues[id]={coord:preferred.coord,label:preferred.name||preferred.type||'Sportovní areál',
    approximate:false,facilityDerived:true,source:preferred.source||null};
  }
@@ -885,8 +910,11 @@ function showSportFacility(id){
  const linkedIds=[...new Set([...(f.clubIds||[]),...(f.clubId?[f.clubId]:[])])];
  const linkedById=linkedIds.map(lookup).filter(Boolean);
  const linkedByName=(f.clubNames||[]).flatMap(name=>{
-  let matches=clubs.filter(club=>clubKey(club.name)===clubKey(name));
-  if(matches.length>1&&f.city){const local=matches.filter(club=>norm(club.city)===norm(f.city));if(local.length)matches=local}
+  let matches=clubs.filter(club=>clubKey(club.name)===clubKey(name)&&sportsForClub(club).some(id=>(f.sports||[f.sport]).includes(id)));
+  if(matches.length>1&&f.city){
+   const local=matches.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===norm(f.city).replace(/\s+/g,' ').trim());
+   if(local.length)matches=local;
+  }
   return matches.length===1?matches:[];
  });
  const linkedClubs=[...new Map([...linkedById,...linkedByName].map(club=>[club.id,club])).values()];
