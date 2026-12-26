@@ -7,16 +7,32 @@ const normalize=value=>String(value||'').toLowerCase().normalize('NFD')
 const nameKey=value=>normalize(value)
  .replace(/\b(klub biatlonu|biatlonovy klub|biatlon|klub|sportovni klub|sportovni|kb|tj|sk|p s|z s|spolek|oddil)\b/g,' ')
  .replace(/\s+/g,' ').trim();
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function fetchWithRetry(url,headers,timeout,label){
+ let lastError;
+ for(let attempt=0;attempt<4;attempt++){
+  try{
+   const response=await fetch(url,{headers,signal:AbortSignal.timeout(timeout)});
+   if(!response.ok)throw Error(label+' HTTP '+response.status+' for '+url);
+   return response;
+  }catch(error){
+   lastError=error;
+   if(attempt===3)break;
+   const delay=1500*Math.pow(2,attempt);
+   console.warn(label+' request failed; retrying in '+delay+' ms: '+error.message);
+   await pause(delay);
+  }
+ }
+ throw lastError||Error(label+' request failed');
+}
 async function getJson(url){
- const response=await fetch(url,{headers:{'User-Agent':'Sportatlas Czech Biathlon Evidence sync/1.0','Accept':'application/json','x-lang':'cs'},signal:AbortSignal.timeout(20000)});
- if(!response.ok)throw Error('Evidence HTTP '+response.status+' for '+url);
+ const response=await fetchWithRetry(url,{'User-Agent':'Sportatlas Czech Biathlon Evidence sync/1.0','Accept':'application/json','x-lang':'cs'},20000,'Evidence');
  const body=await response.json();
  if(body.result!=='OK')throw Error(body.message||'Evidence API returned a non-OK result.');
  return body.data;
 }
 async function fetchText(url){
- const response=await fetch(url,{headers:{'User-Agent':'Sportatlas Czech Biathlon Evidence sync/1.0','Accept':'text/csv'},signal:AbortSignal.timeout(25000)});
- if(!response.ok)throw Error('Municipality data HTTP '+response.status);
+ const response=await fetchWithRetry(url,{'User-Agent':'Sportatlas Czech Biathlon Evidence sync/1.0','Accept':'text/csv'},25000,'Municipality data');
  return response.text();
 }
 function parseCsvRow(line){
@@ -54,7 +70,12 @@ const records=pages.flat();
 if(records.length<count)throw Error('Evidence pagination incomplete: '+records.length+'/'+count);
 const active=records.filter(c=>Number(c.clubId)>0&&c.countryCode==='CZE'&&c.status==='ACTIVE');
 if(active.length<60)throw Error('Too few active Czech biathlon clubs returned: '+active.length);
-const municipalities=municipalityIndex(await fetchText('https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv'));
+let municipalities={byCity:new Map(),byPostcode:new Map()};
+try{
+ municipalities=municipalityIndex(await fetchText('https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv'));
+}catch(error){
+ console.warn('Municipality geocoding source is temporarily unavailable; preserving existing coordinates and leaving new addresses unlocated:',error.message);
+}
 const exact=new Map(),byName=new Map();
 for(const club of directory){
  const key=normalize(club.name)+'|'+normalize(club.city),list=exact.get(key)||[];
