@@ -1077,8 +1077,11 @@ function createMap(){
  map.on('load',()=>cameraHome());
  map.on('error',e=>{
   const message=e.error?.message||'';
-  if(!rasterFallbackActive&&(e.sourceId==='openmaptiles'||!map.isStyleLoaded())){
-   activateRasterFallback(message||'chyba při načítání mapových podkladů');return;
+  if(!rasterFallbackActive&&(
+   e.sourceId==='primary-raster'||e.sourceId==='openmaptiles'||!map.isStyleLoaded()||
+   /network|fetch|failed|403|404|timeout|timed out|tile/i.test(message)
+  )){
+   activateRasterFallback(message||'chyba při načítání hlavního mapového zdroje');return;
   }
   if(!map.loaded()&&!rasterFallbackActive&&message){
    $('#mapError').hidden=false;
@@ -1231,22 +1234,47 @@ setInterval(()=>{
  let n=dark();if(mode==='auto'&&n!==night&&map)setTheme('auto');
 },60000);
 async function start(){
+ let mapCreated=false;
+ const fallbackStyle={
+  version:8,
+  sources:{
+   'osm-raster':{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap contributors'},
+   'fallback-empty':{type:'geojson',data:{type:'FeatureCollection',features:[]}}
+  },
+  layers:[
+   {id:'background',type:'background',paint:{'background-color':'#e7e8df'}},
+   {id:'osm-raster-layer',type:'raster',source:'osm-raster',paint:{'raster-fade-duration':0}},
+   {id:'building-3d',type:'fill-extrusion',source:'fallback-empty',paint:{'fill-extrusion-height':0,'fill-extrusion-base':0,'fill-extrusion-opacity':0}}
+  ]
+ };
+ const primaryStyle={
+  version:8,
+  sources:{
+   'primary-raster':{type:'raster',tiles:['https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'],tileSize:256,maxzoom:20,attribution:'© OpenStreetMap contributors © CARTO'},
+   'fallback-empty':{type:'geojson',data:{type:'FeatureCollection',features:[]}}
+  },
+  layers:[
+   {id:'background',type:'background',paint:{'background-color':'#e7e8df'}},
+   {id:'primary-raster-layer',type:'raster',source:'primary-raster',paint:{'raster-fade-duration':0}},
+   {id:'building-3d',type:'fill-extrusion',source:'fallback-empty',paint:{'fill-extrusion-height':0,'fill-extrusion-base':0,'fill-extrusion-opacity':0}}
+  ]
+ };
  try{
-  // The map should remain usable even if an optional JSON catalogue is slow
-  // or temporarily unavailable. The base raster style is a last-resort fallback.
-  const fallbackStyle={version:8,sources:{'osm-raster':{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'}},layers:[{id:'background',type:'background',paint:{'background-color':'#e7e8df'}},{id:'osm-raster-layer',type:'raster',source:'osm-raster'}]};
-  let [v,s,initialSports]=await Promise.all([
+  // Start with a lightweight raster map. It avoids waiting for vector styles,
+  // remote glyphs and sprites before the user can interact with the map.
+  venues={};sportTypes=[];baseStyle=primaryStyle;updateSportFilterOptions();
+  createMap();mapCreated=true;
+  const [v,initialSports]=await Promise.all([
    loadJson('/venues.json',{}),
-   loadJson('/assets/base-style.json',fallbackStyle),
    loadJson('/sports.json',[])
   ]);
-  venues=v;baseStyle=s;sportTypes=Array.isArray(initialSports)?initialSports:[];updateSportFilterOptions();
+  venues=v&&typeof v==='object'?v:{};
+  sportTypes=Array.isArray(initialSports)?initialSports:[];
+  updateSportFilterOptions();updateSportMapStyles();renderDetail();updateMarkers();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
   }catch{}
-  renderDetail();
-  createMap();
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
   const regionalPromise=loadJson('/regional.json',{});
@@ -1348,7 +1376,23 @@ async function start(){
   const hydrateDirectories=()=>{loadMultisportDirectory();loadSportFacilities()};
   if('requestIdleCallback' in window)requestIdleCallback(hydrateDirectories,{timeout:2500});
   else setTimeout(hydrateDirectories,1800);
- }catch(e){$('#mapError').hidden=false;$('#mapError').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)}
+ }catch(e){
+  console.error(mapCreated?'Atlas data initialization failed; keeping the map available.':'Atlas map startup failed:',e);
+  if(mapCreated){
+   $('#dataPill span').textContent='Část dat se nepodařilo načíst';
+   $('#dataPill').classList.remove('ok');
+  }else{
+   $('#mapError').hidden=false;
+   $('#mapError').textContent='Mapu se nepodařilo spustit. Zkouším obnovit základní mapu…';
+   try{
+    baseStyle=fallbackStyle;
+    if(!map)createMap();
+   }catch(retryError){
+    console.error('Fallback map startup failed:',retryError);
+    $('#mapError').textContent='Mapu se nepodařilo spustit. Zkuste stránku obnovit později.';
+   }
+  }
+ }
 }
 start();
 
