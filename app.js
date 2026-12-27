@@ -1086,7 +1086,7 @@ function ensureClubMapLocations(){
  if(version===clubMapLocationVersion)return;
  let exact=0,municipality=0,unresolved=0;
  const centroids=[...clubCityCentroids.entries()].sort((a,b)=>b[0].length-a[0].length);
- const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+ const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
  const resolveMunicipality=value=>{
   const key=normalizePlace(value);
   if(!key)return null;
@@ -1099,12 +1099,34 @@ function ensureClubMapLocations(){
   }
   return null;
  };
- const resolveFromClubName=club=>{
-  const key=' '+normalizePlace([club.name,club.venue].filter(Boolean).join(' '))+' ';
+ const resolveFromText=value=>{
+  const key=' '+normalizePlace(value)+' ';
+  if(key.trim().length<4)return null;
   const matches=centroids.filter(([name])=>name.length>=4&&key.includes(' '+name+' '));
   if(!matches.length)return null;
-  const longest=matches.filter(([name])=>name.length===Math.max(...matches.map(item=>item[0].length)));
+  const longest=matches.filter(([name])=>name.length===matches[0][0].length);
   return longest.length===1?longest[0][1]:null;
+ };
+ const canonicalClubName=value=>normalizePlace(value)
+  .replace(/\\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\\b/g,' ')
+  .replace(/\\b(b tym|tym b|muzi b|zeny b|dorost b|b)\\b$/,' ')
+  .replace(/\\s+/g,' ').trim();
+ const resolveFromDirectoryClub=club=>{
+  const key=canonicalClubName(club.name);
+  if(key.length<5)return null;
+  const sports=sportsForClub(club);
+  const matches=clubs.filter(candidate=>candidate!==club&&candidate.cusSource&&
+   sportsForClub(candidate).some(id=>sports.includes(id))&&canonicalClubName(candidate.name)===key);
+  const located=matches.map(candidate=>{
+   const location=venues[candidate.id]||candidate.location;
+   if(Array.isArray(location?.coord)&&location.coord.length===2&&location.coord.every(Number.isFinite))
+    return {coord:[...location.coord],city:candidate.city||'',source:location.source||'ČUS · poloha evidovaného klubu'};
+   return resolveMunicipality(candidate.city);
+  }).filter(Boolean);
+  if(!located.length)return null;
+  const unique=[];
+  for(const item of located)if(!unique.some(other=>distance(item.coord,other.coord)<2000))unique.push(item);
+  return unique.length===1?unique[0]:null;
  };
  for(const club of clubs){
   const current=venues[club.id];
@@ -1113,22 +1135,22 @@ function ensureClubMapLocations(){
   }
   let location=club.location;
   if(!Array.isArray(location?.coord)){
-   const addressCity=String(club.address||club.venue||'').match(/\b\d{3}\s?\d{2}\s+([^,]+)/)?.[1];
-   location=resolveMunicipality(club.city)||resolveMunicipality(addressCity)||resolveFromClubName(club);
-   if(location){
-    if(!club.city)club.city=location.city||'';
-    venues[club.id]={coord:[...location.coord],label:'Orientační poloha obce · '+(location.city||club.city||'obec'),
-     approximate:true,municipalityCentroid:true,source:location.source||'ČUS · orientační poloha obce'};
-    municipality++;continue;
-   }
-  }else{
-   venues[club.id]={...location,coord:[...location.coord],approximate:location.approximate===true,
-    label:location.label||('Orientační poloha obce · '+(club.city||'obec'))};
-   if(venues[club.id].approximate)municipality++;else exact++;
-   continue;
+   const addressText=[club.address,club.venue,club.profileAddress].filter(Boolean).join(' ');
+   const addressCity=String(addressText).match(/\\b\\d{3}\\s?\\d{2}\\s+([^,]+)/)?.[1];
+   location=resolveMunicipality(club.city)||resolveFromText(addressText)||resolveMunicipality(addressCity)||
+    resolveFromText(club.name)||resolveFromDirectoryClub(club);
   }
-  venues[club.id]={coord:[15.5,49.8],label:'Poloha neuvedena · orientační bod ČR',
-   approximate:true,locationAccuracy:'unresolved',source:'Sportovní atlas · chybějící údaj o obci'};
+  if(Array.isArray(location?.coord)&&location.coord.length===2&&location.coord.every(Number.isFinite)){
+   if(!club.city&&location.city)club.city=location.city;
+   venues[club.id]={...location,coord:[...location.coord],approximate:true,
+    label:location.label||('Orientační poloha sídla · '+(location.city||club.city||'obec')),
+    municipalityCentroid:true};
+   municipality++;continue;
+  }
+  // Never send an unresolved club to an invented point in the middle of the
+  // country. Without a verified municipality or linked club location, leave
+  // it without coordinates so selecting it does not move the camera falsely.
+  delete venues[club.id];
   unresolved++;
  }
  clubMapLocationStats={total:clubs.length,exact,municipality,unresolved};
