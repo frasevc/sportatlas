@@ -219,6 +219,37 @@ for(const club of Object.values(directory)){
   municipalityLocated++;
  }
 }
+// Curated disambiguation: the two football clubs named Říčany are in different municipalities.
+const pragueRicanyIds=new Set(['198956','207154','203182','203796','203838','206226']);
+const pragueRicanyLocation={
+ coord:[14.653907,49.990066],
+ label:'Fotbalové hřiště FK Říčany · Říčany u Prahy',
+ approximate:true,
+ pitchCandidate:true,
+ source:'https://www.openstreetmap.org/?mlat=49.990066&mlon=14.653907#map=17/49.990066/14.653907'
+};
+for(const club of Object.values(directory)){
+ const id=String(club.facrId||club.id||'').replace(/^facr-/,'');
+ if(pragueRicanyIds.has(id)){
+  club.city='Říčany u Prahy';
+  club.venue='Fotbalový areál FK Říčany, Škroupova 2713';
+  club.location={...pragueRicanyLocation};
+ }else if(id==='206200'){
+  club.city='Říčany u Prahy';
+  club.venue='FK Radošovice / FK Říčany';
+  delete club.location;
+ }else if(id==='199008'||normalizeExact(club.name)==='sk ricany'){
+  club.city='Říčany u Brna';
+  club.venue='Fotbalový areál SK Říčany u Brna, U Hřiště 578';
+  club.location={
+   coord:[16.402893,49.215902],
+   label:'Fotbalový areál SK Říčany u Brna · U Hřiště 578',
+   approximate:true,
+   pitchCandidate:true,
+   source:'https://iscus.cz/web/pasport/13119'
+  };
+ }
+}
 await writeFile(new URL('../facr-clubs.json',import.meta.url),JSON.stringify(directory,null,2)+'\n');
 console.log(JSON.stringify({
  competitions:catalog.length,successful,empty,failed,
