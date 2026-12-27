@@ -1153,5 +1153,16 @@
     "source": "https://www.openstreetmap.org/way/50175593",
     "label": "Hokejové haly dětí a mládeže",
     "facilityId": "osm-way-50175593"
+  },
+  "cus-3407035": {
+    "coord": [
+      13.3749706,
+      49.9818428
+    ],
+    "label": "Fotbalové hřiště TJ Sokol Mladotice",
+    "approximate": false,
+    "facilityDerived": true,
+    "facilityId": "cus-pasport-8977",
+    "source": "https://iscus.cz/web/pasport/8977"
   }
 }
