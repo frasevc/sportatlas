@@ -28,56 +28,39 @@
 </style>
 <section id="analyticsConsent" role="dialog" aria-label="Nastavení analytických cookies" aria-live="polite" hidden>
 <strong>Pomozte nám vylepšovat Sportovní atlas</strong>
-<p>Pomocí Google Analytics měříme návštěvnost a používání atlasu. Pokud odmítnete nebo nic nevyberete, nebudou se ukládat analytické cookies, ale Google může přijímat omezené měřicí signály bez cookies. Souhlas umožní také analytické cookies. Volbu můžete kdykoliv změnit.</p>
-<div class="actions"><button type="button" class="primary" id="analyticsAccept">Souhlasím s analytickými cookies</button><button type="button" class="secondary" id="analyticsReject">Odmítnout cookies</button></div>
+<p>Se souhlasem zapneme Google Analytics, který měří návštěvnost, typ zařízení, zdroj návštěvy a používání funkcí atlasu. Analytické měření se spustí pouze po vašem souhlasu. Volbu můžete později změnit.</p>
+<div class="actions"><button type="button" class="primary" id="analyticsAccept">Souhlasím</button><button type="button" class="secondary" id="analyticsReject">Odmítnout</button></div>
 </section>
-<button type="bu(function(){
+<button type="button" id="analyticsSettings" aria-label="Nastavení analytických cookies">Soukromí</button>
+<script>
+(function(){
  const id='G-HPBS5KQ61X', key='sportatlas_analytics_consent';
  const panel=document.getElementById('analyticsConsent');
  const settings=document.getElementById('analyticsSettings');
- window.dataLayer=window.dataLayer||[];
- window.gtag=function(){window.dataLayer.push(arguments)};
- let saved=null;try{saved=localStorage.getItem(key)}catch{}
- const analyticsGranted=saved==='granted';
- window.gtag('consent','default',{
-  analytics_storage:'denied',
-  ad_storage:'denied',
-  ad_user_data:'denied',
-  ad_personalization:'denied',
-  functionality_storage:'granted',
-  security_storage:'granted'
- });
- if(analyticsGranted){
-  window.gtag('consent','update',{
-   analytics_storage:'granted',
-   ad_storage:'denied',
-   ad_user_data:'denied',
-   ad_personalization:'denied'
-  });
+ function loadAnalytics(){
+  if(window.__sportAtlasAnalyticsLoaded)return;
+  window.__sportAtlasAnalyticsLoaded=true;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){window.dataLayer.push(arguments)};
+  window.gtag('js',new Date());
+  window.gtag('config',id);
+  const script=document.createElement('script');
+  script.async=true;
+  script.src='https://www.googletagmanager.com/gtag/js?id='+id;
+  document.head.appendChild(script);
  }
- window.gtag('js',new Date());
- window.gtag('config',id);
- const script=document.createElement('script');
- script.async=true;
- script.src='https://www.googletagmanager.com/gtag/js?id='+id;
- document.head.appendChild(script);
  function choose(value){
   try{localStorage.setItem(key,value)}catch{}
-  window.gtag('consent','update',{
-   analytics_storage:value==='granted'?'granted':'denied',
-   ad_storage:'denied',
-   ad_user_data:'denied',
-   ad_personalization:'denied'
-  });
   panel.hidden=true;
+  if(value==='granted')loadAnalytics();
  }
- if(saved!=='granted'&&saved!=='denied')panel.hidden=false;
+ let saved=null;try{saved=localStorage.getItem(key)}catch{}
+ if(saved==='granted')loadAnalytics();
+ else if(saved!=='denied')panel.hidden=false;
  document.getElementById('analyticsAccept').addEventListener('click',()=>choose('granted'));
  document.getElementById('analyticsReject').addEventListener('click',()=>choose('denied'));
  settings.addEventListener('click',()=>{panel.hidden=false});
-})();('click',()=>choose('denied'));
- settings.addEventListener('click',()=>{panel.hidden=false});
 })();
-</script>
+</script>>
 
 <script src="/assets/maplibre-gl.js?v=guard-text-sections-20261226-30"></script><script type="module" src="/app.js?v=legend-correction-20261227"></script></body></html>
