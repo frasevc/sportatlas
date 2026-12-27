@@ -1931,7 +1931,8 @@ if(sound){
  renderSoundButton();
  // Browsers require a user gesture before starting audible media. On desktop,
  // start the default-on ambience at the first interaction anywhere on the page.
- const startDefaultAudio=async()=>{
+ const startDefaultAudio=async(event)=>{
+  if(event.target?.closest?.('#soundBtn'))return;
   document.removeEventListener('pointerdown',startDefaultAudio,true);
   try{await enableAudioPlayback();renderSoundButton()}
   catch{sound=false;renderSoundButton();try{localStorage.setItem('atlasSound','0')}catch{}}
