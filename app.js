@@ -1720,7 +1720,7 @@ async function initAccount(){
   supabaseClient=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const {data:{session}}=await supabaseClient.auth.getSession();if(session?.user)await setAccountUser(session.user);
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-   if(session?.user){accountUser=session.user;setTimeout(()=>loadAccountNickname(),0)}else{accountUser=null;accountNickname=''}
+   if(session?.user){accountUser=session.user;setTimeout(()=>{loadAccountNickname();loadAccountFavorites()},0)}else{accountUser=null;accountNickname='';accountFavorites=[]}
    renderAccountButton();if(event==='PASSWORD_RECOVERY')showPasswordUpdate();
   });
   const params=new URLSearchParams(location.search);
