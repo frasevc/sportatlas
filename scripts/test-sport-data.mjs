@@ -145,6 +145,7 @@ assert(basketballData && typeof basketballData.clubPhases === 'object' && typeof
 assert(multisportClubs.filter(c=>(c.sports||[]).includes('basketball')).length>=200, 'The ČUS directory must expose the nationwide basketball club list');
 assert(Number(basketballData.summary?.publicPhases)>=300, 'The basketball snapshot must include the publicly listed CBF competition phases');
 assert(Number(basketballData.summary?.competitions)===Object.keys(basketballData.competitions).length, 'The CBF competition count must match the saved phase records');
+assert(Object.keys(basketballData.competitions).length>=300, 'The competition overview must retain the full public phase set, not just clubs with a CUS match');
 assert(appSource.includes('basketballTeamKey')&&appSource.includes('showBasketballCompetition')&&appSource.includes('/api/basketball/competitions'), 'Basketball clubs, competition index and phase detail must be wired into the atlas');
 for (const [clubId, phaseIds] of Object.entries(basketballData.clubPhases)) {
   assert(clubId.startsWith('cus-') && Array.isArray(phaseIds), 'Basketball club mapping must use ČUS IDs');

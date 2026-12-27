@@ -138,21 +138,27 @@ async function worker(){
   try{
    const scheduleXml=await request(base+'sched.php?p='+encodeURIComponent(task.phase.id));
    const fixtures=parseGames(scheduleXml,task.division,task.phase);
-   if(!fixtures.length){successful++;await sleep(170);continue}
-   const teamNames=new Map();
-   for(const game of fixtures){
-    for(const t of [game.home,game.away]){
-     const key=normalize(t.name);
-     const matches=clubsByName.get(key)||[];
-     if(matches.length===1){teamNames.set(t.id,{...t,clubId:matches[0].id});matchedSamples.add(t.name)}
-     else if(cbfTeamSamples.size<120)cbfTeamSamples.add(t.name);
-    }
-   }
-   if(!teamNames.size){successful++;await sleep(170);continue}
    const tableXml=await request(base+'table.php?p='+encodeURIComponent(task.phase.id));
    const table=parseTable(tableXml);
+
+   // Keep every public CBF phase, even when its teams are not linked to a
+   // CUS club yet. The league overview must not depend on club-name matching.
+   const teamNames=new Map();
+   const candidates=[
+    ...fixtures.flatMap(game=>[game.home,game.away]),
+    ...table.map(row=>({id:row.teamId,name:row.teamName}))
+   ];
+   for(const team of candidates){
+    if(!team?.id||!team?.name)continue;
+    const key=normalize(team.name),matches=clubsByName.get(key)||[];
+    if(matches.length===1){
+     teamNames.set(String(team.id),{id:String(team.id),name:team.name,clubId:matches[0].id});
+     matchedSamples.add(team.name);
+    }else if(cbfTeamSamples.size<120)cbfTeamSamples.add(team.name);
+   }
+
    const id=String(task.phase.id);
-   const competition={
+   competitions[id]={
     id,divisionId:task.division.id,division:task.division.name,
     league:task.division.league,category:task.division.category,
     phase:task.phase.name,phaseType:task.phase.type,
@@ -162,14 +168,13 @@ async function worker(){
     table,fixtures,
     matchedTeams:[...teamNames.values()].map(t=>({clubId:t.clubId,teamId:t.id,teamName:t.name}))
    };
-   competitions[id]=competition;
    for(const team of teamNames.values()){
-    const list=clubPhases[team.clubId]??=[];
+    const list=clubPhases[team.clubId]??[];
     if(!list.includes(id))list.push(id);
     clubPhases[team.clubId]=list;
     mappedClubs.add(team.clubId);
    }
-   mappedPhases++;
+   if(teamNames.size)mappedPhases++;
    successful++;
   }catch(error){
    failed++;if(errors.length<40)errors.push({phase:task.phase.id,division:task.division.name,error:error.message});
