@@ -83,3 +83,22 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #detail{max-height:calc(100vh - 210px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aab5a5 transparent}
 #detail:focus-within{scrollbar-color:#7f927f transparent}
 @media(max-width:700px){#detail{max-height:none;overflow:visible}}
+
+/* Cleaner hierarchy for standalone sport-facility details */
+#modalBody .facility-summary{padding:2px 0 10px}
+#modalBody .facility-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#modalBody .facility-tag{display:inline-flex;align-items:center;border:1px solid #d8ddcf;background:#eef0e5;color:#40534a;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:650}
+#modalBody .facility-tag-sport{background:#e8eee8;border-color:#d3dfd2}
+#modalBody .facility-address{font-size:14px;font-weight:650;margin:8px 0 12px}
+#modalBody .facility-address span{display:block;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px}
+#modalBody .facility-description{margin:10px 0;color:#40534a}
+#modalBody .facility-access{font-size:12px;color:#58685f;background:#f0f0e6;border-radius:8px;padding:8px 10px}
+#modalBody .facility-clubs{border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+#modalBody .facility-clubs h3{font-size:15px;margin:0 0 5px}
+#modalBody .facility-info-box{margin-top:16px;padding:9px 11px;border:1px solid #e0e1d5;border-radius:9px;background:#f2f2e9;color:#737b70;font-size:10px;line-height:1.4}
+#modalBody .facility-info-box>b{font-size:10px;color:#59685f;letter-spacing:.4px}
+#modalBody .facility-info-box p{font-size:10px;margin:4px 0 0}
+#modalBody .facility-info-box a{color:#68796d;text-decoration:underline}
+#modalBody .facility-no-club{font-size:12px;color:var(--muted);padding:9px 0}
+#modalBody .facility-website{font-size:12px;margin:10px 0}
+@media(max-width:700px){#modalBody .facility-info-box{font-size:9px}#modalBody .facility-info-box p{font-size:9px}}
