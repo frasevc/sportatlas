@@ -15,4 +15,52 @@
 <div id="startupNotice" class="startup-notice" role="status" aria-live="polite"><span class="startup-spinner" aria-hidden="true"></span><span><strong>Mapa se právě načítá</strong><small>Chvíli počkejte. Kluby, sportoviště a další informace se doplňují průběžně. S mapou můžete mezitím volně pracovat.</small></span></div>
 <div id="mapError" hidden></div></main>
 <dialog id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Zavřít">✕</button></div><div id="modalBody"></div></dialog>
+
+<style>
+#analyticsConsent{position:fixed;z-index:10000;left:18px;right:18px;bottom:18px;max-width:620px;margin:auto;padding:18px;background:#192e37;color:#fff;border:1px solid #49616a;border-radius:14px;box-shadow:0 12px 40px #0005;font:14px/1.5 system-ui,sans-serif}
+#analyticsConsent[hidden]{display:none}#analyticsConsent strong{display:block;font-size:16px;margin-bottom:5px}
+#analyticsConsent p{margin:0 0 12px;color:#d9e3e5}#analyticsConsent .actions{display:flex;gap:8px;flex-wrap:wrap}
+#analyticsConsent button,#analyticsSettings{border:1px solid #9aadb2;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+#analyticsConsent button.primary{background:#ecb65c;color:#192e37;border-color:#ecb65c;font-weight:700}
+#analyticsConsent button.secondary{background:transparent;color:#fff}
+#analyticsSettings{position:fixed;z-index:9998;left:12px;bottom:12px;background:#192e37;color:#fff;font-size:12px;padding:7px 10px}
+@media(max-width:600px){#analyticsConsent{left:10px;right:10px;bottom:10px;padding:14px}}
+</style>
+<section id="analyticsConsent" role="dialog" aria-label="Nastavení analytických cookies" aria-live="polite" hidden>
+<strong>Pomozte nám vylepšovat Sportovní atlas</strong>
+<p>Se souhlasem zapneme Google Analytics, který měří návštěvnost, typ zařízení, zdroj návštěvy a používání funkcí atlasu. Analytické měření se spustí pouze po vašem souhlasu. Volbu můžete později změnit.</p>
+<div class="actions"><button type="button" class="primary" id="analyticsAccept">Souhlasím</button><button type="button" class="secondary" id="analyticsReject">Odmítnout</button></div>
+</section>
+<button type="button" id="analyticsSettings" aria-label="Nastavení analytických cookies">Soukromí</button>
+<script>
+(function(){
+ const id='G-D4W2NVJK5K', key='sportatlas_analytics_consent';
+ const panel=document.getElementById('analyticsConsent');
+ const settings=document.getElementById('analyticsSettings');
+ function loadAnalytics(){
+  if(window.__sportAtlasGaLoaded)return;
+  window.__sportAtlasGaLoaded=true;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){window.dataLayer.push(arguments)};
+  window.gtag('js',new Date());
+  window.gtag('config',id);
+  const script=document.createElement('script');
+  script.async=true;
+  script.src='https://www.googletagmanager.com/gtag/js?id='+id;
+  document.head.appendChild(script);
+ }
+ function choose(value){
+  try{localStorage.setItem(key,value)}catch{}
+  panel.hidden=true;
+  if(value==='granted')loadAnalytics();
+ }
+ let saved=null;try{saved=localStorage.getItem(key)}catch{}
+ if(saved==='granted')loadAnalytics();
+ else if(saved!=='denied')panel.hidden=false;
+ document.getElementById('analyticsAccept').addEventListener('click',()=>choose('granted'));
+ document.getElementById('analyticsReject').addEventListener('click',()=>choose('denied'));
+ settings.addEventListener('click',()=>{panel.hidden=false});
+})();
+</script>
+
 <script src="/assets/maplibre-gl.js?v=guard-text-sections-20261226-30"></script><script type="module" src="/app.js?v=shipex-zbrojovka-artis-choice-20261227"></script></body></html>
