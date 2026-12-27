@@ -1800,13 +1800,13 @@ async function openComments(type,id){
   if(insertError){const msg=$('#commentMessage');msg.textContent='Komentář se nepodařilo odeslat: '+insertError.message;msg.hidden=false;submit.disabled=false;return}
   await openComments(type,id);
  });
- $('[data-comment-delete]').forEach(button=>button.addEventListener('click',async()=>{
+ document.querySelectorAll('[data-comment-delete]').forEach(button=>button.addEventListener('click',async()=>{
   if(!accountUser)return;
   const {error:deleteError}=await supabaseClient.from('comments').delete().eq('id',button.dataset.commentDelete).eq('user_id',accountUser.id);
   if(deleteError){const msg=$('#commentMessage');if(msg){msg.textContent='Komentář se nepodařilo smazat: '+deleteError.message;msg.hidden=false}return}
   await openComments(type,id);
  }));
- $('[data-comment-edit]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('[data-comment-edit]').forEach(button=>button.addEventListener('click',()=>{
   const row=button.closest('[data-comment-row]'),content=row?.querySelector('.comment-content');if(!content)return;
   const oldText=content.textContent;
   content.outerHTML='<form class="comment-edit-form"><textarea maxlength="2000" rows="3" required>'+esc(oldText)+'</textarea><div><button type="submit">Uložit</button><button type="button" class="comment-edit-cancel">Zrušit</button></div></form>';
@@ -1819,7 +1819,7 @@ async function openComments(type,id){
   };
  }));
 }
-function wireCommentButtons(){$('[data-comment-type][data-comment-id]').forEach(button=>button.onclick=()=>openComments(button.dataset.commentType,button.dataset.commentId))}
+function wireCommentButtons(){document.querySelectorAll('[data-comment-type][data-comment-id]').forEach(button=>button.onclick=()=>openComments(button.dataset.commentType,button.dataset.commentId))}
 function syncFavoriteButtons(){
  $$('[data-favorite-type][data-favorite-id]').forEach(button=>{
   const active=accountFavorites.some(item=>item.entity_type===button.dataset.favoriteType&&String(item.entity_id)===String(button.dataset.favoriteId));
