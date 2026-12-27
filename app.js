@@ -1464,12 +1464,18 @@ function renderMultisportDetail(c){
   }else if(info?.mode==='league'&&active==='football'){
    const league=c.league||c.leagues?.find(id=>facrCatalog[id]),data=league?facrFeed[league]:null;
    if(league&&!data&&!facrFeed[league]?.pending)loadFacr(league);
-   const clubId=c.facrId||c.id,knownNames=new Set([clubKey(c.name),...(c.aliases||[]).map(id=>clubKey(lookup(id)?.name||''))]);
+   const clubId=String(c.facrId||c.id),clubAliases=new Set((c.aliases||[]).map(String)),knownNames=new Set([clubKey(c.name),...(c.aliases||[]).map(id=>clubKey(lookup(id)?.name||''))].filter(Boolean));
    const rows=data?.rows||[];
-   const fixtures=(data?.fixtures||[]).filter(match=>match.homeId===clubId||match.awayId===clubId||c.aliases?.includes(match.homeId)||c.aliases?.includes(match.awayId)||knownNames.has(clubKey(match.home))||knownNames.has(clubKey(match.away)));
-   const focused=rows.find(row=>row.clubId===clubId||c.aliases?.includes(row.clubId)||knownNames.has(clubKey(row.name)));
-   const last=fixtures.filter(match=>match.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0];
-   const next=fixtures.filter(match=>match.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0];
+   const isClubId=id=>id!=null&&(String(id)===clubId||clubAliases.has(String(id)));
+   const fixtures=(data?.fixtures||[]).filter(match=>isClubId(match.homeId)||isClubId(match.awayId)||knownNames.has(clubKey(match.home))||knownNames.has(clubKey(match.away)));
+   const focused=rows.find(row=>isClubId(row.clubId)||knownNames.has(clubKey(row.name)));
+   const last=fixtures.filter(match=>match.status==='finished').sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0))[0];
+   const isUpcomingMatch=match=>{
+    if(match.status==='live'||match.status==='finished')return false;
+    const timestamp=Number(match.timestamp)||Date.parse(match.start||match.date||'');
+    return match.status==='scheduled'||match.status==='upcoming'||match.status==='planned'||(Number.isFinite(timestamp)&&timestamp>Date.now()&&!match.score);
+   };
+   const next=fixtures.filter(isUpcomingMatch).sort((a,b)=>(Number(a.timestamp)||Date.parse(a.start||a.date||'')||0)-(Number(b.timestamp)||Date.parse(b.start||b.date||'')||0))[0];
    const score=match=>Array.isArray(match.score)?match.score.join(' : '):(match.score||'–');
    if(rows.length){
     competitionSection='<section class="multisport-section"><h3>'+(league&&facrCatalog[league]?.name?esc(facrCatalog[league].name):'Fotbalová soutěž')+'</h3>'+
@@ -1551,10 +1557,11 @@ function renderMultisportDetail(c){
   '<div class="venue">'+esc(locationText)+'</div>'+approximation+
   '<div class="sport-club-tags">'+tags+'</div>'+memberInfo+
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
-  clubEventSection+competitionSection+eventSection+linkedFacilitiesHtml(c)+
+  clubEventSection+competitionSection+eventSection+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
   '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'</div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
+  linkedFacilitiesHtml(c)+
   '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
  $('#fly')?.addEventListener('click',()=>{if(venue?.coord)map?.flyTo({center:venue.coord,zoom:Math.max(14,map.getZoom()),duration:650})});
  wireFacilityLinks();
