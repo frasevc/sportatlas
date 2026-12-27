@@ -1785,44 +1785,69 @@ async function openComments(type,id){
  modal('Komentáře · '+title,'<div class="comments-loading">Načítám komentáře…</div>');
  for(let attempt=0;attempt<20&&!supabaseClient;attempt++)await new Promise(resolve=>setTimeout(resolve,150));
  if(!supabaseClient){$('#modalBody').innerHTML='<p>Komentáře se nepodařilo načíst. Zkus to prosím znovu.</p>';return}
- const {data,error}=await supabaseClient.from('comments').select('id,user_id,author_nickname,author_avatar_path,content,created_at').eq('entity_type',type).eq('entity_id',String(id)).eq('is_visible',true).order('created_at',{ascending:false}).limit(40);
+ const {data,error}=await supabaseClient.from('comments').select('id,user_id,author_nickname,author_avatar_path,content,created_at,parent_comment_id').eq('entity_type',type).eq('entity_id',String(id)).eq('is_visible',true).order('created_at',{ascending:true}).limit(200);
  if(error){$('#modalBody').innerHTML='<p>Komentáře se nepodařilo načíst: '+esc(error.message)+'</p>';return}
- const rows=data||[];
- const commentsHtml=rows.length?rows.map(item=>{
+ const rows=data||[],topLevel=rows.filter(item=>!item.parent_comment_id),replies=rows.filter(item=>item.parent_comment_id);
+ const repliesByParent=new Map();for(const reply of replies){const bucket=repliesByParent.get(reply.parent_comment_id)||[];bucket.push(reply);repliesByParent.set(reply.parent_comment_id,bucket)}
+ const renderOne=(item,isReply=false)=>{
   const own=accountUser&&item.user_id===accountUser.id;
   const date=new Date(item.created_at),dateText=Number.isNaN(date.getTime())?'':date.toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'});
-  return '<article class="comment-item" data-comment-row="'+esc(item.id)+'"><div class="comment-avatar">'+commentAvatarHtml(item.author_avatar_path,item.author_nickname)+'</div><div class="comment-main"><div class="comment-meta"><b>'+esc(item.author_nickname||'Sportovec')+'</b><time>'+esc(dateText)+'</time></div><p class="comment-content">'+esc(item.content)+'</p>'+(own?'<div class="comment-own-actions"><button type="button" data-comment-edit="'+esc(item.id)+'">Upravit</button><button type="button" data-comment-delete="'+esc(item.id)+'">Smazat</button></div>':'')+'</div></article>';
+  return '<article class="comment-item '+(isReply?'comment-reply-item':'')+'" data-comment-row="'+esc(item.id)+'"><div class="comment-avatar">'+commentAvatarHtml(item.author_avatar_path,item.author_nickname)+'</div><div class="comment-main"><div class="comment-meta"><b>'+esc(item.author_nickname||'Sportovec')+'</b><time>'+esc(dateText)+'</time></div><p class="comment-content">'+esc(item.content)+'</p>'+(own?'<div class="comment-own-actions"><button type="button" data-comment-edit="'+esc(item.id)+'">Upravit</button><button type="button" data-comment-delete="'+esc(item.id)+'">Smazat</button></div>':'')+'</div></article>';
+ };
+ const commentsHtml=topLevel.length?topLevel.map(item=>{
+  const itemReplies=repliesByParent.get(item.id)||[];
+  return '<section class="comment-thread">'+renderOne(item)+
+   (itemReplies.length?'<div class="comment-replies">'+itemReplies.map(reply=>renderOne(reply,true)).join('')+'</div>':'')+
+   (accountUser?'<button type="button" class="comment-reply-trigger" data-reply-to="'+esc(item.id)+'">Odpovědět</button><form class="comment-reply-form" data-reply-form="'+esc(item.id)+'" hidden><label>Odpověď na komentář</label><textarea maxlength="2000" rows="2" required placeholder="Napiš odpověď…"></textarea><div><button type="submit">Odeslat odpověď</button><button type="button" data-cancel-reply="'+esc(item.id)+'">Zrušit</button></div></form>':'')+'</section>';
  }).join(''):'<p class="comments-empty">Zatím tu nikdo nic nenapsal. Můžeš být první.</p>';
  const composer=accountUser?'<form id="commentForm" class="comment-form"><label for="commentContent">Přidat komentář</label><textarea id="commentContent" maxlength="2000" rows="3" required placeholder="Napiš něco k tomuto klubu nebo sportovišti…"></textarea><div class="comment-form-footer"><small id="commentDailyRemaining" aria-live="polite">Načítám denní limit…</small><button type="submit" class="comment-submit">Odeslat</button></div><p id="commentMessage" class="comment-message" hidden></p></form>':'<div class="comment-login-prompt"><span>Pro přidání komentáře se přihlas.</span><button type="button" id="commentLogin">Přihlásit se</button></div>';
  $('#modalBody').innerHTML='<div class="comments-list">'+commentsHtml+'</div>'+composer;
  const refreshCommentDailyRemaining=async()=>{
-  const counter=$('#commentDailyRemaining');
-  if(!counter||!accountUser)return;
+  const counter=$('#commentDailyRemaining');if(!counter||!accountUser)return;
   const {data,error}=await supabaseClient.rpc('get_comment_daily_remaining');
   if(!counter.isConnected)return;
   if(error||!Number.isFinite(Number(data))){counter.textContent='Denní limit se nepodařilo načíst';return}
   const remaining=Math.max(0,Math.min(50,Number(data)));
-  counter.textContent='Zbývá '+remaining+' z 50 komentářů dnes';
-  counter.dataset.remaining=String(remaining);
+  counter.textContent='Zbývá '+remaining+' z 50 komentářů dnes';counter.dataset.remaining=String(remaining);
  };
  refreshCommentDailyRemaining();
  $('#commentLogin')?.addEventListener('click',()=>{$('#modal').close();showAccount('Pro přidání komentáře se přihlas.')});
+ const submitComment=async(content,parentId=null)=>{
+  if(hasCommentProfanity(content))return 'Komentář obsahuje nevhodné nebo vulgární výrazy. Uprav prosím jeho znění.';
+  const payload={entity_type:type,entity_id:String(id),user_id:accountUser.id,content};
+  if(parentId)payload.parent_comment_id=parentId;
+  const {error:insertError}=await supabaseClient.from('comments').insert(payload);
+  if(insertError)return insertError.message;
+  await openComments(type,id);return null;
+ };
  $('#commentForm')?.addEventListener('submit',async event=>{
   event.preventDefault();const content=$('#commentContent').value.trim();if(!content)return;
-  const msg=$('#commentMessage');
-  if(hasCommentProfanity(content)){msg.textContent='Komentář obsahuje nevhodné nebo vulgární výrazy. Uprav prosím jeho znění.';msg.hidden=false;return}
   const submit=$('.comment-submit');submit.disabled=true;
-  const {error:insertError}=await supabaseClient.from('comments').insert({entity_type:type,entity_id:String(id),user_id:accountUser.id,content});
-  if(insertError){const msg=$('#commentMessage');msg.textContent='Komentář se nepodařilo odeslat: '+insertError.message;msg.hidden=false;submit.disabled=false;await refreshCommentDailyRemaining();return}
-  await openComments(type,id);
+  const errorMessage=await submitComment(content);
+  if(errorMessage){const msg=$('#commentMessage');msg.textContent=errorMessage.startsWith('Komentář obsahuje')?errorMessage:'Komentář se nepodařilo odeslat: '+errorMessage;msg.hidden=false;submit.disabled=false;await refreshCommentDailyRemaining()}
  });
- document.querySelectorAll('[data-comment-delete]').forEach(button=>button.addEventListener('click',async()=>{
+ $$('[data-reply-to]').forEach(button=>button.onclick=()=>{
+  const form=$('[data-reply-form="'+CSS.escape(button.dataset.replyTo)+'"]');if(form){form.hidden=false;form.querySelector('textarea')?.focus();button.hidden=true}
+ });
+ $$('[data-cancel-reply]').forEach(button=>button.onclick=()=>{
+  const form=$('[data-reply-form="'+CSS.escape(button.dataset.cancelReply)+'"]');if(form){form.hidden=true;form.reset()}
+  const trigger=$('[data-reply-to="'+CSS.escape(button.dataset.cancelReply)+'"]');if(trigger)trigger.hidden=false;
+ });
+ $$('[data-reply-form]').forEach(form=>form.onsubmit=async event=>{
+  event.preventDefault();const content=form.querySelector('textarea').value.trim();if(!content)return;
+  const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
+  const errorMessage=await submitComment(content,form.dataset.replyForm);
+  if(errorMessage){const msg=$('#commentMessage')||form; if(msg.id==='commentMessage'){msg.textContent=errorMessage.startsWith('Komentář obsahuje')?errorMessage:'Odpověď se nepodařilo odeslat: '+errorMessage;msg.hidden=false}else form.insertAdjacentHTML('beforeend','<small class="comment-error">'+esc(errorMessage)+'</small>');submit.disabled=false;await refreshCommentDailyRemaining()}
+ });
+ $$('[data-comment-delete]').forEach(button=>button.addEventListener('click',async()=>{
   if(!accountUser)return;
+  const row=button.closest('[data-comment-row]'),hasReplies=!row?.classList.contains('comment-reply-item')&&!!row?.parentElement?.querySelector('.comment-replies .comment-item');
+  if(!confirm(hasReplies?'Smazáním tohoto komentáře odstraníš také jeho odpovědi. Pokračovat?':'Opravdu chceš smazat tento komentář?'))return;
   const {error:deleteError}=await supabaseClient.from('comments').delete().eq('id',button.dataset.commentDelete).eq('user_id',accountUser.id);
   if(deleteError){const msg=$('#commentMessage');if(msg){msg.textContent='Komentář se nepodařilo smazat: '+deleteError.message;msg.hidden=false}return}
   await openComments(type,id);
  }));
- document.querySelectorAll('[data-comment-edit]').forEach(button=>button.addEventListener('click',()=>{
+ $$('[data-comment-edit]').forEach(button=>button.addEventListener('click',()=>{
   const row=button.closest('[data-comment-row]'),content=row?.querySelector('.comment-content');if(!content)return;
   const oldText=content.textContent;
   content.outerHTML='<form class="comment-edit-form"><textarea maxlength="2000" rows="3" required>'+esc(oldText)+'</textarea><div><button type="submit">Uložit</button><button type="button" class="comment-edit-cancel">Zrušit</button></div></form>';
@@ -1861,9 +1886,32 @@ function wireFavoriteButtons(){
   button.onclick=()=>toggleFavorite(button.dataset.favoriteType,button.dataset.favoriteId);
  });
 }
+function favoriteSportSummary(){
+ const groups=new Map();
+ for(const item of accountFavorites){
+  let sports=[],kind=item.entity_type==='club'?'club':item.entity_type==='facility'?'facility':'place',facility=favoriteEntity(item.entity_type,item.entity_id);
+  if(kind==='club'&&facility)sports=sportsForClub(facility);
+  if(kind==='facility'&&facility)sports=facility.sports||[facility.sport];
+  if(!sports.length)sports=['other'];
+  for(const sport of new Set(sports.filter(Boolean))){
+   const key=kind+'|'+sport,entry=groups.get(key)||{kind,sport,count:0,example:facility};
+   entry.count++;groups.set(key,entry);
+  }
+ }
+ const sportGenitive={football:'fotbalových',tennis:'tenisových',biathlon:'biatlonových',hockey:'hokejových',basketball:'basketbalových',volleyball:'volejbalových',athletics:'atletických',swimming:'plaveckých',running:'běžeckých',cycling:'cyklistických'};
+ const chips=[...groups.values()].sort((a,b)=>b.count-a.count).map(entry=>{
+  const label=sportConfig(entry.sport)?.label?.toLowerCase()||'ostatních';
+  const adjective=sportGenitive[entry.sport]||label;
+  const isCourt=entry.kind==='facility'&&/kurt|court/i.test([entry.example?.name,entry.example?.type,entry.example?.sportLabel].filter(Boolean).join(' '));
+  const noun=entry.kind==='club'?'klubů':isCourt?'kurtů':entry.kind==='facility'?'sportovišť':'míst';
+  return '<span class="favorite-stat">'+entry.count+' '+esc(adjective)+' '+noun+'</span>';
+ });
+ return '<div class="favorite-summary-total"><b>'+accountFavorites.length+'</b><span>uložených položek</span></div>'+
+  (chips.length?'<div class="favorite-summary-chips">'+chips.join('')+'</div>':'<p class="account-muted">Po přidání oblíbených se tu zobrazí jejich přehled podle sportů.</p>');
+}
 function renderAccountFavorites(){
- const list=$('#accountFavoritesList');if(!list)return;
- if(!accountFavorites.length){list.innerHTML='<p class="account-muted">Zatím nemáš uložené žádné oblíbené položky. Otevři detail klubu nebo sportoviště a přidej si ho pomocí srdíčka.</p>';return}
+ const list=$('#accountFavoritesList'),summary=$('#accountFavoriteSummary');if(summary)summary.innerHTML=favoriteSportSummary();if(!list)return;
+ if(!accountFavorites.length){list.innerHTML='<p class="account-muted">Zatím nemáš uložená žádná oblíbená místa. Otevři detail klubu nebo sportoviště a přidej si ho pomocí srdíčka.</p>';return}
  list.innerHTML=accountFavorites.map(item=>{
   const name=esc(favoriteTitle(item.entity_type,item.entity_id));
   const typeLabel=item.entity_type==='club'?'Klub':item.entity_type==='facility'?'Sportoviště':'Místo';
@@ -1878,8 +1926,7 @@ function renderAccountFavorites(){
   }else if(type==='facility'){
    const facility=sportFacilities.find(item=>String(item.id)===String(id));
    if(!facility){accountNotice('Tato položka už není dostupná v aktuálních mapových datech.','info');return}
-   setSportFilter('all');
-   showSportFacility(id);
+   setSportFilter('all');showSportFacility(id);
    if(Array.isArray(facility.coord)&&facility.coord.length===2&&facility.coord.every(Number.isFinite)){
     try{if(map?.getTerrain())map.setTerrain(null)}catch{}
     map?.flyTo({center:facility.coord,zoom:16.7,pitch:innerWidth<700?0:60,bearing:innerWidth<700?0:-25,padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0},duration:1600,essential:true});
@@ -1888,20 +1935,89 @@ function renderAccountFavorites(){
  });
  $$('[data-remove-favorite-type]').forEach(button=>button.onclick=()=>toggleFavorite(button.dataset.removeFavoriteType,button.dataset.removeFavoriteId));
 }
-function showAccount(message=''){
+async function renderAccountComments(){
+ const list=$('#accountCommentsList'),notificationsEl=$('#accountCommentNotifications'),tab=$('[data-account-tab="comments"]');
+ if(!list||!accountUser)return;
+ list.innerHTML='<p class="account-muted">Načítám tvoje komentáře…</p>';
+ if(notificationsEl)notificationsEl.innerHTML='<p class="account-muted">Načítám upozornění…</p>';
+ const [mineResult,notificationResult]=await Promise.all([
+  supabaseClient.from('comments').select('id,entity_type,entity_id,user_id,author_nickname,content,created_at,parent_comment_id,is_visible').eq('user_id',accountUser.id).order('created_at',{ascending:false}).limit(150),
+  supabaseClient.from('comment_notifications').select('id,comment_id,reply_id,actor_id,created_at,read_at').eq('recipient_id',accountUser.id).order('created_at',{ascending:false}).limit(50)
+ ]);
+ if(!list.isConnected)return;
+ if(mineResult.error){list.innerHTML='<p class="account-message error">Tvoje komentáře se nepodařilo načíst: '+esc(mineResult.error.message)+'</p>';return}
+ if(notificationResult.error){if(notificationsEl)notificationsEl.innerHTML='<p class="account-message error">Upozornění se nepodařilo načíst: '+esc(notificationResult.error.message)+'</p>'}
+ const mine=mineResult.data||[],notifications=notificationResult.data||[];
+ const ownTopIds=mine.filter(item=>!item.parent_comment_id).map(item=>item.id);
+ const parentIds=[...new Set(mine.filter(item=>item.parent_comment_id).map(item=>item.parent_comment_id))];
+ const [repliesResult,parentsResult,notificationRepliesResult,notificationParentsResult]=await Promise.all([
+  ownTopIds.length?supabaseClient.from('comments').select('id,parent_comment_id,user_id,author_nickname,author_avatar_path,content,created_at').in('parent_comment_id',ownTopIds).eq('is_visible',true).order('created_at',{ascending:true}):Promise.resolve({data:[],error:null}),
+  parentIds.length?supabaseClient.from('comments').select('id,entity_type,entity_id,content').in('id',parentIds):Promise.resolve({data:[],error:null}),
+  notifications.length?supabaseClient.from('comments').select('id,entity_type,entity_id,author_nickname,content').in('id',notifications.map(item=>item.reply_id)).eq('is_visible',true):Promise.resolve({data:[],error:null}),
+  notifications.length?supabaseClient.from('comments').select('id,entity_type,entity_id,content').in('id',notifications.map(item=>item.comment_id)):Promise.resolve({data:[],error:null})
+ ]);
+ const repliesByParent=new Map();for(const reply of repliesResult.data||[]){const bucket=repliesByParent.get(reply.parent_comment_id)||[];bucket.push(reply);repliesByParent.set(reply.parent_comment_id,bucket)}
+ const parentById=new Map((parentsResult.data||[]).map(item=>[item.id,item]));
+ const replyById=new Map((notificationRepliesResult.data||[]).map(item=>[item.id,item]));
+ const notificationParentById=new Map((notificationParentsResult.data||[]).map(item=>[item.id,item]));
+ const unread=notifications.filter(item=>!item.read_at).length;
+ if(tab)tab.innerHTML='Moje komentáře'+(unread?'<span class="account-tab-count">'+unread+'</span>':'');
+ if(notificationsEl){
+  notificationsEl.innerHTML=notifications.length?'<h3>Upozornění na odpovědi</h3>'+notifications.map(note=>{
+   const reply=replyById.get(note.reply_id),parent=notificationParentById.get(note.comment_id);
+   const place=reply?favoriteTitle(reply.entity_type,reply.entity_id):'Sportovní místo';
+   return '<article class="account-notification '+(!note.read_at?'unread':'')+'"><div><b>'+(!note.read_at?'Nová odpověď':'Odpověď')+'</b><p><strong>'+esc(reply?.author_nickname||'Sportovec')+'</strong> reagoval/a na tvůj komentář u <strong>'+esc(place)+'</strong>.</p><small>'+esc((reply?.content||'').slice(0,180))+'</small>'+(parent?.content?'<small class="account-notification-context">Tvůj komentář: '+esc(parent.content.slice(0,120))+'</small>':'')+'</div><button type="button" data-open-notification="'+esc(note.id)+'" data-notification-type="'+esc(reply?.entity_type||parent?.entity_type||'club')+'" data-notification-entity="'+esc(reply?.entity_id||parent?.entity_id||'')+'">Zobrazit</button></article>';
+  }).join(''):'<p class="account-muted">Zatím nikdo neodpověděl na tvoje komentáře.</p>';
+ }
+ $$('[data-open-notification]').forEach(button=>button.onclick=async()=>{
+  const note=notifications.find(item=>item.id===button.dataset.openNotification);
+  if(note&&!note.read_at)await supabaseClient.from('comment_notifications').update({read_at:new Date().toISOString()}).eq('id',note.id).eq('recipient_id',accountUser.id);
+  openComments(button.dataset.notificationType,button.dataset.notificationEntity);
+  renderAccountComments();
+ });
+ list.innerHTML=mine.length?mine.map(item=>{
+  const parent=item.parent_comment_id?parentById.get(item.parent_comment_id):null;
+  const place=esc(favoriteTitle(item.entity_type,item.entity_id));
+  const date=new Date(item.created_at),dateText=Number.isNaN(date.getTime())?'':date.toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'});
+  const replies=!item.parent_comment_id?(repliesByParent.get(item.id)||[]):[];
+  return '<article class="account-comment-row"><div class="account-comment-top"><b>'+place+'</b><time>'+esc(dateText)+'</time></div><p>'+esc(item.content)+'</p>'+(item.parent_comment_id?'<small class="account-muted">Tvoje odpověď na: '+esc(parent?.content||'původní komentář')+'</small>':'')+
+   (replies.length?'<div class="account-comment-replies"><b>Odpovědi ('+replies.length+')</b>'+replies.map(reply=>'<div class="account-comment-reply"><strong>'+esc(reply.author_nickname||'Sportovec')+'</strong><p>'+esc(reply.content)+'</p><small>'+esc(new Date(reply.created_at).toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'}))+'</small></div>').join('')+'</div>':'')+
+   '<button type="button" class="account-comment-open" data-open-own-comment="'+esc(item.id)+'" data-own-comment-type="'+esc(item.entity_type)+'" data-own-comment-entity="'+esc(item.entity_id)+'">Otevřít diskuzi</button></article>';
+ }).join(''):'<p class="account-muted">Zatím jsi nikde žádný komentář nenapsal.</p>';
+ $$('[data-open-own-comment]').forEach(button=>button.onclick=()=>openComments(button.dataset.ownCommentType,button.dataset.ownCommentEntity));
+}
+
+function showAccount(message='',activeSection='manage'){
  if(!supabaseClient){modal('Uživatelský účet','<p>Účty se právě načítají. Zkus to prosím za chvíli.</p>');return}
  const signedIn=!!accountUser;
  modal(signedIn?'Můj účet':'Uživatelský účet',signedIn?
-  '<section class="account-section account-profile-section"><h3>Profil</h3><div class="account-profile-head"><div class="account-avatar" id="accountAvatarPreview">'+(accountAvatarUrl?'<img src="'+esc(accountAvatarUrl)+'" alt="Profilová fotografie">':'<span>'+accountAvatarFallback()+'</span>')+'</div><div class="account-profile-identity"><b>'+esc(accountNickname||'Sportovec')+'</b><span>'+esc(accountUser.email||'')+'</span></div></div><div class="avatar-actions"><label class="avatar-upload-button" for="accountAvatarFile">Změnit fotografii</label><input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><button type="button" class="avatar-remove-button" id="accountAvatarRemove" '+(accountAvatarPath?'':'hidden')+'>Odebrat</button></div><p class="account-hint">JPG, PNG, WebP nebo AVIF · maximálně 3 MB. Fotografie je veřejná a zobrazí se u tvých komentářů.</p></section>'+
+  '<nav class="account-section-nav" aria-label="Sekce účtu"><button type="button" data-account-tab="manage">Správa účtu</button><button type="button" data-account-tab="favorites">Oblíbená místa</button><button type="button" data-account-tab="comments">Moje komentáře</button></nav>'+
+  '<div class="account-panels">'+
+  '<section class="account-panel" data-account-panel="manage"><section class="account-section account-profile-section"><h3>Profil</h3><div class="account-profile-head"><div class="account-avatar" id="accountAvatarPreview">'+(accountAvatarUrl?'<img src="'+esc(accountAvatarUrl)+'" alt="Profilová fotografie">':'<span>'+accountAvatarFallback()+'</span>')+'</div><div class="account-profile-identity"><b>'+esc(accountNickname||'Sportovec')+'</b><span>'+esc(accountUser.email||'')+'</span></div></div><div class="avatar-actions"><label class="avatar-upload-button" for="accountAvatarFile">Změnit fotografii</label><input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><button type="button" class="avatar-remove-button" id="accountAvatarRemove" '+(accountAvatarPath?'':'hidden')+'>Odebrat</button></div><p class="account-hint">JPG, PNG, WebP nebo AVIF · maximálně 3 MB. Fotografie je veřejná a zobrazí se u tvých komentářů.</p></section>'+
   '<section class="account-section"><h3>Osobní údaje</h3><form id="accountNicknameForm" class="account-form"><label>Přezdívka<input id="accountNicknameEdit" minlength="3" maxlength="24" required value="'+esc(accountNickname)+'" autocomplete="nickname"></label><button class="primary" type="submit">Uložit přezdívku</button></form><form id="accountPasswordForm" class="account-form account-subform"><label>Nové heslo<input id="accountPasswordEdit" type="password" minlength="8" required autocomplete="new-password" placeholder="Alespoň 8 znaků"></label><button class="secondary" type="submit">Změnit heslo</button></form></section>'+
-  '<section class="account-section"><h3>Oblíbené položky</h3><div id="accountFavoritesList"><p class="account-muted">Načítám…</p></div></section>'+
-  '<div class="account-actions"><button class="primary" id="accountSignOut">Odhlásit se</button></div><p id="accountMessage" class="account-message" hidden></p>':
+  '<section class="account-section"><h3>Relace</h3><button class="primary" id="accountSignOut">Odhlásit se</button></section>'+
+  '<section class="account-section account-danger-zone"><h3>Zrušení účtu</h3><p class="account-hint">Trvale smaže tvůj účet, profil, oblíbená místa, komentáře, odpovědi i profilovou fotografii. Tuto akci nelze vrátit.</p><button type="button" class="account-delete-button" id="accountDelete">Trvale zrušit účet</button></section></section>'+
+  '<section class="account-panel" data-account-panel="favorites" hidden><h3>Moje oblíbená místa</h3><div id="accountFavoriteSummary" class="favorite-summary"><p class="account-muted">Načítám přehled…</p></div><div id="accountFavoritesList"><p class="account-muted">Načítám…</p></div></section>'+
+  '<section class="account-panel" data-account-panel="comments" hidden><h3>Moje komentáře</h3><div id="accountCommentNotifications"></div><div id="accountCommentsList"><p class="account-muted">Načítám…</p></div></section></div><p id="accountMessage" class="account-message" hidden></p>':
   '<div class="account-tabs"><button type="button" class="selected" id="accountLoginTab">Přihlášení</button><button type="button" id="accountSignupTab">Registrace</button></div>'+
   '<form id="accountForm" class="account-form"><label id="nicknameField" hidden>Přezdívka<input id="accountNickname" name="nickname" minlength="3" maxlength="24" autocomplete="nickname" placeholder="Např. Sportovec24"></label><label>E-mail<input id="accountEmail" name="email" type="email" required autocomplete="email" placeholder="vas@email.cz"></label><label>Heslo<input id="accountPassword" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Alespoň 8 znaků"></label><button class="primary" id="accountSubmit" type="submit">Přihlásit se</button></form>'+
   '<button class="account-text-button" id="accountForgot" type="button">Zapomenuté heslo?</button><p class="account-muted">Profil je soukromý. U veřejných komentářů se zobrazuje přezdívka a profilová fotografie.</p><p id="accountMessage" class="account-message" '+(message?'':'hidden')+'>'+esc(message)+'</p>');
  if(signedIn){
   loadAccountFavorites().then(()=>{syncFavoriteButtons();renderAccountFavorites()});
+  renderAccountComments();
+  const setAccountSection=name=>{ $('[data-account-tab]').forEach(tab=>{const active=tab.dataset.accountTab===name;tab.classList.toggle('selected',active);tab.setAttribute('aria-current',active?'page':'false')}); $('[data-account-panel]').forEach(panel=>panel.hidden=panel.dataset.accountPanel!==name); if(name==='comments')renderAccountComments() };
+  $('[data-account-tab]').forEach(tab=>tab.onclick=()=>setAccountSection(tab.dataset.accountTab));
+  setAccountSection(activeSection);
   $('#accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)accountNotice(error.message,'error');else $('#modal').close()};
+  $('#accountDelete').onclick=async()=>{
+   if(!confirm('Opravdu chceš trvale zrušit svůj účet? Smažou se také tvoje oblíbená místa, komentáře, odpovědi a profilová fotografie. Tuto akci nelze vrátit.'))return;
+   const button=$('#accountDelete');button.disabled=true;button.textContent='Mažu účet…';
+   const {error}=await supabaseClient.rpc('delete_own_account');
+   if(error){button.disabled=false;button.textContent='Trvale zrušit účet';accountNotice('Účet se nepodařilo smazat: '+error.message,'error');return}
+   await supabaseClient.auth.signOut({scope:'local'}).catch(()=>{});
+   accountUser=null;accountNickname='';accountAvatarPath='';accountAvatarUrl='';accountFavorites=[];
+   renderAccountButton();$('#modal').close();
+  };
   $('#accountNicknameForm').onsubmit=async event=>{
    event.preventDefault();const nickname=$('#accountNicknameEdit').value.trim();
    if(!/^[\p{L}\p{N}_ .-]{3,24}$/u.test(nickname)){accountNotice('Přezdívka musí mít 3–24 znaků a může obsahovat písmena, čísla, mezery, tečku, pomlčku nebo podtržítko.','error');return}
