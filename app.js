@@ -1864,8 +1864,16 @@ function renderAccountFavorites(){
    const dialog=$('#modal');
    if(dialog.open){dialog.addEventListener('close',()=>select(id,true),{once:true});dialog.close()}
    else select(id,true);
-  }else if(type==='facility'&&sportFacilities.some(item=>String(item.id)===String(id)))showSportFacility(id);
-  else accountNotice('Tato položka už není dostupná v aktuálních mapových datech.','info');
+  }else if(type==='facility'){
+   const facility=sportFacilities.find(item=>String(item.id)===String(id));
+   if(!facility){accountNotice('Tato položka už není dostupná v aktuálních mapových datech.','info');return}
+   setSportFilter('all');
+   showSportFacility(id);
+   if(Array.isArray(facility.coord)&&facility.coord.length===2&&facility.coord.every(Number.isFinite)){
+    try{if(map?.getTerrain())map.setTerrain(null)}catch{}
+    map?.flyTo({center:facility.coord,zoom:16.7,pitch:innerWidth<700?0:60,bearing:innerWidth<700?0:-25,padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0},duration:1600,essential:true});
+   }else accountNotice('U tohoto sportoviště zatím nemáme přesné souřadnice pro přesun kamery.','info');
+  }else accountNotice('Tato položka už není dostupná v aktuálních mapových datech.','info');
  });
  $$('[data-remove-favorite-type]').forEach(button=>button.onclick=()=>toggleFavorite(button.dataset.removeFavoriteType,button.dataset.removeFavoriteId));
 }
