@@ -167,3 +167,10 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 .account-message.success{background:#e8f1e7;color:#315b3c}
 .account-actions{display:flex;gap:8px;margin:12px 0}
 @media(max-width:700px){.header-actions{gap:4px}.header-actions button{padding:0 7px;font-size:11px}#accountBtn{max-width:112px;overflow:hidden;text-overflow:ellipsis}}
+
+
+/* Make the account entry point clearly visible in the header. */
+.header-actions #accountBtn.account-cta{background:linear-gradient(135deg,#f0bd62 0%,#d99a43 100%);border:1px solid #f7d58e;color:#20343b;border-radius:10px;padding:0 17px;min-height:40px;font-size:13px;font-weight:800;letter-spacing:.1px;box-shadow:0 3px 10px rgba(0,0,0,.2);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.header-actions #accountBtn.account-cta:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.25)}
+.header-actions #accountBtn.account-cta:focus-visible{outline:3px solid #fff2c9;outline-offset:3px}
+@media(max-width:700px){.header-actions #accountBtn.account-cta{min-height:34px;padding:0 10px;font-size:11px;max-width:130px}}
