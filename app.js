@@ -431,7 +431,7 @@ const projects={
  'club-6':{text:'Brno připravuje záměr nového fotbalového stadionu za Lužánkami. Současný stadion klubu je na jiné lokalitě.',url:'https://cosedeje.brno.cz/w/fotbalovy-stadion-za-luzankami-radni-projednali-dalsi-postup'}
 };
 const empty=()=>({type:'FeatureCollection',features:[]});
-function sportConfig(id){return sportTypes.find(s=>s.id===id)||null}
+function sportConfig(id){const sport=sportTypes.find(s=>s.id===id);return sport?{...sport,...(atlasFederationOverrides[id]||{})}:null}
 function sportsForClub(c){return [...new Set([...(c.sports||[]),...(c.sport?[c.sport]:[])])].filter(Boolean)}
 function sportColorExpression(){
  // style.load can fire before sports.json finishes downloading. An empty
@@ -589,6 +589,22 @@ const biathlonOfficialLogos={
 };
 const biathlonWebsiteSource='https://www.biatlon.cz/kde-zacit-s-biatlonem/';
 const isOfficialBiathlonClub=club=>Number(club?.biathlonEvidenceId)>0&&club?.biathlonEvidenceStatus==='ACTIVE'&&club?.biathlonEvidenceSource==='https://evidence.biatlon.cz/';
+const atlasDirectorySportIds=new Set(['floorball','tennis','volleyball','handball','badminton','table-tennis','rugby','golf','baseball','softball','chess','squash','american-football','hockeyball','bowling','water-polo','nohejbal','darts','field-hockey','korfball','lacrosse','ricochet','teqball','tchoukball','dodgeball','bandy']);
+const atlasFederationOverrides={
+ floorball:{federationUrl:'https://www.ceskyflorbal.cz/'},tennis:{federationUrl:'https://cesky-tenis.cz/'},
+ volleyball:{federationUrl:'https://www.cvf.cz/'},handball:{federationUrl:'https://www.handball.cz/'},
+ badminton:{federationUrl:'https://www.czechbadminton.cz/'},'table-tennis':{federationUrl:'https://www.pingpong.cz/'},
+ rugby:{federationUrl:'https://www.rugbyunion.cz/'},golf:{federationUrl:'https://www.cgf.cz/'},
+ baseball:{federationUrl:'https://www.baseball.cz/'},softball:{federationUrl:'https://www.softball.cz/'},
+ chess:{federationUrl:'https://www.chess.cz/'},squash:{federationUrl:'https://app.czechsquash.cz/ords/r/squash/squash-web',competitionUrl:'https://app.czechsquash.cz/ords/r/squash/squash-web'},
+ 'american-football':{federationUrl:'https://www.caaf.cz/'},hockeyball:{federationUrl:'https://www.cmshb.cz/'},
+ bowling:{federationUrl:'https://www.ckbf.cz/'},'water-polo':{federationUrl:'https://www.vodnepolo.com/'},
+ nohejbal:{federationUrl:'https://www.nohejbal.org/'},darts:{federationUrl:'https://www.sipky.org/'},
+ 'field-hockey':{federationUrl:'https://www.pozemnihokej.cz/'},korfball:{federationUrl:'https://www.korfbal.cz/'},
+ lacrosse:{federationUrl:'https://www.lacrosse.cz/'},ricochet:{federationUrl:'https://www.ricochet.cz/'},
+ teqball:{federationUrl:'https://www.teqball.cz/'},tchoukball:{federationUrl:'https://www.tchoukball.cz/'},
+ dodgeball:{federationUrl:'https://www.vybijena.cz/'},bandy:{federationUrl:'https://www.czechbandy.cz/'}
+};
 function mergeMultisportDirectory(records){
  if(!Array.isArray(records)||!records.length)return;
  let added=0,merged=0;
@@ -612,14 +628,14 @@ function mergeMultisportDirectory(records){
   // the official Czech Biathlon Evidence directory. Other CUS biathlon tags
   // stay outside this dedicated club layer.
   const officialBiathlon=Number(raw.biathlonEvidenceId)>0&&raw.biathlonEvidenceStatus==='ACTIVE'&&raw.biathlonEvidenceSource==='https://evidence.biatlon.cz/';
-  const relevantSports=rawSports.filter(id=>id==='football'||id==='hockey'||id==='basketball'||(id==='biathlon'&&officialBiathlon));
+  const relevantSports=rawSports.filter(id=>id==='football'||id==='hockey'||id==='basketball'||(id==='biathlon'&&officialBiathlon)||atlasDirectorySportIds.has(id));
   const mapLocation=biathlonLocationOverrides[raw.id]||raw.location||null;
   const listedBiathlonWebsite=officialBiathlon?biathlonOfficialWebsites[Number(raw.biathlonEvidenceId)]||null:null;
   const clubWebsite=listedBiathlonWebsite||raw.website||null;
   const officialLogo=officialBiathlon?biathlonOfficialLogos[Number(raw.biathlonEvidenceId)]||null:null;
   if(!relevantSports.length)continue;
   const key=raw.city?clubKey(raw.name)+'|'+norm(raw.city):'';
-  const matches=key?byNameCity.get(key)||[]:[];
+  const matches=key?(byNameCity.get(key)||[]).filter(candidate=>sportsForClub(candidate).some(id=>relevantSports.includes(id))):[];
   const existing=byCusId.get(raw.cusId)||byId.get(raw.id)||(matches.length===1?matches[0]:null);
   if(existing){
    existing.cusId=raw.cusId||existing.cusId||String(raw.id).replace(/^cus-/,'');
@@ -630,8 +646,8 @@ function mergeMultisportDirectory(records){
    if(raw.region)existing.basketballRegion=raw.region;
    existing.cusProfileUrl=raw.profileUrl||existing.cusProfileUrl;
    existing.cusSource=true;
-   existing.sports=[...new Set([...sportsForClub(existing).filter(id=>id==='football'||id==='hockey'||id==='basketball'||id==='biathlon'),...relevantSports])];
-   if(!['football','hockey','basketball','biathlon'].includes(existing.sport))existing.sport=relevantSports.includes('football')?'football':relevantSports.includes('hockey')?'hockey':relevantSports.includes('basketball')?'basketball':'biathlon';
+   existing.sports=[...new Set([...sportsForClub(existing),...relevantSports])];
+   if(!existing.sport||!sportsForClub(existing).includes(existing.sport))existing.sport=relevantSports.includes('football')?'football':relevantSports.includes('hockey')?'hockey':relevantSports.includes('basketball')?'basketball':relevantSports[0]||'other';
    existing.disciplines=[...new Set([...(existing.disciplines||[]),...(raw.disciplines||[])])];
    if(!existing.address&&raw.address)existing.address=raw.address;
    if(!existing.venue&&raw.venue)existing.venue=raw.venue;
@@ -1170,7 +1186,8 @@ function renderMultisportDetail(c){
    }
   }else if(info?.mode==='league'){
    const url=info.competitionUrl||info.federationUrl;
-   competitionSection='<section class="multisport-section"><h3>Ligové soutěže</h3><p class="multisport-note">Pro tento sport zatím není v atlasu napojený ověřený soutěžní zdroj.</p>'+
+   const sportClubCount=clubs.filter(item=>sportsForClub(item).includes(active)).length;
+   competitionSection='<section class="multisport-section"><h3>'+esc(info.label)+' · soutěže a tabulky</h3><p class="multisport-note">V evidenci atlasu je '+sportClubCount+' klubů tohoto sportu. Automatické tabulky a výsledky zatím nejsou pro tento svaz napojené, proto se pořadí ani zápasy nedoplňují odhadem.</p>'+
     (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Oficiální soutěže a výsledky ↗</a>':'')+'</section>';
   }
   const sources=[];
@@ -1180,7 +1197,7 @@ function renderMultisportDetail(c){
   const fallback=c.cusProfileUrl||c.profileUrl;
   if(fallback)sources.push('<a href="'+esc(fallback)+'" target="_blank" rel="noopener">Doplňující profil v ČUS ↗</a>');
  }
- const basketballTickets=active==='basketball'&&webProfile?.tickets?'<a class="ticket-button" href="'+esc(webProfile.tickets)+'" target="_blank" rel="noopener">🎟 Oficiální vstupenky klubu ↗</a>':'';
+ const clubTickets=webProfile?.tickets?'<a class="ticket-button" href="'+esc(webProfile.tickets)+'" target="_blank" rel="noopener">🎟 Oficiální vstupenky klubu ↗</a>':'';
  if(webProfile?.calendar)sources.push('<a href="'+esc(webProfile.calendar)+'" target="_blank" rel="noopener">Kalendář klubu ↗</a>');
  if(info?.federationUrl)sources.push('<a href="'+esc(info.federationUrl)+'" target="_blank" rel="noopener">Web svazu ↗</a>');
  if(info?.competitionUrl&&(info?.mode!=='league'||active==='basketball'))sources.push('<a href="'+esc(info.competitionUrl)+'" target="_blank" rel="noopener">Soutěže ↗</a>');
@@ -1206,7 +1223,7 @@ function renderMultisportDetail(c){
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
   linkedFacilitiesHtml(c)+clubEventSection+competitionSection+eventSection+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
-  '<div class="detail-actions">'+placeButton+(basketballTickets?'<span> · </span>'+basketballTickets:'')+'</div>'+
+  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'</div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
   '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
  $('#fly')?.addEventListener('click',()=>{if(venue?.coord)map?.flyTo({center:venue.coord,zoom:Math.max(14,map.getZoom()),duration:650})});
@@ -1383,7 +1400,7 @@ function showLeague(initial='F1',focusClubId=null){
  $('#modal').addEventListener('close',()=>document.removeEventListener('league-data',onUpdate),{once:true});
  modal('České soutěže','');draw();loadCurrent();
 }
-$('#leagueBtn').onclick=()=>showLeague();
+$('#leagueBtn').onclick=()=>showCompetitionExplorer();
 $('#closeModal').addEventListener('click',()=>openLeague=null);
 $('#modal').addEventListener('close',()=>openLeague=null);
 $('#aboutBtn').onclick=()=>modal('O sportovním atlasu','<p>Mapa využívá OpenFreeMap, OpenStreetMap a výšková data Mapzen. Budovy jsou zobrazeny podle dostupných mapových dat. </p><p>Výsledky a tabulky se načítají z webů profesionálních soutěží, Českého hokeje, MSFL a Jihočeského krajského fotbalového svazu. Pokrytí nižších soutěží je zatím částečné. Při nedostupnosti zdroje se údaje nezobrazují. Osvětlení vyžaduje potvrzený živý zápas i stadion.</p><p>Zvuky jsou ilustrační nahrávky. Zapněte je tlačítkem v záhlaví. Hlasitost závisí na vzdálenosti od stadionu a okolní zástavbě. Vítr u stadionu a v obydlených místech ustupuje lidským hlasům.</p><p><a href="/credits.html" target="_blank">Podklady a licence</a></p>');
@@ -1905,11 +1922,12 @@ $('#cameraBtn').onclick=()=>{
 
 function showFacrDirectory(){
  let entries=Object.values(facrCatalog),regions=[...new Set(entries.map(c=>c.org))].sort((a,b)=>a.localeCompare(b,'cs'));
- modal('Soutěže','<div class="directory-filters"><label>Sport <select id="facrSport"><option value="football">Fotbal</option><option value="hockey">Hokej</option><option value="basketball">Basketbal</option></select></label><div id="facrFootballFilters"><label>Oblast <select id="facrRegion"><option value="">Celé Česko</option>'+regions.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><label>Kategorie <select id="facrType"><option value="men">Muži</option><option value="women">Ženy</option><option value="youth">Mládež</option><option value="all">Všechny</option></select></label><label>Hledat <input id="facrSearch" placeholder="Název soutěže nebo oblast"></label></div><div id="facrBasketballFilters" hidden><label>Kategorie <select id="facrBasketballType"><option value="all">Všechny</option><option value="men">Muži</option><option value="women">Ženy</option><option value="youth">Mládež</option></select></label><label>Hledat <input id="facrBasketballSearch" placeholder="Název soutěže, tým nebo fáze"></label></div></div><p id="facrIntro">Fotbalové soutěže podle veřejného přehledu FAČR. Údaje jednotlivých soutěží se načítají při otevření.</p><div id="facrList"></div>');
+ const directorySportOptions=['football','hockey','basketball',...atlasDirectorySportIds].map(id=>{const s=sportConfig(id);return s?'<option value="'+esc(id)+'">'+esc(s.label)+'</option>':''}).join('');
+ modal('Soutěže','<div class="directory-filters"><label>Sport <select id="facrSport">'+directorySportOptions+'</select></label><div id="facrFootballFilters"><label>Oblast <select id="facrRegion"><option value="">Celé Česko</option>'+regions.map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><label>Kategorie <select id="facrType"><option value="men">Muži</option><option value="women">Ženy</option><option value="youth">Mládež</option><option value="all">Všechny</option></select></label><label>Hledat <input id="facrSearch" placeholder="Název soutěže nebo oblast"></label></div><div id="facrBasketballFilters" hidden><label>Kategorie <select id="facrBasketballType"><option value="all">Všechny</option><option value="men">Muži</option><option value="women">Ženy</option><option value="youth">Mládež</option></select></label><label>Hledat <input id="facrBasketballSearch" placeholder="Název soutěže, tým nebo fáze"></label></div><div id="facrOtherFilters" hidden><label>Hledat klub <input id="facrOtherSearch" placeholder="Název klubu nebo obec"></label></div></div><p id="facrIntro">Fotbalové soutěže podle veřejného přehledu FAČR. Údaje jednotlivých soutěží se načítají při otevření.</p><div id="facrList"></div>');
  let limit=60;
  function draw(){
   const sport=$('#facrSport').value;
-  $('#facrFootballFilters').hidden=sport!=='football';$('#facrBasketballFilters').hidden=sport!=='basketball';
+  $('#facrFootballFilters').hidden=sport!=='football';$('#facrBasketballFilters').hidden=sport!=='basketball';$('#facrOtherFilters').hidden=!atlasDirectorySportIds.has(sport);
   if(sport==='basketball'){
    $('#facrIntro').textContent='Basketbalové soutěže podle oficiálního exportu ČBF · sezóna 2026/27. Zobrazené jsou soutěžní fáze s připravenou tabulkou nebo rozpisem.';
    if(!basketballCompetitionIndex){
@@ -1929,6 +1947,15 @@ function showFacrDirectory(){
    $('#facrList').innerHTML='<p>3 celostátní hokejové soutěže</p><div class="directory-list">'+hockey.map(([id,name])=>'<button data-hockeyleague="'+id+'"><b>'+esc(name)+'</b><small>Muži · Český hokej · sezóna 2026/27</small></button>').join('')+'</div>';
    $$('[data-hockeyleague]').forEach(b=>b.onclick=()=>showLeague(b.dataset.hockeyleague));return;
   }
+  if(atlasDirectorySportIds.has(sport)){
+   const info=sportConfig(sport),q=norm($('#facrOtherSearch').value.trim());
+   const clubsForSport=clubs.filter(c=>sportsForClub(c).includes(sport)&&(!q||norm(c.name+' '+c.city+' '+c.address).includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'cs'));
+   const portal=info?.competitionUrl||info?.federationUrl;
+   $('#facrIntro').textContent=info.label+' · klubový adresář ČUS. Aktuální soutěžní systém a případné tabulky otevřete u oficiálního svazu.';
+   $('#facrList').innerHTML='<p>'+clubsForSport.length+' klubů v evidenci</p>'+(portal?'<p><a href="'+esc(portal)+'" target="_blank" rel="noopener">Oficiální soutěže a výsledky ↗</a></p>':'')+'<div class="directory-list">'+clubsForSport.slice(0,limit).map(c=>'<button data-sport-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+'</small></button>').join('')+'</div>'+(clubsForSport.length>limit?'<button id="moreFacr" class="secondary">Zobrazit další</button>':'');
+   $('[data-sport-club]').forEach(b=>b.onclick=()=>{$('#modal').close();select(b.dataset.sportClub)});
+   if($('#moreFacr'))$('#moreFacr').onclick=()=>{limit+=60;draw()};return;
+  }
   $('#facrIntro').textContent='Fotbalové soutěže podle veřejného přehledu FAČR. Údaje jednotlivých soutěží se načítají při otevření.';
   let region=$('#facrRegion').value,type=$('#facrType').value,q=norm($('#facrSearch').value.trim());
   let matches=entries.filter(c=>(!region||c.org===region)&&(!q||norm(c.name+' '+c.org).includes(q))&&(type==='all'||type==='men'&&c.type.startsWith('Muži')||type==='women'&&c.type.startsWith('Ženy')||type==='youth'&&/Dorost|Žáci|Přípravka/i.test(c.type)));
@@ -1936,7 +1963,7 @@ function showFacrDirectory(){
   $$('[data-facr]').forEach(b=>b.onclick=()=>showFacrLeague(b.dataset.facr));if($('#moreFacr'))$('#moreFacr').onclick=()=>{limit+=60;draw()};
  }
  $('#facrSport').onchange=()=>{limit=60;draw()};
- for(let id of ['facrRegion','facrType','facrSearch','facrBasketballType','facrBasketballSearch'])$('#'+id).oninput=()=>{limit=60;draw()};
+ for(let id of ['facrRegion','facrType','facrSearch','facrBasketballType','facrBasketballSearch','facrOtherSearch'])$('#'+id).oninput=()=>{limit=60;draw()};
  draw();
 }
 function showFacrLeague(id){
@@ -1985,13 +2012,14 @@ function scopeOf(c){
 }
 function showCompetitionExplorer(){
  let entries=Object.values(facrCatalog);
- modal('Rozcestník soutěží','<div class="explorer-intro">Vyberte úroveň soutěže a oblast. Tabulku a rozpis otevřete přímo u soutěže.</div><div class="directory-filters explorer-filters"><label>Úroveň<select id="scope"><option value="national">Celorepublikové</option><option value="regional">Krajské</option><option value="district">Okresní</option><option value="all">Všechny</option></select></label><label>Sport<select id="sportScope"><option value="football">Fotbal</option><option value="hockey">Hokej</option><option value="basketball">Basketbal</option><option value="all">Vše</option></select></label><label>Kategorie<select id="categoryScope"><option value="men">Muži</option><option value="women">Ženy</option><option value="youth">Mládež</option><option value="all">Všechny</option></select></label><label>Kraj<select id="regionScope"><option value="">Všechny kraje</option>'+Object.keys(districts).map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><label>Okres<select id="districtScope"></select></label><label>Hledat<input id="competitionSearch" placeholder="Název, kraj nebo okres"></label></div><div id="competitionList"></div>');
+ const directorySportOptions=['football','hockey','basketball',...atlasDirectorySportIds].map(id=>{const s=sportConfig(id);return s?'<option value="'+esc(id)+'">'+esc(s.label)+'</option>':''}).join('');
+ modal('Tabulky a soutěže','<div class="explorer-intro">Vyberte sport. U napojených soutěží zobrazíme tabulku a rozpis; u ostatních přejdete na oficiální svaz a klubový adresář.</div><div class="directory-filters explorer-filters"><label>Úroveň<select id="scope"><option value="national">Celorepublikové</option><option value="regional">Krajské</option><option value="district">Okresní</option><option value="all">Všechny</option></select></label><label>Sport<select id="sportScope">'+directorySportOptions+'</select></label><label>Kategorie<select id="categoryScope"><option value="men">Muži</option><option value="women">Ženy</option><option value="youth">Mládež</option><option value="all">Všechny</option></select></label><label>Kraj<select id="regionScope"><option value="">Všechny kraje</option>'+Object.keys(districts).map(r=>'<option>'+esc(r)+'</option>').join('')+'</select></label><label>Okres<select id="districtScope"></select></label><label>Hledat<input id="competitionSearch" placeholder="Název, kraj nebo okres"></label></div><div id="competitionList"></div>');
  let limit=50;
  function draw(reset=true){
   if(reset)limit=50;
   let scope=$('#scope').value,sport=$('#sportScope').value,cat=$('#categoryScope').value,region=$('#regionScope').value,q=norm($('#competitionSearch').value.trim()),old=$('#districtScope').value;
-  const isBasketball=sport==='basketball';
-  $('#scope').closest('label').hidden=isBasketball;$('#regionScope').closest('label').hidden=isBasketball;$('#districtScope').closest('label').hidden=isBasketball;
+  const isBasketball=sport==='basketball',isDirectorySport=atlasDirectorySportIds.has(sport);
+  $('#scope').closest('label').hidden=isBasketball||isDirectorySport;$('#regionScope').closest('label').hidden=isBasketball||isDirectorySport;$('#districtScope').closest('label').hidden=isBasketball||isDirectorySport;
   if(isBasketball){
    $('#districtScope').disabled=true;
    if(!basketballCompetitionIndex){
@@ -2002,6 +2030,14 @@ function showCompetitionExplorer(){
    matches.sort((a,b)=>String(a.division||'').localeCompare(String(b.division||''),'cs',{numeric:true})||String(a.phase||'').localeCompare(String(b.phase||''),'cs'));
    $('#competitionList').innerHTML='<p class="list-count">'+matches.length+' basketbalových soutěžních fází</p><div class="directory-list">'+matches.slice(0,limit).map(item=>'<button data-basketball-phase="'+esc(item.id)+'"><b>'+esc(item.division||item.league||'Basketbalová soutěž')+'</b><small>'+esc([item.category,item.phase].filter(Boolean).join(' · '))+' · '+esc(item.teamCount||0)+' týmů</small></button>').join('')+'</div>'+(matches.length>limit?'<button class="secondary" id="moreCompetition">Zobrazit další</button>':'');
    $$('[data-basketball-phase]').forEach(button=>button.onclick=()=>showBasketballCompetition(button.dataset.basketballPhase,null,'explorer'));
+   if($('#moreCompetition'))$('#moreCompetition').onclick=()=>{limit+=50;draw(false)};return;
+  }
+  if(isDirectorySport){
+   const info=sportConfig(sport),clubsForSport=clubs.filter(c=>sportsForClub(c).includes(sport)&&(!q||norm(c.name+' '+c.city+' '+c.address).includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'cs'));
+   const portal=info?.competitionUrl||info?.federationUrl;
+   $('#categoryScope').closest('label').hidden=true;
+   $('#competitionList').innerHTML='<p class="list-count">'+clubsForSport.length+' klubů v evidenci ČUS · '+esc(info?.label||sport)+'</p>'+(portal?'<p><a href="'+esc(portal)+'" target="_blank" rel="noopener">Oficiální soutěže a výsledky ↗</a></p>':'')+'<div class="directory-list">'+clubsForSport.slice(0,limit).map(c=>'<button data-sport-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+'</small></button>').join('')+'</div>'+(clubsForSport.length>limit?'<button class="secondary" id="moreCompetition">Zobrazit další</button>':'');
+   $('[data-sport-club]').forEach(b=>b.onclick=()=>{$('#modal').close();select(b.dataset.sportClub)});
    if($('#moreCompetition'))$('#moreCompetition').onclick=()=>{limit+=50;draw(false)};return;
   }
   $('#categoryScope').closest('label').hidden=false;$('#scope').closest('label').hidden=false;$('#regionScope').closest('label').hidden=false;$('#districtScope').closest('label').hidden=false;
