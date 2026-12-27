@@ -193,3 +193,34 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 
 #detail .favorite-toggle{border:1px solid #d6c6b7;border-radius:9px;padding:9px 12px;background:#fff8ee;color:#7a4735;font-weight:700}
 #detail .favorite-toggle.is-favorite{background:#f8e9e5;border-color:#e4c4bb;color:#a33f35}
+
+
+/* Clearer account profile, settings and avatar controls */
+#modal{width:min(520px,calc(100vw - 28px));max-height:88dvh;overflow:auto}
+#modalBody .account-section{padding:16px 0}
+#modalBody .account-section h3{font-size:15px;letter-spacing:.1px;margin:0 0 13px}
+#modalBody .account-profile-head{display:flex;align-items:center;gap:14px;margin:4px 0 13px}
+#modalBody .account-avatar{width:76px;height:76px;flex:0 0 76px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e8e9dc;border:2px solid #d5d9c9;color:#263e40;font-size:23px;font-weight:800}
+#modalBody .account-avatar img{width:100%;height:100%;object-fit:cover}
+#modalBody .account-profile-identity{min-width:0;display:grid;gap:5px}
+#modalBody .account-profile-identity b{font-size:17px;overflow-wrap:anywhere}
+#modalBody .account-profile-identity span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#modalBody .avatar-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#modalBody .avatar-upload-button,#modalBody .avatar-remove-button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+#modalBody .avatar-upload-button{background:#263f43;color:#fff8e9}
+#modalBody .avatar-remove-button{border:1px solid #d4cfc3;color:#7a4735}
+#modalBody .avatar-remove-button[hidden]{display:none}
+#modalBody .account-hint{margin:9px 0 0;font-size:11px;line-height:1.45;color:var(--muted)}
+#modalBody .account-profile-section{padding-top:4px}
+#modalBody .account-form label{font-size:12px;color:#52635b}
+#modalBody .account-form input{min-height:42px}
+#modalBody .account-form .primary,#modalBody .account-subform .secondary{min-height:40px}
+#modalBody .account-subform{margin-top:16px;padding-top:15px}
+#modalBody .account-message{margin:12px 0 0;line-height:1.45}
+#modalBody .favorite-row{padding:10px 0}
+#modalBody .favorite-open{min-height:38px}
+#modalBody .favorite-remove{flex:0 0 36px;width:36px;height:36px}
+#detail .favorite-toggle{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+#detail .favorite-toggle:hover,#modalBody .favorite-toggle:hover{transform:translateY(-1px)}
+#detail .favorite-toggle.is-favorite{background:#f8e9e5;border-color:#e4c4bb;color:#a33f35}
+@media(max-width:520px){#modal{padding:16px}#modalBody .account-avatar{width:66px;height:66px;flex-basis:66px}}
