@@ -2,7 +2,7 @@
   "season": "2026/2027",
   "source": "Česká basketbalová federace · oficiální XML export",
   "sourceUrl": "https://www.cbf.cz/xml-exporty/p58",
-  "fetchedAt": "2026-12-27T10:23:49.290Z",
+  "fetchedAt": "2026-12-27T11:14:10.061Z",
   "summary": {
     "divisions": 330,
     "publicPhases": 380,
@@ -13,9 +13,6 @@
     "competitions": 380
   },
   "clubPhases": {
-    "cus-3303028": [
-      "10293"
-    ],
     "cus-3605112": [
       "10203",
       "10151",
@@ -28,6 +25,9 @@
     "cus-3603011": [
       "10203",
       "10371"
+    ],
+    "cus-3303028": [
+      "10293"
     ],
     "cus-3809072": [
       "10205",
@@ -194,6 +194,11 @@
     "cus-3110077": [
       "10475"
     ],
+    "cus-3403084": [
+      "10212",
+      "10535",
+      "10215"
+    ],
     "cus-3811176": [
       "10505",
       "10442",
@@ -205,11 +210,6 @@
       "10274",
       "10561",
       "10267"
-    ],
-    "cus-3403084": [
-      "10212",
-      "10535",
-      "10215"
     ],
     "cus-3506043": [
       "10235",
@@ -319069,6 +319069,17 @@
         },
         {
           "position": 44,
+          "teamId": "15855",
+          "teamName": "ŠSK Slaný K10 (Šmoulinka)",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 45,
           "teamId": "15820",
           "teamName": "BK Nové Strašecí M11 (Šmoulinka)",
           "played": 0,
@@ -319079,20 +319090,9 @@
           "conceded": 0
         },
         {
-          "position": 45,
+          "position": 46,
           "teamId": "15829",
           "teamName": "SKB Rokycany M10 (Šmoulinka)",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 46,
-          "teamId": "15855",
-          "teamName": "ŠSK Slaný K10 (Šmoulinka)",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -394061,8 +394061,8 @@
         },
         {
           "position": 4,
-          "teamId": "15962",
-          "teamName": "SKB Rokycany - NRT U11",
+          "teamId": "15963",
+          "teamName": "BK Teplice - NRT U11",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -394072,8 +394072,8 @@
         },
         {
           "position": 5,
-          "teamId": "15963",
-          "teamName": "BK Teplice - NRT U11",
+          "teamId": "15962",
+          "teamName": "SKB Rokycany - NRT U11",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -401808,8 +401808,8 @@
         },
         {
           "position": 4,
-          "teamId": "15942",
-          "teamName": "Vlčata Žďár - NRT U10",
+          "teamId": "15944",
+          "teamName": "Basket Brno - NRT U10",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -401819,8 +401819,8 @@
         },
         {
           "position": 5,
-          "teamId": "15944",
-          "teamName": "Basket Brno - NRT U10",
+          "teamId": "15942",
+          "teamName": "Vlčata Žďár - NRT U10",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -417427,50 +417427,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "343",
-          "teamName": "Academy Ostrava",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "8195",
-          "teamName": "Vlci Žďár",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "522",
-          "teamName": "SK UP BCM Olomouc",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
-          "teamId": "13040",
-          "teamName": "BA Nymburk",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 5,
           "teamId": "348",
           "teamName": "BK VIVIDBOOKS Pardubice",
           "played": 0,
@@ -417481,7 +417437,7 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 2,
           "teamId": "11711",
           "teamName": "BBA Tygři Brno",
           "played": 0,
@@ -417492,7 +417448,7 @@
           "conceded": 0
         },
         {
-          "position": 7,
+          "position": 3,
           "teamId": "13767",
           "teamName": "BASKET Brno",
           "played": 0,
@@ -417503,9 +417459,53 @@
           "conceded": 0
         },
         {
-          "position": 8,
+          "position": 4,
           "teamId": "12423",
           "teamName": "Basketpoint Frýdek-Místek",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "343",
+          "teamName": "Academy Ostrava",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "8195",
+          "teamName": "Vlci Žďár",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 7,
+          "teamId": "522",
+          "teamName": "SK UP BCM Olomouc",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 8,
+          "teamId": "13040",
+          "teamName": "BA Nymburk",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -418775,50 +418775,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "335",
-          "teamName": "Sokol Vyšehrad",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "14006",
-          "teamName": "BA Radotín",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "14305",
-          "teamName": "BC Benešov",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
-          "teamId": "518",
-          "teamName": "SKB Rokycany",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 5,
           "teamId": "12108",
           "teamName": "BK Jiskra Domažlice",
           "played": 0,
@@ -418829,7 +418785,7 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 2,
           "teamId": "13469",
           "teamName": "Sokol Písek Sršni B",
           "played": 0,
@@ -418840,9 +418796,53 @@
           "conceded": 0
         },
         {
-          "position": 7,
+          "position": 3,
           "teamId": "327",
           "teamName": "Tigers Basketball České Budějovice",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 4,
+          "teamId": "335",
+          "teamName": "Sokol Vyšehrad",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "14006",
+          "teamName": "BA Radotín",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "14305",
+          "teamName": "BC Benešov",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 7,
+          "teamId": "518",
+          "teamName": "SKB Rokycany",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -420811,28 +420811,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "8907",
-          "teamName": "Basket Poděbrady",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "14306",
-          "teamName": "BA Lynx Liberecko",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
           "teamId": "519",
           "teamName": "AŠ Mladá Boleslav",
           "played": 0,
@@ -420843,7 +420821,7 @@
           "conceded": 0
         },
         {
-          "position": 4,
+          "position": 2,
           "teamId": "8198",
           "teamName": "BK Brandýs nad Labem",
           "played": 0,
@@ -420854,7 +420832,7 @@
           "conceded": 0
         },
         {
-          "position": 5,
+          "position": 3,
           "teamId": "12109",
           "teamName": "TJ Sokol Kbely",
           "played": 0,
@@ -420865,9 +420843,31 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 4,
           "teamId": "15237",
           "teamName": "BK GAPA Hradec Králové",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "8907",
+          "teamName": "Basket Poděbrady",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "14306",
+          "teamName": "BA Lynx Liberecko",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -423326,50 +423326,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "12589",
-          "teamName": "Slavia Tygři Praha",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "9169",
-          "teamName": "HB Basket Praha",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "373",
-          "teamName": "BC Benešov",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
-          "teamId": "12584",
-          "teamName": "BK Levhartice Chomutov",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 5,
           "teamId": "353",
           "teamName": "Basket Slovanka",
           "played": 0,
@@ -423380,7 +423336,7 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 2,
           "teamId": "361",
           "teamName": "BK Strakonice",
           "played": 0,
@@ -423391,7 +423347,7 @@
           "conceded": 0
         },
         {
-          "position": 7,
+          "position": 3,
           "teamId": "14706",
           "teamName": "Tigers Basketball České Budějovice",
           "played": 0,
@@ -423402,9 +423358,53 @@
           "conceded": 0
         },
         {
-          "position": 8,
+          "position": 4,
           "teamId": "724",
           "teamName": "USK Praha",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "12589",
+          "teamName": "Slavia Tygři Praha",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "9169",
+          "teamName": "HB Basket Praha",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 7,
+          "teamId": "373",
+          "teamName": "BC Benešov",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 8,
+          "teamId": "12584",
+          "teamName": "BK Levhartice Chomutov",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -427035,39 +427035,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "365",
-          "teamName": "BA Sparta Praha",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "959",
-          "teamName": "Sokol Kladno",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
-          "teamId": "609",
-          "teamName": "BSK TJ Jičín",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 4,
           "teamId": "487",
           "teamName": "BK Loko Trutnov",
           "played": 0,
@@ -427078,7 +427045,7 @@
           "conceded": 0
         },
         {
-          "position": 5,
+          "position": 2,
           "teamId": "491",
           "teamName": "TJ Auto Škoda Mladá Boleslav - basketbalová akademie",
           "played": 0,
@@ -427089,7 +427056,7 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 3,
           "teamId": "600",
           "teamName": "ŠBK Parker-Hannifin Sadská",
           "played": 0,
@@ -427100,9 +427067,42 @@
           "conceded": 0
         },
         {
-          "position": 7,
+          "position": 4,
           "teamId": "15309",
           "teamName": "BC Wizards",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "365",
+          "teamName": "BA Sparta Praha",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "959",
+          "teamName": "Sokol Kladno",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 7,
+          "teamId": "609",
+          "teamName": "BSK TJ Jičín",
           "played": 0,
           "wins": 0,
           "losses": 0,
@@ -428796,28 +428796,6 @@
       "table": [
         {
           "position": 1,
-          "teamId": "9463",
-          "teamName": "Basket Ostrava",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 2,
-          "teamId": "8161",
-          "teamName": "BK Havířov",
-          "played": 0,
-          "wins": 0,
-          "losses": 0,
-          "points": 0,
-          "scored": 0,
-          "conceded": 0
-        },
-        {
-          "position": 3,
           "teamId": "725",
           "teamName": "SBŠ Ostrava B",
           "played": 0,
@@ -428828,7 +428806,7 @@
           "conceded": 0
         },
         {
-          "position": 4,
+          "position": 2,
           "teamId": "892",
           "teamName": "BK Frýdek-Místek",
           "played": 0,
@@ -428839,7 +428817,7 @@
           "conceded": 0
         },
         {
-          "position": 5,
+          "position": 3,
           "teamId": "371",
           "teamName": "OSK Olomouc",
           "played": 0,
@@ -428850,9 +428828,31 @@
           "conceded": 0
         },
         {
-          "position": 6,
+          "position": 4,
           "teamId": "13768",
           "teamName": "BK START Ostrava",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 5,
+          "teamId": "9463",
+          "teamName": "Basket Ostrava",
+          "played": 0,
+          "wins": 0,
+          "losses": 0,
+          "points": 0,
+          "scored": 0,
+          "conceded": 0
+        },
+        {
+          "position": 6,
+          "teamId": "8161",
+          "teamName": "BK Havířov",
           "played": 0,
           "wins": 0,
           "losses": 0,
