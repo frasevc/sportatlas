@@ -112,3 +112,39 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 
 /* Legend correction: approximate club locations are shown as translucent filled dots, not hollow circles. */
 .map-legend .legend-dot.approximate{background:#82918b;opacity:.62;border:1.5px solid #fffdf0;box-sizing:border-box}
+
+
+/* Club sidebar: clearer hierarchy and pill-shaped external links (visual only). */
+#detail .detail-content{background:linear-gradient(180deg,#fffef7 0%,#f8f7ed 100%)}
+#detail .detail-kicker{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #dfe4d8;border-radius:999px;background:#edf1e8;color:#52675b;letter-spacing:1px}
+#detail .detail h2,#detail h2{margin:9px 0 6px;font-size:24px;line-height:1.16;letter-spacing:-.7px;color:#213b3d}
+#detail .venue{display:flex;align-items:flex-start;gap:7px;padding:9px 11px;margin:9px 0;border:1px solid #e2e4d7;border-radius:11px;background:#f0f1e7;color:#52635a;line-height:1.4}
+#detail .sport-club-tags{gap:6px;margin:10px 0 12px}
+#detail .sport-club-tag{padding:5px 9px;border-radius:999px;background:#edf2eb;border-color:#dce5d9;font-size:10px;font-weight:650}
+#detail .detail-content>p{line-height:1.55}
+#detail .multisport-section{margin:15px 0;padding:13px 0 0;border-top:1px solid #e3e4d8}
+#detail .multisport-section h3{display:flex;align-items:center;gap:7px;margin:0 0 10px;color:#3e5750;font-size:11px;letter-spacing:.9px}
+#detail .multisport-section h3:before{content:"";width:4px;height:14px;border-radius:4px;background:#bc6848}
+#detail a:not(.ticket-button){
+ display:inline-flex;align-items:center;gap:4px;max-width:100%;
+ margin:3px 3px 3px 0;padding:6px 10px;
+ border:1px solid #dce2d7;border-radius:999px;
+ background:#f0f3ec;color:#294a49;
+ font-size:11px;font-weight:650;line-height:1.3;
+ text-decoration:none;overflow-wrap:anywhere;
+ transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+#detail a:not(.ticket-button):hover{background:#e4ecdf;border-color:#b9cbb9;transform:translateY(-1px);text-decoration:none}
+#detail .multisport-sources{display:flex;flex-wrap:wrap;gap:5px;margin:13px 0 9px;padding:10px;background:#f1f2e9;border:1px solid #e1e4d8;border-radius:13px}
+#detail .multisport-sources a{margin:0;background:#fffef8}
+#detail .multisport-event{border:1px solid #e3e3d7;border-radius:11px;background:#fbfaf2;padding:10px 11px;margin:8px 0}
+#detail .multisport-event small{line-height:1.55}
+#detail .approx-note,#detail .multisport-note{line-height:1.5}
+#detail .detail-actions{margin-top:12px}
+#detail .ticket-button{border-radius:11px;box-shadow:0 3px 9px #8e472326}
+@media(max-width:700px){
+ #detail .detail-content{padding:14px 13px 16px}
+ #detail h2{font-size:21px}
+ #detail a:not(.ticket-button){padding:6px 9px;font-size:10px}
+ #detail .multisport-sources{padding:8px}
+}
