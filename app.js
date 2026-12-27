@@ -1115,8 +1115,11 @@ function ensureClubMapLocations(){
   const key=canonicalClubName(club.name);
   if(key.length<5)return null;
   const sports=sportsForClub(club);
-  const matches=clubs.filter(candidate=>candidate!==club&&candidate.cusSource&&
-   sportsForClub(candidate).some(id=>sports.includes(id))&&canonicalClubName(candidate.name)===key);
+  const matches=clubs.filter(candidate=>{
+   if(candidate===club||!candidate.cusSource||!sportsForClub(candidate).some(id=>sports.includes(id)))return false;
+   const candidateKey=canonicalClubName(candidate.name);
+   return candidateKey===key||(key.length>=6&&(candidateKey.endsWith(' '+key)||key.endsWith(' '+candidateKey)));
+  });
   const located=matches.map(candidate=>{
    const location=venues[candidate.id]||candidate.location;
    if(Array.isArray(location?.coord)&&location.coord.length===2&&location.coord.every(Number.isFinite))
