@@ -1992,6 +1992,28 @@ $('#cameraBtn').onclick=()=>{
  $('#sensitivity').oninput=e=>set(+e.target.value);$('#resetSensitivity').onclick=()=>set(.8);
 };
 
+function focusClubOnMap(club){
+ if(!club)return;
+ const fromVenue=venues[club.id];
+ const fromClub=club.location;
+ const coord=Array.isArray(fromVenue?.coord)?fromVenue.coord:Array.isArray(fromClub?.coord)?fromClub.coord:null;
+ if(coord){
+  const current=fromVenue?.coord?fromVenue:fromClub;
+  venues[club.id]={...current,coord:[...coord],approximate:current.approximate??true,
+   label:current.label||('Orientační poloha · '+(club.city||club.name))};
+ }
+ $('#modal').close();
+ setSportFilter('all');
+ select(club.id,false);
+ // Fly explicitly after selection; select() alone skips the camera move when
+ // a directory club has a location object but no entry in the venue index.
+ const target=venues[club.id]?.coord||club.location?.coord;
+ if(map&&Array.isArray(target)&&target.length===2&&target.every(Number.isFinite)){
+  if(map.getTerrain())map.setTerrain(null);
+  map.flyTo({center:target,zoom:venues[club.id]?.approximate?12:16.7,pitch:60,bearing:-25,
+   padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0},duration:1600});
+ }
+}
 function showSportClubDirectory(){
  const sportOptions='<option value="all">Všechny sporty</option>'+sportTypes.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>').join('');
  modal('Kluby','<div class="directory-filters"><label>Sport <select id="clubDirectorySport">'+sportOptions+'</select></label><label>Hledat klub <input id="clubDirectorySearch" placeholder="Název klubu, obec nebo adresa"></label></div><div id="clubDirectoryCount"></div><div id="clubDirectoryList"></div>');
@@ -2011,18 +2033,7 @@ function showSportClubDirectory(){
    const locationLabel=location?.locationAccuracy==='unresolved'?'Poloha neuvedena':location?.facilityDerived?'Přesné sportoviště':location?.approximate?'Orientační poloha obce':'Poloha klubu';
    return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+' · '+locationLabel+(tags?' · '+tags:'')+'</small></button>';
   }).join('')+'</div>'+(filtered.length>limit?'<button class="secondary" id="moreClubDirectory">Zobrazit další</button>':'');
-  $('[data-directory-club]').forEach(b=>b.onclick=()=>{
-   const club=lookup(b.dataset.directoryClub);if(!club)return;
-   $('#modal').close();
-   // Clear an unrelated sport filter so the selected club's map point remains visible.
-   setSportFilter('all');
-   if(!venues[club.id]?.coord&&Array.isArray(club.location?.coord)){
-    venues[club.id]={...club.location,approximate:true,
-     label:club.location.label||('Orientační poloha sídla · '+(club.city||'obec'))};
-    lastVenueDataKey='';
-   }
-   select(club.id,true);
-  });
+  $('[data-directory-club]').forEach(b=>b.onclick=()=>focusClubOnMap(lookup(b.dataset.directoryClub)));
   if($('#moreClubDirectory'))$('#moreClubDirectory').onclick=()=>drawMore();
  }
  function drawMore(){
@@ -2036,18 +2047,7 @@ function showSportClubDirectory(){
    const locationLabel=location?.facilityDerived?'Přesné sportoviště':location?.approximate?'Orientační poloha obce':'Poloha klubu';
    return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+' · '+locationLabel+(tags?' · '+tags:'')+'</small></button>';
   }).join('')+'</div>'+(filtered.length>limit?'<button class="secondary" id="moreClubDirectory">Zobrazit další</button>':'');
-  $('[data-directory-club]').forEach(b=>b.onclick=()=>{
-   const club=lookup(b.dataset.directoryClub);if(!club)return;
-   $('#modal').close();
-   // Clear an unrelated sport filter so the selected club's map point remains visible.
-   setSportFilter('all');
-   if(!venues[club.id]?.coord&&Array.isArray(club.location?.coord)){
-    venues[club.id]={...club.location,approximate:true,
-     label:club.location.label||('Orientační poloha sídla · '+(club.city||'obec'))};
-    lastVenueDataKey='';
-   }
-   select(club.id,true);
-  });
+  $('[data-directory-club]').forEach(b=>b.onclick=()=>focusClubOnMap(lookup(b.dataset.directoryClub)));
   if($('#moreClubDirectory'))$('#moreClubDirectory').onclick=()=>drawMore();
  }
  $('#clubDirectorySport').onchange=()=>draw();
