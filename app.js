@@ -284,6 +284,19 @@ function rebuildFacilityClubIndex(){
    }
   }
  }
+ // The senior men's teams of Zbrojovka and Artis share the Srbská stadium.
+ // Link both legacy club records to the same physical facility marker.
+ const sharedSrbská=sportFacilities.find(f=>f.id==='osm-way-1483322104');
+ if(sharedSrbská){
+  for(const id of ['club-6','club-7']){
+   const club=clubs.find(c=>c.id===id);if(!club)continue;
+   add(club,sharedSrbská);
+   sharedSrbská.clubIds=[...new Set([...(sharedSrbská.clubIds||[]),id])];
+   sharedSrbská.clubNames=[...new Set([...(sharedSrbská.clubNames||[]),club.name])];
+   sharedSrbská._atlasClubIds=[...new Set([...(sharedSrbská._atlasClubIds||[]),id])];
+   sharedSrbská._atlasClubNames=[...new Set([...(sharedSrbská._atlasClubNames||[]),club.name])];
+  }
+ }
  facilitiesByClub=byId;linkedClubIds=new Set(byId.keys());
 }
 function rebuildFacilitySpatialIndex(){
