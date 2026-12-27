@@ -486,13 +486,21 @@
   },
   {
     "id": "fitness",
-    "label": "Fitness a kulturistika",
+    "label": "Fitness centra a posilovny",
     "color": "#8c806f",
-    "mode": "directory",
+    "mode": "facility",
     "federation": "",
     "federationUrl": "",
     "cusSportId": "18",
     "cusSportLabel": "Kulturistika a fitness"
+  },
+  {
+    "id": "outdoor-fitness",
+    "label": "Venkovní fitness",
+    "color": "#6f9b79",
+    "mode": "facility",
+    "federation": "",
+    "federationUrl": ""
   },
   {
     "id": "martial-arts",
