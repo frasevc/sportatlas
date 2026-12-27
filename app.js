@@ -2012,6 +2012,10 @@ function showAccount(message='',activeSection='manage'){
   $('#accountDelete').onclick=async()=>{
    if(!confirm('Opravdu chceš trvale zrušit svůj účet? Smažou se také tvoje oblíbená místa, komentáře, odpovědi a profilová fotografie. Tuto akci nelze vrátit.'))return;
    const button=$('#accountDelete');button.disabled=true;button.textContent='Mažu účet…';
+   if(accountAvatarPath){
+    const {error:avatarError}=await supabaseClient.storage.from('profile-avatars').remove([accountAvatarPath]);
+    if(avatarError){button.disabled=false;button.textContent='Trvale zrušit účet';accountNotice('Profilovou fotografii se nepodařilo bezpečně odstranit, účet proto nebyl smazán: '+avatarError.message,'error');return}
+   }
    const {error}=await supabaseClient.rpc('delete_own_account');
    if(error){button.disabled=false;button.textContent='Trvale zrušit účet';accountNotice('Účet se nepodařilo smazat: '+error.message,'error');return}
    await supabaseClient.auth.signOut({scope:'local'}).catch(()=>{});
