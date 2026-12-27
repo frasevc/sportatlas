@@ -121,34 +121,41 @@ function rebuildFacilityClubIndex(){
   add(club,facility);
  }
  // Recognize clubs and associations embedded in facility names or OSM operators.
- // Require a distinctive multi-token identity and compatible sport.
+ // Use an inverted token index so the match remains fast with tens of thousands
+ // of facilities and thousands of clubs.
  const identityStop=new Set(['tělovýchovná','telovychovna','jednota','sportovní','sportovni','oddíl','oddil','klub','spolek','areál','areal','hřiště','hriste','stadion','hala','fotbalové','fotbalovy','atletický','atleticka','basketbalové','tenisové','volejbalové','ledový','zimní','centrum','center','z','s','zs','tj','sk','fk','fc','hc','hk']);
  const identityTokens=value=>[...new Set(clubKey(value||'').split(' ').filter(token=>token.length>=4&&!identityStop.has(token)))];
  const associationMarker=value=>/\b(tj|sk|fk|fc|hc|hk|sokol|spolek|klub|association|club|tělovýchovná|jednota)\b/i.test(String(value||''));
+ const clubsByIdentityToken=new Map();
+ for(const club of clubs){
+  for(const token of identityTokens(club.name)){
+   const bucket=clubsByIdentityToken.get(token)||[];
+   bucket.push(club);clubsByIdentityToken.set(token,bucket);
+  }
+ }
  for(const facility of sportFacilities){
   const facilityIdentity=[facility.name,associationMarker(facility.operator)?facility.operator:''].filter(Boolean).join(' ');
   const facilityTokens=identityTokens(facilityIdentity);
-  if(facilityTokens.length>=2){
-   const identityMatches=[];
-   for(const club of clubs){
-    if(!compatible(club,facility)||!hockeyFacilityIsLocal(club,facility))continue;
-    const clubTokens=identityTokens(club.name);
-    const overlap=clubTokens.filter(token=>facilityTokens.includes(token));
-    const coverage=overlap.length/Math.max(1,Math.min(clubTokens.length,facilityTokens.length));
-    if(overlap.length>=2&&coverage>=.66)identityMatches.push({club,overlap});
-   }
-   if(identityMatches.length===1){
-    const club=identityMatches[0].club;
-    add(club,facility);
-    facility.clubIds=[...new Set([...(facility.clubIds||[]),club.id])];
-    if(facility.clubIds.length===1)facility.clubId=facility.clubIds[0];else delete facility.clubId;
-    facility.clubNames=[...new Set([...(facility.clubNames||[]),club.name])];
-    facility.clubMatch='name-or-operator';
-    facility._atlasClubIds=[...new Set([...(facility._atlasClubIds||[]),club.id])];
-    facility._atlasClubNames=[...new Set([...(facility._atlasClubNames||[]),club.name])];
-    facility._atlasClubMatch='name-or-operator';
-   }
+  if(facilityTokens.length<2)continue;
+  const seed=facilityTokens.map(token=>clubsByIdentityToken.get(token)||[]).filter(Boolean).sort((a,b)=>a.length-b.length)[0]||[];
+  const identityMatches=[];
+  for(const club of seed){
+   if(!compatible(club,facility)||!hockeyFacilityIsLocal(club,facility))continue;
+   const clubTokens=identityTokens(club.name);
+   const overlap=clubTokens.filter(token=>facilityTokens.includes(token));
+   const coverage=overlap.length/Math.max(1,Math.min(clubTokens.length,facilityTokens.length));
+   if(overlap.length>=2&&coverage>=.66)identityMatches.push(club);
   }
+  if(identityMatches.length!==1)continue;
+  const club=identityMatches[0];
+  add(club,facility);
+  facility.clubIds=[...new Set([...(facility.clubIds||[]),club.id])];
+  if(facility.clubIds.length===1)facility.clubId=facility.clubIds[0];else delete facility.clubId;
+  facility.clubNames=[...new Set([...(facility.clubNames||[]),club.name])];
+  facility.clubMatch='name-or-operator';
+  facility._atlasClubIds=[...new Set([...(facility._atlasClubIds||[]),club.id])];
+  facility._atlasClubNames=[...new Set([...(facility._atlasClubNames||[]),club.name])];
+  facility._atlasClubMatch='name-or-operator';
  }
  for(const facility of sportFacilities){
   for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[])){
