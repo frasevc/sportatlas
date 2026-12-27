@@ -157,6 +157,62 @@ function rebuildFacilityClubIndex(){
   facility._atlasClubNames=[...new Set([...(facility._atlasClubNames||[]),club.name])];
   facility._atlasClubMatch='name-or-operator';
  }
+ // Conservative municipality fallback: when a registered club has no explicit
+ // venue link, connect it to the one compatible sports facility in its
+ // municipality. This deliberately avoids choosing between multiple venues.
+ const validMapCoord=value=>Array.isArray(value)&&value.length===2&&value.every(Number.isFinite);
+ const genericFacilityTypes=new Set(['sportovní hřiště','sportovní hala','sportovní areál','stadion','sportovní tělocvična']);
+ const normalizedCity=value=>norm(value||'').replace(/\\s+/g,' ').trim();
+ for(const club of clubs){
+  if(byId.has(club.id))continue;
+  const clubSports=sportsForClub(club);
+  if(!clubSports.length)continue;
+  const location=venues[club.id]||club.location;
+  const coord=location?.coord;
+  if(!validMapCoord(coord)||location?.locationAccuracy==='unresolved')continue;
+  const city=normalizedCity(club.city);
+  const approximate=!!(location.approximate||location.municipalityCentroid||location.locationAccuracy==='municipality-centroid');
+  const candidates=[];
+  for(const facility of sportFacilities){
+   if(!validMapCoord(facility.coord))continue;
+   const facilitySports=facility.sports||[facility.sport];
+   const explicitCompatible=clubSports.some(id=>facilitySports.includes(id));
+   const generic=facilitySports.includes('unclassified')&&genericFacilityTypes.has(normalizedCity(facility.type));
+   if(!explicitCompatible&&!generic)continue;
+   const facilityCity=normalizedCity(facility.city);
+   const sameMunicipality=!!(city&&facilityCity&&city===facilityCity);
+   const metres=distance(coord,facility.coord);
+   const maxDistance=approximate?(sameMunicipality?2800:1500):900;
+   if(metres>maxDistance)continue;
+   candidates.push({facility,metres,sameMunicipality,explicitCompatible});
+  }
+  if(!candidates.length)continue;
+  candidates.sort((a,b)=>(b.sameMunicipality-a.sameMunicipality)||(a.metres-b.metres));
+  let chosen=null;
+  const local=candidates.filter(item=>item.sameMunicipality);
+  const pool=local.length?local:candidates;
+  if(pool.length===1)chosen=pool[0];
+  else if(!approximate&&pool[1].metres-pool[0].metres>=220)chosen=pool[0];
+  if(!chosen)continue;
+  const facility=chosen.facility;
+  // Generic OSM pitches are only a fallback when they are the sole venue
+  // and the municipality has a single club in that sport (football teams
+  // may legitimately share the village pitch).
+  if(!chosen.explicitCompatible){
+   const sameSportClubs=clubs.filter(other=>other.id!==club.id&&sportsForClub(other).some(id=>clubSports.includes(id))&&
+    normalizedCity(other.city)===city);
+   if(!clubSports.includes('football')&&sameSportClubs.length)continue;
+  }
+  const match=approximate?'unique-compatible-facility-in-municipality':'nearest-compatible-facility';
+  add(club,facility);
+  facility.clubIds=[...new Set([...(facility.clubIds||[]),...(facility.clubId?[facility.clubId]:[]),club.id])];
+  if(facility.clubIds.length===1)facility.clubId=facility.clubIds[0];else delete facility.clubId;
+  facility.clubNames=[...new Set([...(facility.clubNames||[]),club.name])];
+  facility.clubMatch=match;
+  facility._atlasClubIds=[...new Set([...(facility._atlasClubIds||[]),club.id])];
+  facility._atlasClubNames=[...new Set([...(facility._atlasClubNames||[]),club.name])];
+  facility._atlasClubMatch=match;
+ }
  for(const facility of sportFacilities){
   for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[])){
    if(invalidHockeyFacilityLinks.has(String(facility.id)+'|'+String(rawId)))continue;
