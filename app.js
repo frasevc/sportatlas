@@ -673,7 +673,8 @@ function mergeMultisportDirectory(records){
   // stay outside this dedicated club layer.
   const officialBiathlon=Number(raw.biathlonEvidenceId)>0&&raw.biathlonEvidenceStatus==='ACTIVE'&&raw.biathlonEvidenceSource==='https://evidence.biatlon.cz/';
   const relevantSports=rawSports.filter(id=>id==='football'||id==='hockey'||id==='basketball'||(id==='biathlon'&&officialBiathlon)||atlasDirectorySportIds.has(id));
-  const mapLocation=biathlonLocationOverrides[raw.id]||raw.location||null;
+  const curatedClubOverride=curatedClubMetadataOverrides[raw.id]||{};
+  const mapLocation=biathlonLocationOverrides[raw.id]||curatedClubOverride.location||raw.location||null;
   const listedBiathlonWebsite=officialBiathlon?biathlonOfficialWebsites[Number(raw.biathlonEvidenceId)]||null:null;
   const clubWebsite=listedBiathlonWebsite||raw.website||null;
   const officialLogo=officialBiathlon?biathlonOfficialLogos[Number(raw.biathlonEvidenceId)]||null:null;
@@ -690,6 +691,7 @@ function mergeMultisportDirectory(records){
    if(raw.region)existing.basketballRegion=raw.region;
    existing.cusProfileUrl=raw.profileUrl||existing.cusProfileUrl;
    existing.cusSource=true;
+   if(curatedClubOverride.city)existing.city=curatedClubOverride.city;
    existing.sports=[...new Set([...sportsForClub(existing),...relevantSports])];
    if(!existing.sport||!sportsForClub(existing).includes(existing.sport))existing.sport=relevantSports.includes('football')?'football':relevantSports.includes('hockey')?'hockey':relevantSports.includes('basketball')?'basketball':relevantSports[0]||'other';
    existing.disciplines=[...new Set([...(existing.disciplines||[]),...(raw.disciplines||[])])];
@@ -699,7 +701,7 @@ function mergeMultisportDirectory(records){
    else if(existing.website&&!/(iscus\.cz|cus\.cz|fotbal\.cz|chanceliga\.cz|chnliga\.cz|czehockey\.cz|ceskyhokej\.cz|hokej\.cz|cbf\.cz|biatlon\.cz|cz\.basketball)/i.test(existing.website))existing.officialWebsite=true;
    if(listedBiathlonWebsite)existing.biathlonWebsiteSource=biathlonWebsiteSource;
    if(officialLogo)existing.logo=officialLogo;
-   if(mapLocation?.coord&&((biathlonLocationOverrides[raw.id])||!venues[existing.id]?.coord)){
+   if(mapLocation?.coord&&((biathlonLocationOverrides[raw.id])||curatedClubOverride.location||!venues[existing.id]?.coord)){
     venues[existing.id]=mapLocation;
     existing.location=mapLocation;
    }
@@ -717,7 +719,7 @@ function mergeMultisportDirectory(records){
   }
   const sports=relevantSports;
   const primary=sports.includes(raw.sport)?raw.sport:(sports.includes('football')?'football':sports.includes('hockey')?'hockey':sports.includes('basketball')?'basketball':'biathlon');
-  const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:raw.city||'',venue:raw.venue||raw.address||'',
+  const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:curatedClubOverride.city||raw.city||'',venue:raw.venue||raw.address||'',
    address:raw.address||'',website:clubWebsite||'',officialWebsite:!!clubWebsite,
    ...(listedBiathlonWebsite?{biathlonWebsiteSource}:{}),
    ...(officialLogo?{logo:officialLogo}:{}),
@@ -764,6 +766,9 @@ function anchorClubsToFacilities(){
    approximate:false,facilityDerived:true,source:preferred.source||null};
  }
 }
+const curatedClubMetadataOverrides={
+ 'cus-3407035':{city:'Mladotice',location:{coord:[13.3749706,49.9818428],label:'Fotbalové hřiště TJ Sokol Mladotice',approximate:false,facilityDerived:true,facilityId:'cus-pasport-8977',source:'https://iscus.cz/web/pasport/8977'}}
+};
 const curatedSportFacilityRecords=[
  {id:'cus-pasport-8977',name:'Fotbalové hřiště TJ Sokol Mladotice',type:'Fotbalové hřiště',sport:'football',sports:['football'],sportLabel:'Fotbal',coord:[13.3749706,49.9818428],address:'Mladotice 166, 331 41 Mladotice',operator:'Tělovýchovná jednota Sokol Mladotice, z.s.',clubIds:['cus-3407035'],clubId:'cus-3407035',clubNames:['Tělovýchovná jednota Sokol Mladotice, z.s.'],clubMatch:'name-or-operator',classificationMethod:'cus-pasport',classificationConfidence:'high',classificationNote:'Poloha a provozovatel převzaty z evidence sportovních zařízení ČUS; souřadnice odpovídají hlavnímu hřišti uvedenému ve fotbalovém adresáři.',source:'https://iscus.cz/web/pasport/8977',sourceLabel:'Evidence ČUS',website:'https://www.tjsokolmladotice.cz/'}
 ];
