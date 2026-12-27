@@ -841,8 +841,8 @@ function anchorClubsToFacilities(){
  for(const [id,anchors] of facilityAnchors){
   const club=lookup(id),current=venues[id];
   if(!club||current?.coord&&!current.approximate&&!current.municipalityCentroid)continue;
-  const primary=club.sport||sportsForClub(club)[0];
-  const sameSport=anchors.filter(f=>(f.sports||[f.sport]).includes(primary));
+  const clubSports=sportsForClub(club);
+  const sameSport=anchors.filter(f=>(f.sports||[f.sport]).some(id=>clubSports.includes(id)));
   const preferred=sameSport.find(f=>String(f._atlasClubMatch||'').startsWith('biathlon-range-'))||
    sameSport.find(f=>f.clubMatch==='name-or-operator')||sameSport.find(f=>f._atlasClubMatch==='exact-club-name-in-municipality')||sameSport[0];
   if(!preferred?.coord)continue;
