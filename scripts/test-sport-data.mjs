@@ -17,7 +17,7 @@ const appSource = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 const facilityLoaderStart = appSource.indexOf('async function loadSportFacilities(recordsPromise=null){');
 const facilityLoaderEnd = appSource.indexOf('async function loadMultisportDirectory(recordsPromise=null){', facilityLoaderStart);
 assert(facilityLoaderStart >= 0 && facilityLoaderEnd > facilityLoaderStart, 'Sport facility loader must remain present');
-assert(!appSource.slice(facilityLoaderStart, facilityLoaderEnd).includes('startupPhase='), 'Facility hydration must not write a start()-local diagnostic variable');
+assert(appSource.slice(facilityLoaderStart, facilityLoaderEnd).includes("startupPhase='propojování klubů se sportovišti'"), 'Facility hydration must update the module-scoped startup diagnostics while linking clubs');
 assert(appSource.includes("let startupPhase='načítání základních dat',stateWarmupTimer=null"), 'Startup phase diagnostics used by async hydration must be defined in module scope');
 const { clubs: baseClubs, cities: baseCities } = await import('../data.js');
 const baseVenues = await readJson('venues.json');
