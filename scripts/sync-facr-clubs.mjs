@@ -30,7 +30,7 @@ const municipalities=[];
 for(const line of municipalityCsv){
  const row=parseCsvRow(line),name=row[municipalityColumn.obec],lat=Number(row[municipalityColumn.lat]),lon=Number(row[municipalityColumn.lon]);
  if(name&&Number.isFinite(lat)&&Number.isFinite(lon))municipalities.push({
-  name,key:normalizeExact(name),okres:row[municipalityColumn.okres]||'',coord:[lon,lat]
+  name,key:String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim(),okres:row[municipalityColumn.okres]||'',coord:[lon,lat]
  });
 }
 const competitionById=new Map(catalog.map(item=>[String(item.id),item]));
@@ -60,7 +60,7 @@ function resolveClubMunicipality(club){
   selected.push(candidates[0]);
  }
  if(selected.length===1)return {city:selected[0].name,coord:selected[0].coord};
- if(selected.length>1&&/[\\/]|\\s-\\s/.test(club.name)){
+ if(selected.length>1&&(club.name.includes('/')||club.name.includes(' - '))){
   return {city:selected.map(place=>place.name).join(' / '),coord:[
    selected.reduce((sum,place)=>sum+place.coord[0],0)/selected.length,
    selected.reduce((sum,place)=>sum+place.coord[1],0)/selected.length
