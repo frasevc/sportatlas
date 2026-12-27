@@ -173,8 +173,13 @@ let located=0;
 for(const club of byId.values()){
  const match=String(club.address||'').match(/\b(\d{3})\s?(\d{2})\b/);
  const psc=match?match[1]+match[2]:null;
- const place=(psc&&municipalities.byPostcode.get(psc))||
-  [...municipalities.byName.entries()].find(([name])=>name.length>2&&normalize(club.address).includes(name))?.[1]||null;
+ // Prefer an explicit locality in the address over a postcode lookup:
+ // postcodes can cover several municipalities or be indexed to a neighboring
+ // administrative centre (e.g. Mladotice vs. Otice).
+ const place=[...municipalities.byName.entries()]
+  .filter(([name])=>name.length>2&&normalize(club.address).includes(name))
+  .sort((a,b)=>b[0].length-a[0].length)[0]?.[1]||
+  (psc&&municipalities.byPostcode.get(psc))||null;
  if(place){
   club.city=place.city;
   club.location={coord:place.coord,label:'Orientační poloha sídla · '+place.city,approximate:true,
