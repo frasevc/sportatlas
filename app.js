@@ -542,13 +542,13 @@ async function loadRegion(id){
  })();
 }
 function preferredFootballLeague(c){
- if(c?.sport!=='football'||!c.facr)return c?.league||null;
+ if(c?.sport!=='football')return c?.league||null;
  // The senior Zbrojovka side has its own FAČR identity; do not let an
  // identically named U17/U19 record replace the first team in the club panel.
  if(c.id==='club-6'||clubKey(c.name)==='fc zbrojovka brno'){
   const adultId='b905e7e9-cfe2-4606-92da-eb0e02dd8ccc';
   if(facrCatalog[adultId]){
-   c.facrId='198344';c.aliases=[...new Set([...(c.aliases||[]),'198344'])];
+   c.facr=true;c.directoryOnly=false;c.facrId='198344';c.aliases=[...new Set([...(c.aliases||[]),'198344'])];
    c.league=adultId;c.leagues=[...new Set([...(c.leagues||[]),adultId])];
    return adultId;
   }
@@ -559,7 +559,7 @@ function preferredFootballLeague(c){
  return adult[0]||youth[0]||c.league||ids[0]||null;
 }
 function standingFor(c){
- const league=c?.sport==='football'&&c.facr?preferredFootballLeague(c):c.league;
+ const league=c?.sport==='football'&&(c.facr||c.id==='club-6'||clubKey(c.name)==='fc zbrojovka brno')?preferredFootballLeague(c):c.league;
  if(c.facr)return facrFeed[league]?.rows.find(r=>r.clubId===(c.facrId||c.id)||c.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(c.name));
  return catalog[league]?regionalFeed[league]?.rows.find(r=>r.clubId===c.id):feed?.standings?.[c.id]
 }
@@ -1514,7 +1514,7 @@ function renderMultisportDetail(c){
 }
 function renderDetail(){
  let c=selected;
- if(c?.sport==='football'&&c.facr){const preferred=preferredFootballLeague(c);if(preferred)c.league=preferred}
+ if(c?.sport==='football'&&(c.facr||c.id==='club-6'||clubKey(c.name)==='fc zbrojovka brno')){const preferred=preferredFootballLeague(c);if(preferred)c.league=preferred}
  if(c?.multisportOnly||(c?.cusSource&&filter!=='all'&&filter!==c.sport)){renderMultisportDetail(c);return}
  let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),live=all.find(m=>m.status==='live'),next=all.filter(m=>m.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0],last=all.filter(m=>m.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0],m=live||next||last||feed?.matches?.[c.id],peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
  $('#detail').dataset.clubId=c.id;
