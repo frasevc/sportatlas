@@ -15,7 +15,7 @@ begin
     lower(translate(coalesce(new.content,''),'áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ','acdeeinorstuuyzACDEEINORSTUUYZ')),
     '[^a-z0-9]+',' ','g'
   );
-  if normalized ~ '(^| )(kurva|kurvy|kurvo|pica|pice|pico|picus|kokot|kokote|kokoti|mrdat|mrdi|zmrde|zkurv|debil|debile|idiot|retard|chuj|hovno|srack|fuck|fucking|shit|bitch|asshole|motherfucker)( |$)' then
+  if normalized ~ '(^| )(kurv[a-z]*|pic[a-z]*|kokot[a-z]*|mrdat[a-z]*|mrdi[a-z]*|zmrde[a-z]*|zkurv[a-z]*|debil[a-z]*|idiot[a-z]*|retard[a-z]*|chuj[a-z]*|hovn[a-z]*|srack[a-z]*|curak[a-z]*|sukat[a-z]*|jeb[a-z]*|kripl[a-z]*|fuck[a-z]*|shit[a-z]*|bitch[a-z]*|asshole[a-z]*|motherfucker[a-z]*)( |$)' then
     raise exception using errcode='22023', message='Komentář obsahuje nevhodné nebo vulgární výrazy. Uprav prosím jeho znění.';
   end if;
   if tg_op = 'INSERT' then
