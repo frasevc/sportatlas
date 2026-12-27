@@ -1742,7 +1742,7 @@ async function loadAccountFavorites(){
  accountFavorites=data||[];
 }
 async function loadAccountAvatar(){accountAvatarUrl='';if(!supabaseClient||!accountUser||!accountAvatarPath)return;const {data,error}=await supabaseClient.storage.from('profile-avatars').createSignedUrl(accountAvatarPath,3600);if(error)console.warn('Profilovou fotografii se nepodařilo načíst:',error.message);else accountAvatarUrl=data?.signedUrl||''}
-function accountAvatarFallback(){return esc((accountNickname.trim().split(/\\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'SA').toUpperCase())}
+function accountAvatarFallback(){return esc((accountNickname.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'SA').toUpperCase())}
 function renderAccountAvatar(){const el=$('#accountAvatarPreview');if(!el)return;el.innerHTML=accountAvatarUrl?'<img src="'+esc(accountAvatarUrl)+'" alt="Profilová fotografie">':'<span>'+accountAvatarFallback()+'</span>'}
 function renderAccountButton(){const b=$('#accountBtn');if(!b)return;b.textContent=accountUser?(accountNickname||'Můj účet'):'Přihlásit se';b.title=accountUser?'Přihlášený účet':'Přihlášení a registrace'}
 function accountNotice(message,type='info'){const el=$('#accountMessage');if(!el)return;el.textContent=message;el.className='account-message '+type;el.hidden=!message}
@@ -1760,7 +1760,7 @@ function favoriteButtonHtml(type,id){
  return '<button type="button" class="favorite-toggle '+(active?'is-favorite':'')+'" data-favorite-type="'+esc(type)+'" data-favorite-id="'+esc(id)+'" aria-pressed="'+(active?'true':'false')+'">'+(active?'♥ V oblíbených':'♡ Přidat do oblíbených')+'</button>';
 }
 function syncFavoriteButtons(){
- $('[data-favorite-type][data-favorite-id]').forEach(button=>{
+ $$('[data-favorite-type][data-favorite-id]').forEach(button=>{
   const active=accountFavorites.some(item=>item.entity_type===button.dataset.favoriteType&&String(item.entity_id)===String(button.dataset.favoriteId));
   button.classList.toggle('is-favorite',active);button.setAttribute('aria-pressed',String(active));button.textContent=active?'♥ V oblíbených':'♡ Přidat do oblíbených';
  });
@@ -1810,7 +1810,7 @@ function showAccount(message=''){
   '<form id="accountForm" class="account-form"><label id="nicknameField" hidden>Přezdívka<input id="accountNickname" name="nickname" minlength="3" maxlength="24" autocomplete="nickname" placeholder="Např. Sportovec24"></label><label>E-mail<input id="accountEmail" name="email" type="email" required autocomplete="email" placeholder="vas@email.cz"></label><label>Heslo<input id="accountPassword" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Alespoň 8 znaků"></label><button class="primary" id="accountSubmit" type="submit">Přihlásit se</button></form>'+
   '<button class="account-text-button" id="accountForgot" type="button">Zapomenuté heslo?</button><p class="account-muted">Profil je soukromý. Ve veřejných komentářích se zobrazuje pouze přezdívka.</p><p id="accountMessage" class="account-message" '+(message?'':'hidden')+'>'+esc(message)+'</p>');
  if(signedIn){
-  loadAccountFavorites().then(renderAccountFavorites);
+  loadAccountFavorites().then(()=>{syncFavoriteButtons();renderAccountFavorites()});
   $('#accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)accountNotice(error.message,'error');else $('#modal').close()};
   $('#accountNicknameForm').onsubmit=async event=>{
    event.preventDefault();const nickname=$('#accountNicknameEdit').value.trim();
