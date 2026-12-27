@@ -1774,7 +1774,7 @@ function favoriteButtonHtml(type,id){
 function commentButtonHtml(type,id){return '<button type="button" class="comment-open" data-comment-type="'+esc(type)+'" data-comment-id="'+esc(id)+'">Komentáře</button>'}
 function commentAvatarHtml(path,nickname){
  const url=publicAvatarUrl(path);
- const initials=esc((String(nickname||'Sportovec').trim().split(/\\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'S').toUpperCase());
+ const initials=esc((String(nickname||'Sportovec').trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'S').toUpperCase());
  return url?'<img src="'+esc(url)+'" alt="" loading="lazy">':'<span>'+initials+'</span>';
 }
 async function openComments(type,id){
