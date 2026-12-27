@@ -1086,7 +1086,7 @@ function ensureClubMapLocations(){
  if(version===clubMapLocationVersion)return;
  let exact=0,municipality=0,unresolved=0;
  const centroids=[...clubCityCentroids.entries()].sort((a,b)=>b[0].length-a[0].length);
- const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
+ const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const resolveMunicipality=value=>{
   const key=normalizePlace(value);
   if(!key)return null;
@@ -1108,9 +1108,9 @@ function ensureClubMapLocations(){
   return longest.length===1?longest[0][1]:null;
  };
  const canonicalClubName=value=>normalizePlace(value)
-  .replace(/\\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\\b/g,' ')
-  .replace(/\\b(b tym|tym b|muzi b|zeny b|dorost b|b)\\b$/,' ')
-  .replace(/\\s+/g,' ').trim();
+  .replace(/\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ')
+  .replace(/\b(b tym|tym b|muzi b|zeny b|dorost b|b)\b$/,' ')
+  .replace(/\s+/g,' ').trim();
  const resolveFromDirectoryClub=club=>{
   const key=canonicalClubName(club.name);
   if(key.length<5)return null;
@@ -1136,7 +1136,7 @@ function ensureClubMapLocations(){
   let location=club.location;
   if(!Array.isArray(location?.coord)){
    const addressText=[club.address,club.venue,club.profileAddress].filter(Boolean).join(' ');
-   const addressCity=String(addressText).match(/\\b\\d{3}\\s?\\d{2}\\s+([^,]+)/)?.[1];
+   const addressCity=String(addressText).match(/\b\d{3}\s?\d{2}\s+([^,]+)/)?.[1];
    location=resolveMunicipality(club.city)||resolveFromText(addressText)||resolveMunicipality(addressCity)||
     resolveFromText(club.name)||resolveFromDirectoryClub(club);
   }
