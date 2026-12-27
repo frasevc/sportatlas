@@ -122,7 +122,7 @@ function rebuildFacilityClubIndex(){
  }
  // Recognize clubs and associations embedded in facility names or OSM operators.
  // Require a distinctive multi-token identity and compatible sport.
- const identityStop=new Set(['tělovýchovná','telovychovna','jednota','sportovní','sportovni','oddíl','oddil','klub','spolek','areál','areal','hřiště','hriste','stadion','hala','fotbalové','fotbalovy','atletický','atleticka','basketbalové','tenisové','volejbalové','ledový','zimní','centrum','center','z','s','zs','tj','sk','fk','fc','hc','hk','sokol']);
+ const identityStop=new Set(['tělovýchovná','telovychovna','jednota','sportovní','sportovni','oddíl','oddil','klub','spolek','areál','areal','hřiště','hriste','stadion','hala','fotbalové','fotbalovy','atletický','atleticka','basketbalové','tenisové','volejbalové','ledový','zimní','centrum','center','z','s','zs','tj','sk','fk','fc','hc','hk']);
  const identityTokens=value=>[...new Set(clubKey(value||'').split(' ').filter(token=>token.length>=4&&!identityStop.has(token)))];
  const associationMarker=value=>/\b(tj|sk|fk|fc|hc|hk|sokol|spolek|klub|association|club|tělovýchovná|jednota)\b/i.test(String(value||''));
  for(const facility of sportFacilities){
@@ -1431,8 +1431,9 @@ function showSportFacility(id){
     f.classificationMethod==='osm-facility-type'?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap.':
    'Dostupné mapové údaje neupřesňují druh sportu.'))+
   (f.aerialReviewStatus==='not-reviewed'?' Předběžné určení zatím nebylo ručně ověřeno na leteckém snímku.':'');
- const associationText=[f.operator,f.name].find(value=>associationMarker(value))||'';
- const associationIsOperator=!!f.operator&&associationMarker(f.operator);
+ const hasAssociationMarker=value=>/\b(tj|sk|fk|fc|hc|hk|sokol|spolek|klub|association|club|tělovýchovná|jednota)\b/i.test(String(value||''));
+ const associationText=[f.operator,f.name].find(value=>hasAssociationMarker(value))||'';
+ const associationIsOperator=!!f.operator&&hasAssociationMarker(f.operator);
  const confidenceType=f.clubMatch||f._atlasClubMatch;
  const confidence=confidenceType==='biathlon-range-in-municipality'?'jediný aktivní biatlonový klub v obci':
   confidenceType==='biathlon-range-name-match'?'podle jednoznačné shody názvu biatlonového areálu':
