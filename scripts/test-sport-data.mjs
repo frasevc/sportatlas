@@ -128,8 +128,8 @@ assert(appSource.includes("const events=active==='biathlon'?upcomingBiathlonEven
 assert(appSource.includes(`clubImageHtml=clubLogo?'<div class="hero club-logo-hero"> `.trim()), 'Club logos must use contained, uncropped display styling');
 assert(appSource.includes("'circle-stroke-color':'#d94b45'")&&appSource.includes("'circle-stroke-width':1.8")&&appSource.includes("id:'biathlon-club-dot'"), 'Biathlon club dots must retain the dedicated red outline');
 for(const [id,coord] of Object.entries({'csb-114':[16.9863539,49.5144450],'csb-141':[17.988613888889,49.328945555556],'csb-214':[17.992096499957086,49.3307829924649],'csb-133':[17.4705425,49.169328333333],'csb-63':[16.395789166667,49.2129075]})){
- const compactCoord=coord.map(value=>String(Number(value))).join(',');
- assert(appSource.includes("'"+id+"':{coord:["+compactCoord+"]"), 'Biathlon club needs a verified location override: '+id);
+ const match=appSource.match(new RegExp("'"+id+"':\\{coord:\\[([^\\]]+)\\]"));
+ assert(match&&match[1].split(',').map(Number).every((value,index)=>value===coord[index]), 'Biathlon club needs a verified location override: '+id);
 }
 assert(appSource.includes("id==='football'||id==='hockey'||id==='basketball'") && appSource.includes("id==='biathlon'&&officialBiathlon"), 'Merged clubs must preserve football, hockey, basketball, and official biathlon sport tags');
 assert(appSource.includes("sports.includes('hockey')?'hockey':sports.includes('basketball')?'basketball':'biathlon'"), 'New basketball clubs must receive basketball as primary map sport while biathlon remains supported');
