@@ -1187,7 +1187,7 @@ function updateMarkers(){
 function cameraHome(){
  if(!map)return;
  let mobile=innerWidth<700;
- map.flyTo({center:[15.45,49.8],zoom:mobile?6.8:7.5,pitch:mobile?48:54,bearing:-12,padding:{left:mobile?0:310,right:0,top:0,bottom:0},duration:1100});
+ map.flyTo({center:[15.45,49.8],zoom:mobile?6.8:7.5,pitch:mobile?0:54,bearing:mobile?0:-12,padding:{left:mobile?0:310,right:0,top:0,bottom:0},duration:1100});
 }
 function select(id,fly=true){
  let c=lookup(id);if(!c)return;if(selected?.id!==id)metric('club',c);selected=c;$('#search').value='';$('#results').innerHTML='';renderDetail();updateMarkers();updatePitch();updateStadium();
@@ -1736,7 +1736,7 @@ function updateLighting(){
 }
 function createMap(){
  night=dark();$('#themeText').textContent=night?'Noc · auto':'Den · auto';
- map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?7.6:8.2,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:54,bearing:-12,maxPitch:75,dragRotate:false,renderWorldCopies:false,maxTileCacheZoomLevels:3,fadeDuration:0,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
+ map=new maplibregl.Map({container:'map',style:styleFor(night),center:[15.45,49.8],zoom:innerWidth<700?7.6:8.2,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:innerWidth<700?0:54,bearing:innerWidth<700?0:-12,maxPitch:75,dragRotate:false,renderWorldCopies:false,maxTileCacheZoomLevels:3,fadeDuration:0,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
