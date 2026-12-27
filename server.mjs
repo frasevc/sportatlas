@@ -5,7 +5,7 @@ import {regionalState,regionalSnapshot,regionalIds,matchDetail} from './regional
 import {clubProfile} from './profiles.mjs';
 import {clubWebProfile} from './club-web.mjs';
 import {multisportEventsFor} from './multisport.mjs';
-import {basketballCompetitionsFor} from './basketball.mjs';
+import {basketballCompetitionsFor,basketballCompetitionIndex,basketballCompetitionById} from './basketball.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.PORT||4173);
 const gzipAsync=promisify(gzip),gzipCache=new Map();
 const facrCatalog=JSON.parse(await fs.readFile(path.join(root,'facr-catalog.json'),'utf8'));
@@ -73,11 +73,35 @@ http.createServer(async(req,res)=>{
    }
    return;
   }
+  if(u.pathname==='/api/basketball/competitions'){
+   try{
+    const data=await basketballCompetitionIndex();
+    res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=300'});
+    res.end(JSON.stringify(data));
+   }catch(error){
+    res.writeHead(503,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});
+    res.end(JSON.stringify({error:error.message||'Soutěže ČBF nejsou dostupné',competitions:[]}));
+   }
+   return;
+  }
+  if(u.pathname==='/api/basketball/competition'){
+   const id=u.searchParams.get('id');
+   if(!id){res.writeHead(400,{'Content-Type':mime['.json']});res.end(JSON.stringify({error:'Missing competition id'}));return}
+   try{
+    const data=await basketballCompetitionById(id);
+    res.writeHead(data?200:404,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=300'});
+    res.end(JSON.stringify(data||{error:'Competition not found'}));
+   }catch(error){
+    res.writeHead(503,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});
+    res.end(JSON.stringify({error:error.message||'Basketbalová soutěž není dostupná'}));
+   }
+   return;
+  }
   if(u.pathname==='/api/multisport/basketball'){
    const clubId=u.searchParams.get('clubId');
    if(!clubId){res.writeHead(400,{'Content-Type':mime['.json']});res.end(JSON.stringify({error:'Missing clubId'}));return}
    try{
-    const data=await basketballCompetitionsFor(clubId);
+    const data=await basketballCompetitionsFor(clubId,u.searchParams.get('clubName')||'',u.searchParams.get('city')||'');
     res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=300'});
     res.end(JSON.stringify(data));
    }catch(error){
