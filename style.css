@@ -269,3 +269,17 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #detail .detail-actions .favorite-toggle,#detail .detail-actions .club-favorite-count,#detail .detail-actions .comment-open{display:none!important}
 #detail .detail-primary-links{display:flex;gap:7px;flex-wrap:wrap}
 #detail .detail-community button{cursor:pointer}
+
+
+/* Community sits between primary club content and secondary directory/source details. */
+#detail .detail-community{margin:16px 0 18px;padding:12px 13px;background:#f5f6f1;border:1px solid #e3e6dc;border-radius:10px}
+#detail .detail-community h3{flex:0 0 100%;margin:0 0 2px;font-size:12px;font-weight:750;letter-spacing:.55px;text-transform:uppercase;color:#69756b}
+#detail .detail-community .comment-open{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #d6c6b7;border-radius:7px;background:#fff8ee;color:#7a4735;font-size:11px;font-weight:700}
+#detail .detail-community .comment-open:hover{background:#f8e9e5;border-color:#e4c4bb;color:#8f4137}
+#detail .detail-community .favorite-toggle{min-height:30px;padding:5px 9px;border-radius:7px;font-size:11px}
+#detail .detail-community .club-favorite-count{margin:0;min-height:28px}
+
+#detail .detail-community:before{display:none}
+#detail .detail-community{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#detail .facility-favorite .comment-open{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #d6c6b7;border-radius:7px;background:#fff8ee;color:#7a4735;font-size:11px;font-weight:700}
+#detail .facility-favorite .comment-open:hover{background:#f8e9e5;border-color:#e4c4bb;color:#8f4137}
