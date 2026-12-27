@@ -42,6 +42,8 @@
   window.__sportAtlasGaLoaded=true;
   window.dataLayer=window.dataLayer||[];
   window.gtag=function(){window.dataLayer.push(arguments)};
+  window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  window.gtag('consent','update',{analytics_storage:'granted'});
   window.gtag('js',new Date());
   window.gtag('config',id);
   const script=document.createElement('script');
@@ -52,7 +54,8 @@
  function choose(value){
   try{localStorage.setItem(key,value)}catch{}
   panel.hidden=true;
-  if(value==='granted')loadAnalytics();
+  if(value==='granted'){if(!window.__sportAtlasGaLoaded)loadAnalytics();else window.gtag?.('consent','update',{analytics_storage:'granted'});}
+  else if(window.__sportAtlasGaLoaded)window.gtag?.('consent','update',{analytics_storage:'denied'});
  }
  let saved=null;try{saved=localStorage.getItem(key)}catch{}
  if(saved==='granted')loadAnalytics();
