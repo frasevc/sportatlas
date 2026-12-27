@@ -278,7 +278,7 @@ const validHttp=value=>{
 };
 function sportIdsFor(tags){
  const raw=String(tags.sport||'').split(/[;,]/).map(s=>s.trim().toLowerCase().replace(/\s+/g,'_')).filter(Boolean);
- const ids=[...new Set(raw.map(token=>tokenToSport.get(token)).filter(Boolean))];
+ const ids=tags.leisure==='fitness_station'?['outdoor-fitness']:[...new Set(raw.map(token=>tokenToSport.get(token)).filter(Boolean))];
  if(!ids.length&&inherentSport[tags.leisure])ids.push(inherentSport[tags.leisure]);
  if(!ids.length&&inherentSport[tags.amenity])ids.push(inherentSport[tags.amenity]);
  let nameHint=null;
