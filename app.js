@@ -152,8 +152,10 @@ function rebuildFacilityClubIndex(){
   }
   // Exact facility-name ↔ club-name matching. Require the same sport and
   // municipality; without a municipality, accept only one global candidate.
-  const identityName=clubKey(facility.name||'');
-  if(identityName.length>=8){
+  // Exact club-name matches may be recorded in either the facility name
+  // or its operator field. Require the same sport and municipality.
+  const identityNames=[facility.name,facility.operator].map(value=>clubKey(value||'')).filter(value=>value.length>=8);
+  for(const identityName of new Set(identityNames)){
    const nameMatches=(byName.get(identityName)||[]).filter(club=>compatible(club,facility)&&hockeyFacilityIsLocal(club,facility));
    const identityMatches=city
     ?nameMatches.filter(club=>norm(club.city).replace(/\s+/g,' ').trim()===city)
