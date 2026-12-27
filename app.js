@@ -1515,7 +1515,7 @@ function renderMultisportDetail(c){
  const isBiathlon=active==='biathlon';
  if(isBiathlon){
   const biathlonId=Number(c.biathlonEvidenceId||String(c.id||'').replace(/^csb-/,''));
-  const clubWebsite=biathlonOfficialWebsites[biathlonId]||(c.officialWebsite&&/^https?:\/\//i.test(c.website||'')?c.website:null);
+  const clubWebsite=biathlonOfficialWebsites[biathlonId]||null;
   if(clubWebsite)sources.push('<a href="'+esc(clubWebsite)+'" target="_blank" rel="noopener">Web klubu ↗</a>');
   sources.push('<a href="https://www.biatlon.cz/" target="_blank" rel="noopener">Český svaz biatlonu ↗</a>');
   sources.push('<a href="https://evidence.biatlon.cz/#/udalosti" target="_blank" rel="noopener">Evidence · události ↗</a>');
@@ -1546,7 +1546,7 @@ function renderMultisportDetail(c){
  const pastClubEvent=clubEvents.filter(e=>e.timestamp&&e.timestamp<Date.now()).sort((a,b)=>b.timestamp-a.timestamp)[0];
  const nextClubEvent=clubEvents.filter(e=>e.timestamp&&e.timestamp>=Date.now()).sort((a,b)=>a.timestamp-b.timestamp)[0];
  const clubEventCard=(event,label)=>event?'<div class="multisport-event"><strong>'+esc(label)+': '+esc(event.name)+'</strong><small>'+esc(event.dateLabel||'')+(event.location?' · '+esc(event.location):'')+(event.url?' · <a href="'+esc(event.url)+'" target="_blank" rel="noopener">Detail ↗</a>':'')+'</small></div>':'';
- const clubEventSection=(pastClubEvent||nextClubEvent)?'<section class="multisport-section"><h3>Akce klubu</h3>'+clubEventCard(pastClubEvent,'Poslední akce')+clubEventCard(nextClubEvent,'Nadcházející akce')+'<p class="multisport-note">Údaje převzaté z veřejných informací na oficiálním webu klubu.</p></section>':'';
+ const clubEventSection=!isBiathlon&&(pastClubEvent||nextClubEvent)?'<section class="multisport-section"><h3>Akce klubu</h3>'+clubEventCard(pastClubEvent,'Poslední akce')+clubEventCard(nextClubEvent,'Nadcházející akce')+'<p class="multisport-note">Údaje převzaté z veřejných informací na oficiálním webu klubu.</p></section>':'';
  $('#detail').innerHTML=clubImageHtml+'<div class="detail-content"><div class="detail-kicker">'+esc(c.city||'Sportovní klub')+'</div><h2>'+esc(c.name)+'</h2>'+
   '<div class="venue">'+esc(locationText)+'</div>'+approximation+
   '<div class="sport-club-tags">'+tags+'</div>'+memberInfo+
