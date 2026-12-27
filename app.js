@@ -2382,13 +2382,39 @@ setInterval(refresh,15000);
 setInterval(()=>{
  let n=dark();if(mode==='auto'&&n!==night&&map)setTheme('auto');
 },60000);
+async function ensureMapLibre(){
+ if(window.maplibregl&&typeof window.maplibregl.Map==='function')return window.maplibregl;
+ const sources=[
+  '/assets/maplibre-gl.js?v=maplibre-recovery-20261227-08',
+  'https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js',
+  'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js'
+ ];
+ let lastError=null;
+ for(const src of sources){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    const timeout=window.setTimeout(()=>{script.remove();reject(new Error('Vypršel čas načítání mapové knihovny: '+src))},15000);
+    script.src=src;
+    script.onload=()=>{window.clearTimeout(timeout);resolve()};
+    script.onerror=()=>{window.clearTimeout(timeout);script.remove();reject(new Error('Mapovou knihovnu se nepodařilo načíst: '+src))};
+    document.head.appendChild(script);
+   });
+   if(window.maplibregl&&typeof window.maplibregl.Map==='function')return window.maplibregl;
+   lastError=new Error('Soubor se načetl, ale nevytvořil window.maplibregl: '+src);
+  }catch(error){lastError=error}
+ }
+ throw new Error('MapLibre GL se nepodařilo načíst ani z lokálního souboru, ani ze záložních CDN. '+(lastError?.message||''));
+}
 async function start(){
  const startupNotice=document.getElementById('startupNotice');
  if(startupNotice){
   window.setTimeout(()=>{startupNotice.classList.add('is-hidden');window.setTimeout(()=>startupNotice.remove(),450)},6500);
  }
- startupPhase='načítání základních dat';
+ startupPhase='načítání mapové knihovny';
  try{
+  await ensureMapLibre();
+  startupPhase='načítání základních dat';
   // Only the two map-critical files block the first visible map. Competition
   // catalogues and club metadata are loaded afterwards without holding up it.
   const loadJson=async(url,fallback,critical=false)=>{
