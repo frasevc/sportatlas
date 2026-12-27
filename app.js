@@ -2060,16 +2060,25 @@ function focusClubOnMap(club){
  }
  $('#modal').close();
  setSportFilter('all');
- select(club.id,false);
+ // Use the normal selection path with camera movement enabled.
+ select(club.id,true);
  const target=venues[club.id]?.locationAccuracy==='unresolved'?null:(venues[club.id]?.coord||club.location?.coord);
- if(!map||!Array.isArray(target)||target.length!==2||!target.every(Number.isFinite))return;
+ if(!Array.isArray(target)||target.length!==2||!target.every(Number.isFinite))return;
  const fly=()=>{
-  if(selected?.id!==club.id)return;
+  if(!map||typeof map.flyTo!=='function')return;
   try{if(map.getTerrain())map.setTerrain(null)}catch{}
-  map.flyTo({center:target,zoom:venues[club.id]?.approximate?12:16.7,pitch:60,bearing:-25,
-   padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0},duration:1600});
+  map.flyTo({
+   center:target,
+   zoom:(venues[club.id]||club.location)?.approximate?12:16.7,
+   pitch:60,bearing:-25,
+   padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0},
+   duration:1800,
+   essential:true
+  });
  };
- if(typeof map.loaded==='function'&&!map.loaded())map.once('load',fly);else fly();
+ // Wait for the style/source update triggered by selection and filtering.
+ if(map&&typeof map.isStyleLoaded==='function'&&!map.isStyleLoaded())map.once('idle',fly);
+ else fly();
 }
 function showSportClubDirectory(){
  const sportOptions='<option value="all">Všechny sporty</option>'+sportTypes.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>').join('');
