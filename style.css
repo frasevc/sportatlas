@@ -278,3 +278,8 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #detail .detail-community .comment-open:hover{background:#f8e9e5;border-color:#e4c4bb;color:#8f4137}
 #detail .detail-community .favorite-toggle{min-height:30px;padding:5px 9px;border-radius:7px;font-size:11px}
 #detail .detail-community .club-favorite-count{margin:0;min-height:28px}
+
+#detail .detail-community:before{display:none}
+#detail .detail-community{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#detail .facility-favorite .comment-open{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #d6c6b7;border-radius:7px;background:#fff8ee;color:#7a4735;font-size:11px;font-weight:700}
+#detail .facility-favorite .comment-open:hover{background:#f8e9e5;border-color:#e4c4bb;color:#8f4137}
