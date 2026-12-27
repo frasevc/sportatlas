@@ -120,6 +120,36 @@ function rebuildFacilityClubIndex(){
   facility._atlasClubMatch='curated-hockey-home-rink';
   add(club,facility);
  }
+ // Recognize clubs and associations embedded in facility names or OSM operators.
+ // Require a distinctive multi-token identity and compatible sport.
+ const identityStop=new Set(['tělovýchovná','telovychovna','jednota','sportovní','sportovni','oddíl','oddil','klub','spolek','areál','areal','hřiště','hriste','stadion','hala','fotbalové','fotbalovy','atletický','atleticka','basketbalové','tenisové','volejbalové','ledový','zimní','centrum','center','z','s','zs','tj','sk','fk','fc','hc','hk','sokol']);
+ const identityTokens=value=>[...new Set(clubKey(value||'').split(' ').filter(token=>token.length>=4&&!identityStop.has(token)))];
+ const associationMarker=value=>/\b(tj|sk|fk|fc|hc|hk|sokol|spolek|klub|association|club|tělovýchovná|jednota)\b/i.test(String(value||''));
+ for(const facility of sportFacilities){
+  const facilityIdentity=[facility.name,associationMarker(facility.operator)?facility.operator:''].filter(Boolean).join(' ');
+  const facilityTokens=identityTokens(facilityIdentity);
+  if(facilityTokens.length>=2){
+   const identityMatches=[];
+   for(const club of clubs){
+    if(!compatible(club,facility)||!hockeyFacilityIsLocal(club,facility))continue;
+    const clubTokens=identityTokens(club.name);
+    const overlap=clubTokens.filter(token=>facilityTokens.includes(token));
+    const coverage=overlap.length/Math.max(1,Math.min(clubTokens.length,facilityTokens.length));
+    if(overlap.length>=2&&coverage>=.66)identityMatches.push({club,overlap});
+   }
+   if(identityMatches.length===1){
+    const club=identityMatches[0].club;
+    add(club,facility);
+    facility.clubIds=[...new Set([...(facility.clubIds||[]),club.id])];
+    if(facility.clubIds.length===1)facility.clubId=facility.clubIds[0];else delete facility.clubId;
+    facility.clubNames=[...new Set([...(facility.clubNames||[]),club.name])];
+    facility.clubMatch='name-or-operator';
+    facility._atlasClubIds=[...new Set([...(facility._atlasClubIds||[]),club.id])];
+    facility._atlasClubNames=[...new Set([...(facility._atlasClubNames||[]),club.name])];
+    facility._atlasClubMatch='name-or-operator';
+   }
+  }
+ }
  for(const facility of sportFacilities){
   for(const rawId of facility.clubIds||(facility.clubId?[facility.clubId]:[])){
    if(invalidHockeyFacilityLinks.has(String(facility.id)+'|'+String(rawId)))continue;
@@ -734,6 +764,9 @@ function anchorClubsToFacilities(){
    approximate:false,facilityDerived:true,source:preferred.source||null};
  }
 }
+const curatedSportFacilityRecords=[
+ {id:'cus-pasport-8977',name:'Fotbalové hřiště TJ Sokol Mladotice',type:'Fotbalové hřiště',sport:'football',sports:['football'],sportLabel:'Fotbal',coord:[13.3749706,49.9818428],address:'Mladotice 166, 331 41 Mladotice',operator:'Tělovýchovná jednota Sokol Mladotice, z.s.',clubIds:['cus-3407035'],clubId:'cus-3407035',clubNames:['Tělovýchovná jednota Sokol Mladotice, z.s.'],clubMatch:'name-or-operator',classificationMethod:'cus-pasport',classificationConfidence:'high',classificationNote:'Poloha a provozovatel převzaty z evidence sportovních zařízení ČUS; souřadnice odpovídají hlavnímu hřišti uvedenému ve fotbalovém adresáři.',source:'https://iscus.cz/web/pasport/8977',sourceLabel:'Evidence ČUS',website:'https://www.tjsokolmladotice.cz/'}
+];
 async function loadSportFacilities(recordsPromise=null){
  try{
   let records;
@@ -744,6 +777,7 @@ async function loadSportFacilities(recordsPromise=null){
    records=await response.json();
   }
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
+  records.push(...curatedSportFacilityRecords.filter(item=>!records.some(existing=>existing.id===item.id)));
   sportFacilities=records;
   for(const facility of sportFacilities){
    facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
@@ -1397,6 +1431,8 @@ function showSportFacility(id){
     f.classificationMethod==='osm-facility-type'?'Druh sportu je odvozen ze specializovaného typu zařízení v OpenStreetMap.':
    'Dostupné mapové údaje neupřesňují druh sportu.'))+
   (f.aerialReviewStatus==='not-reviewed'?' Předběžné určení zatím nebylo ručně ověřeno na leteckém snímku.':'');
+ const associationText=[f.operator,f.name].find(value=>associationMarker(value))||'';
+ const associationIsOperator=!!f.operator&&associationMarker(f.operator);
  const confidenceType=f.clubMatch||f._atlasClubMatch;
  const confidence=confidenceType==='biathlon-range-in-municipality'?'jediný aktivní biatlonový klub v obci':
   confidenceType==='biathlon-range-name-match'?'podle jednoznačné shody názvu biatlonového areálu':
@@ -1415,7 +1451,7 @@ function showSportFacility(id){
   (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
   (f.facilityCount>1?'<p><b>Počet '+esc(f.facilityUnit||'částí areálu')+':</b> '+f.facilityCount+'</p>':'')+
   (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')+
-  (f.operator?'<p><b>Provozovatel:</b> '+esc(f.operator)+'</p>':'')+
+  (f.operator?'<p><b>'+(associationIsOperator?'Spolek / klub / TJ':'Provozovatel')+':</b> '+esc(f.operator)+'</p>':(associationText?'<p><b>Spolek / klub / TJ uvedený v názvu:</b> '+esc(associationText)+'</p>':''))+
   (f.phone?'<p><b>Telefon:</b> '+esc(f.phone)+'</p>':'')+
   (f.openingHours?'<p><b>Otevírací doba:</b> '+esc(f.openingHours)+'</p>':'')+
   (f.description?'<p>'+esc(f.description)+'</p>':'')+
@@ -1423,7 +1459,7 @@ function showSportFacility(id){
   (confidenceType?'<p class="approx-note">Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
   (linkedClubs.length?'<h3>Kluby a oddíly na sportovišti</h3>'+listButtons(linkedClubs):'<p><b>Veřejné sportoviště bez přiřazeného klubu.</b> Klub není v dostupných zdrojích spolehlivě doložen; sportoviště zůstává na mapě samostatně.</p>')+
   (f.website?'<p><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+
-  (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">OpenStreetMap ↗</a></p>':'')+
+  (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.sourceLabel||'OpenStreetMap')+' ↗</a></p>':'')+
   (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
  modal(f.name,html);wireList();
  $('#showFacilityOrtho')?.addEventListener('click',()=>{
