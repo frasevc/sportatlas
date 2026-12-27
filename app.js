@@ -6,7 +6,7 @@ const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/^\s*\d+\s*/,'').rep
 const basketballTeamKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(basketbalovy|basketbalova|basketbalove|basketball|basket|bk|bc|ba|academy|klub|club|sportovni|sk|tj|sokol|z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ').replace(/\s+/g,' ').trim();
 const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
-let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=(()=>{try{const saved=localStorage.getItem('atlasSound');return saved===null?innerWidth>=700:saved==='1'}catch{return innerWidth>=700}})(),catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},basketballCompetitionIndex=null,basketballCompetitionIndexRequest=null,basketballCompetitionCache={},basketballCompetitionRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
+let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=(()=>{const desktop=()=>matchMedia('(hover: hover) and (pointer: fine)').matches;try{const saved=localStorage.getItem('atlasSoundPreferenceV2');return saved===null?desktop():saved==='1'}catch{return desktop()}})(),catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},basketballCompetitionIndex=null,basketballCompetitionIndexRequest=null,basketballCompetitionCache={},basketballCompetitionRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
 let clubLookupIndex=new Map(),facilitiesByClub=new Map(),linkedClubIds=new Set(),facilitySpatialIndex=new Map();
 let clubCityCentroids=new Map(),clubMapLocationVersion='',clubMapLocationStats=null;
 let facrDirectoryByNameCity=new Map(),facrDirectoryByName=new Map();
@@ -1906,7 +1906,7 @@ $('#soundBtn').onclick=async()=>{
  }else{
   sound=false;Object.values(nodes).forEach(n=>{n.audio.pause();n.gain.gain.value=0});
  }
- try{localStorage.setItem('atlasSound',sound?'1':'0')}catch{}
+ try{localStorage.setItem('atlasSoundPreferenceV2',sound?'1':'0')}catch{}
  renderSoundButton();
 };
 if(sound){
@@ -1917,7 +1917,7 @@ if(sound){
   if(event.target?.closest?.('#soundBtn'))return;
   document.removeEventListener('pointerdown',startDefaultAudio,true);
   try{await enableAudioPlayback();renderSoundButton()}
-  catch{sound=false;renderSoundButton();try{localStorage.setItem('atlasSound','0')}catch{}}
+  catch{sound=false;renderSoundButton();try{localStorage.setItem('atlasSoundPreferenceV2','0')}catch{}}
  };
  document.addEventListener('pointerdown',startDefaultAudio,true);
 }else renderSoundButton();
