@@ -352,3 +352,26 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
  #modalBody .account-notification{flex-direction:column}
  #modalBody .comment-reply-trigger,#modalBody .comment-reply-form{margin-left:34px}
 }
+
+
+/* Account dashboard: persistent left navigation with reliable panel layout. */
+#modalBody .account-section-nav{
+ display:flex;flex-direction:column;align-items:stretch;gap:7px;
+ float:left;width:176px;max-width:34%;margin:8px 18px 12px 0;padding:0 14px 0 0;
+ border:0;border-right:1px solid var(--line);overflow:visible;
+}
+#modalBody .account-section-nav button{
+ flex:0 0 auto;width:100%;min-height:42px;padding:10px 12px;text-align:left;
+ border-radius:8px;background:#f7f8f2;color:#59685e;white-space:normal;
+}
+#modalBody .account-section-nav button.selected{
+ background:#263f43;border-color:#263f43;color:#fff8e9;
+}
+#modalBody .account-panels{display:block;min-width:0;overflow:hidden}
+#modalBody .account-panel{min-width:0}
+#modalBody .account-section-nav+.account-panels:after{content:"";display:block;clear:both}
+@media(max-width:520px){
+ #modalBody .account-section-nav{float:none;flex-direction:row;width:100%;max-width:none;margin:0 0 8px;padding:0 0 10px;border:0;border-bottom:1px solid var(--line);overflow-x:auto}
+ #modalBody .account-section-nav button{width:auto;flex:1 0 auto;min-height:38px;text-align:center}
+ #modalBody .account-panels{overflow:visible}
+}
