@@ -78,3 +78,8 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 .startup-spinner{flex:0 0 22px;width:22px;height:22px;border:2px solid rgba(255,255,255,.28);border-top-color:#ecb65c;border-radius:50%;animation:atlas-start-spin .8s linear infinite}
 @keyframes atlas-start-spin{to{transform:rotate(360deg)}}
 @media(max-width:700px){.startup-notice{top:68px;width:calc(100% - 24px);padding:11px 13px}.startup-notice small{font-size:10px}}
+
+/* Keep long club details (including basketball standings and source links) scrollable with the mouse wheel. */
+#detail{max-height:calc(100vh - 210px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aab5a5 transparent}
+#detail:focus-within{scrollbar-color:#7f927f transparent}
+@media(max-width:700px){#detail{max-height:none;overflow:visible}}
