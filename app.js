@@ -725,7 +725,7 @@ const biathlonOfficialWebsites={
  210:'https://www.msk-orlova.cz/',
  218:'https://teampustevny.cz/',
  197:'https://www.avzo-cr.cz/',
- 114:'https://biatlon-prostejov.webnode.cz/',
+ 114:'https://www.biatlonpv.cz/',
  181:'https://www.fortex-ski.cz/',
  11:'https://www.biatlonletohrad.cz/',
  55:'https://www.elanzruc.cz/',
@@ -1427,7 +1427,7 @@ function renderMultisportDetail(c){
    '</small>'+(raceLinks?'<small class="multisport-race-links">'+raceLinks+'</small>':'')+'</div>';
  }).join(''):'';
  let eventSection='';
- if(info?.mode==='events'){
+ if(info?.mode==='events'&&active!=='biathlon'){
   const sourceUrl=info.calendarUrl||info.competitionUrl||info.federationUrl;
   if(events.length){
    eventSection='<section class="multisport-section"><h3>'+(events.some(event=>event.resultsFiles?.length)?'Závody a výsledky':'Nadcházející závody v ČR')+'</h3>'+
@@ -1512,17 +1512,26 @@ function renderMultisportDetail(c){
     (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Oficiální soutěže a výsledky ↗</a>':'')+'</section>';
   }
   const sources=[];
- if(c.website&&c.officialWebsite&&/^https?:\/\//i.test(c.website))sources.push('<a href="'+esc(c.website)+'" target="_blank" rel="noopener">Oficiální web klubu ↗</a>');
- if(c.cbfProfileUrl)sources.push('<a href="'+esc(c.cbfProfileUrl)+'" target="_blank" rel="noopener">Profil klubu ČBF ↗</a>');
- if(!c.officialWebsite){
-  const fallback=c.cusProfileUrl||c.profileUrl;
-  if(fallback)sources.push('<a href="'+esc(fallback)+'" target="_blank" rel="noopener">Doplňující profil v ČUS ↗</a>');
+ const isBiathlon=active==='biathlon';
+ if(isBiathlon){
+  const biathlonId=Number(c.biathlonEvidenceId||String(c.id||'').replace(/^csb-/,''));
+  const clubWebsite=biathlonOfficialWebsites[biathlonId]||(c.officialWebsite&&/^https?:\/\//i.test(c.website||'')?c.website:null);
+  if(clubWebsite)sources.push('<a href="'+esc(clubWebsite)+'" target="_blank" rel="noopener">Web klubu ↗</a>');
+  sources.push('<a href="https://www.biatlon.cz/" target="_blank" rel="noopener">Český svaz biatlonu ↗</a>');
+  sources.push('<a href="https://evidence.biatlon.cz/#/udalosti" target="_blank" rel="noopener">Evidence · události ↗</a>');
+ }else{
+  if(c.website&&c.officialWebsite&&/^https?:\/\//i.test(c.website))sources.push('<a href="'+esc(c.website)+'" target="_blank" rel="noopener">Oficiální web klubu ↗</a>');
+  if(!c.officialWebsite){
+   const fallback=c.cusProfileUrl||c.profileUrl;
+   if(fallback)sources.push('<a href="'+esc(fallback)+'" target="_blank" rel="noopener">Doplňující profil v ČUS ↗</a>');
+  }
+  if(info?.federationUrl)sources.push('<a href="'+esc(info.federationUrl)+'" target="_blank" rel="noopener">Web svazu ↗</a>');
  }
+ if(c.cbfProfileUrl)sources.push('<a href="'+esc(c.cbfProfileUrl)+'" target="_blank" rel="noopener">Profil klubu ČBF ↗</a>');
  const clubTickets=webProfile?.tickets?'<a class="ticket-button" href="'+esc(webProfile.tickets)+'" target="_blank" rel="noopener">🎟 Oficiální vstupenky klubu ↗</a>':'';
- if(webProfile?.calendar)sources.push('<a href="'+esc(webProfile.calendar)+'" target="_blank" rel="noopener">Kalendář klubu ↗</a>');
- if(info?.federationUrl)sources.push('<a href="'+esc(info.federationUrl)+'" target="_blank" rel="noopener">Web svazu ↗</a>');
- if(info?.competitionUrl&&(info?.mode!=='league'||active==='basketball'))sources.push('<a href="'+esc(info.competitionUrl)+'" target="_blank" rel="noopener">Soutěže ↗</a>');
- if(info?.calendarUrl&&info?.mode!=='events')sources.push('<a href="'+esc(info.calendarUrl)+'" target="_blank" rel="noopener">Kalendář ↗</a>');
+ if(webProfile?.calendar&&!isBiathlon)sources.push('<a href="'+esc(webProfile.calendar)+'" target="_blank" rel="noopener">Kalendář klubu ↗</a>');
+ if(!isBiathlon&&info?.competitionUrl&&(info?.mode!=='league'||active==='basketball'))sources.push('<a href="'+esc(info.competitionUrl)+'" target="_blank" rel="noopener">Soutěže ↗</a>');
+ if(!isBiathlon&&info?.calendarUrl&&info?.mode!=='events')sources.push('<a href="'+esc(info.calendarUrl)+'" target="_blank" rel="noopener">Kalendář ↗</a>');
  const memberCount=Number(c.membersBySport?.[active]??(active==='basketball'?c.membersBySport?.basketball:0));
  const memberInfo=Number.isFinite(memberCount)&&memberCount>0?'<p class="multisport-note">V evidenci ČUS: '+esc(memberCount)+' členů v oddílu '+esc(info?.label||active)+'.</p>':'';
  const locationText=c.address||c.venue||c.city||'Adresa není v adresáři uvedena';
@@ -1542,7 +1551,7 @@ function renderMultisportDetail(c){
   '<div class="venue">'+esc(locationText)+'</div>'+approximation+
   '<div class="sport-club-tags">'+tags+'</div>'+memberInfo+
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
-  linkedFacilitiesHtml(c)+clubEventSection+competitionSection+eventSection+
+  clubEventSection+competitionSection+eventSection+linkedFacilitiesHtml(c)+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
   '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'</div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
