@@ -1,3 +1,4 @@
+// [basketball-only] Keep this refresh independent from the larger multisport and OSM sync.
 import {readFile,writeFile} from 'node:fs/promises';
 
 const season=process.env.CBF_SEASON||'2026';
