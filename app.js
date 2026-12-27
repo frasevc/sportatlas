@@ -530,6 +530,16 @@ async function loadRegion(id){
 }
 function preferredFootballLeague(c){
  if(c?.sport!=='football'||!c.facr)return c?.league||null;
+ // The senior Zbrojovka side has its own FAČR identity; do not let an
+ // identically named U17/U19 record replace the first team in the club panel.
+ if(c.id==='club-6'||clubKey(c.name)==='fc zbrojovka brno'){
+  const adultId='b905e7e9-cfe2-4606-92da-eb0e02dd8ccc';
+  if(facrCatalog[adultId]){
+   c.facrId='198344';c.aliases=[...new Set([...(c.aliases||[]),'198344'])];
+   c.league=adultId;c.leagues=[...new Set([...(c.leagues||[]),adultId])];
+   return adultId;
+  }
+ }
  const ids=[...new Set([...(c.leagues||[]),c.league].filter(id=>id&&facrCatalog[id]))];
  const adult=ids.filter(id=>/\bMuži\b/i.test(facrCatalog[id]?.type||''));
  const youth=ids.filter(id=>/Dorost|Žáci|Přípravka/i.test(facrCatalog[id]?.type||''));
