@@ -1554,12 +1554,12 @@ function renderMultisportDetail(c){
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
   clubEventSection+competitionSection+eventSection+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
-  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'</div>'+
+  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'<button type="button" class="secondary favorite-toggle" data-favorite-type="club" data-favorite-id="'+esc(c.id)+'">♡ Přidat do oblíbených</button></div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
   linkedFacilitiesHtml(c)+
   '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
  $('#fly')?.addEventListener('click',()=>{if(venue?.coord)map?.flyTo({center:venue.coord,zoom:Math.max(14,map.getZoom()),duration:650})});
- wireFacilityLinks();
+ wireFacilityLinks();wireFavoriteButtons();
 }
 function renderDetail(){
  let c=selected;
@@ -1608,13 +1608,13 @@ function renderDetail(){
  (c.disciplines?.length?'<div class="fact-label">Sportovní oddíly</div><p class="match-note">'+esc(c.disciplines.join(' · '))+'</p>':'')+
  (peers.length>1?'<select class="club-select" id="peer" aria-label="Klub na tomto stadionu">'+peers.map(p=>'<option value="'+p.id+'" '+(p.id===c.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>':'')+
  ticketBox+match+'<div class="facts"><div class="rank-badge">'+(r?.rank?esc(r.rank)+'.':'–')+'</div><div><div class="fact-label">Pořadí v soutěži</div><div class="fact-name">'+esc(leagues[c.league]||facrCatalog[c.league]?.name||'Soutěž nepotvrzena')+(r?.points!=null?' · '+esc(r.points)+' b.':'')+'</div>'+(r?'<div class="match-note">Odehráno '+esc(r.played)+(r.stats?.score?' · Skóre '+esc(r.stats.score):r.stats?.goalsFor!=null?' · Skóre '+esc(r.stats.goalsFor)+':'+esc(r.stats.goalsAgainst):'')+'</div>':'')+'</div></div>'+
- '<div class="detail-actions">'+(v?.coord?'<button class="primary" id="fly">'+(v?.approximate&&!v.pitchCandidate?'Přiblížit oblast':'Přiblížit hřiště')+'</button>':'')+'<a class="secondary" href="'+esc(c.website)+'" target="_blank" rel="noopener">'+(c.officialWebsite?'Web klubu':c.directoryOnly?'Profil Fotbal v okolí':c.facr?'Rozpis FAČR':catalog[c.league]&&!c.officialWebsite?'Profil soutěže':'Web klubu')+' ↗</a>'+(c.directoryOnly?'<button class="secondary" id="findCompetition">Najít soutěž</button>':'<button class="secondary" id="clubTable">Tabulka klubu</button>')+'</div>'+
+ '<div class="detail-actions">'+(v?.coord?'<button class="primary" id="fly">'+(v?.approximate&&!v.pitchCandidate?'Přiblížit oblast':'Přiblížit hřiště')+'</button>':'')+'<a class="secondary" href="'+esc(c.website)+'" target="_blank" rel="noopener">'+(c.officialWebsite?'Web klubu':c.directoryOnly?'Profil Fotbal v okolí':c.facr?'Rozpis FAČR':catalog[c.league]&&!c.officialWebsite?'Profil soutěže':'Web klubu')+' ↗</a>'+(c.directoryOnly?'<button class="secondary" id="findCompetition">Najít soutěž</button>':'<button class="secondary" id="clubTable">Tabulka klubu</button>')+'<button type="button" class="secondary favorite-toggle" data-favorite-type="club" data-favorite-id="'+esc(c.id)+'">♡ Přidat do oblíbených</button></div>'+
  linkedFacilitiesHtml(c)+
  (projects[c.id]?'<div class="project-note"><b>Plán stadionu</b><p>'+esc(projects[c.id].text)+' <a href="'+esc(projects[c.id].url)+'" target="_blank" rel="noopener">Zdroj ↗</a></p></div>':'')+
  (c.details?'<details class="project-note"><summary>Údaje o stadionu</summary><p>'+esc(c.details.replace(/(Město|Kapacita|Rozměry hrací plochy|Osvětlení|Zdroj fotografie):/g,' · $1: '))+'</p></details>':'')+
  (c.venueInfo?'<div class="project-note"><a href="'+esc(c.venueInfo)+'" target="_blank" rel="noopener">Podrobnosti stadionu ↗</a></div>':'')+
  '<div class="source-note"><a href="'+esc(facrCatalog[c.league]?.table||catalog[c.league]?.source||feed?.sources?.[c.league]?.table||'#')+'" target="_blank" rel="noopener">Zdroj tabulky</a>'+(c.profileSource?' · <a href="'+esc(c.profileSource)+'" target="_blank" rel="noopener">Profil Sportmap</a>':'')+(v?.source?' · <a href="'+esc(v.source)+'" target="_blank" rel="noopener">Zdroj stadionu</a>':'')+(v?.credit?' · <a href="'+esc(v.credit.license)+'" target="_blank" rel="noopener">Zdroj fotografie</a>':'')+'</div></div>';
- $('#peer')?.addEventListener('change',e=>select(e.target.value,false));$('#fly')?.addEventListener('click',()=>select(c.id));wireFacilityLinks();
+ $('#peer')?.addEventListener('change',e=>select(e.target.value,false));$('#fly')?.addEventListener('click',()=>select(c.id));wireFacilityLinks();wireFavoriteButtons();
  $('#clubTable')?.addEventListener('click',()=>c.facr?showCompetitionTable(c.league,c.facrId||c.id):showLeague(c.league,c.id));
  $('#findCompetition')?.addEventListener('click',()=>showClubCompetition(c));
  $('#venuePhoto')?.addEventListener('error',e=>{e.target.replaceWith(Object.assign(document.createElement('span'),{className:'photo-empty',textContent:'Fotografii se nepodařilo načíst.'}))});
@@ -1698,9 +1698,9 @@ function showSportFacility(id){
   (confidenceType?'<p>Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
   (f.source?'<p>Zdroj: <a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.sourceLabel||'OpenStreetMap')+' ↗</a></p>':'')+
   '</section>';
- let html=mainInfo+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
+ let html=mainInfo+'<div class="facility-favorite">'+favoriteButtonHtml('facility',f.id)+'</div>'+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
   (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
- modal(f.name,html);wireList();
+ modal(f.name,html);wireList();wireFavoriteButtons();
  $('#showFacilityOrtho')?.addEventListener('click',()=>{
   orthophotoVisible=true;
   if(map?.getLayer('cuzk-ortho-layer'))map.setLayoutProperty('cuzk-ortho-layer','visibility','visible');
@@ -1727,23 +1727,104 @@ async function initAccount(){
   if(params.get('auth')==='confirmed'){history.replaceState({},'',location.pathname);showAccount('E-mail byl potvrzen. Nyní se můžeš přihlásit.')}
  }catch(error){button.title=error.message||'Přihlášení není nyní dostupné';button.disabled=true}
 }
-async function setAccountUser(user){accountUser=user;await loadAccountNickname();renderAccountButton()}
+async function setAccountUser(user){accountUser=user;await loadAccountNickname();await loadAccountFavorites();renderAccountButton()}
 async function loadAccountNickname(){
  if(!supabaseClient||!accountUser)return;
- const {data}=await supabaseClient.from('profiles').select('nickname').eq('id',accountUser.id).maybeSingle();
+ const {data,error}=await supabaseClient.from('profiles').select('nickname').eq('id',accountUser.id).maybeSingle();
+ if(error)console.warn('Profil se nepodařilo načíst:',error.message);
  accountNickname=data?.nickname||'';renderAccountButton();
+}
+let accountFavorites=[];
+async function loadAccountFavorites(){
+ if(!supabaseClient||!accountUser){accountFavorites=[];return}
+ const {data,error}=await supabaseClient.from('favorites').select('entity_type,entity_id,created_at').eq('user_id',accountUser.id).order('created_at',{ascending:false});
+ if(error){console.warn('Oblíbené položky se nepodařilo načíst:',error.message);accountFavorites=[];return}
+ accountFavorites=data||[];
 }
 function renderAccountButton(){const b=$('#accountBtn');if(!b)return;b.textContent=accountUser?(accountNickname||'Můj účet'):'Přihlásit se';b.title=accountUser?'Přihlášený účet':'Přihlášení a registrace'}
 function accountNotice(message,type='info'){const el=$('#accountMessage');if(!el)return;el.textContent=message;el.className='account-message '+type;el.hidden=!message}
+function favoriteEntity(type,id){
+ if(type==='club')return lookup(id);
+ if(type==='facility')return sportFacilities.find(item=>String(item.id)===String(id));
+ return null;
+}
+function favoriteTitle(type,id){
+ const item=favoriteEntity(type,id);
+ return item?(item.name||item.title||'Sportovní místo'):(type==='place'?'Místo': 'Položka již není v mapových datech');
+}
+function favoriteButtonHtml(type,id){
+ const active=accountFavorites.some(item=>item.entity_type===type&&String(item.entity_id)===String(id));
+ return '<button type="button" class="favorite-toggle '+(active?'is-favorite':'')+'" data-favorite-type="'+esc(type)+'" data-favorite-id="'+esc(id)+'" aria-pressed="'+(active?'true':'false')+'">'+(active?'♥ V oblíbených':'♡ Přidat do oblíbených')+'</button>';
+}
+function syncFavoriteButtons(){
+ $('[data-favorite-type][data-favorite-id]').forEach(button=>{
+  const active=accountFavorites.some(item=>item.entity_type===button.dataset.favoriteType&&String(item.entity_id)===String(button.dataset.favoriteId));
+  button.classList.toggle('is-favorite',active);button.setAttribute('aria-pressed',String(active));button.textContent=active?'♥ V oblíbených':'♡ Přidat do oblíbených';
+ });
+}
+async function toggleFavorite(type,id){
+ if(!accountUser){showAccount('Pro ukládání oblíbených položek se nejprve přihlas.');return}
+ const existing=accountFavorites.some(item=>item.entity_type===type&&String(item.entity_id)===String(id));
+ const result=existing
+  ?await supabaseClient.from('favorites').delete().eq('user_id',accountUser.id).eq('entity_type',type).eq('entity_id',String(id))
+  :await supabaseClient.from('favorites').insert({user_id:accountUser.id,entity_type:type,entity_id:String(id)});
+ if(result.error){const button=$('[data-favorite-type][data-favorite-id]').find(item=>item.dataset.favoriteType===type&&item.dataset.favoriteId===String(id));if(button){button.title=result.error.message}return}
+ if(existing)accountFavorites=accountFavorites.filter(item=>!(item.entity_type===type&&String(item.entity_id)===String(id)));
+ else accountFavorites.unshift({entity_type:type,entity_id:String(id),created_at:new Date().toISOString()});
+ syncFavoriteButtons();
+ if($('#accountFavoritesList'))renderAccountFavorites();
+}
+function wireFavoriteButtons(){
+ $('[data-favorite-type][data-favorite-id]').forEach(button=>{
+  button.onclick=()=>toggleFavorite(button.dataset.favoriteType,button.dataset.favoriteId);
+ });
+}
+function renderAccountFavorites(){
+ const list=$('#accountFavoritesList');if(!list)return;
+ if(!accountFavorites.length){list.innerHTML='<p class="account-muted">Zatím nemáš uložené žádné oblíbené položky. Otevři detail klubu nebo sportoviště a přidej si ho pomocí srdíčka.</p>';return}
+ list.innerHTML=accountFavorites.map(item=>{
+  const name=esc(favoriteTitle(item.entity_type,item.entity_id));
+  const typeLabel=item.entity_type==='club'?'Klub':item.entity_type==='facility'?'Sportoviště':'Místo';
+  return '<div class="favorite-row"><button type="button" class="favorite-open" data-open-favorite-type="'+esc(item.entity_type)+'" data-open-favorite-id="'+esc(item.entity_id)+'"><b>'+name+'</b><small>'+typeLabel+'</small></button><button type="button" class="favorite-remove" data-remove-favorite-type="'+esc(item.entity_type)+'" data-remove-favorite-id="'+esc(item.entity_id)+'" aria-label="Odebrat z oblíbených">×</button></div>';
+ }).join('');
+ $('[data-open-favorite-type]').forEach(button=>button.onclick=()=>{
+  const type=button.dataset.openFavoriteType,id=button.dataset.openFavoriteId;
+  if(type==='club'&&lookup(id)){ $('#modal').close();select(id); }
+  else if(type==='facility'&&sportFacilities.some(item=>String(item.id)===String(id)))showSportFacility(id);
+  else accountNotice('Tato položka už není dostupná v aktuálních mapových datech.','info');
+ });
+ $('[data-remove-favorite-type]').forEach(button=>button.onclick=()=>toggleFavorite(button.dataset.removeFavoriteType,button.dataset.removeFavoriteId));
+}
 function showAccount(message=''){
  if(!supabaseClient){modal('Uživatelský účet','<p>Účty se právě načítají. Zkus to prosím za chvíli.</p>');return}
  const signedIn=!!accountUser;
  modal(signedIn?'Můj účet':'Uživatelský účet',signedIn?
-  '<p>Přihlášený účet</p><p><b>'+esc(accountNickname||'Sportovec')+'</b><br><span class="account-muted">'+esc(accountUser.email||'')+'</span></p><div class="account-actions"><button class="primary" id="accountSignOut">Odhlásit se</button></div><p id="accountMessage" class="account-message" hidden></p>':
+  '<section class="account-section"><p class="account-muted">Přihlášený účet</p><p><b>'+esc(accountNickname||'Sportovec')+'</b><br><span class="account-muted">'+esc(accountUser.email||'')+'</span></p>'+
+  '<form id="accountNicknameForm" class="account-form"><label>Změnit přezdívku<input id="accountNicknameEdit" minlength="3" maxlength="24" required value="'+esc(accountNickname)+'" autocomplete="nickname"></label><button class="primary" type="submit">Uložit přezdívku</button></form>'+
+  '<form id="accountPasswordForm" class="account-form account-subform"><label>Nové heslo<input id="accountPasswordEdit" type="password" minlength="8" required autocomplete="new-password" placeholder="Alespoň 8 znaků"></label><button class="secondary" type="submit">Změnit heslo</button></form></section>'+
+  '<section class="account-section"><h3>Oblíbené položky</h3><div id="accountFavoritesList"><p class="account-muted">Načítám…</p></div></section>'+
+  '<div class="account-actions"><button class="primary" id="accountSignOut">Odhlásit se</button></div><p id="accountMessage" class="account-message" hidden></p>':
   '<div class="account-tabs"><button type="button" class="selected" id="accountLoginTab">Přihlášení</button><button type="button" id="accountSignupTab">Registrace</button></div>'+
   '<form id="accountForm" class="account-form"><label id="nicknameField" hidden>Přezdívka<input id="accountNickname" name="nickname" minlength="3" maxlength="24" autocomplete="nickname" placeholder="Např. Sportovec24"></label><label>E-mail<input id="accountEmail" name="email" type="email" required autocomplete="email" placeholder="vas@email.cz"></label><label>Heslo<input id="accountPassword" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Alespoň 8 znaků"></label><button class="primary" id="accountSubmit" type="submit">Přihlásit se</button></form>'+
   '<button class="account-text-button" id="accountForgot" type="button">Zapomenuté heslo?</button><p class="account-muted">Profil je soukromý. Ve veřejných komentářích se zobrazuje pouze přezdívka.</p><p id="accountMessage" class="account-message" '+(message?'':'hidden')+'>'+esc(message)+'</p>');
- if(signedIn){$('#accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)accountNotice(error.message,'error');else $('#modal').close()};return}
+ if(signedIn){
+  loadAccountFavorites().then(renderAccountFavorites);
+  $('#accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)accountNotice(error.message,'error');else $('#modal').close()};
+  $('#accountNicknameForm').onsubmit=async event=>{
+   event.preventDefault();const nickname=$('#accountNicknameEdit').value.trim();
+   if(!/^[\p{L}\p{N}_ .-]{3,24}$/u.test(nickname)){accountNotice('Přezdívka musí mít 3–24 znaků a může obsahovat písmena, čísla, mezery, tečku, pomlčku nebo podtržítko.','error');return}
+   const {error}=await supabaseClient.from('profiles').update({nickname}).eq('id',accountUser.id);
+   if(error){accountNotice(error.code==='23505'?'Tuto přezdívku už používá někdo jiný.':error.message,'error');return}
+   accountNickname=nickname;renderAccountButton();accountNotice('Přezdívka byla uložena.','success');
+  };
+  $('#accountPasswordForm').onsubmit=async event=>{
+   event.preventDefault();const password=$('#accountPasswordEdit').value;
+   const {error}=await supabaseClient.auth.updateUser({password});
+   if(error)accountNotice(error.message,'error');else{$('#accountPasswordEdit').value='';accountNotice('Heslo bylo změněno.','success')}
+  };
+  if(message)accountNotice(message,'success');
+  return;
+ }
  let mode='login';const form=$('#accountForm'),nicknameField=$('#nicknameField'),submit=$('#accountSubmit'),password=$('#accountPassword');
  function setMode(next){mode=next;nicknameField.hidden=mode!=='signup';$('#accountLoginTab').classList.toggle('selected',mode==='login');$('#accountSignupTab').classList.toggle('selected',mode==='signup');submit.textContent=mode==='login'?'Přihlásit se':'Vytvořit účet';password.autocomplete=mode==='login'?'current-password':'new-password'}
  $('#accountLoginTab').onclick=()=>setMode('login');$('#accountSignupTab').onclick=()=>setMode('signup');
