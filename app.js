@@ -1920,6 +1920,42 @@ $('#cameraBtn').onclick=()=>{
  $('#sensitivity').oninput=e=>set(+e.target.value);$('#resetSensitivity').onclick=()=>set(.8);
 };
 
+function showSportClubDirectory(){
+ const sportOptions='<option value="all">Všechny sporty</option>'+sportTypes.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>').join('');
+ modal('Kluby','<div class="directory-filters"><label>Sport <select id="clubDirectorySport">'+sportOptions+'</select></label><label>Hledat klub <input id="clubDirectorySearch" placeholder="Název klubu, obec nebo adresa"></label></div><div id="clubDirectoryCount"></div><div id="clubDirectoryList"></div>');
+ let limit=60;
+ function draw(reset=true){
+  if(reset)limit=60;
+  const sport=$('#clubDirectorySport').value,q=norm($('#clubDirectorySearch').value.trim());
+  const filtered=clubs.filter(c=>{
+   const available=sportsForClub(c);
+   if(sport!=='all'&&!available.includes(sport))return false;
+   return !q||norm([c.name,c.city,c.address,c.region].filter(Boolean).join(' ')).includes(q);
+  }).sort((a,b)=>a.name.localeCompare(b.name,'cs')||String(a.city||'').localeCompare(String(b.city||''),'cs'));
+  $('#clubDirectoryCount').innerHTML='<p class="list-count">'+filtered.length.toLocaleString('cs-CZ')+' klubů'+(sport!=='all'?' · '+esc(sportConfig(sport)?.label||sport):' napříč sporty')+'</p>';
+  $('#clubDirectoryList').innerHTML='<div class="directory-list">'+filtered.slice(0,limit).map(c=>{
+   const tags=sportsForClub(c).map(id=>{const s=sportConfig(id);return s?'<small>'+esc(s.label)+'</small>':''}).join(' · ');
+   return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+(tags?' · '+tags:'')+'</small></button>';
+  }).join('')+'</div>'+(filtered.length>limit?'<button class="secondary" id="moreClubDirectory">Zobrazit další</button>':'');
+  $('[data-directory-club]').forEach(b=>b.onclick=()=>{$('#modal').close();select(b.dataset.directoryClub)});
+  if($('#moreClubDirectory'))$('#moreClubDirectory').onclick=()=>drawMore();
+ }
+ function drawMore(){
+  limit+=60;
+  const sport=$('#clubDirectorySport').value,q=norm($('#clubDirectorySearch').value.trim());
+  const filtered=clubs.filter(c=>(sport==='all'||sportsForClub(c).includes(sport))&&(!q||norm([c.name,c.city,c.address,c.region].filter(Boolean).join(' ')).includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'cs')||String(a.city||'').localeCompare(String(b.city||''),'cs'));
+  $('#clubDirectoryCount').innerHTML='<p class="list-count">'+filtered.length.toLocaleString('cs-CZ')+' klubů'+(sport!=='all'?' · '+esc(sportConfig(sport)?.label||sport):' napříč sporty')+'</p>';
+  $('#clubDirectoryList').innerHTML='<div class="directory-list">'+filtered.slice(0,limit).map(c=>{
+   const tags=sportsForClub(c).map(id=>{const s=sportConfig(id);return s?'<small>'+esc(s.label)+'</small>':''}).join(' · ');
+   return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+(tags?' · '+tags:'')+'</small></button>';
+  }).join('')+'</div>'+(filtered.length>limit?'<button class="secondary" id="moreClubDirectory">Zobrazit další</button>':'');
+  $('[data-directory-club]').forEach(b=>b.onclick=()=>{$('#modal').close();select(b.dataset.directoryClub)});
+  if($('#moreClubDirectory'))$('#moreClubDirectory').onclick=()=>drawMore();
+ }
+ $('#clubDirectorySport').onchange=()=>draw();
+ $('#clubDirectorySearch').oninput=()=>draw();
+ draw();
+}
 function showFacrDirectory(){
  let entries=Object.values(facrCatalog),regions=[...new Set(entries.map(c=>c.org))].sort((a,b)=>a.localeCompare(b,'cs'));
  const directorySportOptions=['football','hockey','basketball',...atlasDirectorySportIds].map(id=>{const s=sportConfig(id);return s?'<option value="'+esc(id)+'">'+esc(s.label)+'</option>':''}).join('');
@@ -1986,7 +2022,7 @@ function showFacrLeague(id){
  }
  const request=loadFacr(id);draw();request.then(draw);
 }
-$('#facrBtn').onclick=showFacrDirectory;
+$('#facrBtn').onclick=showSportClubDirectory;
 
 const districts={
  'Jihočeský kraj':'České Budějovice|Český Krumlov|Jindřichův Hradec|Písek|Prachatice|Strakonice|Tábor',
