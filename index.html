@@ -34,26 +34,28 @@
 <button type="button" id="analyticsSettings" aria-label="Nastavení analytických cookies">Soukromí</button>
 <script>
 (function(){
- const id='GTM-N64RCDRN', key='sportatlas_analytics_consent';
+ const id='G-HPBS5KQ61X', key='sportatlas_analytics_consent';
  const panel=document.getElementById('analyticsConsent');
  const settings=document.getElementById('analyticsSettings');
- function loadTagManager(){
-  if(window.__sportAtlasGtmLoaded)return;
-  window.__sportAtlasGtmLoaded=true;
+ function loadAnalytics(){
+  if(window.__sportAtlasAnalyticsLoaded)return;
+  window.__sportAtlasAnalyticsLoaded=true;
   window.dataLayer=window.dataLayer||[];
-  window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+  window.gtag=function(){window.dataLayer.push(arguments)};
+  window.gtag('js',new Date());
+  window.gtag('config',id);
   const script=document.createElement('script');
   script.async=true;
-  script.src='https://www.googletagmanager.com/gtm.js?id='+id;
+  script.src='https://www.googletagmanager.com/gtag/js?id='+id;
   document.head.appendChild(script);
  }
  function choose(value){
   try{localStorage.setItem(key,value)}catch{}
   panel.hidden=true;
-  if(value==='granted')loadTagManager();
+  if(value==='granted')loadAnalytics();
  }
  let saved=null;try{saved=localStorage.getItem(key)}catch{}
- if(saved==='granted')loadTagManager();
+ if(saved==='granted')loadAnalytics();
  else if(saved!=='denied')panel.hidden=false;
  document.getElementById('analyticsAccept').addEventListener('click',()=>choose('granted'));
  document.getElementById('analyticsReject').addEventListener('click',()=>choose('denied'));
