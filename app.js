@@ -2177,12 +2177,33 @@ async function start(){
    if(o.ticketPortal)ticketPortals[c.id]={portal:o.ticketPortal};
    if(o.facrId&&facrCatalog[o.league]){c.facr=true;c.facrId=o.facrId;c.league=o.league;c.directoryOnly=false}
   }
-  // Ensure lower-division hockey clubs are still discoverable on the map.
-  // If an exact arena coordinate is unavailable, use a clearly marked city-level fallback.
-  for(let c of clubs.filter(x=>x.sport==='hockey')){
-   if(venues[c.id]?.coord||!c.city||!cities[c.city])continue;
-   let coord=cities[c.city];
-   venues[c.id]={coord,label:'Přibližná poloha · '+c.city,approximate:true,source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
+  // Give clubs without a verified venue a useful, explicitly approximate
+  // camera target instead of leaving the map without coordinates (which used
+  // to make "Přiblížit" fall back toward the country view).
+  // Recognized city districts are more precise than the municipality center.
+  const districtFallbacks=[
+   {keys:['zidenice','židenice'],coord:[16.682,49.202],label:'Židenice, Brno'},
+   {keys:['zizkov','žižkov'],coord:[14.466,50.087],label:'Žižkov, Praha'},
+   {keys:['smichov','smíchov'],coord:[14.404,50.071],label:'Smíchov, Praha'},
+   {keys:['dejvice'],coord:[14.393,50.103],label:'Dejvice, Praha'},
+   {keys:['vrsovice','vršovice'],coord:[14.474,50.067],label:'Vršovice, Praha'},
+   {keys:['poruba'],coord:[18.16,49.83],label:'Poruba, Ostrava'},
+   {keys:['vitkovice','vítkovice'],coord:[18.27,49.81],label:'Vítkovice, Ostrava'},
+   {keys:['lisen','líšeň'],coord:[16.69,49.21],label:'Líšeň, Brno'},
+   {keys:['bystrc'],coord:[16.52,49.23],label:'Bystrc, Brno'},
+   {keys:['kralovo pole','královo pole'],coord:[16.596,49.226],label:'Královo Pole, Brno'}
+  ];
+  for(const c of clubs){
+   const current=venues[c.id];
+   if(Array.isArray(current?.coord)&&current.locationAccuracy!=='unresolved')continue;
+   const identity=norm([c.name,c.city,c.address].filter(Boolean).join(' '));
+   const district=districtFallbacks.find(item=>item.keys.some(key=>identity.includes(norm(key))));
+   const cityCoord=cities[c.city];
+   const coord=district?.coord||cityCoord;
+   if(!Array.isArray(coord)||coord.length!==2||!coord.every(Number.isFinite))continue;
+   const label=district?.label||('Orientační poloha · '+(c.city||c.name));
+   venues[c.id]={...(current||{}),coord:[...coord],label,approximate:true,
+    locationAccuracy:'approximate',source:'https://www.openstreetmap.org/?mlat='+coord[1]+'&mlon='+coord[0]+'#map=12/'+coord[1]+'/'+coord[0]};
   }
   rebuildClubLookupIndex();rebuildFacilityClubIndex();
   startupPhase='závěrečné obnovení mapy a dat';
