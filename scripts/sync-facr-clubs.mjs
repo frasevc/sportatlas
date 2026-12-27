@@ -23,7 +23,7 @@ function parseCsvRow(line){
 }
 const municipalityResponse=await fetch(municipalityUrl,{signal:AbortSignal.timeout(25000)});
 if(!municipalityResponse.ok)throw Error('Municipality coordinate source unavailable: HTTP '+municipalityResponse.status);
-const municipalityCsv=(await municipalityResponse.text()).trim().split(/\\r?\\n/);
+const municipalityCsv=(await municipalityResponse.text()).trim().split(String.fromCharCode(10)).map(line=>line.replace(String.fromCharCode(13),''));
 const municipalityHeaders=parseCsvRow(municipalityCsv.shift());
 const municipalityColumn=Object.fromEntries(municipalityHeaders.map((name,index)=>[name,index]));
 const municipalities=[];
