@@ -176,11 +176,9 @@ for(const club of byId.values()){
  // Prefer an explicit locality in the address over a postcode lookup:
  // postcodes can cover several municipalities or be indexed to a neighboring
  // administrative centre (e.g. Mladotice vs. Otice).
- const addressKey=normalize(club.address);
+ const addressKey=' '+normalize(club.address)+' ';
  const place=[...municipalities.byName.entries()]
-  .filter(([name])=>name.length>2&&new RegExp('(?:^| )'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\ const place=[...municipalities.byName.entries()]
-  .filter(([name])=>name.length>2&&normalize(club.address).includes(name))
-  .sort((a,b)=>b[0].length-a[0].length)[0]?.[1]||')+'(?: |$)').test(addressKey))
+  .filter(([name])=>name.length>2&&addressKey.includes(' '+name+' '))
   .sort((a,b)=>b[0].length-a[0].length)[0]?.[1]||
   (psc&&municipalities.byPostcode.get(psc))||null;
  if(place){
