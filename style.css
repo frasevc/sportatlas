@@ -69,3 +69,12 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 /* Club logos are displayed as marks, not cropped like cover photographs. */
 .club-logo-hero{background:#f4f4eb}
 .club-logo-hero img{width:auto;height:auto;max-width:76%;max-height:82%;object-fit:contain;padding:14px}
+
+/* Brief, non-blocking startup guidance while map data continue loading. */
+.startup-notice{position:absolute;z-index:30;top:76px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(520px,calc(100% - 32px));padding:13px 16px;border:1px solid rgba(255,255,255,.22);border-radius:13px;background:rgba(25,46,55,.94);color:#fff8e9;box-shadow:0 10px 32px rgba(0,0,0,.22);pointer-events:none;opacity:1;transition:opacity .4s ease,transform .4s ease}
+.startup-notice.is-hidden{opacity:0;transform:translate(-50%,-8px)}
+.startup-notice strong{display:block;font-size:13px;margin-bottom:3px}
+.startup-notice small{display:block;font-size:11px;line-height:1.45;color:#e3e7df}
+.startup-spinner{flex:0 0 22px;width:22px;height:22px;border:2px solid rgba(255,255,255,.28);border-top-color:#ecb65c;border-radius:50%;animation:atlas-start-spin .8s linear infinite}
+@keyframes atlas-start-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.startup-notice{top:68px;width:calc(100% - 24px);padding:11px 13px}.startup-notice small{font-size:10px}}
