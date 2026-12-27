@@ -6,7 +6,7 @@ const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/^\s*\d+\s*/,'').rep
 const basketballTeamKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(basketbalovy|basketbalova|basketbalove|basketball|basket|bk|bc|ba|academy|klub|club|sportovni|sk|tj|sokol|z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ').replace(/\s+/g,' ').trim();
 const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
-let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},basketballCompetitionIndex=null,basketballCompetitionIndexRequest=null,basketballCompetitionCache={},basketballCompetitionRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
+let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=(()=>{try{const saved=localStorage.getItem('atlasSound');return saved===null?innerWidth>=700:saved==='1'}catch{return innerWidth>=700}})(),catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},basketballCompetitionIndex=null,basketballCompetitionIndexRequest=null,basketballCompetitionCache={},basketballCompetitionRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
 let clubLookupIndex=new Map(),facilitiesByClub=new Map(),linkedClubIds=new Set(),facilitySpatialIndex=new Map();
 let clubCityCentroids=new Map(),clubMapLocationVersion='',clubMapLocationStats=null;
 let facrDirectoryByNameCity=new Map(),facrDirectoryByName=new Map();
@@ -1855,17 +1855,30 @@ function updatePitch(){
  source.setData(empty());
 }
 function distance(a,b){if(!a||!b)return Infinity;let rad=Math.PI/180,dy=(a[1]-b[1])*rad,dx=(a[0]-b[0])*rad;return 6371000*Math.hypot(dy,dx*Math.cos((a[1]+b[1])*rad/2))}
-let audioCtx=null,nodes={},masterVolume=1,whistleTimer=null,limiter=null;
+let audioCtx=null,nodes={},masterVolume=1,whistleTimer=null,birdTimer=null,limiter=null;
 function setupAudio(){
  if(audioCtx)return;
  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
  limiter=audioCtx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=8;limiter.connect(audioCtx.destination);
- for(let [name,src,loop] of [['wind','/assets/wind.ogg',true],['fans','/assets/fans.ogg',true],['crowd','/assets/crowd.flac',true],['people','/assets/crowd.flac',true],['whistle','/assets/whistle.ogg',false]]){
+ for(let [name,src,loop] of [['fans','/assets/fans.ogg',true],['crowd','/assets/crowd.flac',true],['people','/assets/crowd.flac',true],['whistle','/assets/whistle.ogg',false]]){
   let audio=new Audio(src);audio.loop=loop;audio.preload='none';
   let source=audioCtx.createMediaElementSource(audio),gain=audioCtx.createGain();gain.gain.value=0;
-  if(name==='wind'||name==='people'){let f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=name==='wind'?550:420;source.connect(f);f.connect(gain)}else source.connect(gain);
+  if(name==='people'){let f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;source.connect(f);f.connect(gain)}else source.connect(gain);
   gain.connect(limiter);nodes[name]={audio,gain};
  }
+}
+function playBirdChirp(){
+ if(!audioCtx||!sound||document.hidden)return;
+ const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ const start=now+.015,duration=.12+Math.random()*.11,base=2100+Math.random()*650;
+ osc.type='sine';osc.frequency.setValueAtTime(base,start);osc.frequency.exponentialRampToValueAtTime(base*1.42,start+duration*.48);osc.frequency.exponentialRampToValueAtTime(base*.92,start+duration);
+ gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.012,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ osc.connect(gain);gain.connect(limiter);osc.start(start);osc.stop(start+duration+.02);
+}
+function scheduleBirds(){
+ clearTimeout(birdTimer);
+ const next=()=>{if(!sound)return;playBirdChirp();if(Math.random()<.28)setTimeout(()=>{if(sound)playBirdChirp()},180+Math.random()*170);birdTimer=setTimeout(next,4200+Math.random()*6500)};
+ birdTimer=setTimeout(next,1800+Math.random()*2600);
 }
 function nearest(){
  if(!map)return null;let p=map.getCenter(),center=[p.lng,p.lat],best=null;
@@ -1877,11 +1890,9 @@ function updateAudio(){
  if(!audioCtx||!sound)return;
  let near=nearest(),d=near?.d??Infinity,center=map?.getCenter();if(!center)return;
  let p=[center.lng,center.lat],cityDistance=Math.min(...Object.values(cities).map(c=>distance(p,c)),...settlements.map(c=>distance(p,c)));
- let built=urbanAtCenter||cityDistance<1800,stadium=d<1000,levels={wind:0,people:0,fans:0,crowd:0,whistle:0};
- if(built&&!stadium)levels.people=.14;
- if(stadium&&!verifiedLive(near.c))levels.people=.05*Math.exp(-d/500);
- if(!built&&!stadium&&Date.now()>focusUntil)levels.wind=.07*Math.exp(-cityDistance/18000)*Math.max(0,Math.min(1,(cityDistance-1800)/2200));
-
+ let built=urbanAtCenter||cityDistance<650,stadium=d<1000,levels={people:0,fans:0,crowd:0,whistle:0};
+ if(built&&!stadium)levels.people=.52;
+ if(stadium&&!verifiedLive(near.c))levels.people=.22*Math.exp(-d/650);
  for(let c of clubs)if(verifiedLive(c)&&venues[c.id]?.coord){
   let level=Math.exp(-distance(p,venues[c.id].coord)/420);
   if(c.sport==='football')levels.fans=Math.max(levels.fans,1.8*level);else levels.crowd=Math.max(levels.crowd,1.6*level);
@@ -1896,20 +1907,37 @@ function scheduleWhistle(){
   }if(sound)scheduleWhistle();
  },25000+Math.random()*35000);
 }
+async function enableAudioPlayback(){
+ setupAudio();await audioCtx.resume();
+ const results=await Promise.allSettled(Object.entries(nodes).filter(([k])=>k!=='whistle').map(([,n])=>n.audio.play()));
+ if(results.every(r=>r.status==='rejected'))throw Error('Zvuk nelze přehrát');
+ updateAudio();scheduleWhistle();scheduleBirds();
+}
+function renderSoundButton(){
+ $('#soundBtn').setAttribute('aria-pressed',String(sound));
+ $('#soundBtn').innerHTML=sound?'🔊 <span>Zvuk zapnutý</span>':'🔇 <span>Zapnout zvuk</span>';
+ $('#volumeWrap').hidden=!sound;
+}
 $('#soundBtn').onclick=async()=>{
  if(!sound){
-  try{
-   setupAudio();await audioCtx.resume();
-   let results=await Promise.allSettled(Object.entries(nodes).filter(([k])=>k!=='whistle').map(([,n])=>n.audio.play()));
-   if(results.every(r=>r.status==='rejected'))throw Error('Zvuk nelze přehrát');
-   sound=true;updateAudio();scheduleWhistle();
-  }catch{modal('Zvuk není dostupný','<p>Prohlížeč nepovolil přehrávání zvuku. Zkontrolujte nastavení zvuku stránky.</p>');return}
+  sound=true;try{await enableAudioPlayback()}catch{sound=false;modal('Zvuk není dostupný','<p>Prohlížeč nepovolil přehrávání zvuku. Zkuste znovu kliknout na tlačítko zvuku.</p>')}
  }else{
-  sound=false;clearTimeout(whistleTimer);Object.values(nodes).forEach(n=>{n.audio.pause();n.gain.gain.value=0});
+  sound=false;clearTimeout(whistleTimer);clearTimeout(birdTimer);Object.values(nodes).forEach(n=>{n.audio.pause();n.gain.gain.value=0});
  }
- $('#soundBtn').setAttribute('aria-pressed',String(sound));$('#soundBtn').innerHTML=sound?'🔊 <span>Vypnout zvuk</span>':'🔇 <span>Zapnout zvuk</span>';
- $('#volumeWrap').hidden=!sound;
+ try{localStorage.setItem('atlasSound',sound?'1':'0')}catch{}
+ renderSoundButton();
 };
+if(sound){
+ renderSoundButton();
+ // Browsers require a user gesture before starting audible media. On desktop,
+ // start the default-on ambience at the first interaction anywhere on the page.
+ const startDefaultAudio=async()=>{
+  document.removeEventListener('pointerdown',startDefaultAudio,true);
+  try{await enableAudioPlayback();renderSoundButton()}
+  catch{sound=false;renderSoundButton();try{localStorage.setItem('atlasSound','0')}catch{}}
+ };
+ document.addEventListener('pointerdown',startDefaultAudio,true);
+}else renderSoundButton();
 $('#volume').oninput=e=>{masterVolume=Number(e.target.value)/100;updateAudio()};
 setInterval(updateAudio,500);
 setInterval(refresh,15000);
