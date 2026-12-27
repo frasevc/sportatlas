@@ -1775,7 +1775,7 @@ async function toggleFavorite(type,id){
  if($('#accountFavoritesList'))renderAccountFavorites();
 }
 function wireFavoriteButtons(){
- $('[data-favorite-type][data-favorite-id]').forEach(button=>{
+ $$('[data-favorite-type][data-favorite-id]').forEach(button=>{
   button.onclick=()=>toggleFavorite(button.dataset.favoriteType,button.dataset.favoriteId);
  });
 }
