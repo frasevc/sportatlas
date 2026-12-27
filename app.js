@@ -162,18 +162,35 @@ function rebuildFacilityClubIndex(){
  // municipality. This deliberately avoids choosing between multiple venues.
  const validMapCoord=value=>Array.isArray(value)&&value.length===2&&value.every(Number.isFinite);
  const genericFacilityTypes=new Set(['sportovni hriste','sportovni hala','sportovni areal','stadion','sportovni telocvicna']);
- const normalizedCity=value=>norm(value||'').replace(/\\s+/g,' ').trim();
+ const normalizedCity=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').trim();
+ // Build a small spatial grid so this fallback stays fast with tens of
+ // thousands of facilities and thousands of registered clubs.
+ const fallbackCellSize=.015,fallbackGrid=new Map();
+ const fallbackCell=coord=>[Math.floor(coord[0]/fallbackCellSize),Math.floor(coord[1]/fallbackCellSize)];
+ for(const facility of sportFacilities){
+  if(!validMapCoord(facility.coord))continue;
+  const [x,y]=fallbackCell(facility.coord),key=x+'|'+y,list=fallbackGrid.get(key)||[];
+  list.push(facility);fallbackGrid.set(key,list);
+ }
+ const nearbyFallbackFacilities=(coord,radius)=>{
+  const [x,y]=fallbackCell(coord);
+  const xSteps=Math.ceil(radius/(111000*Math.cos(50*Math.PI/180)*fallbackCellSize));
+  const ySteps=Math.ceil(radius/(111000*fallbackCellSize));
+  const found=[];
+  for(let dx=-xSteps;dx<=xSteps;dx++)for(let dy=-ySteps;dy<=ySteps;dy++)
+   found.push(...(fallbackGrid.get((x+dx)+'|'+(y+dy))||[]));
+  return found;
+ };
  for(const club of clubs){
   if(byId.has(club.id))continue;
   const clubSports=sportsForClub(club);
   if(!clubSports.length)continue;
-  const location=venues[club.id]||club.location;
-  const coord=location?.coord;
+  const location=venues[club.id]||club.location,coord=location?.coord;
   if(!validMapCoord(coord)||location?.locationAccuracy==='unresolved')continue;
   const city=normalizedCity(club.city);
   const approximate=!!(location.approximate||location.municipalityCentroid||location.locationAccuracy==='municipality-centroid');
-  const candidates=[];
-  for(const facility of sportFacilities){
+  const radius=approximate?2800:900,candidates=[];
+  for(const facility of nearbyFallbackFacilities(coord,radius)){
    if(!validMapCoord(facility.coord))continue;
    const facilitySports=facility.sports||[facility.sport];
    const explicitCompatible=clubSports.some(id=>facilitySports.includes(id));
@@ -188,11 +205,9 @@ function rebuildFacilityClubIndex(){
   }
   if(!candidates.length)continue;
   candidates.sort((a,b)=>(b.sameMunicipality-a.sameMunicipality)||(a.metres-b.metres));
-  let chosen=null;
-  const local=candidates.filter(item=>item.sameMunicipality);
-  const pool=local.length?local:candidates;
-  if(pool.length===1)chosen=pool[0];
-  else if(!approximate&&pool[1].metres-pool[0].metres>=220)chosen=pool[0];
+  const local=candidates.filter(item=>item.sameMunicipality),pool=local.length?local:candidates;
+  let chosen=pool.length===1?pool[0]:null;
+  if(!chosen&&!approximate&&pool[1].metres-pool[0].metres>=220)chosen=pool[0];
   if(!chosen)continue;
   const facility=chosen.facility;
   // Generic OSM pitches are only a fallback when they are the sole venue
