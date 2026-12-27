@@ -775,6 +775,7 @@ function mergeMultisportDirectory(records){
    if(raw.region)existing.basketballRegion=raw.region;
    existing.cusProfileUrl=raw.profileUrl||existing.cusProfileUrl;
    existing.cusSource=true;
+   if(curatedClubOverride.facr){existing.facr=true;existing.facrId=curatedClubOverride.facrId;existing.league=curatedClubOverride.league;existing.leagues=[...new Set([...(existing.leagues||[]),curatedClubOverride.league])];existing.directoryOnly=false;existing.multisportOnly=false;}
    if(curatedClubOverride.city)existing.city=curatedClubOverride.city;
    existing.sports=[...new Set([...sportsForClub(existing),...relevantSports])];
    if(!existing.sport||!sportsForClub(existing).includes(existing.sport))existing.sport=relevantSports.includes('football')?'football':relevantSports.includes('hockey')?'hockey':relevantSports.includes('basketball')?'basketball':relevantSports[0]||'other';
@@ -808,7 +809,8 @@ function mergeMultisportDirectory(records){
    ...(listedBiathlonWebsite?{biathlonWebsiteSource}:{}),
    ...(officialLogo?{logo:officialLogo}:{}),
    location:mapLocation,
-   directoryOnly:true,multisportOnly:true,cusSource:true,cusProfileUrl:raw.profileUrl};
+   directoryOnly:!curatedClubOverride.facr,multisportOnly:!curatedClubOverride.facr,cusSource:true,cusProfileUrl:raw.profileUrl,
+   ...(curatedClubOverride.facr?{facr:true,facrId:curatedClubOverride.facrId,league:curatedClubOverride.league,leagues:[...new Set([...(raw.leagues||[]),curatedClubOverride.league])]}:{})};
   clubs.push(club);indexClub(club);
   linkClubToFacrCompetition(club,raw,relevantSports);
   if(mapLocation?.coord)venues[club.id]=mapLocation;
@@ -853,7 +855,7 @@ function anchorClubsToFacilities(){
 }
 const curatedClubMetadataOverrides={
  'cus-3407035':{city:'Mladotice',location:{coord:[13.3749706,49.9818428],label:'Fotbalové hřiště TJ Sokol Mladotice',approximate:false,facilityDerived:true,facilityId:'cus-pasport-8977',source:'https://iscus.cz/web/pasport/8977'}},
- 'cus-3703079':{city:'Říčany u Brna',location:{coord:[16.402893,49.215902],label:'Fotbalový areál SK Říčany u Brna · U Hřiště 578',approximate:false,facilityDerived:true,facilityId:'osm-way-146491723',source:'https://www.skricany.cz/'} }
+ 'cus-3703079':{city:'Říčany u Brna',facr:true,facrId:'199008',league:'abeeec41-a0a7-4783-bf78-4ced522b612e',location:{coord:[16.402893,49.215902],label:'Fotbalový areál SK Říčany u Brna · U Hřiště 578',approximate:false,facilityDerived:true,facilityId:'osm-way-146491723',source:'https://www.skricany.cz/'} }
 };
 const curatedSportFacilityRecords=[
  {id:'cus-pasport-8977',name:'Fotbalové hřiště TJ Sokol Mladotice',type:'Fotbalové hřiště',sport:'football',sports:['football'],sportLabel:'Fotbal',coord:[13.3749706,49.9818428],address:'Mladotice 166, 331 41 Mladotice',operator:'Tělovýchovná jednota Sokol Mladotice, z.s.',clubIds:['cus-3407035'],clubId:'cus-3407035',clubNames:['Tělovýchovná jednota Sokol Mladotice, z.s.'],clubMatch:'name-or-operator',classificationMethod:'cus-pasport',classificationConfidence:'high',classificationNote:'Poloha a provozovatel převzaty z evidence sportovních zařízení ČUS; souřadnice odpovídají hlavnímu hřišti uvedenému ve fotbalovém adresáři.',source:'https://iscus.cz/web/pasport/8977',sourceLabel:'Evidence ČUS',website:'https://www.tjsokolmladotice.cz/'},
