@@ -131,7 +131,7 @@ http.createServer(async(req,res)=>{
    let d=await matchDetail(u.searchParams.get('url'));res.writeHead(d?200:404,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
   }
   let rel=decodeURIComponent(u.pathname);if(rel==='/')rel='/index.html';
-  if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|sports\.json|multisport-clubs\.json|multisport-meta\.json|basketball-clubs\.json|supplemental-clubs\.json|sport-facilities\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
+  if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|sports\.json|multisport-clubs\.json|multisport-meta\.json|basketball-facility-links\.json|supplemental-clubs\.json|sport-facilities\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
   let file=path.resolve(root,'.'+rel),bytes=await fs.readFile(file);
   const contentType=mime[path.extname(file)]||'application/octet-stream';
   if(path.extname(file)==='.json'&&bytes.length>100000&&/\bgzip\b/i.test(req.headers['accept-encoding']||'')){

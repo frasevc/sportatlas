@@ -178,6 +178,54 @@ function rebuildFacilitySpatialIndex(){
  }
  facilitySpatialIndex=index;
 }
+let basketballFacilityLinksData=null,basketballFacilityLinksRequest=null,basketballFacilityLinksAppliedVersion='';
+async function applyBasketballFacilityLinks(){
+ if(!sportFacilities.length)return;
+ try{
+  if(!basketballFacilityLinksData){
+   if(!basketballFacilityLinksRequest){
+    basketballFacilityLinksRequest=(async()=>{
+     const response=await fetch('/basketball-facility-links.json',{cache:'default'});
+     if(!response.ok)throw Error('Basketbalové vazby na kluby nejsou dostupné.');
+     const data=await response.json();
+     if(!Array.isArray(data.links))throw Error('Soubor vazeb basketbalových klubů nemá správný formát.');
+     basketballFacilityLinksData=data;return data;
+    })().finally(()=>{basketballFacilityLinksRequest=null});
+   }
+   await basketballFacilityLinksRequest;
+  }
+  const version=String(clubsDataVersion)+'|'+String(sportFacilities.length);
+  if(version===basketballFacilityLinksAppliedVersion)return;
+  const facilitiesById=new Map(sportFacilities.map(f=>[String(f.id),f]));
+  let applied=0,unresolved=0;
+  for(const link of basketballFacilityLinksData.links){
+   const facility=facilitiesById.get(String(link.facilityId));if(!facility)continue;
+   const linked=(link.clubIds||[]).map(lookup).filter(c=>c&&sportsForClub(c).includes('basketball'));
+   if(!linked.length){unresolved++;continue}
+   const ids=[...new Set([...(facility.clubIds||[]),...(facility.clubId?[facility.clubId]:[]),...linked.map(c=>c.id)])];
+   facility.clubIds=ids;if(ids.length===1)facility.clubId=ids[0];else delete facility.clubId;
+   facility.clubNames=[...new Set([...(facility.clubNames||[]),...(link.clubNames||[]),...linked.map(c=>c.name)])];
+   facility.clubMatch=link.method||'cbf-home-venue';
+   facility._atlasClubIds=[...new Set([...(facility._atlasClubIds||[]),...linked.map(c=>c.id)])];
+   facility._atlasClubNames=[...new Set([...(facility._atlasClubNames||[]),...linked.map(c=>c.name)])];
+   facility._atlasClubMatch=facility.clubMatch;
+   const sports=[...(facility.sports||[facility.sport]).filter(Boolean)];
+   if(!sports.includes('basketball'))sports.push('basketball');
+   facility.sports=[...new Set(sports)];
+   if(!facility.sport||facility.sport==='unclassified')facility.sport='basketball';
+   facility.sportLabel='Basketbal';
+   facility.classificationMethod='cbf-home-venue';facility.classificationConfidence='high';
+   facility.classificationNote='Vazba basketbalového klubu vychází z oficiálního rozpisu ČBF nebo jednoznačné shody názvu klubu a sportoviště.';
+   applied++;
+  }
+  if(!applied)return;
+  rebuildClubLookupIndex();rebuildFacilityClubIndex();anchorClubsToFacilities();rebuildFacilitySpatialIndex();
+  basketballFacilityLinksAppliedVersion=unresolved?version+'|partial':version;
+  clubsDataVersion++;lastVenueDataKey='';lastFacilityDataKey='';
+  updateSportFilterOptions();updateMarkers();if(selected)renderDetail();
+  console.info('Basketball club-to-venue links loaded:',{links:basketballFacilityLinksData.links.length,applied,unresolved});
+ }catch(error){console.warn('Basketball club-to-venue links are not available:',error.message)}
+}
 function facilitiesInBounds(bounds,pad=0){
  if(!bounds)return [];
  const cellSize=.1,xMin=Math.floor((bounds.getWest()-pad)/cellSize),xMax=Math.floor((bounds.getEast()+pad)/cellSize);
@@ -629,6 +677,7 @@ function mergeMultisportDirectory(records){
   updateSportFilterOptions();
   updateMarkers();
  }
+ applyBasketballFacilityLinks();
  console.info('Multisport directory:',{added,merged,total:clubs.length});
 }
 function anchorClubsToFacilities(){
@@ -666,19 +715,10 @@ async function loadSportFacilities(recordsPromise=null){
   updateMarkers();if(selected)renderDetail();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
   console.info('Sport facilities loaded:',sportFacilities.length);
+  applyBasketballFacilityLinks();
  }catch(error){
   console.warn('Sport facilities could not be loaded:',error.message);
  }
-}
-async function loadBasketballDirectory(){
- try{
-  const response=await fetch('/basketball-clubs.json',{cache:'default'});
-  if(!response.ok)throw Error('Oficiální adresář klubů ČBF není dostupný.');
-  const records=await response.json();
-  if(!Array.isArray(records)||records.length<100)throw Error('Adresář basketbalových klubů je neúplný.');
-  mergeMultisportDirectory(records);
-  console.info('Official basketball clubs loaded:',records.length);
- }catch(error){console.warn('Basketball club directory is not available:',error.message)}
 }
 async function loadMultisportDirectory(recordsPromise=null){
  try{
@@ -1825,7 +1865,6 @@ async function start(){
   // Both large files were fetched in parallel with catalogue preparation.
   // Apply them immediately; do not add another idle-time delay.
   loadMultisportDirectory(multisportDirectoryPromise);
-  loadBasketballDirectory();
   loadSportFacilities(sportFacilitiesPromise);
  }catch(e){
   $('#mapError').hidden=false;

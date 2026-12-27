@@ -1,0 +1,378 @@
+{
+  "version": 1,
+  "season": "2026/27",
+  "source": "ČBF · domácí utkání; OpenStreetMap · názvy a poloha sportovišť",
+  "generatedAt": "2026-12-27T11:13:00.020Z",
+  "links": [
+    {
+      "facilityId": "osm-node-2023222056",
+      "clubIds": [
+        "cus-3814925"
+      ],
+      "clubNames": [
+        "Basketbalový klub Kutná Hora z.s."
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "Basketbalový klub Kutná Hora z.s.",
+          "facility": "Sokol Kutná Hora",
+          "city": "Křesetice"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-node-2146606916",
+      "clubIds": [
+        "cus-3801110"
+      ],
+      "clubNames": [
+        "TJ Lokomotiva Krnov z.s."
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "TJ Lokomotiva Krnov z.s.",
+          "facility": "Lokomotiva Krnov",
+          "city": "Krnov"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-node-3744651742",
+      "clubIds": [
+        "cus-3814683"
+      ],
+      "clubNames": [
+        "Vsetínský basket, z. s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "Vsetínský Basket",
+          "homeVenue": "Sportovní hala Na Lapači Vsetín",
+          "appearances": 29,
+          "city": "Vsetín"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-node-7273871311",
+      "clubIds": [
+        "cus-3102208"
+      ],
+      "clubNames": [
+        "Univerzitní sportovní klub Praha, spolek"
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "USK Praha",
+          "homeVenue": "SH Královka",
+          "appearances": 26,
+          "city": "Praha"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-1062896167",
+      "clubIds": [
+        "cus-3110043"
+      ],
+      "clubNames": [
+        "Tělovýchovná jednota Bohemians Praha"
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "Tělovýchovná jednota Bohemians Praha",
+          "facility": "TJ Bohemians Praha",
+          "city": "Praha"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-1134087290",
+      "clubIds": [
+        "cus-3405018"
+      ],
+      "clubNames": [
+        "TJ Lokomotiva Plzeň z.s."
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "TJ Lokomotiva Plzeň z.s.",
+          "facility": "Lokomotiva Plzeň",
+          "city": "Plzeň"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-1267900069",
+      "clubIds": [
+        "cus-3606195"
+      ],
+      "clubNames": [
+        "Basketbalový klub Pardubice, z. s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "BK VIVIDBOOKS Pardubice",
+          "homeVenue": "Nafukovací hala Mozartova",
+          "appearances": 36,
+          "city": "Pardubice"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-1493714707",
+      "clubIds": [
+        "cus-3814518"
+      ],
+      "clubNames": [
+        "BASKET BRNO, z.s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "BASKET Brno",
+          "homeVenue": "STAREZ ARÉNA VODOVA hala 3",
+          "appearances": 4,
+          "city": "Brno"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-178072770",
+      "clubIds": [
+        "cus-3506043"
+      ],
+      "clubNames": [
+        "BK Lvice Litoměřice z.s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "BK Lvice Litoměřice",
+          "homeVenue": "Kalich aréna",
+          "appearances": 20,
+          "city": "Litoměřice"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-199566538",
+      "clubIds": [
+        "cus-3802167"
+      ],
+      "clubNames": [
+        "BK Frýdek-Místek, z.s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "BK Frýdek-Místek",
+          "homeVenue": "7. ZŠ Frýdek-Místek",
+          "appearances": 32,
+          "city": "Frýdek-Místek"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-238952984",
+      "clubIds": [
+        "cus-3704007"
+      ],
+      "clubNames": [
+        "TJ Lokomotiva Břeclav, z.s."
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "TJ Lokomotiva Břeclav, z.s.",
+          "facility": "TJ Lokomotiva Břeclav",
+          "city": "Břeclav"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-318015760",
+      "clubIds": [
+        "cus-3106601"
+      ],
+      "clubNames": [
+        "SK Aritma Praha, z.s."
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "SK Aritma Praha, z.s.",
+          "facility": "SK Aritma Praha",
+          "city": "Praha"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-326793621",
+      "clubIds": [
+        "cus-3601008"
+      ],
+      "clubNames": [
+        "Tělovýchovná jednota Jiskra Havlíčkův Brod z.s."
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "Tělovýchovná jednota Jiskra Havlíčkův Brod z.s.",
+          "facility": "TJ Jiskra Havlíčkův Brod",
+          "city": "Havlíčkův Brod"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-386185209",
+      "clubIds": [
+        "cus-3110043"
+      ],
+      "clubNames": [
+        "Tělovýchovná jednota Bohemians Praha"
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "Tělovýchovná jednota Bohemians Praha",
+          "facility": "TJ Bohemians Praha",
+          "city": "Praha"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-386947435",
+      "clubIds": [
+        "cus-3103306"
+      ],
+      "clubNames": [
+        "Tělovýchovná jednota Spoje Praha"
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "Tělovýchovná jednota Spoje Praha",
+          "facility": "TJ Spoje Praha",
+          "city": "Praha"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-49867879",
+      "clubIds": [
+        "cus-3104412"
+      ],
+      "clubNames": [
+        "Tělovýchovná jednota Praha-Podolí, z.s."
+      ],
+      "method": "exact-club-facility-name",
+      "evidence": [
+        {
+          "source": "OpenStreetMap · přesná shoda názvu",
+          "club": "Tělovýchovná jednota Praha-Podolí, z.s.",
+          "facility": "Sokol Praha Podolí",
+          "city": "Praha"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-50053601",
+      "clubIds": [
+        "cus-3201100"
+      ],
+      "clubNames": [
+        "Basket Club Benešov, z.s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "BC Benešov",
+          "homeVenue": "SH Benešov",
+          "appearances": 86,
+          "city": "Benešov"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-50171109",
+      "clubIds": [
+        "cus-3702059"
+      ],
+      "clubNames": [
+        "VSK Univerzita Brno"
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "VSK Univerzita Brno",
+          "homeVenue": "Hala Pod Hradem",
+          "appearances": 10,
+          "city": "Brno"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-83025140",
+      "clubIds": [
+        "cus-3812745"
+      ],
+      "clubNames": [
+        "Basketbalový klub Kladno,z.s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "BK Kladno",
+          "homeVenue": "SH BIOS Kladno",
+          "appearances": 0,
+          "city": "Kladno"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-8663197",
+      "clubIds": [
+        "cus-3102208"
+      ],
+      "clubNames": [
+        "Univerzitní sportovní klub Praha, spolek"
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "USK Praha",
+          "homeVenue": "SH Folimanka",
+          "appearances": 50,
+          "city": "Praha"
+        }
+      ]
+    }
+  ]
+}

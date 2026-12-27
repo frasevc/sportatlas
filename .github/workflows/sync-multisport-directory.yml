@@ -10,7 +10,7 @@ on:
       - "scripts/sync-biathlon-clubs.mjs"
       - "scripts/sync-sport-facilities-osm.mjs"
       - "scripts/sync-basketball-data.mjs"
-      - "scripts/sync-basketball-clubs.mjs"
+      - "scripts/sync-basketball-facility-links.mjs"
       - "scripts/test-sport-data.mjs"
       - "basketball.mjs"
       - "sports.json"
@@ -47,17 +47,17 @@ jobs:
       - name: Fetch nationwide sport facilities from OpenStreetMap
         if: ${{ !contains(github.event.head_commit.message, '[basketball-only]') }}
         run: node scripts/sync-sport-facilities-osm.mjs
-      - name: Fetch official ČBF basketball club directory
-        run: node scripts/sync-basketball-clubs.mjs
       - name: Fetch ČBF basketball tables and fixtures
         run: node scripts/sync-basketball-data.mjs
+      - name: Match official basketball home venues to map facilities
+        run: node scripts/sync-basketball-facility-links.mjs
       - name: Validate downloaded multisport directory
         run: node scripts/test-sport-data.mjs
       - name: Commit refreshed directory
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add multisport-clubs.json multisport-meta.json basketball-data.json sport-facilities.json sport-facilities-meta.json
+          git add multisport-clubs.json multisport-meta.json basketball-data.json basketball-facility-links.json sport-facilities.json sport-facilities-meta.json
           if git diff --cached --quiet; then
             echo "Multisport directory is already current."
           else
