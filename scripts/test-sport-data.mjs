@@ -130,8 +130,8 @@ assert(appSource.includes("'circle-stroke-color':['case',['boolean',['get','sele
 for(const [id,coord] of Object.entries({'csb-114':[16.9863539,49.5144450],'csb-141':[17.988613888889,49.328945555556],'csb-214':[17.992096499957086,49.3307829924649],'csb-133':[17.4705425,49.169328333333],'csb-63':[16.395789166667,49.2129075]})){
  assert(appSource.includes("'"+id+"':{coord:["+coord.join(",")+"]"), 'Biathlon club needs a verified location override: '+id);
 }
-assert(appSource.includes("id==='football'||id==='hockey'||id==='biathlon'"), 'Merged clubs must preserve the biathlon sport tag');
-assert(appSource.includes("sports.includes('hockey')?'hockey':'biathlon'"), 'Official biathlon-only records must receive biathlon as their primary map sport');
+assert(appSource.includes("id==='football'||id==='hockey'||id==='basketball'") && appSource.includes("id==='biathlon'&&officialBiathlon"), 'Merged clubs must preserve football, hockey, basketball, and official biathlon sport tags');
+assert(appSource.includes("sports.includes('hockey')?'hockey':sports.includes('basketball')?'basketball':'biathlon'"), 'New basketball clubs must receive basketball as primary map sport while biathlon remains supported');
 assert(appSource.includes("const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter)")&&appSource.includes("clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)"), 'Biathlon clubs must appear in sport filtering and map marker generation');
 assert(biathlonSyncSource.includes("rest/club/count")&&biathlonSyncSource.includes("rest/club/list?start="), 'Biathlon club directory must use the official Evidence API');
 assert(biathlonSyncSource.includes("const municipality=cityPlace||(postcodeMatchesCity?postcodePlace:null)")&&biathlonSyncSource.includes("const exactExistingLocation="), 'Biathlon geocoding must prioritize the registered municipality and correct old postcode-based centroid mistakes');
@@ -142,6 +142,10 @@ for (const sport of sports.filter(item => item.cusSportId)) {
   assert(coverage.pagesFetched === coverage.pagesExpected, 'ČUS directory coverage is incomplete for ' + sport.id + ': ' + coverage.pagesFetched + '/' + coverage.pagesExpected);
 }
 assert(basketballData && typeof basketballData.clubPhases === 'object' && typeof basketballData.competitions === 'object', 'Basketball index must expose club and competition mappings');
+assert(multisportClubs.filter(c=>(c.sports||[]).includes('basketball')).length>=200, 'The ČUS directory must expose the nationwide basketball club list');
+assert(Number(basketballData.summary?.publicPhases)>=300, 'The basketball snapshot must include the publicly listed CBF competition phases');
+assert(Number(basketballData.summary?.competitions)===Object.keys(basketballData.competitions).length, 'The CBF competition count must match the saved phase records');
+assert(appSource.includes('basketballTeamKey')&&appSource.includes('showBasketballCompetition')&&appSource.includes('/api/basketball/competitions'), 'Basketball clubs, competition index and phase detail must be wired into the atlas');
 for (const [clubId, phaseIds] of Object.entries(basketballData.clubPhases)) {
   assert(clubId.startsWith('cus-') && Array.isArray(phaseIds), 'Basketball club mapping must use ČUS IDs');
   for (const phaseId of phaseIds) assert(basketballData.competitions[phaseId], 'Basketball phase mapping points to a missing competition');
