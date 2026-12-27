@@ -634,7 +634,8 @@ function updateSportFilterOptions(){
  const groups=[
   ['league','Ligové a týmové sporty'],
   ['events','Závodní a individuální sporty'],
-  ['directory','Ostatní kluby a oddíly']
+  ['directory','Ostatní kluby a oddíly'],
+  ['facility','Fitness a cvičiště']
  ];
  select.innerHTML='<option value="all">Všechny sporty</option>'+
   groups.map(([kind,label])=>'<optgroup label="'+esc(label)+'">'+sportTypes.filter(s=>s.mode===kind).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>').join('')+'</optgroup>').join('');
@@ -911,8 +912,15 @@ async function loadSportFacilities(recordsPromise=null){
   // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
-  // Recover sport types that are unambiguous from the mapped facility type.
+  // Keep indoor, publicly accessible gyms separate from free outdoor fitness stations.
   for(const facility of records){
+   if(norm(facility.type||'').replace(/[^a-z0-9]+/g,' ').trim()==='venkovni fitness'){
+    facility.sport='outdoor-fitness';facility.sports=['outdoor-fitness'];
+    facility.sportLabel='Venkovní fitness';
+    facility.classificationMethod=facility.classificationMethod||'facility-type-inference';
+   }else if(facility.sport==='fitness'){
+    facility.sportLabel='Fitness centra a posilovny';
+   }
    if(facility.sport==='unclassified'){
     const type=norm(facility.type||'').replace(/[^a-z0-9]+/g,' ').trim();
     const inferred=type==='venkovni fitness'?'fitness':type==='discgolfove hriste'?'disc-golf':null;
