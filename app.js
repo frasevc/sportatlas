@@ -1793,8 +1793,19 @@ async function openComments(type,id){
   const date=new Date(item.created_at),dateText=Number.isNaN(date.getTime())?'':date.toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'});
   return '<article class="comment-item" data-comment-row="'+esc(item.id)+'"><div class="comment-avatar">'+commentAvatarHtml(item.author_avatar_path,item.author_nickname)+'</div><div class="comment-main"><div class="comment-meta"><b>'+esc(item.author_nickname||'Sportovec')+'</b><time>'+esc(dateText)+'</time></div><p class="comment-content">'+esc(item.content)+'</p>'+(own?'<div class="comment-own-actions"><button type="button" data-comment-edit="'+esc(item.id)+'">Upravit</button><button type="button" data-comment-delete="'+esc(item.id)+'">Smazat</button></div>':'')+'</div></article>';
  }).join(''):'<p class="comments-empty">Zatím tu nikdo nic nenapsal. Můžeš být první.</p>';
- const composer=accountUser?'<form id="commentForm" class="comment-form"><label for="commentContent">Přidat komentář</label><textarea id="commentContent" maxlength="2000" rows="3" required placeholder="Napiš něco k tomuto klubu nebo sportovišti…"></textarea><div class="comment-form-footer"><small>Max. 2 000 znaků · 50 komentářů denně</small><button type="submit" class="comment-submit">Odeslat</button></div><p id="commentMessage" class="comment-message" hidden></p></form>':'<div class="comment-login-prompt"><span>Pro přidání komentáře se přihlas.</span><button type="button" id="commentLogin">Přihlásit se</button></div>';
+ const composer=accountUser?'<form id="commentForm" class="comment-form"><label for="commentContent">Přidat komentář</label><textarea id="commentContent" maxlength="2000" rows="3" required placeholder="Napiš něco k tomuto klubu nebo sportovišti…"></textarea><div class="comment-form-footer"><small id="commentDailyRemaining" aria-live="polite">Načítám denní limit…</small><button type="submit" class="comment-submit">Odeslat</button></div><p id="commentMessage" class="comment-message" hidden></p></form>':'<div class="comment-login-prompt"><span>Pro přidání komentáře se přihlas.</span><button type="button" id="commentLogin">Přihlásit se</button></div>';
  $('#modalBody').innerHTML='<div class="comments-list">'+commentsHtml+'</div>'+composer;
+ const refreshCommentDailyRemaining=async()=>{
+  const counter=$('#commentDailyRemaining');
+  if(!counter||!accountUser)return;
+  const {data,error}=await supabaseClient.rpc('get_comment_daily_remaining');
+  if(!counter.isConnected)return;
+  if(error||!Number.isFinite(Number(data))){counter.textContent='Denní limit se nepodařilo načíst';return}
+  const remaining=Math.max(0,Math.min(50,Number(data)));
+  counter.textContent='Zbývá '+remaining+' z 50 komentářů dnes';
+  counter.dataset.remaining=String(remaining);
+ };
+ refreshCommentDailyRemaining();
  $('#commentLogin')?.addEventListener('click',()=>{$('#modal').close();showAccount('Pro přidání komentáře se přihlas.')});
  $('#commentForm')?.addEventListener('submit',async event=>{
   event.preventDefault();const content=$('#commentContent').value.trim();if(!content)return;
@@ -1802,7 +1813,7 @@ async function openComments(type,id){
   if(hasCommentProfanity(content)){msg.textContent='Komentář obsahuje nevhodné nebo vulgární výrazy. Uprav prosím jeho znění.';msg.hidden=false;return}
   const submit=$('.comment-submit');submit.disabled=true;
   const {error:insertError}=await supabaseClient.from('comments').insert({entity_type:type,entity_id:String(id),user_id:accountUser.id,content});
-  if(insertError){const msg=$('#commentMessage');msg.textContent='Komentář se nepodařilo odeslat: '+insertError.message;msg.hidden=false;submit.disabled=false;return}
+  if(insertError){const msg=$('#commentMessage');msg.textContent='Komentář se nepodařilo odeslat: '+insertError.message;msg.hidden=false;submit.disabled=false;await refreshCommentDailyRemaining();return}
   await openComments(type,id);
  });
  document.querySelectorAll('[data-comment-delete]').forEach(button=>button.addEventListener('click',async()=>{
