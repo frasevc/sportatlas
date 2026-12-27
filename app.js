@@ -1554,7 +1554,7 @@ function renderMultisportDetail(c){
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
   clubEventSection+competitionSection+eventSection+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
-  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'<button type="button" class="secondary favorite-toggle" data-favorite-type="club" data-favorite-id="'+esc(c.id)+'">♡ Přidat do oblíbených</button></div>'+
+  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'<button type="button" class="secondary favorite-toggle" data-favorite-type="club" data-favorite-id="'+esc(c.id)+'">♡ Přidat do oblíbených</button><span class="club-favorite-count" data-club-favorite-count="'+esc(c.id)+'" aria-label="Počet lidí, kteří mají klub v oblíbených" hidden></span></div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
   linkedFacilitiesHtml(c)+
   '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
@@ -1614,7 +1614,7 @@ function renderDetail(){
  (c.details?'<details class="project-note"><summary>Údaje o stadionu</summary><p>'+esc(c.details.replace(/(Město|Kapacita|Rozměry hrací plochy|Osvětlení|Zdroj fotografie):/g,' · $1: '))+'</p></details>':'')+
  (c.venueInfo?'<div class="project-note"><a href="'+esc(c.venueInfo)+'" target="_blank" rel="noopener">Podrobnosti stadionu ↗</a></div>':'')+
  '<div class="source-note"><a href="'+esc(facrCatalog[c.league]?.table||catalog[c.league]?.source||feed?.sources?.[c.league]?.table||'#')+'" target="_blank" rel="noopener">Zdroj tabulky</a>'+(c.profileSource?' · <a href="'+esc(c.profileSource)+'" target="_blank" rel="noopener">Profil Sportmap</a>':'')+(v?.source?' · <a href="'+esc(v.source)+'" target="_blank" rel="noopener">Zdroj stadionu</a>':'')+(v?.credit?' · <a href="'+esc(v.credit.license)+'" target="_blank" rel="noopener">Zdroj fotografie</a>':'')+'</div></div>';
- $('#peer')?.addEventListener('change',e=>select(e.target.value,false));$('#fly')?.addEventListener('click',()=>select(c.id));wireFacilityLinks();wireFavoriteButtons();
+ $('#peer')?.addEventListener('change',e=>select(e.target.value,false));$('#fly')?.addEventListener('click',()=>select(c.id));wireFacilityLinks();wireFavoriteButtons();loadClubFavoriteCount(c.id);
  $('#clubTable')?.addEventListener('click',()=>c.facr?showCompetitionTable(c.league,c.facrId||c.id):showLeague(c.league,c.id));
  $('#findCompetition')?.addEventListener('click',()=>showClubCompetition(c));
  $('#venuePhoto')?.addEventListener('error',e=>{e.target.replaceWith(Object.assign(document.createElement('span'),{className:'photo-empty',textContent:'Fotografii se nepodařilo načíst.'}))});
@@ -1735,13 +1735,22 @@ async function loadAccountNickname(){
  accountNickname=data?.nickname||'';accountAvatarPath=data?.avatar_path||'';await loadAccountAvatar();renderAccountButton();
 }
 let accountFavorites=[];
+const clubFavoriteCountCache=new Map();
+async function loadClubFavoriteCount(id){
+ const target=$('[data-club-favorite-count="'+CSS.escape(String(id))+'"]');if(!target||!supabaseClient)return;
+ if(clubFavoriteCountCache.has(String(id))){const n=clubFavoriteCountCache.get(String(id));target.textContent='♡ '+n;target.hidden=false;return}
+ const {data,error}=await supabaseClient.rpc('get_favorite_count',{p_entity_type:'club',p_entity_id:String(id)});
+ if(error){console.warn('Počet oblíbených klubu se nepodařilo načíst:',error.message);target.hidden=true;return}
+ const count=Number(data)||0;clubFavoriteCountCache.set(String(id),count);target.textContent='♡ '+count;target.hidden=false;
+}
 async function loadAccountFavorites(){
  if(!supabaseClient||!accountUser){accountFavorites=[];return}
  const {data,error}=await supabaseClient.from('favorites').select('entity_type,entity_id,created_at').eq('user_id',accountUser.id).order('created_at',{ascending:false});
  if(error){console.warn('Oblíbené položky se nepodařilo načíst:',error.message);accountFavorites=[];return}
  accountFavorites=data||[];
 }
-async function loadAccountAvatar(){accountAvatarUrl='';if(!supabaseClient||!accountUser||!accountAvatarPath)return;const {data,error}=await supabaseClient.storage.from('profile-avatars').createSignedUrl(accountAvatarPath,3600);if(error)console.warn('Profilovou fotografii se nepodařilo načíst:',error.message);else accountAvatarUrl=data?.signedUrl||''}
+function publicAvatarUrl(path){if(!supabaseClient||!path)return '';return supabaseClient.storage.from('profile-avatars').getPublicUrl(path).data?.publicUrl||''}
+async function loadAccountAvatar(){accountAvatarUrl=publicAvatarUrl(accountAvatarPath)}
 function accountAvatarFallback(){return esc((accountNickname.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'SA').toUpperCase())}
 function renderAccountAvatar(){const el=$('#accountAvatarPreview');if(!el)return;el.innerHTML=accountAvatarUrl?'<img src="'+esc(accountAvatarUrl)+'" alt="Profilová fotografie">':'<span>'+accountAvatarFallback()+'</span>'}
 function renderAccountButton(){const b=$('#accountBtn');if(!b)return;b.textContent=accountUser?(accountNickname||'Můj účet'):'Přihlásit se';b.title=accountUser?'Přihlášený účet':'Přihlášení a registrace'}
@@ -1802,13 +1811,13 @@ function showAccount(message=''){
  if(!supabaseClient){modal('Uživatelský účet','<p>Účty se právě načítají. Zkus to prosím za chvíli.</p>');return}
  const signedIn=!!accountUser;
  modal(signedIn?'Můj účet':'Uživatelský účet',signedIn?
-  '<section class="account-section account-profile-section"><h3>Profil</h3><div class="account-profile-head"><div class="account-avatar" id="accountAvatarPreview">'+(accountAvatarUrl?'<img src="'+esc(accountAvatarUrl)+'" alt="Profilová fotografie">':'<span>'+accountAvatarFallback()+'</span>')+'</div><div class="account-profile-identity"><b>'+esc(accountNickname||'Sportovec')+'</b><span>'+esc(accountUser.email||'')+'</span></div></div><div class="avatar-actions"><label class="avatar-upload-button" for="accountAvatarFile">Změnit fotografii</label><input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><button type="button" class="avatar-remove-button" id="accountAvatarRemove" '+(accountAvatarPath?'':'hidden')+'>Odebrat</button></div><p class="account-hint">JPG, PNG, WebP nebo AVIF · maximálně 3 MB. Fotografie zůstává soukromá.</p></section>'+
+  '<section class="account-section account-profile-section"><h3>Profil</h3><div class="account-profile-head"><div class="account-avatar" id="accountAvatarPreview">'+(accountAvatarUrl?'<img src="'+esc(accountAvatarUrl)+'" alt="Profilová fotografie">':'<span>'+accountAvatarFallback()+'</span>')+'</div><div class="account-profile-identity"><b>'+esc(accountNickname||'Sportovec')+'</b><span>'+esc(accountUser.email||'')+'</span></div></div><div class="avatar-actions"><label class="avatar-upload-button" for="accountAvatarFile">Změnit fotografii</label><input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><button type="button" class="avatar-remove-button" id="accountAvatarRemove" '+(accountAvatarPath?'':'hidden')+'>Odebrat</button></div><p class="account-hint">JPG, PNG, WebP nebo AVIF · maximálně 3 MB. Fotografie je veřejná a zobrazí se u tvých komentářů.</p></section>'+
   '<section class="account-section"><h3>Osobní údaje</h3><form id="accountNicknameForm" class="account-form"><label>Přezdívka<input id="accountNicknameEdit" minlength="3" maxlength="24" required value="'+esc(accountNickname)+'" autocomplete="nickname"></label><button class="primary" type="submit">Uložit přezdívku</button></form><form id="accountPasswordForm" class="account-form account-subform"><label>Nové heslo<input id="accountPasswordEdit" type="password" minlength="8" required autocomplete="new-password" placeholder="Alespoň 8 znaků"></label><button class="secondary" type="submit">Změnit heslo</button></form></section>'+
   '<section class="account-section"><h3>Oblíbené položky</h3><div id="accountFavoritesList"><p class="account-muted">Načítám…</p></div></section>'+
   '<div class="account-actions"><button class="primary" id="accountSignOut">Odhlásit se</button></div><p id="accountMessage" class="account-message" hidden></p>':
   '<div class="account-tabs"><button type="button" class="selected" id="accountLoginTab">Přihlášení</button><button type="button" id="accountSignupTab">Registrace</button></div>'+
   '<form id="accountForm" class="account-form"><label id="nicknameField" hidden>Přezdívka<input id="accountNickname" name="nickname" minlength="3" maxlength="24" autocomplete="nickname" placeholder="Např. Sportovec24"></label><label>E-mail<input id="accountEmail" name="email" type="email" required autocomplete="email" placeholder="vas@email.cz"></label><label>Heslo<input id="accountPassword" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Alespoň 8 znaků"></label><button class="primary" id="accountSubmit" type="submit">Přihlásit se</button></form>'+
-  '<button class="account-text-button" id="accountForgot" type="button">Zapomenuté heslo?</button><p class="account-muted">Profil je soukromý. Ve veřejných komentářích se zobrazuje pouze přezdívka.</p><p id="accountMessage" class="account-message" '+(message?'':'hidden')+'>'+esc(message)+'</p>');
+  '<button class="account-text-button" id="accountForgot" type="button">Zapomenuté heslo?</button><p class="account-muted">Profil je soukromý. U veřejných komentářů se zobrazuje přezdívka a profilová fotografie.</p><p id="accountMessage" class="account-message" '+(message?'':'hidden')+'>'+esc(message)+'</p>');
  if(signedIn){
   loadAccountFavorites().then(()=>{syncFavoriteButtons();renderAccountFavorites()});
   $('#accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)accountNotice(error.message,'error');else $('#modal').close()};
@@ -1825,7 +1834,7 @@ function showAccount(message=''){
    if(error)accountNotice(error.message,'error');else{$('#accountPasswordEdit').value='';accountNotice('Heslo bylo změněno.','success')}
   };
   $('#accountAvatarFile').onchange=async()=>{const file=$('#accountAvatarFile').files?.[0];if(!file)return;const allowed=['image/jpeg','image/png','image/webp','image/avif'];if(!allowed.includes(file.type)){accountNotice('Použij JPG, PNG, WebP nebo AVIF.','error');return}if(file.size>3145728){accountNotice('Fotografie může mít maximálně 3 MB.','error');return}const path=accountUser.id+'/avatar';const {error:uploadError}=await supabaseClient.storage.from('profile-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(uploadError){accountNotice('Fotografii se nepodařilo nahrát: '+uploadError.message,'error');return}const {error:profileError}=await supabaseClient.from('profiles').update({avatar_path:path}).eq('id',accountUser.id);if(profileError){accountNotice('Fotografie se nahrála, ale profil ji neuložil: '+profileError.message,'error');return}accountAvatarPath=path;await loadAccountAvatar();renderAccountAvatar();$('#accountAvatarRemove').hidden=false;$('#accountAvatarFile').value='';accountNotice('Profilová fotografie byla uložena.','success')};
-  $('#accountAvatarRemove').onclick=async()=>{if(!accountAvatarPath)return;const path=accountAvatarPath;const {error:profileError}=await supabaseClient.from('profiles').update({avatar_path:null}).eq('id',accountUser.id);if(profileError){accountNotice('Fotografii se nepodařilo odebrat: '+profileError.message,'error');return}accountAvatarPath='';accountAvatarUrl='';const {error:removeError}=await supabaseClient.storage.from('profile-avatars').remove([path]);renderAccountAvatar();$('#accountAvatarRemove').hidden=true;accountNotice(removeError?'Fotografie byla odebrána z profilu, soubor se nepodařilo odstranit.':'Profilová fotografie byla odebrána.','success')};
+  $('#accountAvatarRemove').onclick=async()=>{if(!accountAvatarPath)return;const path=accountAvatarPath;const {error:profileError}=await supabaseClient.from('profiles').update({avatar_path:null}).eq('id',accountUser.id);if(profileError){accountNotice('Fotografii se nepodařilo odebrat: '+profileError.message,'error');return}accountAvatarPath='';accountAvatarUrl='';renderAccountAvatar();$('#accountAvatarRemove').hidden=true;accountNotice('Profilová fotografie byla odebrána. U starších komentářů může zůstat zachována.','success')};
   renderAccountAvatar();
   if(message)accountNotice(message,'success');
   return;
