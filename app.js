@@ -1559,7 +1559,7 @@ function renderMultisportDetail(c){
   linkedFacilitiesHtml(c)+
   '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
  $('#fly')?.addEventListener('click',()=>{if(venue?.coord)map?.flyTo({center:venue.coord,zoom:Math.max(14,map.getZoom()),duration:650})});
- wireFacilityLinks();wireFavoriteButtons();
+ wireFacilityLinks();wireFavoriteButtons();loadClubFavoriteCount(c.id);
 }
 function renderDetail(){
  let c=selected;
@@ -1783,6 +1783,7 @@ async function toggleFavorite(type,id){
  if(result.error){showAccount('Oblíbenou položku se nepodařilo uložit: '+result.error.message);return}
  if(existing)accountFavorites=accountFavorites.filter(item=>!(item.entity_type===type&&String(item.entity_id)===String(id)));
  else accountFavorites.unshift({entity_type:type,entity_id:String(id),created_at:new Date().toISOString()});
+ if(type==='club'&&clubFavoriteCountCache.has(String(id))){const count=Math.max(0,Number(clubFavoriteCountCache.get(String(id)))+(existing?-1:1));clubFavoriteCountCache.set(String(id),count);const countEl=$('[data-club-favorite-count="'+CSS.escape(String(id))+'"]');if(countEl){countEl.textContent='♡ '+count;countEl.hidden=false}}
  syncFavoriteButtons();
  if($('#accountFavoritesList'))renderAccountFavorites();
 }
