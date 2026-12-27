@@ -915,7 +915,7 @@ function ensureClubMapLocations(){
  if(version===clubMapLocationVersion)return;
  let exact=0,municipality=0,unresolved=0;
  const centroids=[...clubCityCentroids.entries()].sort((a,b)=>b[0].length-a[0].length);
- const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
+ const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const resolveMunicipality=value=>{
   const key=normalizePlace(value);
   if(!key)return null;
@@ -942,7 +942,7 @@ function ensureClubMapLocations(){
   }
   let location=club.location;
   if(!Array.isArray(location?.coord)){
-   const addressCity=String(club.address||club.venue||'').match(/\\b\\d{3}\\s?\\d{2}\\s+([^,]+)/)?.[1];
+   const addressCity=String(club.address||club.venue||'').match(/\b\d{3}\s?\d{2}\s+([^,]+)/)?.[1];
    location=resolveMunicipality(club.city)||resolveMunicipality(addressCity)||resolveFromClubName(club);
    if(location){
     if(!club.city)club.city=location.city||'';
@@ -2287,7 +2287,7 @@ function suggestCompetitions(hint){
   const name=norm(c.name),type=norm(c.type);
   const number=Number(name.match(/^(\d+)/)?.[1]||0);
   if(number!==level)return false;
-  if(group&&!new RegExp('(?:sk\\\\.?\\\s*'+group+'\\\\b|skupina\\\s*'+group+'\\\\b)','i').test(c.name+' '+c.type))return false;
+  if(group&&!new RegExp('(?:sk\\\\.?\\s*'+group+'\\\b|skupina\\s*'+group+'\\\b)','i').test(c.name+' '+c.type))return false;
   return true;
  });
 }
