@@ -256,3 +256,16 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #modalBody .comment-edit-form{display:grid;gap:7px;margin-top:7px}
 #modalBody .comment-edit-form>div{display:flex;gap:6px}
 #modalBody .comment-message,#modalBody .comment-error{font-size:11px;color:#a3482c}
+
+
+/* Club details: primary sporting information stays distinct from quieter community controls. */
+#detail .detail-content{display:block}
+#detail .detail-community{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0 2px;padding:11px 12px;border:1px solid #e6e7dd;border-radius:11px;background:#f3f4ed}
+#detail .detail-community:before{content:"KOMUNITA";flex:0 0 100%;font-size:9px;font-weight:750;letter-spacing:1.15px;color:#899187}
+#detail .detail-community .favorite-toggle{min-height:30px;padding:5px 9px;border-radius:7px;font-size:11px}
+#detail .detail-community .club-favorite-count{margin:0;min-height:28px}
+#detail .detail-community .comment-open{min-height:30px}
+#detail .detail-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:0 0 13px;border-bottom:1px solid #e5e6dc}
+#detail .detail-actions .favorite-toggle,#detail .detail-actions .club-favorite-count,#detail .detail-actions .comment-open{display:none!important}
+#detail .detail-primary-links{display:flex;gap:7px;flex-wrap:wrap}
+#detail .detail-community button{cursor:pointer}

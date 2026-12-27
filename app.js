@@ -1554,10 +1554,10 @@ function renderMultisportDetail(c){
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
   clubEventSection+competitionSection+eventSection+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
-  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'<button type="button" class="secondary favorite-toggle" data-favorite-type="club" data-favorite-id="'+esc(c.id)+'">♡ Přidat do oblíbených</button><span class="club-favorite-count" data-club-favorite-count="'+esc(c.id)+'" aria-label="Počet lidí, kteří mají klub v oblíbených">♡ …</span>'+commentButtonHtml('club',c.id)+'</div>'+
+  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'</div>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
   linkedFacilitiesHtml(c)+
-  '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
+  '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div><div class="detail-community">'+favoriteButtonHtml('club',c.id)+'<span class="club-favorite-count" data-club-favorite-count="'+esc(c.id)+'" aria-label="Počet lidí, kteří mají klub v oblíbených">♡ …</span>'+commentButtonHtml('club',c.id)+'</div></div>';
  $('#fly')?.addEventListener('click',()=>{if(venue?.coord)map?.flyTo({center:venue.coord,zoom:Math.max(14,map.getZoom()),duration:650})});
  wireFacilityLinks();wireFavoriteButtons();wireCommentButtons();loadClubFavoriteCount(c.id);
 }
@@ -1608,12 +1608,12 @@ function renderDetail(){
  (c.disciplines?.length?'<div class="fact-label">Sportovní oddíly</div><p class="match-note">'+esc(c.disciplines.join(' · '))+'</p>':'')+
  (peers.length>1?'<select class="club-select" id="peer" aria-label="Klub na tomto stadionu">'+peers.map(p=>'<option value="'+p.id+'" '+(p.id===c.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>':'')+
  ticketBox+match+'<div class="facts"><div class="rank-badge">'+(r?.rank?esc(r.rank)+'.':'–')+'</div><div><div class="fact-label">Pořadí v soutěži</div><div class="fact-name">'+esc(leagues[c.league]||facrCatalog[c.league]?.name||'Soutěž nepotvrzena')+(r?.points!=null?' · '+esc(r.points)+' b.':'')+'</div>'+(r?'<div class="match-note">Odehráno '+esc(r.played)+(r.stats?.score?' · Skóre '+esc(r.stats.score):r.stats?.goalsFor!=null?' · Skóre '+esc(r.stats.goalsFor)+':'+esc(r.stats.goalsAgainst):'')+'</div>':'')+'</div></div>'+
- '<div class="detail-actions">'+(v?.coord?'<button class="primary" id="fly">'+(v?.approximate&&!v.pitchCandidate?'Přiblížit oblast':'Přiblížit hřiště')+'</button>':'')+'<a class="secondary" href="'+esc(c.website)+'" target="_blank" rel="noopener">'+(c.officialWebsite?'Web klubu':c.directoryOnly?'Profil Fotbal v okolí':c.facr?'Rozpis FAČR':catalog[c.league]&&!c.officialWebsite?'Profil soutěže':'Web klubu')+' ↗</a>'+(c.directoryOnly?'<button class="secondary" id="findCompetition">Najít soutěž</button>':'<button class="secondary" id="clubTable">Tabulka klubu</button>')+'<button type="button" class="secondary favorite-toggle" data-favorite-type="club" data-favorite-id="'+esc(c.id)+'">♡ Přidat do oblíbených</button><span class="club-favorite-count" data-club-favorite-count="'+esc(c.id)+'" aria-label="Počet lidí, kteří mají klub v oblíbených">♡ …</span>'+commentButtonHtml('club',c.id)+'</div>'+
+ '<div class="detail-actions">'+(v?.coord?'<button class="primary" id="fly">'+(v?.approximate&&!v.pitchCandidate?'Přiblížit oblast':'Přiblížit hřiště')+'</button>':'')+'<a class="secondary" href="'+esc(c.website)+'" target="_blank" rel="noopener">'+(c.officialWebsite?'Web klubu':c.directoryOnly?'Profil Fotbal v okolí':c.facr?'Rozpis FAČR':catalog[c.league]&&!c.officialWebsite?'Profil soutěže':'Web klubu')+' ↗</a>'+(c.directoryOnly?'<button class="secondary" id="findCompetition">Najít soutěž</button>':'<button class="secondary" id="clubTable">Tabulka klubu</button>')+'</div>'+
  linkedFacilitiesHtml(c)+
  (projects[c.id]?'<div class="project-note"><b>Plán stadionu</b><p>'+esc(projects[c.id].text)+' <a href="'+esc(projects[c.id].url)+'" target="_blank" rel="noopener">Zdroj ↗</a></p></div>':'')+
  (c.details?'<details class="project-note"><summary>Údaje o stadionu</summary><p>'+esc(c.details.replace(/(Město|Kapacita|Rozměry hrací plochy|Osvětlení|Zdroj fotografie):/g,' · $1: '))+'</p></details>':'')+
  (c.venueInfo?'<div class="project-note"><a href="'+esc(c.venueInfo)+'" target="_blank" rel="noopener">Podrobnosti stadionu ↗</a></div>':'')+
- '<div class="source-note"><a href="'+esc(facrCatalog[c.league]?.table||catalog[c.league]?.source||feed?.sources?.[c.league]?.table||'#')+'" target="_blank" rel="noopener">Zdroj tabulky</a>'+(c.profileSource?' · <a href="'+esc(c.profileSource)+'" target="_blank" rel="noopener">Profil Sportmap</a>':'')+(v?.source?' · <a href="'+esc(v.source)+'" target="_blank" rel="noopener">Zdroj stadionu</a>':'')+(v?.credit?' · <a href="'+esc(v.credit.license)+'" target="_blank" rel="noopener">Zdroj fotografie</a>':'')+'</div></div>';
+ '<div class="source-note"><a href="'+esc(facrCatalog[c.league]?.table||catalog[c.league]?.source||feed?.sources?.[c.league]?.table||'#')+'" target="_blank" rel="noopener">Zdroj tabulky</a>'+(c.profileSource?' · <a href="'+esc(c.profileSource)+'" target="_blank" rel="noopener">Profil Sportmap</a>':'')+(v?.source?' · <a href="'+esc(v.source)+'" target="_blank" rel="noopener">Zdroj stadionu</a>':'')+(v?.credit?' · <a href="'+esc(v.credit.license)+'" target="_blank" rel="noopener">Zdroj fotografie</a>':'')+'</div><div class="detail-community">'+favoriteButtonHtml('club',c.id)+'<span class="club-favorite-count" data-club-favorite-count="'+esc(c.id)+'" aria-label="Počet lidí, kteří mají klub v oblíbených">♡ …</span>'+commentButtonHtml('club',c.id)+'</div></div>';
  $('#peer')?.addEventListener('change',e=>select(e.target.value,false));$('#fly')?.addEventListener('click',()=>select(c.id));wireFacilityLinks();wireFavoriteButtons();wireCommentButtons();loadClubFavoriteCount(c.id);
  $('#clubTable')?.addEventListener('click',()=>c.facr?showCompetitionTable(c.league,c.facrId||c.id):showLeague(c.league,c.id));
  $('#findCompetition')?.addEventListener('click',()=>showClubCompetition(c));
@@ -1720,14 +1720,14 @@ async function initAccount(){
   supabaseClient=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const {data:{session}}=await supabaseClient.auth.getSession();if(session?.user)await setAccountUser(session.user);if(selected)loadClubFavoriteCount(selected.id);
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-   if(session?.user){accountUser=session.user;setTimeout(()=>{loadAccountNickname();loadAccountFavorites()},0)}else{accountUser=null;accountNickname='';accountAvatarPath='';accountAvatarUrl='';accountFavorites=[]}
+   if(session?.user){accountUser=session.user;setTimeout(async()=>{await loadAccountNickname();await loadAccountFavorites();syncFavoriteButtons();if(selected)loadClubFavoriteCount(selected.id)},0)}else{accountUser=null;accountNickname='';accountAvatarPath='';accountAvatarUrl='';accountFavorites=[]}
    renderAccountButton();if(event==='PASSWORD_RECOVERY')showPasswordUpdate();
   });
   const params=new URLSearchParams(location.search);
   if(params.get('auth')==='confirmed'){history.replaceState({},'',location.pathname);showAccount('E-mail byl potvrzen. Nyní se můžeš přihlásit.')}
  }catch(error){button.title=error.message||'Přihlášení není nyní dostupné';button.disabled=true}
 }
-async function setAccountUser(user){accountUser=user;await loadAccountNickname();await loadAccountFavorites();renderAccountButton()}
+async function setAccountUser(user){accountUser=user;await loadAccountNickname();await loadAccountFavorites();syncFavoriteButtons();renderAccountButton()}
 async function loadAccountNickname(){
  if(!supabaseClient||!accountUser)return;
  const {data,error}=await supabaseClient.from('profiles').select('nickname,avatar_path').eq('id',accountUser.id).maybeSingle();
@@ -1769,9 +1769,12 @@ function favoriteTitle(type,id){
 }
 function favoriteButtonHtml(type,id){
  const active=accountFavorites.some(item=>item.entity_type===type&&String(item.entity_id)===String(id));
- return '<button type="button" class="favorite-toggle '+(active?'is-favorite':'')+'" data-favorite-type="'+esc(type)+'" data-favorite-id="'+esc(id)+'" aria-pressed="'+(active?'true':'false')+'">'+(active?'♥ V oblíbených':'♡ Přidat do oblíbených')+'</button>';
+ return '<button type="button" class="secondary favorite-toggle '+(active?'is-favorite':'')+'" data-favorite-type="'+esc(type)+'" data-favorite-id="'+esc(id)+'" aria-pressed="'+(active?'true':'false')+'">'+(active?'♥ V oblíbených':'♡ Přidat do oblíbených')+'</button>';
 }
 function commentButtonHtml(type,id){return '<button type="button" class="comment-open" data-comment-type="'+esc(type)+'" data-comment-id="'+esc(id)+'">Komentáře</button>'}
+const commentProfanityWords=['kurv','pica','pice','pico','picus','kokot','mrdat','mrdi','zmrde','zkurv','debil','idiot','retard','chuj','hovno','srack','curak','curaku','curaci','sukat','jeb','kripl','fuck','shit','bitch','asshole','motherfucker'];
+function normalizeCommentText(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function hasCommentProfanity(value){const words=' '+normalizeCommentText(value)+' ';return commentProfanityWords.some(word=>new RegExp('(^| )'+word+'[a-z]*( |$)').test(words))}
 function commentAvatarHtml(path,nickname){
  const url=publicAvatarUrl(path);
  const initials=esc((String(nickname||'Sportovec').trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'S').toUpperCase());
@@ -1790,11 +1793,13 @@ async function openComments(type,id){
   const date=new Date(item.created_at),dateText=Number.isNaN(date.getTime())?'':date.toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'});
   return '<article class="comment-item" data-comment-row="'+esc(item.id)+'"><div class="comment-avatar">'+commentAvatarHtml(item.author_avatar_path,item.author_nickname)+'</div><div class="comment-main"><div class="comment-meta"><b>'+esc(item.author_nickname||'Sportovec')+'</b><time>'+esc(dateText)+'</time></div><p class="comment-content">'+esc(item.content)+'</p>'+(own?'<div class="comment-own-actions"><button type="button" data-comment-edit="'+esc(item.id)+'">Upravit</button><button type="button" data-comment-delete="'+esc(item.id)+'">Smazat</button></div>':'')+'</div></article>';
  }).join(''):'<p class="comments-empty">Zatím tu nikdo nic nenapsal. Můžeš být první.</p>';
- const composer=accountUser?'<form id="commentForm" class="comment-form"><label for="commentContent">Přidat komentář</label><textarea id="commentContent" maxlength="2000" rows="3" required placeholder="Napiš něco k tomuto klubu nebo sportovišti…"></textarea><div class="comment-form-footer"><small>Maximálně 2 000 znaků</small><button type="submit" class="comment-submit">Odeslat</button></div><p id="commentMessage" class="comment-message" hidden></p></form>':'<div class="comment-login-prompt"><span>Pro přidání komentáře se přihlas.</span><button type="button" id="commentLogin">Přihlásit se</button></div>';
+ const composer=accountUser?'<form id="commentForm" class="comment-form"><label for="commentContent">Přidat komentář</label><textarea id="commentContent" maxlength="2000" rows="3" required placeholder="Napiš něco k tomuto klubu nebo sportovišti…"></textarea><div class="comment-form-footer"><small>Max. 2 000 znaků · 50 komentářů denně</small><button type="submit" class="comment-submit">Odeslat</button></div><p id="commentMessage" class="comment-message" hidden></p></form>':'<div class="comment-login-prompt"><span>Pro přidání komentáře se přihlas.</span><button type="button" id="commentLogin">Přihlásit se</button></div>';
  $('#modalBody').innerHTML='<div class="comments-list">'+commentsHtml+'</div>'+composer;
  $('#commentLogin')?.addEventListener('click',()=>{$('#modal').close();showAccount('Pro přidání komentáře se přihlas.')});
  $('#commentForm')?.addEventListener('submit',async event=>{
   event.preventDefault();const content=$('#commentContent').value.trim();if(!content)return;
+  const msg=$('#commentMessage');
+  if(hasCommentProfanity(content)){msg.textContent='Komentář obsahuje nevhodné nebo vulgární výrazy. Uprav prosím jeho znění.';msg.hidden=false;return}
   const submit=$('.comment-submit');submit.disabled=true;
   const {error:insertError}=await supabaseClient.from('comments').insert({entity_type:type,entity_id:String(id),user_id:accountUser.id,content});
   if(insertError){const msg=$('#commentMessage');msg.textContent='Komentář se nepodařilo odeslat: '+insertError.message;msg.hidden=false;submit.disabled=false;return}
@@ -1813,6 +1818,7 @@ async function openComments(type,id){
   const form=row.querySelector('.comment-edit-form');
   form.querySelector('.comment-edit-cancel').onclick=()=>openComments(type,id);
   form.onsubmit=async event=>{event.preventDefault();const next=form.querySelector('textarea').value.trim();if(!next)return;
+   if(hasCommentProfanity(next)){form.insertAdjacentHTML('beforeend','<small class="comment-error">Komentář obsahuje nevhodné nebo vulgární výrazy. Uprav prosím jeho znění.</small>');return}
    const {error:updateError}=await supabaseClient.from('comments').update({content:next}).eq('id',button.dataset.commentEdit).eq('user_id',accountUser.id);
    if(updateError){form.insertAdjacentHTML('beforeend','<small class="comment-error">'+esc(updateError.message)+'</small>');return}
    await openComments(type,id);
