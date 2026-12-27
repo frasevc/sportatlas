@@ -292,3 +292,6 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #detail .multisport-section{border-top:2px solid #c8d0c2}
 #detail .multisport-event{border-bottom:1px solid #d5dacd}
 #detail .source-note{border-top:1px solid #d5dacd;padding-top:9px}
+
+#modalBody #commentDailyRemaining{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+#modalBody #commentDailyRemaining[data-remaining="0"]{color:#a3482c;font-weight:650}
