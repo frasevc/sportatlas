@@ -34,36 +34,31 @@
 <button type="button" id="analyticsSettings" aria-label="Nastavení analytických cookies">Soukromí</button>
 <script>
 (function(){
- const id='G-D4W2NVJK5K', key='sportatlas_analytics_consent';
+ const id='GTM-5MT3TFDM', key='sportatlas_analytics_consent';
  const panel=document.getElementById('analyticsConsent');
  const settings=document.getElementById('analyticsSettings');
- function loadAnalytics(){
-  if(window.__sportAtlasGaLoaded)return;
-  window.__sportAtlasGaLoaded=true;
+ function loadTagManager(){
+  if(window.__sportAtlasGtmLoaded)return;
+  window.__sportAtlasGtmLoaded=true;
   window.dataLayer=window.dataLayer||[];
-  window.gtag=function(){window.dataLayer.push(arguments)};
-  window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  window.gtag('consent','update',{analytics_storage:'granted'});
-  window.gtag('js',new Date());
-  window.gtag('config',id);
+  window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
   const script=document.createElement('script');
   script.async=true;
-  script.src='https://www.googletagmanager.com/gtag/js?id='+id;
+  script.src='https://www.googletagmanager.com/gtm.js?id='+id;
   document.head.appendChild(script);
  }
  function choose(value){
   try{localStorage.setItem(key,value)}catch{}
   panel.hidden=true;
-  if(value==='granted'){if(!window.__sportAtlasGaLoaded)loadAnalytics();else window.gtag?.('consent','update',{analytics_storage:'granted'});}
-  else if(window.__sportAtlasGaLoaded)window.gtag?.('consent','update',{analytics_storage:'denied'});
+  if(value==='granted')loadTagManager();
  }
  let saved=null;try{saved=localStorage.getItem(key)}catch{}
- if(saved==='granted')loadAnalytics();
+ if(saved==='granted')loadTagManager();
  else if(saved!=='denied')panel.hidden=false;
  document.getElementById('analyticsAccept').addEventListener('click',()=>choose('granted'));
  document.getElementById('analyticsReject').addEventListener('click',()=>choose('denied'));
  settings.addEventListener('click',()=>{panel.hidden=false});
 })();
-</script>
+</script>>
 
 <script src="/assets/maplibre-gl.js?v=guard-text-sections-20261226-30"></script><script type="module" src="/app.js?v=shipex-zbrojovka-artis-choice-20261227"></script></body></html>
