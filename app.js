@@ -993,8 +993,11 @@ function applyOrthophotoMode(){
 function initLayers(){
  if(!map.getSource('cuzk-ortho'))map.addSource('cuzk-ortho',{type:'raster',tiles:['https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Ortofoto © ČÚZK'});
  if(!map.getLayer('cuzk-ortho-layer')){
-  const firstOverlay=map.getStyle().layers.find(layer=>layer.type!=='background'&&layer.type!=='raster')?.id;
-  map.addLayer({id:'cuzk-ortho-layer',type:'raster',source:'cuzk-ortho',layout:{visibility:orthophotoVisible?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':0}},firstOverlay);
+  // Keep the aerial imagery above opaque vector land-use/pitch fills,
+  // while retaining readable map labels and all atlas markers above it.
+  const firstSymbolLayer=map.getStyle().layers.find(layer=>layer.type==='symbol')?.id;
+  const orthoLayer={id:'cuzk-ortho-layer',type:'raster',source:'cuzk-ortho',layout:{visibility:orthophotoVisible?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':0}};
+  if(firstSymbolLayer)map.addLayer(orthoLayer,firstSymbolLayer);else map.addLayer(orthoLayer);
  }
  if(!map.getSource('cz-border'))map.addSource('cz-border',{type:'geojson',data:'/assets/czech-border.json'});
  if(!map.getLayer('cz-border'))map.addLayer({id:'cz-border',type:'line',source:'cz-border',maxzoom:11,paint:{'line-color':night?'#e7c889':'#94754d','line-width':['interpolate',['linear'],['zoom'],5,1.1,9,2.1],'line-opacity':.8,'line-dasharray':[3,2]}});
@@ -1914,6 +1917,10 @@ setInterval(()=>{
  let n=dark();if(mode==='auto'&&n!==night&&map)setTheme('auto');
 },60000);
 async function start(){
+ const startupNotice=document.getElementById('startupNotice');
+ if(startupNotice){
+  window.setTimeout(()=>{startupNotice.classList.add('is-hidden');window.setTimeout(()=>startupNotice.remove(),450)},6500);
+ }
  startupPhase='načítání základních dat';
  try{
   // Only the two map-critical files block the first visible map. Competition
