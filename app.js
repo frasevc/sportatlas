@@ -1190,7 +1190,7 @@ function cameraHome(){
  map.flyTo({center:[15.45,49.8],zoom:mobile?6.8:7.5,pitch:mobile?0:54,bearing:mobile?0:-12,padding:{left:mobile?0:310,right:0,top:0,bottom:0},duration:1100});
 }
 function select(id,fly=true){
- let c=lookup(id);if(!c)return;if(selected?.id!==id)metric('club',c);selected=c;try{window.gtag?.('event','club_open',{club_id:String(c.id||''),club_name:String(c.name||''),city:String(c.city||''),sport:String(c.sport||c.sportName||'')})}catch{};$('#search').value='';$('#results').innerHTML='';renderDetail();updateMarkers();updatePitch();updateStadium();
+ let c=lookup(id);if(!c)return;if(selected?.id!==id)metric('club',c);selected=c;try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'club_open',club_id:String(c.id||''),club_name:String(c.name||''),city:String(c.city||''),sport:String(c.sport||c.sportName||'')})}catch{};$('#search').value='';$('#results').innerHTML='';renderDetail();updateMarkers();updatePitch();updateStadium();
  focusUntil=Date.now()+2200;updateAudio();
  if(c.facr)loadFacr(c.league);
  enrichProfile(c);
