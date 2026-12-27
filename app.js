@@ -1646,20 +1646,23 @@ function showSportFacility(id){
   confidenceType==='precise-nearest-club'?'přesná poloha klubu a sportoviště':
   confidenceType==='exact-club-name-in-municipality'?'přesná shoda názvu klubu a sportoviště ve stejné obci':
   confidenceType==='curated-hockey-home-rink'?'ověřená domácí hala podle údajů hokejového klubu':'ověřená vazba';
- let html='<p><b>Typ sportoviště:</b> '+esc(f.type||sportLabel||'Sportoviště')+'</p>'+
-  (sportLabel?'<p><b>Sport:</b> '+esc(sportLabel)+'</p>':'')+
-  (classificationNote?'<p class="approx-note">'+esc(classificationNote)+'</p>':'')+
+ let mainInfo='<div class="facility-summary">'+
+  '<div class="facility-tags">'+(f.type?'<span class="facility-tag">'+esc(f.type)+'</span>':'')+(sportLabel?'<span class="facility-tag facility-tag-sport">'+esc(sportLabel)+'</span>':'')+'</div>'+
+  (f.address?'<p class="facility-address"><span>Adresa</span>'+esc(f.address)+'</p>':'')+
   (f.facilityCount>1?'<p><b>Počet '+esc(f.facilityUnit||'částí areálu')+':</b> '+f.facilityCount+'</p>':'')+
-  (f.address?'<p><b>Adresa:</b> '+esc(f.address)+'</p>':'')+
-  (f.operator?'<p><b>'+(associationIsOperator?'Spolek / klub / TJ':'Provozovatel')+':</b> '+esc(f.operator)+'</p>':(associationText?'<p><b>Spolek / klub / TJ uvedený v názvu:</b> '+esc(associationText)+'</p>':''))+
+  (f.operator?'<p><b>'+(associationIsOperator?'Spolek / klub / TJ':'Provozovatel')+':</b> '+esc(f.operator)+'</p>':(associationText?'<p><b>Spolek / klub / TJ:</b> '+esc(associationText)+'</p>':''))+
   (f.phone?'<p><b>Telefon:</b> '+esc(f.phone)+'</p>':'')+
   (f.openingHours?'<p><b>Otevírací doba:</b> '+esc(f.openingHours)+'</p>':'')+
-  (f.description?'<p>'+esc(f.description)+'</p>':'')+
-  (f.accessStatus?'<p class="approx-note"><b>Přístupnost:</b> '+esc(f.accessStatus)+'.</p>':'')+
-  (confidenceType?'<p class="approx-note">Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
-  (linkedClubs.length?'<h3>Kluby a oddíly na sportovišti</h3>'+listButtons(linkedClubs):'<p><b>Veřejné sportoviště bez přiřazeného klubu.</b> Klub není v dostupných zdrojích spolehlivě doložen; sportoviště zůstává na mapě samostatně.</p>')+
-  (f.website?'<p><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+
-  (f.source?'<p><a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.sourceLabel||'OpenStreetMap')+' ↗</a></p>':'')+
+  (f.description?'<p class="facility-description">'+esc(f.description)+'</p>':'')+
+  (f.accessStatus?'<p class="facility-access"><b>Přístupnost:</b> '+esc(f.accessStatus)+'.</p>':'')+
+  '</div>';
+ let clubInfo=linkedClubs.length?'<section class="facility-clubs"><h3>Kluby a oddíly na sportovišti</h3>'+listButtons(linkedClubs)+'</section>':'<p class="facility-no-club">Na tomto sportovišti zatím není evidován žádný klub.</p>';
+ let sourceInfo='<section class="facility-info-box"><b>Informace a zdroje</b>'+
+  (classificationNote?'<p>'+esc(classificationNote)+'</p>':'')+
+  (confidenceType?'<p>Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
+  (f.source?'<p>Zdroj: <a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.sourceLabel||'OpenStreetMap')+' ↗</a></p>':'')+
+  '</section>';
+ let html=mainInfo+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
   (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
  modal(f.name,html);wireList();
  $('#showFacilityOrtho')?.addEventListener('click',()=>{
