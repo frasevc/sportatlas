@@ -684,6 +684,16 @@ function mergeMultisportDirectory(records){
   if(mapLocation?.coord)venues[club.id]=mapLocation;
   added++;
  }
+ // Every club in the 26-sport directory must have a map position.
+ // Prefer an explicitly linked venue; otherwise retain the ČUS municipality
+ // centroid and keep its approximate flag so the UI can disclose the estimate.
+ for(const club of clubs){
+  if(!sportsForClub(club).some(id=>atlasDirectorySportIds.has(id)))continue;
+  if(!venues[club.id]?.coord&&Array.isArray(club.location?.coord)){
+   venues[club.id]={...club.location,approximate:true,
+    label:club.location.label||('Orientační poloha sídla · '+(club.city||'obec'))};
+  }
+ }
  rebuildClubLookupIndex();
  rebuildFacilityClubIndex();anchorClubsToFacilities();
  rebuildFacilitySpatialIndex();
@@ -1935,9 +1945,22 @@ function showSportClubDirectory(){
   $('#clubDirectoryCount').innerHTML='<p class="list-count">'+filtered.length.toLocaleString('cs-CZ')+' klubů'+(sport!=='all'?' · '+esc(sportConfig(sport)?.label||sport):' napříč sporty')+'</p>';
   $('#clubDirectoryList').innerHTML='<div class="directory-list">'+filtered.slice(0,limit).map(c=>{
    const tags=sportsForClub(c).map(id=>{const s=sportConfig(id);return s?'<small>'+esc(s.label)+'</small>':''}).join(' · ');
-   return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+(tags?' · '+tags:'')+'</small></button>';
+   const location=venues[c.id]||c.location;
+   const locationLabel=location?.facilityDerived?'Přesné sportoviště':location?.approximate?'Orientační poloha obce':'Poloha klubu';
+   return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+' · '+locationLabel+(tags?' · '+tags:'')+'</small></button>';
   }).join('')+'</div>'+(filtered.length>limit?'<button class="secondary" id="moreClubDirectory">Zobrazit další</button>':'');
-  $('[data-directory-club]').forEach(b=>b.onclick=()=>{$('#modal').close();select(b.dataset.directoryClub)});
+  $('[data-directory-club]').forEach(b=>b.onclick=()=>{
+   const club=lookup(b.dataset.directoryClub);if(!club)return;
+   $('#modal').close();
+   // Clear an unrelated sport filter so the selected club's map point remains visible.
+   setSportFilter('all');
+   if(!venues[club.id]?.coord&&Array.isArray(club.location?.coord)){
+    venues[club.id]={...club.location,approximate:true,
+     label:club.location.label||('Orientační poloha sídla · '+(club.city||'obec'))};
+    lastVenueDataKey='';
+   }
+   select(club.id,true);
+  });
   if($('#moreClubDirectory'))$('#moreClubDirectory').onclick=()=>drawMore();
  }
  function drawMore(){
@@ -1947,9 +1970,22 @@ function showSportClubDirectory(){
   $('#clubDirectoryCount').innerHTML='<p class="list-count">'+filtered.length.toLocaleString('cs-CZ')+' klubů'+(sport!=='all'?' · '+esc(sportConfig(sport)?.label||sport):' napříč sporty')+'</p>';
   $('#clubDirectoryList').innerHTML='<div class="directory-list">'+filtered.slice(0,limit).map(c=>{
    const tags=sportsForClub(c).map(id=>{const s=sportConfig(id);return s?'<small>'+esc(s.label)+'</small>':''}).join(' · ');
-   return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+(tags?' · '+tags:'')+'</small></button>';
+   const location=venues[c.id]||c.location;
+   const locationLabel=location?.facilityDerived?'Přesné sportoviště':location?.approximate?'Orientační poloha obce':'Poloha klubu';
+   return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+' · '+locationLabel+(tags?' · '+tags:'')+'</small></button>';
   }).join('')+'</div>'+(filtered.length>limit?'<button class="secondary" id="moreClubDirectory">Zobrazit další</button>':'');
-  $('[data-directory-club]').forEach(b=>b.onclick=()=>{$('#modal').close();select(b.dataset.directoryClub)});
+  $('[data-directory-club]').forEach(b=>b.onclick=()=>{
+   const club=lookup(b.dataset.directoryClub);if(!club)return;
+   $('#modal').close();
+   // Clear an unrelated sport filter so the selected club's map point remains visible.
+   setSportFilter('all');
+   if(!venues[club.id]?.coord&&Array.isArray(club.location?.coord)){
+    venues[club.id]={...club.location,approximate:true,
+     label:club.location.label||('Orientační poloha sídla · '+(club.city||'obec'))};
+    lastVenueDataKey='';
+   }
+   select(club.id,true);
+  });
   if($('#moreClubDirectory'))$('#moreClubDirectory').onclick=()=>drawMore();
  }
  $('#clubDirectorySport').onchange=()=>draw();
