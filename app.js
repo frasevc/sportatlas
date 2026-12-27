@@ -161,7 +161,7 @@ function rebuildFacilityClubIndex(){
  // venue link, connect it to the one compatible sports facility in its
  // municipality. This deliberately avoids choosing between multiple venues.
  const validMapCoord=value=>Array.isArray(value)&&value.length===2&&value.every(Number.isFinite);
- const genericFacilityTypes=new Set(['sportovní hřiště','sportovní hala','sportovní areál','stadion','sportovní tělocvična']);
+ const genericFacilityTypes=new Set(['sportovni hriste','sportovni hala','sportovni areal','stadion','sportovni telocvicna']);
  const normalizedCity=value=>norm(value||'').replace(/\\s+/g,' ').trim();
  for(const club of clubs){
   if(byId.has(club.id))continue;
@@ -851,6 +851,7 @@ async function loadSportFacilities(recordsPromise=null){
    facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
   }
   startupPhase='propojování klubů se sportovišti';
+  ensureClubMapLocations();
   rebuildClubLookupIndex();rebuildFacilityClubIndex();anchorClubsToFacilities();
   rebuildFacilitySpatialIndex();
   lastVenueDataKey='';lastFacilityDataKey='';
