@@ -1855,30 +1855,16 @@ function updatePitch(){
  source.setData(empty());
 }
 function distance(a,b){if(!a||!b)return Infinity;let rad=Math.PI/180,dy=(a[1]-b[1])*rad,dx=(a[0]-b[0])*rad;return 6371000*Math.hypot(dy,dx*Math.cos((a[1]+b[1])*rad/2))}
-let audioCtx=null,nodes={},masterVolume=1,whistleTimer=null,birdTimer=null,limiter=null;
+let audioCtx=null,nodes={},masterVolume=1,limiter=null;
 function setupAudio(){
  if(audioCtx)return;
  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
  limiter=audioCtx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=8;limiter.connect(audioCtx.destination);
- for(let [name,src,loop] of [['fans','/assets/fans.ogg',true],['crowd','/assets/crowd.flac',true],['people','/assets/crowd.flac',true],['whistle','/assets/whistle.ogg',false]]){
-  let audio=new Audio(src);audio.loop=loop;audio.preload='none';
-  let source=audioCtx.createMediaElementSource(audio),gain=audioCtx.createGain();gain.gain.value=0;
-  if(name==='people'){let f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;source.connect(f);f.connect(gain)}else source.connect(gain);
-  gain.connect(limiter);nodes[name]={audio,gain};
- }
-}
-function playBirdChirp(){
- if(!audioCtx||!sound||document.hidden)return;
- const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- const start=now+.015,duration=.12+Math.random()*.11,base=2100+Math.random()*650;
- osc.type='sine';osc.frequency.setValueAtTime(base,start);osc.frequency.exponentialRampToValueAtTime(base*1.42,start+duration*.48);osc.frequency.exponentialRampToValueAtTime(base*.92,start+duration);
- gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.012,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
- osc.connect(gain);gain.connect(limiter);osc.start(start);osc.stop(start+duration+.02);
-}
-function scheduleBirds(){
- clearTimeout(birdTimer);
- const next=()=>{if(!sound)return;playBirdChirp();if(Math.random()<.28)setTimeout(()=>{if(sound)playBirdChirp()},180+Math.random()*170);birdTimer=setTimeout(next,4200+Math.random()*6500)};
- birdTimer=setTimeout(next,1800+Math.random()*2600);
+ const audio=new Audio('/assets/crowd.flac');audio.loop=true;audio.preload='auto';
+ const source=audioCtx.createMediaElementSource(audio),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+ filter.type='lowpass';filter.frequency.value=2600;filter.Q.value=.35;
+ source.connect(filter);filter.connect(gain);gain.gain.value=0;gain.connect(limiter);
+ nodes.people={audio,gain};
 }
 function nearest(){
  if(!map)return null;let p=map.getCenter(),center=[p.lng,p.lat],best=null;
@@ -1887,31 +1873,27 @@ function nearest(){
  }return best;
 }
 function updateAudio(){
- if(!audioCtx||!sound)return;
- let near=nearest(),d=near?.d??Infinity,center=map?.getCenter();if(!center)return;
- let p=[center.lng,center.lat],cityDistance=Math.min(...Object.values(cities).map(c=>distance(p,c)),...settlements.map(c=>distance(p,c)));
- let built=urbanAtCenter||cityDistance<650,stadium=d<1000,levels={people:0,fans:0,crowd:0,whistle:0};
- if(built&&!stadium)levels.people=.52;
- if(stadium&&!verifiedLive(near.c))levels.people=.22*Math.exp(-d/650);
- for(let c of clubs)if(verifiedLive(c)&&venues[c.id]?.coord){
-  let level=Math.exp(-distance(p,venues[c.id].coord)/420);
-  if(c.sport==='football')levels.fans=Math.max(levels.fans,1.8*level);else levels.crowd=Math.max(levels.crowd,1.6*level);
+ if(!audioCtx||!sound||!map)return;
+ const center=map.getCenter(),zoom=map.getZoom();
+ const p=[center.lng,center.lat];
+ const cityDistance=Math.min(...Object.values(cities).map(c=>distance(p,c)),...settlements.map(c=>distance(p,c)));
+ // Ambient human voices are audible only when the map is sufficiently close.
+ // The level fades smoothly near the edge of a settlement instead of switching
+ // abruptly when the nearest club or map label changes.
+ let people=0;
+ if(zoom>=12.2){
+  if(urbanAtCenter)people=.9;
+  else if(cityDistance<1450){
+   const t=Math.max(0,Math.min(1,(1450-cityDistance)/850));
+   people=.9*t*t*(3-2*t);
+  }
  }
- for(let [name,n] of Object.entries(nodes))if(name!=='whistle')n.gain.gain.setTargetAtTime(masterVolume*(levels[name]||0),audioCtx.currentTime,.25);
-}
-function scheduleWhistle(){
- clearTimeout(whistleTimer);whistleTimer=setTimeout(()=>{
-  let near=nearest();
-  if(sound&&near&&verifiedLive(near.c)&&near.d<800&&nodes.whistle){
-   let n=nodes.whistle;n.gain.gain.value=masterVolume*.22*Math.exp(-near.d/420);n.audio.currentTime=0;n.audio.play().catch(()=>{});
-  }if(sound)scheduleWhistle();
- },25000+Math.random()*35000);
+ nodes.people?.gain.gain.setTargetAtTime(masterVolume*people,audioCtx.currentTime,.9);
 }
 async function enableAudioPlayback(){
  setupAudio();await audioCtx.resume();
- const results=await Promise.allSettled(Object.entries(nodes).filter(([k])=>k!=='whistle').map(([,n])=>n.audio.play()));
- if(results.every(r=>r.status==='rejected'))throw Error('Zvuk nelze přehrát');
- updateAudio();scheduleWhistle();scheduleBirds();
+ await nodes.people.audio.play();
+ updateAudio();
 }
 function renderSoundButton(){
  $('#soundBtn').setAttribute('aria-pressed',String(sound));
@@ -1922,7 +1904,7 @@ $('#soundBtn').onclick=async()=>{
  if(!sound){
   sound=true;try{await enableAudioPlayback()}catch{sound=false;modal('Zvuk není dostupný','<p>Prohlížeč nepovolil přehrávání zvuku. Zkuste znovu kliknout na tlačítko zvuku.</p>')}
  }else{
-  sound=false;clearTimeout(whistleTimer);clearTimeout(birdTimer);Object.values(nodes).forEach(n=>{n.audio.pause();n.gain.gain.value=0});
+  sound=false;Object.values(nodes).forEach(n=>{n.audio.pause();n.gain.gain.value=0});
  }
  try{localStorage.setItem('atlasSound',sound?'1':'0')}catch{}
  renderSoundButton();
