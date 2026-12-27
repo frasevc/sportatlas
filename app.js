@@ -2005,8 +2005,8 @@ function showAccount(message='',activeSection='manage'){
  if(signedIn){
   loadAccountFavorites().then(()=>{syncFavoriteButtons();renderAccountFavorites()});
   renderAccountComments();
-  const setAccountSection=name=>{ $('[data-account-tab]').forEach(tab=>{const active=tab.dataset.accountTab===name;tab.classList.toggle('selected',active);tab.setAttribute('aria-current',active?'page':'false')}); $('[data-account-panel]').forEach(panel=>panel.hidden=panel.dataset.accountPanel!==name); if(name==='comments')renderAccountComments() };
-  $('[data-account-tab]').forEach(tab=>tab.onclick=()=>setAccountSection(tab.dataset.accountTab));
+  const setAccountSection=name=>{ $$('[data-account-tab]').forEach(tab=>{const active=tab.dataset.accountTab===name;tab.classList.toggle('selected',active);tab.setAttribute('aria-current',active?'page':'false')}); $$('[data-account-panel]').forEach(panel=>panel.hidden=panel.dataset.accountPanel!==name); if(name==='comments')renderAccountComments() };
+  $$('[data-account-tab]').forEach(tab=>tab.onclick=()=>setAccountSection(tab.dataset.accountTab));
   setAccountSection(activeSection);
   $('#accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)accountNotice(error.message,'error');else $('#modal').close()};
   $('#accountDelete').onclick=async()=>{
