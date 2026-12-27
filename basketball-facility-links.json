@@ -2,7 +2,7 @@
   "version": 1,
   "season": "2026/2027",
   "source": "ČBF · domácí utkání; OpenStreetMap · názvy a poloha sportovišť",
-  "generatedAt": "2026-12-27T11:14:25.303Z",
+  "generatedAt": "2026-12-27T11:21:47.602Z",
   "links": [
     {
       "facilityId": "osm-node-2023222056",
@@ -134,6 +134,25 @@
       ]
     },
     {
+      "facilityId": "osm-way-143553425",
+      "clubIds": [
+        "cus-3709153"
+      ],
+      "clubNames": [
+        "Sportovní klub K2 Prostějov, z. s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "K2 Prostějov",
+          "homeVenue": "Sportcentrum DDM 2",
+          "appearances": 14,
+          "city": "Prostějov"
+        }
+      ]
+    },
+    {
       "facilityId": "osm-way-1493714707",
       "clubIds": [
         "cus-3814518"
@@ -205,6 +224,25 @@
           "club": "TJ Lokomotiva Břeclav, z.s.",
           "facility": "TJ Lokomotiva Břeclav",
           "city": "Břeclav"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-270496048",
+      "clubIds": [
+        "cus-3803106"
+      ],
+      "clubNames": [
+        "Tělovýchovná jednota START Havířov,zapsaný spolek"
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "TJ Start Havířov",
+          "homeVenue": "Městská SH ZŠ Žákovská",
+          "appearances": 34,
+          "city": "Havířov"
         }
       ]
     },
@@ -281,6 +319,25 @@
       ]
     },
     {
+      "facilityId": "osm-way-44688006",
+      "clubIds": [
+        "cus-3702370"
+      ],
+      "clubNames": [
+        "Sportovní oddíl Basketbal SK Královo Pole"
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "KP Brno",
+          "homeVenue": "STAREZ ARÉNA VODOVA hala 1",
+          "appearances": 18,
+          "city": "Brno"
+        }
+      ]
+    },
+    {
       "facilityId": "osm-way-49867879",
       "clubIds": [
         "cus-3104412"
@@ -333,6 +390,63 @@
           "homeVenue": "Hala Pod Hradem",
           "appearances": 10,
           "city": "Brno"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-50923055",
+      "clubIds": [
+        "cus-3508073"
+      ],
+      "clubNames": [
+        "Sportovní klub basketbalu Baník Most, z. s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "BK Baník Most",
+          "homeVenue": "Sportovní hala Most - malá hala",
+          "appearances": 25,
+          "city": "Most"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-51792550",
+      "clubIds": [
+        "cus-3702041"
+      ],
+      "clubNames": [
+        "Sportovní klub Brno-Žabovřesky"
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "SK Žabovřesky",
+          "homeVenue": "SH Rosnička Brno",
+          "appearances": 14,
+          "city": "Brno"
+        }
+      ]
+    },
+    {
+      "facilityId": "osm-way-56434963",
+      "clubIds": [
+        "cus-3705018"
+      ],
+      "clubNames": [
+        "Sportovní kluby Zlín, z.s."
+      ],
+      "method": "cbf-home-venue",
+      "evidence": [
+        {
+          "source": "ČBF · oficiální rozpis 2026/27",
+          "team": "SKB FASTAV Zlín",
+          "homeVenue": "Městská SH Zelené",
+          "appearances": 103,
+          "city": "Zlín"
         }
       ]
     },

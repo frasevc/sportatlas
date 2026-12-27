@@ -27,7 +27,13 @@ const manual=[
  ['cus-3201100','osm-way-50053601','BC Benešov','SH Benešov'],
  ['cus-3812745','osm-way-83025140','BK Kladno','SH BIOS Kladno'],
  ['cus-3802167','osm-way-199566538','BK Frýdek-Místek','7. ZŠ Frýdek-Místek'],
- ['cus-3606195','osm-way-1267900069','BK VIVIDBOOKS Pardubice','Nafukovací hala Mozartova']
+ ['cus-3606195','osm-way-1267900069','BK VIVIDBOOKS Pardubice','Nafukovací hala Mozartova'],
+ ['cus-3702370','osm-way-44688006','KP Brno','STAREZ ARÉNA VODOVA hala 1'],
+ ['cus-3702041','osm-way-51792550','SK Žabovřesky','SH Rosnička Brno'],
+ ['cus-3705018','osm-way-56434963','SKB FASTAV Zlín','Městská SH Zelené'],
+ ['cus-3803106','osm-way-270496048','TJ Start Havířov','Městská SH ZŠ Žákovská'],
+ ['cus-3709153','osm-way-143553425','K2 Prostějov','Sportcentrum DDM 2'],
+ ['cus-3508073','osm-way-50923055','BK Baník Most','Sportovní hala Most - malá hala']
 ];
 for(const [cid,fid,team,place] of manual)add(cid,fid,'cbf-home-venue',{source:'ČBF · oficiální rozpis 2026/27',team,homeVenue:place,appearances:appearance(team,place),city:clubMap.get(cid).city});
 const centers={};for(const m of dataJs.matchAll(/'([^']+)':\[([0-9.]+),([0-9.]+)\]/g))centers[m[1]]=[+m[2],+m[3]];
