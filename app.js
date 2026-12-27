@@ -1464,18 +1464,12 @@ function renderMultisportDetail(c){
   }else if(info?.mode==='league'&&active==='football'){
    const league=c.league||c.leagues?.find(id=>facrCatalog[id]),data=league?facrFeed[league]:null;
    if(league&&!data&&!facrFeed[league]?.pending)loadFacr(league);
-   const clubId=String(c.facrId||c.id),clubAliases=new Set((c.aliases||[]).map(String)),knownNames=new Set([clubKey(c.name),...(c.aliases||[]).map(id=>clubKey(lookup(id)?.name||''))].filter(Boolean));
+   const clubId=c.facrId||c.id,knownNames=new Set([clubKey(c.name),...(c.aliases||[]).map(id=>clubKey(lookup(id)?.name||''))]);
    const rows=data?.rows||[];
-   const isClubId=id=>id!=null&&(String(id)===clubId||clubAliases.has(String(id)));
-   const fixtures=(data?.fixtures||[]).filter(match=>isClubId(match.homeId)||isClubId(match.awayId)||knownNames.has(clubKey(match.home))||knownNames.has(clubKey(match.away)));
-   const focused=rows.find(row=>isClubId(row.clubId)||knownNames.has(clubKey(row.name)));
-   const last=fixtures.filter(match=>match.status==='finished').sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0))[0];
-   const isUpcomingMatch=match=>{
-    if(match.status==='live'||match.status==='finished')return false;
-    const timestamp=Number(match.timestamp)||Date.parse(match.start||match.date||'');
-    return match.status==='scheduled'||match.status==='upcoming'||match.status==='planned'||(Number.isFinite(timestamp)&&timestamp>Date.now()&&!match.score);
-   };
-   const next=fixtures.filter(isUpcomingMatch).sort((a,b)=>(Number(a.timestamp)||Date.parse(a.start||a.date||'')||0)-(Number(b.timestamp)||Date.parse(b.start||b.date||'')||0))[0];
+   const fixtures=(data?.fixtures||[]).filter(match=>match.homeId===clubId||match.awayId===clubId||c.aliases?.includes(match.homeId)||c.aliases?.includes(match.awayId)||knownNames.has(clubKey(match.home))||knownNames.has(clubKey(match.away)));
+   const focused=rows.find(row=>row.clubId===clubId||c.aliases?.includes(row.clubId)||knownNames.has(clubKey(row.name)));
+   const last=fixtures.filter(match=>match.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0];
+   const next=fixtures.filter(match=>match.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0];
    const score=match=>Array.isArray(match.score)?match.score.join(' : '):(match.score||'–');
    if(rows.length){
     competitionSection='<section class="multisport-section"><h3>'+(league&&facrCatalog[league]?.name?esc(facrCatalog[league].name):'Fotbalová soutěž')+'</h3>'+
@@ -1610,11 +1604,11 @@ function renderDetail(){
  $('#detail').innerHTML='<div class="hero">'+photo+'</div><div class="detail-content"><div class="detail-kicker">'+esc(c.city==='Viktoria Žižkov'?'Praha':c.city)+'</div><h2>'+esc(c.name)+'</h2><div class="venue">'+esc(v?.approximate?(c.venue||'Fotbalové hřiště'):v?.label||c.venue)+'</div>'+
  (v?.approximate?'<p class="approx-note">○ '+(v.pitchCandidate?'Hřiště přiřazeno podle vzdálenosti. Domácí využití není ověřeno.':'Orientační poloha obce podle názvu klubu. Přesná poloha hřiště není ověřena.')+'</p>':'')+
  (c.profileAddress?'<p class="approx-note">Adresa v klubovém profilu · '+esc(c.profileAddress)+'</p>':'')+
- linkedFacilitiesHtml(c)+
  (c.disciplines?.length?'<div class="fact-label">Sportovní oddíly</div><p class="match-note">'+esc(c.disciplines.join(' · '))+'</p>':'')+
  (peers.length>1?'<select class="club-select" id="peer" aria-label="Klub na tomto stadionu">'+peers.map(p=>'<option value="'+p.id+'" '+(p.id===c.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>':'')+
  ticketBox+match+'<div class="facts"><div class="rank-badge">'+(r?.rank?esc(r.rank)+'.':'–')+'</div><div><div class="fact-label">Pořadí v soutěži</div><div class="fact-name">'+esc(leagues[c.league]||facrCatalog[c.league]?.name||'Soutěž nepotvrzena')+(r?.points!=null?' · '+esc(r.points)+' b.':'')+'</div>'+(r?'<div class="match-note">Odehráno '+esc(r.played)+(r.stats?.score?' · Skóre '+esc(r.stats.score):r.stats?.goalsFor!=null?' · Skóre '+esc(r.stats.goalsFor)+':'+esc(r.stats.goalsAgainst):'')+'</div>':'')+'</div></div>'+
  '<div class="detail-actions">'+(v?.coord?'<button class="primary" id="fly">'+(v?.approximate&&!v.pitchCandidate?'Přiblížit oblast':'Přiblížit hřiště')+'</button>':'')+'<a class="secondary" href="'+esc(c.website)+'" target="_blank" rel="noopener">'+(c.officialWebsite?'Web klubu':c.directoryOnly?'Profil Fotbal v okolí':c.facr?'Rozpis FAČR':catalog[c.league]&&!c.officialWebsite?'Profil soutěže':'Web klubu')+' ↗</a>'+(c.directoryOnly?'<button class="secondary" id="findCompetition">Najít soutěž</button>':'<button class="secondary" id="clubTable">Tabulka klubu</button>')+'</div>'+
+ linkedFacilitiesHtml(c)+
  (projects[c.id]?'<div class="project-note"><b>Plán stadionu</b><p>'+esc(projects[c.id].text)+' <a href="'+esc(projects[c.id].url)+'" target="_blank" rel="noopener">Zdroj ↗</a></p></div>':'')+
  (c.details?'<details class="project-note"><summary>Údaje o stadionu</summary><p>'+esc(c.details.replace(/(Město|Kapacita|Rozměry hrací plochy|Osvětlení|Zdroj fotografie):/g,' · $1: '))+'</p></details>':'')+
  (c.venueInfo?'<div class="project-note"><a href="'+esc(c.venueInfo)+'" target="_blank" rel="noopener">Podrobnosti stadionu ↗</a></div>':'')+
