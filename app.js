@@ -1774,7 +1774,7 @@ function favoriteButtonHtml(type,id){
 function commentButtonHtml(type,id){return '<button type="button" class="comment-open" data-comment-type="'+esc(type)+'" data-comment-id="'+esc(id)+'">Komentáře</button>'}
 const commentProfanityWords=['kurv','pica','pice','pico','picus','kokot','mrdat','mrdi','zmrde','zkurv','debil','idiot','retard','chuj','hovno','srack','curak','curaku','curaci','sukat','jeb','kripl','fuck','shit','bitch','asshole','motherfucker'];
 function normalizeCommentText(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
-function hasCommentProfanity(value){const words=' '+normalizeCommentText(value)+' ';return commentProfanityWords.some(word=>new RegExp('(^| )'+word+'( |$)').test(words))}
+function hasCommentProfanity(value){const words=' '+normalizeCommentText(value)+' ';return commentProfanityWords.some(word=>new RegExp('(^| )'+word+'[a-z]*( |$)').test(words))}
 function commentAvatarHtml(path,nickname){
  const url=publicAvatarUrl(path);
  const initials=esc((String(nickname||'Sportovec').trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'S').toUpperCase());
