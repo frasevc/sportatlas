@@ -128,7 +128,8 @@ assert(appSource.includes("const events=active==='biathlon'?upcomingBiathlonEven
 assert(appSource.includes(`clubImageHtml=clubLogo?'<div class="hero club-logo-hero"> `.trim()), 'Club logos must use contained, uncropped display styling');
 assert(appSource.includes("'circle-stroke-color':'#d94b45'")&&appSource.includes("'circle-stroke-width':1.8")&&appSource.includes("id:'biathlon-club-dot'"), 'Biathlon club dots must retain the dedicated red outline');
 for(const [id,coord] of Object.entries({'csb-114':[16.9863539,49.5144450],'csb-141':[17.988613888889,49.328945555556],'csb-214':[17.992096499957086,49.3307829924649],'csb-133':[17.4705425,49.169328333333],'csb-63':[16.395789166667,49.2129075]})){
- assert(appSource.includes("'"+id+"':{coord:["+coord.join(",")+"]"), 'Biathlon club needs a verified location override: '+id);
+ const compactCoord=coord.map(value=>String(Number(value))).join(',');
+ assert(appSource.includes("'"+id+"':{coord:["+compactCoord+"]"), 'Biathlon club needs a verified location override: '+id);
 }
 assert(appSource.includes("id==='football'||id==='hockey'||id==='basketball'") && appSource.includes("id==='biathlon'&&officialBiathlon"), 'Merged clubs must preserve football, hockey, basketball, and official biathlon sport tags');
 assert(appSource.includes("sports.includes('hockey')?'hockey':sports.includes('basketball')?'basketball':'biathlon'"), 'New basketball clubs must receive basketball as primary map sport while biathlon remains supported');
@@ -170,7 +171,7 @@ for (const club of clubs) {
 }
 assert(facilities.some(f => f.facilityCount > 1), 'Adjacent courts or fields must be grouped into a single map point');
 assert(appSource.includes("(f.address?'<p><b>Adresa:</b> '" ) && appSource.includes("</p>':'')+\n  (f.operator?"), 'Sport facility detail must concatenate address and operator sections safely');
-assert(appSource.includes("sport-facilities.json?v=5"), 'Sport facility data must use the refreshed cache version');
+assert(appSource.includes("sport-facilities.json?v=6"), 'Sport facility data must use the refreshed cache version');
 assert(facilities.filter(f => f.sport === 'swimming' && /baz[eé]n|plaveck/i.test(f.type || '')).every(f => !!f.poolAccessEvidence), 'Every published swimming pool must carry public-access evidence');
 assert(!facilities.some(f => f.sport === 'swimming' && f.clubNames?.some(name => /tenis|tennis/i.test(name))), 'Swimming pools must not be assigned to tennis clubs');
 assert(facilitySyncSource.includes('residentialBuildings.has(tags.building)'), 'Residential swimming pools must be excluded');
