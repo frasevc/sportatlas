@@ -148,3 +148,22 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
  #detail a:not(.ticket-button){padding:6px 9px;font-size:10px}
  #detail .multisport-sources{padding:8px}
 }
+
+/* User account and authentication */
+#accountBtn{white-space:nowrap}
+.account-tabs{display:flex;gap:8px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+.account-tabs button{padding:9px 13px;color:var(--muted);font-weight:650}
+.account-tabs button.selected{color:var(--ink);border-bottom:3px solid var(--gold)}
+.account-form{display:grid;gap:12px}
+.account-form label{display:grid;gap:5px;font-size:12px;font-weight:650;color:var(--muted)}
+.account-form [hidden]{display:none!important}
+.account-form input{width:100%;padding:11px 12px;border:1px solid #cfd5c9;border-radius:8px;background:#fffef8;color:var(--ink);font-size:14px}
+.account-form .primary,.account-actions .primary{padding:11px 14px;border-radius:8px;background:#263f43;color:#fff8e9;font-weight:700}
+.account-form .primary:disabled{opacity:.55;cursor:wait}
+.account-text-button{margin-top:12px;padding:5px 0;color:#526b61;text-decoration:underline;font-size:12px}
+.account-muted{font-size:12px;color:var(--muted)}
+.account-message{padding:10px 12px;border-radius:8px;background:#edf1e8;color:#354d40;font-size:13px}
+.account-message.error{background:#f8e9e4;color:#8a3528}
+.account-message.success{background:#e8f1e7;color:#315b3c}
+.account-actions{display:flex;gap:8px;margin:12px 0}
+@media(max-width:700px){.header-actions{gap:4px}.header-actions button{padding:0 7px;font-size:11px}#accountBtn{max-width:112px;overflow:hidden;text-overflow:ellipsis}}

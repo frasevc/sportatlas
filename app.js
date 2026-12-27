@@ -1,4 +1,5 @@
 import {clubs,leagues,cities} from './data.js';
+let supabaseClient=null,accountUser=null,accountNickname='';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1709,6 +1710,64 @@ function showSportFacility(id){
   map?.flyTo({center:f.coord,zoom:17,pitch:0,bearing:0,duration:900});
  });
 }
+
+async function initAccount(){
+ const button=$('#accountBtn');if(!button)return;button.onclick=()=>showAccount();
+ try{
+  const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw new Error('Konfigurace účtů není dostupná.');
+  const config=await response.json();if(!config.supabaseUrl||!config.supabasePublishableKey)throw new Error('Účty zatím nejsou nakonfigurované.');
+  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+  supabaseClient=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data:{session}}=await supabaseClient.auth.getSession();if(session?.user)await setAccountUser(session.user);
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+   if(session?.user){accountUser=session.user;setTimeout(()=>loadAccountNickname(),0)}else{accountUser=null;accountNickname=''}
+   renderAccountButton();if(event==='PASSWORD_RECOVERY')showPasswordUpdate();
+  });
+  const params=new URLSearchParams(location.search);
+  if(params.get('auth')==='confirmed'){history.replaceState({},'',location.pathname);showAccount('E-mail byl potvrzen. Nyní se můžeš přihlásit.')}
+ }catch(error){button.title=error.message||'Přihlášení není nyní dostupné';button.disabled=true}
+}
+async function setAccountUser(user){accountUser=user;await loadAccountNickname();renderAccountButton()}
+async function loadAccountNickname(){
+ if(!supabaseClient||!accountUser)return;
+ const {data}=await supabaseClient.from('profiles').select('nickname').eq('id',accountUser.id).maybeSingle();
+ accountNickname=data?.nickname||'';renderAccountButton();
+}
+function renderAccountButton(){const b=$('#accountBtn');if(!b)return;b.textContent=accountUser?(accountNickname||'Můj účet'):'Přihlásit se';b.title=accountUser?'Přihlášený účet':'Přihlášení a registrace'}
+function accountNotice(message,type='info'){const el=$('#accountMessage');if(!el)return;el.textContent=message;el.className='account-message '+type;el.hidden=!message}
+function showAccount(message=''){
+ if(!supabaseClient){modal('Uživatelský účet','<p>Účty se právě načítají. Zkus to prosím za chvíli.</p>');return}
+ const signedIn=!!accountUser;
+ modal(signedIn?'Můj účet':'Uživatelský účet',signedIn?
+  '<p>Přihlášený účet</p><p><b>'+esc(accountNickname||'Sportovec')+'</b><br><span class="account-muted">'+esc(accountUser.email||'')+'</span></p><div class="account-actions"><button class="primary" id="accountSignOut">Odhlásit se</button></div><p id="accountMessage" class="account-message" hidden></p>':
+  '<div class="account-tabs"><button type="button" class="selected" id="accountLoginTab">Přihlášení</button><button type="button" id="accountSignupTab">Registrace</button></div>'+
+  '<form id="accountForm" class="account-form"><label id="nicknameField" hidden>Přezdívka<input id="accountNickname" name="nickname" minlength="3" maxlength="24" autocomplete="nickname" placeholder="Např. Sportovec24"></label><label>E-mail<input id="accountEmail" name="email" type="email" required autocomplete="email" placeholder="vas@email.cz"></label><label>Heslo<input id="accountPassword" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Alespoň 8 znaků"></label><button class="primary" id="accountSubmit" type="submit">Přihlásit se</button></form>'+
+  '<button class="account-text-button" id="accountForgot" type="button">Zapomenuté heslo?</button><p class="account-muted">Profil je soukromý. Ve veřejných komentářích se zobrazuje pouze přezdívka.</p><p id="accountMessage" class="account-message" '+(message?'':'hidden')+'>'+esc(message)+'</p>');
+ if(signedIn){$('#accountSignOut').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)accountNotice(error.message,'error');else $('#modal').close()};return}
+ let mode='login';const form=$('#accountForm'),nicknameField=$('#nicknameField'),submit=$('#accountSubmit'),password=$('#accountPassword');
+ function setMode(next){mode=next;nicknameField.hidden=mode!=='signup';$('#accountLoginTab').classList.toggle('selected',mode==='login');$('#accountSignupTab').classList.toggle('selected',mode==='signup');submit.textContent=mode==='login'?'Přihlásit se':'Vytvořit účet';password.autocomplete=mode==='login'?'current-password':'new-password'}
+ $('#accountLoginTab').onclick=()=>setMode('login');$('#accountSignupTab').onclick=()=>setMode('signup');
+ $('#accountForgot').onclick=async()=>{const email=$('#accountEmail').value.trim();if(!email){accountNotice('Nejprve vyplň e-mailovou adresu.','error');return}
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
+  accountNotice(error?error.message:'Pokud je e-mail v systému registrovaný, pošleme na něj odkaz pro obnovu hesla.','info')};
+ form.onsubmit=async event=>{
+  event.preventDefault();submit.disabled=true;accountNotice('');const email=$('#accountEmail').value.trim(),pass=password.value;let result;
+  if(mode==='signup'){
+   const nickname=$('#accountNickname').value.trim();
+   if(!/^[\p{L}\p{N}_ .-]{3,24}$/u.test(nickname)){accountNotice('Přezdívka musí mít 3–24 znaků a může obsahovat písmena, čísla, mezery, tečku, pomlčku nebo podtržítko.','error');submit.disabled=false;return}
+   result=await supabaseClient.auth.signUp({email,password:pass,options:{data:{nickname},emailRedirectTo:location.origin+'/' }});
+   if(!result.error){if(result.data.session){await setAccountUser(result.data.user);showAccount('Účet byl vytvořen a jsi přihlášen.')}else accountNotice('Registrace proběhla. Otevři potvrzovací e-mail a klikni na odkaz. Potom se můžeš přihlásit.','success')}
+  }else{result=await supabaseClient.auth.signInWithPassword({email,password:pass});if(!result.error){await setAccountUser(result.data.user);showAccount('')}}
+  if(result?.error)accountNotice(result.error.message,'error');submit.disabled=false;
+ };
+ if(message)accountNotice(message,'success');
+}
+function showPasswordUpdate(){
+ modal('Nastavit nové heslo','<form id="passwordUpdateForm" class="account-form"><label>Nové heslo<input id="newAccountPassword" type="password" minlength="8" required autocomplete="new-password"></label><button class="primary" type="submit">Uložit nové heslo</button></form><p id="accountMessage" class="account-message" hidden></p>');
+ $('#passwordUpdateForm').onsubmit=async event=>{event.preventDefault();const {error}=await supabaseClient.auth.updateUser({password:$('#newAccountPassword').value});accountNotice(error?error.message:'Heslo bylo změněno. Můžeš pokračovat.',error?'error':'success');if(!error)setTimeout(()=>$('#modal').close(),1200)};
+}
+initAccount();
+
 $('#closeModal').onclick=()=>$('#modal').close();
 function listButtons(list){return '<div class="results-list">'+list.slice(0,100).map(c=>'<button data-id="'+c.id+'"><b>'+esc(c.name)+'</b> · '+esc(c.city)+'</button>').join('')+'</div>'}
 function wireList(){$$('[data-id]').forEach(b=>b.onclick=()=>{$('#modal').close();select(b.dataset.id)})}
