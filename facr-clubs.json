@@ -20889,9 +20889,8 @@
     "leagues": [
       "e62b1d0c-00ce-4299-b8cc-e9acfc341d8d"
     ],
-    "city": "",
-    "venue": "",
-    "location": null,
+    "city": "Říčany u Prahy",
+    "venue": "FK Radošovice / FK Říčany",
     "facrUrl": null
   },
   "facr-206213": {
@@ -41651,14 +41650,14 @@
     "leagues": [
       "a9f45d25-6b04-467a-a268-6f634731170b"
     ],
-    "city": "Říčany",
-    "venue": "",
+    "city": "Říčany u Prahy",
+    "venue": "Fotbalový areál FK Říčany, Škroupova 2713",
     "location": {
       "coord": [
         14.653907,
         49.990066
       ],
-      "label": "Fotbalové hřiště · orientační přiřazení",
+      "label": "Fotbalové hřiště FK Říčany · Říčany u Prahy",
       "approximate": true,
       "pitchCandidate": true,
       "source": "https://www.openstreetmap.org/?mlat=49.990066&mlon=14.653907#map=17/49.990066/14.653907"
@@ -52429,16 +52428,16 @@
       "abeeec41-a0a7-4783-bf78-4ced522b612e"
     ],
     "city": "Říčany u Brna",
-    "venue": "",
+    "venue": "Fotbalový areál SK Říčany u Brna, U Hřiště 578",
     "location": {
       "coord": [
         16.402893,
         49.215902
       ],
-      "label": "Fotbalové hřiště · orientační přiřazení",
+      "label": "Fotbalový areál SK Říčany u Brna · U Hřiště 578",
       "approximate": true,
       "pitchCandidate": true,
-      "source": "https://www.openstreetmap.org/?mlat=49.215902&mlon=16.402893#map=17/49.215902/16.402893"
+      "source": "https://iscus.cz/web/pasport/13119"
     },
     "facrUrl": null
   },
@@ -76121,14 +76120,14 @@
     "leagues": [
       "7946250d-6fda-4b48-9cd7-7035c5b6056c"
     ],
-    "city": "Říčany",
-    "venue": "",
+    "city": "Říčany u Prahy",
+    "venue": "Fotbalový areál FK Říčany, Škroupova 2713",
     "location": {
       "coord": [
         14.653907,
         49.990066
       ],
-      "label": "Fotbalové hřiště · orientační přiřazení",
+      "label": "Fotbalové hřiště FK Říčany · Říčany u Prahy",
       "approximate": true,
       "pitchCandidate": true,
       "source": "https://www.openstreetmap.org/?mlat=49.990066&mlon=14.653907#map=17/49.990066/14.653907"
@@ -83395,14 +83394,14 @@
     "leagues": [
       "df8b5ce1-27e2-4879-a827-f883796302c9"
     ],
-    "city": "Říčany",
-    "venue": "",
+    "city": "Říčany u Prahy",
+    "venue": "Fotbalový areál FK Říčany, Škroupova 2713",
     "location": {
       "coord": [
         14.653907,
         49.990066
       ],
-      "label": "Fotbalové hřiště · orientační přiřazení",
+      "label": "Fotbalové hřiště FK Říčany · Říčany u Prahy",
       "approximate": true,
       "pitchCandidate": true,
       "source": "https://www.openstreetmap.org/?mlat=49.990066&mlon=14.653907#map=17/49.990066/14.653907"
@@ -100563,14 +100562,14 @@
     "leagues": [
       "65bd00e7-ec1b-4d35-902c-b46d245cd551"
     ],
-    "city": "Říčany",
-    "venue": "",
+    "city": "Říčany u Prahy",
+    "venue": "Fotbalový areál FK Říčany, Škroupova 2713",
     "location": {
       "coord": [
         14.653907,
         49.990066
       ],
-      "label": "Fotbalové hřiště · orientační přiřazení",
+      "label": "Fotbalové hřiště FK Říčany · Říčany u Prahy",
       "approximate": true,
       "pitchCandidate": true,
       "source": "https://www.openstreetmap.org/?mlat=49.990066&mlon=14.653907#map=17/49.990066/14.653907"
@@ -111684,9 +111683,18 @@
     "leagues": [
       "83006a0d-387a-43a0-b37f-6dbb5a6d2943"
     ],
-    "city": "",
-    "venue": "",
-    "location": null,
+    "city": "Říčany u Prahy",
+    "venue": "Fotbalový areál FK Říčany, Škroupova 2713",
+    "location": {
+      "coord": [
+        14.653907,
+        49.990066
+      ],
+      "label": "Fotbalové hřiště FK Říčany · Říčany u Prahy",
+      "approximate": true,
+      "pitchCandidate": true,
+      "source": "https://www.openstreetmap.org/?mlat=49.990066&mlon=14.653907#map=17/49.990066/14.653907"
+    },
     "facrUrl": null
   },
   "facr-206305": {
@@ -122435,14 +122443,14 @@
     "leagues": [
       "92132962-0f9a-4477-8181-f34a0131b64d"
     ],
-    "city": "Říčany",
-    "venue": "",
+    "city": "Říčany u Prahy",
+    "venue": "Fotbalový areál FK Říčany, Škroupova 2713",
     "location": {
       "coord": [
         14.653907,
         49.990066
       ],
-      "label": "Fotbalové hřiště · orientační přiřazení",
+      "label": "Fotbalové hřiště FK Říčany · Říčany u Prahy",
       "approximate": true,
       "pitchCandidate": true,
       "source": "https://www.openstreetmap.org/?mlat=49.990066&mlon=14.653907#map=17/49.990066/14.653907"
