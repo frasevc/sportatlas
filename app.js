@@ -1601,7 +1601,15 @@ function showSportFacility(id){
   return matches.length===1?matches:[];
  });
  const linkedByVenue=clubs.filter(club=>(facilitiesByClub.get(club.id)||[]).some(item=>item.id===f.id));
- const linkedClubs=[...new Map([...linkedById,...linkedByName,...linkedByVenue].map(club=>[club.id,club])).values()];
+ const linkedClubMap=new Map([...linkedById,...linkedByName,...linkedByVenue].map(club=>[club.id,club]));
+ // ShipEx Arena is shared by the men's first teams of Zbrojovka and Artis.
+ if(f.id==='osm-way-1483322104'){
+  for(const id of ['club-6','club-7']){
+   const club=clubs.find(item=>item.id===id);
+   if(club)linkedClubMap.set(club.id,club);
+  }
+ }
+ const linkedClubs=[...linkedClubMap.values()];
  const sportLabel=f.sportLabel||(f.sports||[f.sport]).map(id=>sportConfig(id)?.label||id).join(', ');
  const classificationNote=(f.classificationNote||
   (f.classificationMethod==='osm-sport-tag'?'Sport je převzat z výslovného označení sport=* v OpenStreetMap.':
