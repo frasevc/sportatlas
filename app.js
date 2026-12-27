@@ -852,7 +852,8 @@ function anchorClubsToFacilities(){
  }
 }
 const curatedClubMetadataOverrides={
- 'cus-3407035':{city:'Mladotice',location:{coord:[13.3749706,49.9818428],label:'Fotbalové hřiště TJ Sokol Mladotice',approximate:false,facilityDerived:true,facilityId:'cus-pasport-8977',source:'https://iscus.cz/web/pasport/8977'}}
+ 'cus-3407035':{city:'Mladotice',location:{coord:[13.3749706,49.9818428],label:'Fotbalové hřiště TJ Sokol Mladotice',approximate:false,facilityDerived:true,facilityId:'cus-pasport-8977',source:'https://iscus.cz/web/pasport/8977'}},
+ 'cus-3703079':{city:'Říčany u Brna',location:{coord:[16.402893,49.215902],label:'Fotbalový areál SK Říčany u Brna · U Hřiště 578',approximate:false,facilityDerived:true,facilityId:'osm-way-146491723',source:'https://www.skricany.cz/'} }
 };
 const curatedSportFacilityRecords=[
  {id:'cus-pasport-8977',name:'Fotbalové hřiště TJ Sokol Mladotice',type:'Fotbalové hřiště',sport:'football',sports:['football'],sportLabel:'Fotbal',coord:[13.3749706,49.9818428],address:'Mladotice 166, 331 41 Mladotice',operator:'Tělovýchovná jednota Sokol Mladotice, z.s.',clubIds:['cus-3407035'],clubId:'cus-3407035',clubNames:['Tělovýchovná jednota Sokol Mladotice, z.s.'],clubMatch:'name-or-operator',classificationMethod:'cus-pasport',classificationConfidence:'high',classificationNote:'Poloha a provozovatel převzaty z evidence sportovních zařízení ČUS; souřadnice odpovídají hlavnímu hřišti uvedenému ve fotbalovém adresáři.',source:'https://iscus.cz/web/pasport/8977',sourceLabel:'Evidence ČUS',website:'https://www.tjsokolmladotice.cz/'},
@@ -871,6 +872,9 @@ async function loadSportFacilities(recordsPromise=null){
   }
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   records.push(...curatedSportFacilityRecords.filter(item=>!records.some(existing=>existing.id===item.id)));
+  // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
+  const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
+  if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
   // Recover sport types that are unambiguous from the mapped facility type.
   for(const facility of records){
    if(facility.sport==='unclassified'){
