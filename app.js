@@ -8,6 +8,7 @@ const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
 let venues={},feed=null,selected=clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=false,catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},basketballCompetitionIndex=null,basketballCompetitionIndexRequest=null,basketballCompetitionCache={},basketballCompetitionRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
 let clubLookupIndex=new Map(),facilitiesByClub=new Map(),linkedClubIds=new Set(),facilitySpatialIndex=new Map();
+let clubCityCentroids=new Map(),clubMapLocationVersion='',clubMapLocationStats=null;
 let facrDirectoryByNameCity=new Map(),facrDirectoryByName=new Map();
 function rebuildClubLookupIndex(){
  const index=new Map();
@@ -609,6 +610,17 @@ const atlasFederationOverrides={
 };
 function mergeMultisportDirectory(records){
  if(!Array.isArray(records)||!records.length)return;
+ // Keep a municipality-centroid index from the complete ČUS directory.
+ // It also gives later FAČR-only clubs a usable fallback by municipality.
+ for(const raw of records){
+  const coord=raw?.location?.coord,city=String(raw?.city||'').trim();
+  if(!city||!Array.isArray(coord)||coord.length!==2||!coord.every(Number.isFinite))continue;
+  const key=norm(city).replace(/[^a-z0-9]+/g,' ').trim();
+  if(key&&!clubCityCentroids.has(key)){
+   clubCityCentroids.set(key,{coord:[...coord],city,source:'ČUS · orientační poloha obce'});
+   clubMapLocationVersion='';
+  }
+ }
  let added=0,merged=0;
  // Build lookup indexes once; avoid scanning thousands of clubs for every
  // directory record, which previously blocked the browser during startup.
@@ -852,7 +864,55 @@ function initLayers(){
  updateSportMapStyles();
  updateMarkers();
 }
+function ensureClubMapLocations(){
+ const version=[clubs.length,clubCityCentroids.size,clubsDataVersion].join('|');
+ if(version===clubMapLocationVersion)return;
+ let exact=0,municipality=0,unresolved=0;
+ const centroids=[...clubCityCentroids.entries()].sort((a,b)=>b[0].length-a[0].length);
+ const resolveMunicipality=value=>{
+  const key=norm(value||'').replace(/[^a-z0-9]+/g,' ').trim();
+  if(!key)return null;
+  if(clubCityCentroids.has(key))return clubCityCentroids.get(key);
+  // Handle common administrative variants such as "Praha 4" or "Brno-město".
+  for(const [candidate,entry] of centroids)if(key.startsWith(candidate+' ')||key.startsWith(candidate+' -'))return entry;
+  for(const [name,coord] of Object.entries(cities)){
+   const cityKey=norm(name).replace(/[^a-z0-9]+/g,' ').trim();
+   if(cityKey===key||key.startsWith(cityKey+' ')||key.startsWith(cityKey+' -'))
+    return {coord:[...coord],city:name,source:'Sportovní atlas · orientační poloha obce'};
+  }
+  return null;
+ };
+ for(const club of clubs){
+  const current=venues[club.id];
+  if(Array.isArray(current?.coord)&&current.coord.length===2&&current.coord.every(Number.isFinite)){if(current.approximate)municipality++;else exact++;continue}
+  let location=club.location;
+  if(!Array.isArray(location?.coord)){
+   const addressCity=String(club.address||club.venue||'').match(/\b\d{3}\s?\d{2}\s+([^,]+)/)?.[1];
+   location=resolveMunicipality(club.city)||resolveMunicipality(addressCity);
+   if(location){
+    venues[club.id]={coord:[...location.coord],label:'Orientační poloha obce · '+(location.city||club.city||'obec'),
+     approximate:true,municipalityCentroid:true,source:location.source||'ČUS · orientační poloha obce'};
+    municipality++;continue;
+   }
+  }else{
+   venues[club.id]={...location,coord:[...location.coord],
+    approximate:location.approximate===true,
+    label:location.label||('Orientační poloha obce · '+(club.city||'obec'))};
+   if(venues[club.id].approximate)municipality++;else exact++;
+   continue;
+  }
+  // Last resort for records with no usable municipality/address. Keep them
+  // discoverable at one explicitly labelled "unknown location" map point.
+  venues[club.id]={coord:[15.5,49.8],label:'Poloha neuvedena · orientační bod ČR',
+   approximate:true,locationAccuracy:'unresolved',source:'Sportovní atlas · chybějící údaj o obci'};
+  unresolved++;
+ }
+ clubMapLocationStats={total:clubs.length,exact,municipality,unresolved};
+ clubMapLocationVersion=version;
+ console.info('Club map coverage:',clubMapLocationStats);
+}
 function updateMarkers(){
+ ensureClubMapLocations();
  if(!map?.getSource('venues'))return;
  const zoom=map.getZoom(),showFacilities=zoom>=7.5;
  const showEvidenceBiathlon=filter==='all'||filter==='biathlon';
@@ -1948,7 +2008,7 @@ function showSportClubDirectory(){
   $('#clubDirectoryList').innerHTML='<div class="directory-list">'+filtered.slice(0,limit).map(c=>{
    const tags=sportsForClub(c).map(id=>{const s=sportConfig(id);return s?'<small>'+esc(s.label)+'</small>':''}).join(' · ');
    const location=venues[c.id]||c.location;
-   const locationLabel=location?.facilityDerived?'Přesné sportoviště':location?.approximate?'Orientační poloha obce':'Poloha klubu';
+   const locationLabel=location?.locationAccuracy==='unresolved'?'Poloha neuvedena':location?.facilityDerived?'Přesné sportoviště':location?.approximate?'Orientační poloha obce':'Poloha klubu';
    return '<button data-directory-club="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.city||c.address||'Obec neuvedena')+' · '+locationLabel+(tags?' · '+tags:'')+'</small></button>';
   }).join('')+'</div>'+(filtered.length>limit?'<button class="secondary" id="moreClubDirectory">Zobrazit další</button>':'');
   $('[data-directory-club]').forEach(b=>b.onclick=()=>{
