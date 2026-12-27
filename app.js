@@ -1195,7 +1195,7 @@ function select(id,fly=true){
  if(c.facr)loadFacr(c.league);
  enrichProfile(c);
  if(catalog[c.league])loadRegion(c.league).then(()=>{if(selected===c)renderDetail()});
- if(fly&&map&&venues[id]?.coord){if(map.getTerrain())map.setTerrain(null);map.flyTo({center:venues[id].coord,zoom:venues[id].approximate&&!venues[id].pitchCandidate?12:16.7,pitch:60,bearing:-25,padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0},duration:1600})}
+ if(fly&&map&&venues[id]?.coord){if(map.getTerrain())map.setTerrain(null);const mobile=innerWidth<700;map.flyTo({center:venues[id].coord,zoom:venues[id].approximate&&!venues[id].pitchCandidate?12:16.7,pitch:mobile?0:60,bearing:mobile?0:-25,padding:{left:mobile?0:310,right:0,top:0,bottom:0},duration:1600})}
 }
 function cusDirectoryId(c){
  if(c?.cusDirectoryId)return c.cusDirectoryId;
@@ -2271,7 +2271,7 @@ function focusClubOnMap(club){
   map.flyTo({
    center:target,
    zoom:(venues[club.id]||club.location)?.approximate?12:16.7,
-   pitch:60,bearing:-25,
+   pitch:innerWidth<700?0:60,bearing:innerWidth<700?0:-25,
    padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0},
    duration:1800,
    essential:true
