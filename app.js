@@ -528,7 +528,18 @@ async function loadRegion(id){
  finally{delete regionRequests[id];document.dispatchEvent(new Event('league-data'))}
  })();
 }
-function standingFor(c){if(c.facr)return facrFeed[c.league]?.rows.find(r=>r.clubId===(c.facrId||c.id)||c.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(c.name));return catalog[c.league]?regionalFeed[c.league]?.rows.find(r=>r.clubId===c.id):feed?.standings?.[c.id]}
+function preferredFootballLeague(c){
+ if(c?.sport!=='football'||!c.facr)return c?.league||null;
+ const ids=[...new Set([...(c.leagues||[]),c.league].filter(id=>id&&facrCatalog[id]))];
+ const adult=ids.filter(id=>/\\bMuži\\b/i.test(facrCatalog[id]?.type||''));
+ const youth=ids.filter(id=>/Dorost|Žáci|Přípravka/i.test(facrCatalog[id]?.type||''));
+ return adult[0]||youth[0]||c.league||ids[0]||null;
+}
+function standingFor(c){
+ const league=c?.sport==='football'&&c.facr?preferredFootballLeague(c):c.league;
+ if(c.facr)return facrFeed[league]?.rows.find(r=>r.clubId===(c.facrId||c.id)||c.aliases?.includes(r.clubId)||clubKey(r.name)===clubKey(c.name));
+ return catalog[league]?regionalFeed[league]?.rows.find(r=>r.clubId===c.id):feed?.standings?.[c.id]
+}
 function fixturesFor(c){
  let all=c.facr?facrFeed[c.league]?.fixtures:catalog[c.league]?regionalFeed[c.league]?.fixtures:feed?.fixtures?.[c.league];
  let id=c.facrId||c.id,primary=[...(all||[]),...europeFixtures].filter(m=>m.homeId===id||m.awayId===id||m.clubId===id||c.aliases?.includes(m.homeId)||c.aliases?.includes(m.awayId));
@@ -1480,6 +1491,7 @@ function renderMultisportDetail(c){
 }
 function renderDetail(){
  let c=selected;
+ if(c?.sport==='football'&&c.facr){const preferred=preferredFootballLeague(c);if(preferred)c.league=preferred}
  if(c?.multisportOnly||(c?.cusSource&&filter!=='all'&&filter!==c.sport)){renderMultisportDetail(c);return}
  let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),live=all.find(m=>m.status==='live'),next=all.filter(m=>m.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0],last=all.filter(m=>m.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0],m=live||next||last||feed?.matches?.[c.id],peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
  $('#detail').dataset.clubId=c.id;
