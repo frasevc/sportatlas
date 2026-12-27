@@ -156,6 +156,7 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 .account-tabs button.selected{color:var(--ink);border-bottom:3px solid var(--gold)}
 .account-form{display:grid;gap:12px}
 .account-form label{display:grid;gap:5px;font-size:12px;font-weight:650;color:var(--muted)}
+.account-form [hidden]{display:none!important}
 .account-form input{width:100%;padding:11px 12px;border:1px solid #cfd5c9;border-radius:8px;background:#fffef8;color:var(--ink);font-size:14px}
 .account-form .primary,.account-actions .primary{padding:11px 14px;border-radius:8px;background:#263f43;color:#fff8e9;font-weight:700}
 .account-form .primary:disabled{opacity:.55;cursor:wait}
