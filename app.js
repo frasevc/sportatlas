@@ -855,7 +855,9 @@ const curatedClubMetadataOverrides={
  'cus-3407035':{city:'Mladotice',location:{coord:[13.3749706,49.9818428],label:'Fotbalové hřiště TJ Sokol Mladotice',approximate:false,facilityDerived:true,facilityId:'cus-pasport-8977',source:'https://iscus.cz/web/pasport/8977'}}
 };
 const curatedSportFacilityRecords=[
- {id:'cus-pasport-8977',name:'Fotbalové hřiště TJ Sokol Mladotice',type:'Fotbalové hřiště',sport:'football',sports:['football'],sportLabel:'Fotbal',coord:[13.3749706,49.9818428],address:'Mladotice 166, 331 41 Mladotice',operator:'Tělovýchovná jednota Sokol Mladotice, z.s.',clubIds:['cus-3407035'],clubId:'cus-3407035',clubNames:['Tělovýchovná jednota Sokol Mladotice, z.s.'],clubMatch:'name-or-operator',classificationMethod:'cus-pasport',classificationConfidence:'high',classificationNote:'Poloha a provozovatel převzaty z evidence sportovních zařízení ČUS; souřadnice odpovídají hlavnímu hřišti uvedenému ve fotbalovém adresáři.',source:'https://iscus.cz/web/pasport/8977',sourceLabel:'Evidence ČUS',website:'https://www.tjsokolmladotice.cz/'}
+ {id:'cus-pasport-8977',name:'Fotbalové hřiště TJ Sokol Mladotice',type:'Fotbalové hřiště',sport:'football',sports:['football'],sportLabel:'Fotbal',coord:[13.3749706,49.9818428],address:'Mladotice 166, 331 41 Mladotice',operator:'Tělovýchovná jednota Sokol Mladotice, z.s.',clubIds:['cus-3407035'],clubId:'cus-3407035',clubNames:['Tělovýchovná jednota Sokol Mladotice, z.s.'],clubMatch:'name-or-operator',classificationMethod:'cus-pasport',classificationConfidence:'high',classificationNote:'Poloha a provozovatel převzaty z evidence sportovních zařízení ČUS; souřadnice odpovídají hlavnímu hřišti uvedenému ve fotbalovém adresáři.',source:'https://iscus.cz/web/pasport/8977',sourceLabel:'Evidence ČUS',website:'https://www.tjsokolmladotice.cz/'},
+ {id:'curated-brodek-tennis',name:'Tenisový kurt u obecního úřadu',type:'Tenisové kurty',sport:'tennis',sports:['tennis'],sportLabel:'Tenis',coord:[17.09142,49.37038],city:'Brodek u Prostějova',address:'Císařská, Brodek u Prostějova',operator:'Městys Brodek u Prostějova',approximate:true,classificationMethod:'curated-local',classificationConfidence:'medium',classificationNote:'Existence tenisového kurtu v Brodku u Prostějova je doložena realizací kurtu v roce 2020. Bod je orientační podle polohy obecního úřadu a místního popisu; přesný obrys kurtu je vhodné ověřit v letecké mapě.',source:'https://www.jmdemicarr.cz/reference/jmenny-seznam',sourceLabel:'Reference realizovaných sportovišť',website:'https://www.brodek.cz/'},
+ {id:'curated-brodek-multisport',name:'Víceúčelová plocha a venkovní posilovna u fotbalového hřiště',type:'Víceúčelové hřiště',sport:'unclassified',sports:['volleyball','tennis','nohejbal','basketball','fitness'],sportLabel:'Víceúčelové sportoviště',coord:[17.08624,49.37057],city:'Brodek u Prostějova',address:'U fotbalového hřiště, Brodek u Prostějova',operator:'Městys Brodek u Prostějova',approximate:true,classificationMethod:'curated-local',classificationConfidence:'medium',classificationNote:'Víceúčelová sportovní plocha je zakreslena v návaznosti na stávající fotbalový areál v územním plánu. Vybavení venkovní posilovny a betonové plochy vychází z místního upřesnění; bod je orientační.',source:'https://www.brodek.cz/file.php?nid=5422&oid=1949430#page=49',sourceLabel:'Územní plán městyse',website:'https://www.brodek.cz/'}
 ];
 async function loadSportFacilities(recordsPromise=null){
  try{
@@ -955,6 +957,15 @@ function applyLook(){
 function setTheme(next){
  mode=next;night=dark();$('#themeText').textContent=(night?'Noc':'Den')+(mode==='auto'?' · auto':'');applyLook();
 }
+function applyOrthophotoMode(){
+ if(!map)return;
+ const visibility=orthophotoVisible?'none':'visible';
+ for(const id of ['landuse_pitch','building-3d','pitch-markings','stadium-stands','stadium-roofs'])
+  if(map.getLayer(id))try{map.setLayoutProperty(id,'visibility',visibility)}catch{}
+ if(map.getLayer('cuzk-ortho-layer'))map.setLayoutProperty('cuzk-ortho-layer','visibility',orthophotoVisible?'visible':'none');
+ const button=$('#imageryBtn');
+ if(button){button.classList.toggle('selected',orthophotoVisible);button.textContent=orthophotoVisible?'🛰 Letecká mapa zapnuta':'🛰 Letecká mapa'}
+}
 function initLayers(){
  if(!map.getSource('cuzk-ortho'))map.addSource('cuzk-ortho',{type:'raster',tiles:['https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Ortofoto © ČÚZK'});
  if(!map.getLayer('cuzk-ortho-layer')){
@@ -988,6 +999,7 @@ function initLayers(){
  if(!map.getLayer('stadium-roofs'))map.addLayer({id:'stadium-roofs',type:'fill-extrusion',source:'stadium-stands',minzoom:15,paint:{'fill-extrusion-color':night?'#e4be83':'#ead09a','fill-extrusion-height':['+',['coalesce',['get','render_height'],6],1.1],'fill-extrusion-base':['+',['coalesce',['get','render_height'],6],.55],'fill-extrusion-opacity':1}});
  updateSportMapStyles();
  updateMarkers();
+ applyOrthophotoMode();
 }
 function ensureClubMapLocations(){
  const version=[clubs.length,clubCityCentroids.size,clubsDataVersion].join('|');
@@ -1565,7 +1577,7 @@ function showSportFacility(id){
   orthophotoVisible=true;
   if(map?.getLayer('cuzk-ortho-layer'))map.setLayoutProperty('cuzk-ortho-layer','visibility','visible');
   $('#imageryBtn')?.classList.add('selected');
-  if($('#imageryBtn'))$('#imageryBtn').textContent='🛰 Ortofoto zapnuto';
+  applyOrthophotoMode();
   $('#modal').close();
   map?.flyTo({center:f.coord,zoom:17,pitch:0,bearing:0,duration:900});
  });
@@ -1748,9 +1760,7 @@ function createMap(){
 $('#overview').onclick=cameraHome;$('#reset').onclick=cameraHome;$('#plus').onclick=()=>map?.zoomIn();
 $('#imageryBtn').onclick=()=>{
  orthophotoVisible=!orthophotoVisible;
- if(map?.getLayer('cuzk-ortho-layer'))map.setLayoutProperty('cuzk-ortho-layer','visibility',orthophotoVisible?'visible':'none');
- $('#imageryBtn').classList.toggle('selected',orthophotoVisible);
- $('#imageryBtn').textContent=orthophotoVisible?'🛰 Ortofoto zapnuto':'🛰 Ortofoto';
+ applyOrthophotoMode();
 };$('#minus').onclick=()=>map?.zoomOut();
 $('#rotateL').onclick=()=>map?.easeTo({bearing:map.getBearing()-15,duration:400});
 $('#rotateR').onclick=()=>map?.easeTo({bearing:map.getBearing()+15,duration:400});
