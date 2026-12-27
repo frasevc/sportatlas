@@ -283,3 +283,12 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #detail .detail-community{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #detail .facility-favorite .comment-open{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #d6c6b7;border-radius:7px;background:#fff8ee;color:#7a4735;font-size:11px;font-weight:700}
 #detail .facility-favorite .comment-open:hover{background:#f8e9e5;border-color:#e4c4bb;color:#8f4137}
+
+
+/* Slightly stronger separators between the main club-detail sections. */
+#detail .detail-actions{border-bottom:2px solid #c8d0c2;padding-bottom:15px}
+#detail .detail-community{border:1.5px solid #cbd3c5;box-shadow:inset 3px 0 0 #d9b36b}
+#detail .detail-community+*{border-top:2px solid #c8d0c2;padding-top:14px;margin-top:16px}
+#detail .multisport-section{border-top:2px solid #c8d0c2}
+#detail .multisport-event{border-bottom:1px solid #d5dacd}
+#detail .source-note{border-top:1px solid #d5dacd;padding-top:9px}
