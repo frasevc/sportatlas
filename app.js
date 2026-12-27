@@ -857,7 +857,7 @@ const curatedClubMetadataOverrides={
 const curatedSportFacilityRecords=[
  {id:'cus-pasport-8977',name:'Fotbalové hřiště TJ Sokol Mladotice',type:'Fotbalové hřiště',sport:'football',sports:['football'],sportLabel:'Fotbal',coord:[13.3749706,49.9818428],address:'Mladotice 166, 331 41 Mladotice',operator:'Tělovýchovná jednota Sokol Mladotice, z.s.',clubIds:['cus-3407035'],clubId:'cus-3407035',clubNames:['Tělovýchovná jednota Sokol Mladotice, z.s.'],clubMatch:'name-or-operator',classificationMethod:'cus-pasport',classificationConfidence:'high',classificationNote:'Poloha a provozovatel převzaty z evidence sportovních zařízení ČUS; souřadnice odpovídají hlavnímu hřišti uvedenému ve fotbalovém adresáři.',source:'https://iscus.cz/web/pasport/8977',sourceLabel:'Evidence ČUS',website:'https://www.tjsokolmladotice.cz/'},
  {id:'curated-brodek-tennis',name:'Tenisový kurt u obecního úřadu',type:'Tenisové kurty',sport:'tennis',sports:['tennis'],sportLabel:'Tenis',coord:[17.09142,49.37038],city:'Brodek u Prostějova',address:'Císařská, Brodek u Prostějova',operator:'Městys Brodek u Prostějova',approximate:true,classificationMethod:'curated-local',classificationConfidence:'medium',classificationNote:'Existence tenisového kurtu v Brodku u Prostějova je doložena realizací kurtu v roce 2020. Bod je orientační podle polohy obecního úřadu a místního popisu; přesný obrys kurtu je vhodné ověřit v letecké mapě.',source:'https://www.jmdemicarr.cz/reference/jmenny-seznam',sourceLabel:'Reference realizovaných sportovišť',website:'https://www.brodek.cz/'},
- {id:'curated-brodek-multisport',name:'Víceúčelová plocha a venkovní posilovna u fotbalového hřiště',type:'Víceúčelové hřiště',sport:'unclassified',sports:['volleyball','tennis','nohejbal','basketball','fitness'],sportLabel:'Víceúčelové sportoviště',coord:[17.08624,49.37057],city:'Brodek u Prostějova',address:'U fotbalového hřiště, Brodek u Prostějova',operator:'Městys Brodek u Prostějova',approximate:true,classificationMethod:'curated-local',classificationConfidence:'medium',classificationNote:'Víceúčelová sportovní plocha je zakreslena v návaznosti na stávající fotbalový areál v územním plánu. Vybavení venkovní posilovny a betonové plochy vychází z místního upřesnění; bod je orientační.',source:'https://www.brodek.cz/file.php?nid=5422&oid=1949430#page=49',sourceLabel:'Územní plán městyse',website:'https://www.brodek.cz/'}
+ {id:'curated-brodek-multisport',name:'Víceúčelová plocha a venkovní posilovna u fotbalového hřiště',type:'Víceúčelové hřiště',sport:'unclassified',sports:['volleyball','tennis','nohejbal','basketball','fitness'],sportLabel:'Víceúčelové sportoviště',coord:[17.0868,49.3707],city:'Brodek u Prostějova',address:'U fotbalového hřiště, Brodek u Prostějova',operator:'Městys Brodek u Prostějova',approximate:true,classificationMethod:'curated-local',classificationConfidence:'medium',classificationNote:'Víceúčelová sportovní plocha je zakreslena v návaznosti na stávající fotbalový areál v územním plánu. Vybavení venkovní posilovny a betonové plochy vychází z místního upřesnění; bod je orientační.',source:'https://www.brodek.cz/file.php?nid=5422&oid=1949430#page=49',sourceLabel:'Územní plán městyse',website:'https://www.brodek.cz/'}
 ];
 async function loadSportFacilities(recordsPromise=null){
  try{
@@ -870,6 +870,29 @@ async function loadSportFacilities(recordsPromise=null){
   }
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   records.push(...curatedSportFacilityRecords.filter(item=>!records.some(existing=>existing.id===item.id)));
+  // Recover sport types that are unambiguous from the mapped facility type.
+  for(const facility of records){
+   if(facility.sport==='unclassified'){
+    const type=norm(facility.type||'').replace(/[^a-z0-9]+/g,' ').trim();
+    const inferred=type==='venkovni fitness'?'fitness':type==='discgolfove hriste'?'disc-golf':null;
+    if(inferred){
+     facility.sport=inferred;facility.sports=[inferred];
+     facility.sportLabel=inferred==='fitness'?'Fitness a kulturistika':'Discgolf';
+     facility.classificationMethod='type-inference';
+     facility.classificationConfidence='medium';
+     facility.classificationNote='Sport byl doplněn podle jednoznačného typu sportoviště v OpenStreetMap.';
+    }
+   }
+   if(facility.id==='osm-way-307271519'){
+    facility.name='Víceúčelové hřiště Bedihošť';
+    facility.type='Víceúčelové hřiště';
+    facility.city='Bedihošť';
+    facility.classificationMethod='official-source-enrichment';
+    facility.classificationConfidence='medium';
+    facility.classificationNote='Regionální přehled Prostějov–venkov potvrzuje víceúčelové hřiště v Bedihošti. Konkrétní sportovní vybavení této plochy není ve zdroji rozepsáno; proto nejsou domýšleny jednotlivé sporty.';
+    facility.sourceLabel='OpenStreetMap · doplněno podle regionálního přehledu';
+   }
+  }
   sportFacilities=records;
   for(const facility of sportFacilities){
    facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
