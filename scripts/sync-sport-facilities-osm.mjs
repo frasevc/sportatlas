@@ -558,6 +558,19 @@ function groupNearbyFacilities(records){
  return groups;
 }
 const groupedFacilities=groupNearbyFacilities(facilities);
+// Curated home-ground correction: this OSM pitch is the home ground of
+// SK Říčany u Brna, not FK Říčany from Říčany near Prague. The latter was
+// incorrectly attached by an earlier proximity-based football-map import.
+const ricanyBrnoGround=groupedFacilities.find(f=>
+ f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
+if(ricanyBrnoGround){
+ const brnoClub=clubById.get('cus-3703079');
+ if(!brnoClub)throw Error('SK Říčany u Brna (cus-3703079) is missing from the club directory');
+ ricanyBrnoGround.clubIds=[brnoClub.id];
+ ricanyBrnoGround.clubId=brnoClub.id;
+ ricanyBrnoGround.clubNames=[brnoClub.name];
+ ricanyBrnoGround.clubMatch='curated-exact-home-ground';
+}
 facilities.length=0;facilities.push(...groupedFacilities);
 facilities.sort((a,b)=>(a.city||'').localeCompare(b.city||'','cs')||a.name.localeCompare(b.name,'cs'));
 if(facilities.length<100)throw Error('Only '+facilities.length+' sport facilities were found; refusing to replace the current dataset with a likely incomplete extract.');
