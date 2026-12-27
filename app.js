@@ -531,7 +531,7 @@ async function loadRegion(id){
 function preferredFootballLeague(c){
  if(c?.sport!=='football'||!c.facr)return c?.league||null;
  const ids=[...new Set([...(c.leagues||[]),c.league].filter(id=>id&&facrCatalog[id]))];
- const adult=ids.filter(id=>/\\bMuži\\b/i.test(facrCatalog[id]?.type||''));
+ const adult=ids.filter(id=>/\bMuži\b/i.test(facrCatalog[id]?.type||''));
  const youth=ids.filter(id=>/Dorost|Žáci|Přípravka/i.test(facrCatalog[id]?.type||''));
  return adult[0]||youth[0]||c.league||ids[0]||null;
 }
