@@ -3,6 +3,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 const season=process.env.CBF_SEASON||'2026';
 const base='https://www.cbf.cz/xml/';
 const CUS=JSON.parse(await readFile(new URL('../multisport-clubs.json',import.meta.url),'utf8'));
+const OFFICIAL_CLUBS=JSON.parse(await readFile(new URL('../basketball-clubs.json',import.meta.url),'utf8'));
 const normalize=value=>String(value||'').toLowerCase().normalize('NFD')
  .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ')
  .replace(/\b(z s|zapsany spolek|spolek)\b/g,'').replace(/\s+/g,' ').trim();
@@ -119,12 +120,17 @@ const divisionXml=await request(base+'divs.php?s='+encodeURIComponent(season));
 const divisions=parseDivisions(divisionXml);
 const phases=divisions.filter(d=>d.flags.includes('public')).flatMap(division=>division.phases.map(phase=>({division,phase})));
 if(!divisions.length||!phases.length)throw Error('CBF current season has no public phases. divisions='+divisions.length+', phases='+phases.length+'. Check season ID parsing.');
-const clubsByName=new Map();
+const clubsByName=new Map(),officialClubsByName=new Map();
 for(const club of CUS){
  if(!(club.sports||[]).includes('basketball'))continue;
  const key=normalize(club.name);if(!key)continue;
  if(!clubsByName.has(key))clubsByName.set(key,[]);
  clubsByName.get(key).push(club);
+}
+for(const club of OFFICIAL_CLUBS){
+ const key=normalize(club.name);if(!key)continue;
+ if(!officialClubsByName.has(key))officialClubsByName.set(key,[]);
+ officialClubsByName.get(key).push(club);
 }
 const competitions={},clubPhases={},errors=[];
 let cursor=0,successful=0,failed=0,mappedPhases=0,mappedClubs=new Set();
@@ -150,9 +156,11 @@ async function worker(){
    ];
    for(const team of candidates){
     if(!team?.id||!team?.name)continue;
-    const key=normalize(team.name),matches=clubsByName.get(key)||[];
-    if(matches.length===1){
-     teamNames.set(String(team.id),{id:String(team.id),name:team.name,clubId:matches[0].id});
+    const key=normalize(team.name),matches=clubsByName.get(key)||[],officialMatches=officialClubsByName.get(key)||[];
+    const clubMatches=[...(matches.length===1?matches:[]),...(officialMatches.length===1?officialMatches:[])];
+    const uniqueMatches=[...new Map(clubMatches.map(club=>[club.id,club])).values()];
+    if(uniqueMatches.length){
+     teamNames.set(String(team.id),{id:String(team.id),name:team.name,clubs:uniqueMatches});
      matchedSamples.add(team.name);
     }else if(cbfTeamSamples.size<120)cbfTeamSamples.add(team.name);
    }
@@ -166,13 +174,13 @@ async function worker(){
     scheduleUrl:base+'sched.php?p='+id,
     tableUrl:base+'table.php?p='+id,
     table,fixtures,
-    matchedTeams:[...teamNames.values()].map(t=>({clubId:t.clubId,teamId:t.id,teamName:t.name}))
+    matchedTeams:[...teamNames.values()].flatMap(t=>t.clubs.map(club=>({clubId:club.id,teamId:t.id,teamName:t.name})))
    };
-   for(const team of teamNames.values()){
-    const list=clubPhases[team.clubId]??[];
+   for(const team of teamNames.values())for(const club of team.clubs){
+    const list=clubPhases[club.id]??[];
     if(!list.includes(id))list.push(id);
-    clubPhases[team.clubId]=list;
-    mappedClubs.add(team.clubId);
+    clubPhases[club.id]=list;
+    mappedClubs.add(club.id);
    }
    if(teamNames.size)mappedPhases++;
    successful++;
