@@ -18,6 +18,9 @@ end $$;
 create index if not exists comments_parent_comment_id_created_at_idx
   on public.comments(parent_comment_id, created_at);
 
+create index if not exists comment_notifications_recipient_created_idx
+  on public.comment_notifications(recipient_id, created_at desc);
+
 create table if not exists public.comment_notifications (
   id uuid primary key default gen_random_uuid(),
   comment_id uuid not null references public.comments(id) on delete cascade,
@@ -120,6 +123,7 @@ begin
     raise exception using errcode = '42501', message = 'Pro smazání účtu se nejprve přihlas.';
   end if;
 
+  delete from auth.sessions where user_id = actor;
   delete from public.comment_notifications where recipient_id = actor or actor_id = actor;
   delete from public.comment_reports where reporter_id = actor;
   delete from public.comments where user_id = actor;
