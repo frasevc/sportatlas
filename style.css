@@ -109,3 +109,6 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 .legend-dot.approximate{background:transparent;border:1.5px solid #65736b;box-sizing:border-box}
 .map-legend .legend-credits{display:flex;justify-content:space-between;gap:12px;margin-top:9px!important;padding-top:7px;border-top:1px solid #dfe1d5;font-size:9px;color:#7a857a}
 .map-legend .legend-credits a{color:inherit;text-decoration:underline}
+
+/* Legend correction: approximate club locations are shown as translucent filled dots, not hollow circles. */
+.map-legend .legend-dot.approximate{background:#82918b;opacity:.62;border:1.5px solid #fffdf0;box-sizing:border-box}
