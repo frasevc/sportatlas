@@ -9,6 +9,67 @@ const catalog=JSON.parse(await readFile(new URL('../facr-catalog.json',import.me
 const directory=JSON.parse(await readFile(new URL('../facr-clubs.json',import.meta.url),'utf8'));
 const footballMap=JSON.parse(await readFile(new URL('../football-map.json',import.meta.url),'utf8'));
 
+const municipalityUrl='https://raw.githubusercontent.com/sth3no/czech-open-data/main/data/obce-cr.csv';
+function parseCsvRow(line){
+ const values=[];let value='',quoted=false;
+ for(let i=0;i<line.length;i++){
+  const ch=line[i];
+  if(ch==='"'&&quoted&&line[i+1]==='"'){value+='"';i++}
+  else if(ch==='"')quoted=!quoted;
+  else if(ch===','&&!quoted){values.push(value);value=''}
+  else value+=ch;
+ }
+ values.push(value);return values;
+}
+const municipalityResponse=await fetch(municipalityUrl,{signal:AbortSignal.timeout(25000)});
+if(!municipalityResponse.ok)throw Error('Municipality coordinate source unavailable: HTTP '+municipalityResponse.status);
+const municipalityCsv=(await municipalityResponse.text()).trim().split(/\\r?\\n/);
+const municipalityHeaders=parseCsvRow(municipalityCsv.shift());
+const municipalityColumn=Object.fromEntries(municipalityHeaders.map((name,index)=>[name,index]));
+const municipalities=[];
+for(const line of municipalityCsv){
+ const row=parseCsvRow(line),name=row[municipalityColumn.obec],lat=Number(row[municipalityColumn.lat]),lon=Number(row[municipalityColumn.lon]);
+ if(name&&Number.isFinite(lat)&&Number.isFinite(lon))municipalities.push({
+  name,key:normalizeExact(name),okres:row[municipalityColumn.okres]||'',coord:[lon,lat]
+ });
+}
+const competitionById=new Map(catalog.map(item=>[String(item.id),item]));
+function resolveClubMunicipality(club){
+ const districtHints=(club.leagues||[]).map(id=>normalizeExact(competitionById.get(String(id))?.org||'')).filter(Boolean);
+ const findMatches=value=>{
+  const text=' '+normalizeExact(value)+' ';
+  return municipalities.filter(place=>place.key.length>=4&&text.includes(' '+place.key+' '));
+ };
+ let matches=findMatches(club.name);
+ if(!matches.length)matches=findMatches(club.venue);
+ if(!matches.length&&club.city)matches=findMatches(club.city);
+ if(!matches.length)return null;
+ const groups=new Map();
+ for(const place of matches){const bucket=groups.get(place.key)||[];bucket.push(place);groups.set(place.key,bucket)}
+ const selected=[];
+ for(const bucket of groups.values()){
+  let candidates=bucket;
+  if(candidates.length>1&&districtHints.length){
+   const narrowed=candidates.filter(place=>districtHints.some(hint=>{
+    const district=normalizeExact(place.okres);
+    return district&&(hint.includes(district)||district.includes(hint));
+   }));
+   if(narrowed.length)candidates=narrowed;
+  }
+  if(candidates.length!==1)return null;
+  selected.push(candidates[0]);
+ }
+ if(selected.length===1)return {city:selected[0].name,coord:selected[0].coord};
+ if(selected.length>1&&/[\\/]|\\s-\\s/.test(club.name)){
+  return {city:selected.map(place=>place.name).join(' / '),coord:[
+   selected.reduce((sum,place)=>sum+place.coord[0],0)/selected.length,
+   selected.reduce((sum,place)=>sum+place.coord[1],0)/selected.length
+  ]};
+ }
+ return null;
+}
+
+
 const normalizeExact=s=>String(s||'').toLowerCase().normalize('NFD')
  .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
 const byId=new Map();
@@ -148,9 +209,19 @@ if(successful<100){
  console.error(JSON.stringify({successful,empty,failed,denikSuccessful,fallbackSuccessful,denikUnavailable,errors},null,2));
  throw Error('Too few competition tables were indexed; refusing to write a partial club directory.');
 }
+let municipalityLocated=0;
+for(const club of Object.values(directory)){
+ const resolved=resolveClubMunicipality(club);
+ if(!resolved)continue;
+ if(!club.city)club.city=resolved.city;
+ if(!club.location){
+  club.location={coord:resolved.coord,label:'Orientační poloha obce · '+resolved.city,approximate:true,source:municipalityUrl};
+  municipalityLocated++;
+ }
+}
 await writeFile(new URL('../facr-clubs.json',import.meta.url),JSON.stringify(directory,null,2)+'\n');
 console.log(JSON.stringify({
  competitions:catalog.length,successful,empty,failed,
  denikSuccessful,fallbackSuccessful,denikUnavailable,
- teamsAdded,teamsUpdated,totalTeams:Object.keys(directory).length,errors
+ teamsAdded,teamsUpdated,municipalityLocated,totalTeams:Object.keys(directory).length,errors
 },null,2));
