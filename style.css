@@ -193,6 +193,8 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 
 #detail .favorite-toggle{border:1px solid #d6c6b7;border-radius:9px;padding:9px 12px;background:#fff8ee;color:#7a4735;font-weight:700}
 #detail .favorite-toggle.is-favorite{background:#f8e9e5;border-color:#e4c4bb;color:#a33f35}
+#detail .club-favorite-count{display:inline-flex;align-items:center;align-self:center;margin-left:2px;padding:4px 7px;border:1px solid #e1e4d8;border-radius:999px;background:#f2f3eb;color:#748077;font-size:10px;font-weight:650;white-space:nowrap}
+#detail .club-favorite-count[hidden]{display:none}
 
 
 /* Clearer account profile, settings and avatar controls */
