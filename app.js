@@ -2428,7 +2428,7 @@ const AUDIO_ASSETS={
  birdsDawn:'https://soundimage.org/wp-content/uploads/2022/06/Birds-Before-Dawn_2.mp3',
  dog:'https://soundimage.org/wp-content/uploads/2023/05/Small-Dog-Barking.mp3',
  farm:'https://orangefreesounds.com/wp-content/uploads/2022/04/Farm-noises-sound-effect.mp3',
- saw:'https://pixabay.com/sound-effects/technology-circ-saw-03-87937/'
+ saw:null
 };
 function makeAmbientAudio(url,loop=false){
  const audio=new Audio(url);audio.preload='none';audio.loop=loop;audio.volume=0;audio.playsInline=true;return audio;
@@ -2460,7 +2460,7 @@ function setupAudio(){
  nodes.forestDawn=makeAmbientAudio(AUDIO_ASSETS.birdsDawn,true);
  nodes.dog=makeAmbientAudio(AUDIO_ASSETS.dog,false);
  nodes.farm=makeAmbientAudio(AUDIO_ASSETS.farm,true);
- nodes.saw=makeAmbientAudio(AUDIO_ASSETS.saw,false);
+ nodes.saw=null;
  audioScene=null;audioNext={};
  audioEventTimer=setInterval(()=>{if(sound)scheduleAmbientEvent()},1000);
 }
@@ -2478,9 +2478,7 @@ function scheduleAmbientEvent(){
   if(ready('siren')&&Math.random()<.006){startOneShot(nodes.citySiren,.48);later('siren',150,260);}
   if(ready('rail')&&Math.random()<.008){startOneShot(nodes.cityRail,.42);later('rail',100,190);}
  }else if(audioScene==='village'){
-  if(ready('farm')&&Math.random()<.004){startOneShot(nodes.farm,.48);later('farm',210,360);}
-  if(ready('dog')&&Math.random()<.012){startOneShot(nodes.dog,.42);later('dog',65,130);}
-  if(ready('saw')&&Math.random()<.003){startOneShot(nodes.saw,.26);later('saw',240,420);}
+  
  }
 }
 function nearestSettlement(){
@@ -2500,9 +2498,9 @@ function updateAudio(){
  if(nextScene!==audioScene){
   audioScene=nextScene;audioNext={};
   const targets={
-   city:[[nodes.cityA,.62],[nodes.cityB,.34],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
-   village:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,.68],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,.38],[nodes.saw,0]],
-   nature:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.forestBirds,.88],[nodes.forestDawn,.7],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
+   city:[[nodes.cityA,.62],[nodes.cityB,.34],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.farm,0],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
+   village:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,.68],[nodes.farm,.52],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,.38],[nodes.saw,0]],
+   nature:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.farm,0],[nodes.forestBirds,.88],[nodes.forestDawn,.7],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
    silent:Object.values(nodes).filter(a=>a instanceof HTMLAudioElement).map(a=>[a,0])
   };
   (targets[nextScene]||targets.silent).forEach(([audio,value])=>setAudioVolume(audio,value,2600));
