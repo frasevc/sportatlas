@@ -98,15 +98,12 @@ function dateParse(s){
  m=s.match(/(\d{2})\/(\d{2})\/(\d{2})[\s\S]*?(\d{1,2}):(\d{2})/);
  return m?pragueDate(2000+ +m[3],+m[2],+m[1],+m[4],+m[5]):null;
 }
-const hokejScoreboardCache=new Map(),hokejScoreboardCacheAt=new Map(),hokejScoreboardPending=new Map();
-async function hokejScoreboardGames(league){
- if(hokejScoreboardCache.has(league)&&Date.now()-(hokejScoreboardCacheAt.get(league)||0)<15000)return hokejScoreboardCache.get(league);
- if(hokejScoreboardPending.has(league))return hokejScoreboardPending.get(league);
- const pending=(async()=>{
+let hokejScoreboardPayloadCache=null,hokejScoreboardPayloadAt=0,hokejScoreboardPayloadPending=null;
+async function hokejScoreboardPayloads(){
+ if(hokejScoreboardPayloadCache&&Date.now()-hokejScoreboardPayloadAt<15000)return hokejScoreboardPayloadCache;
+ if(hokejScoreboardPayloadPending)return hokejScoreboardPayloadPending;
+ hokejScoreboardPayloadPending=(async()=>{
   const now=Date.now(),dates=[];
-  // The scoreboard also contains scheduled games. Include the next two weeks,
-  // not just the previous 12 days, so a club's next fixture is not skipped
-  // when the paginated competition schedule omits a near-term round.
   for(let offset=-14;offset<12;offset++){
    const date=new Date(now+offset*86400000);
    dates.push(date.toISOString().slice(0,10));
@@ -115,6 +112,20 @@ async function hokejScoreboardGames(league){
    try{return await getJson('https://json.esports.cz/hokejcz/scoreboard/'+date+'.json')}
    catch{return null}
   }));
+  return pages.filter(payload=>payload&&typeof payload==='object');
+ })();
+ try{
+  hokejScoreboardPayloadCache=await hokejScoreboardPayloadPending;
+  hokejScoreboardPayloadAt=Date.now();
+  return hokejScoreboardPayloadCache;
+ }finally{hokejScoreboardPayloadPending=null}
+}
+const hokejScoreboardCache=new Map(),hokejScoreboardCacheAt=new Map(),hokejScoreboardPending=new Map();
+async function hokejScoreboardGames(league){
+ if(hokejScoreboardCache.has(league)&&Date.now()-(hokejScoreboardCacheAt.get(league)||0)<15000)return hokejScoreboardCache.get(league);
+ if(hokejScoreboardPending.has(league))return hokejScoreboardPending.get(league);
+ const pending=(async()=>{
+  const pages=await hokejScoreboardPayloads();
   const out=new Map();
   for(const payload of pages){
    if(!payload||typeof payload!=='object')continue;
