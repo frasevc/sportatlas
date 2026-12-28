@@ -2439,12 +2439,13 @@ function setupAudio(){
  for(let i=0;i<channel.length;i++)channel[i]=(Math.random()*2-1)*.32;
  const trafficSource=audioCtx.createBufferSource();trafficSource.buffer=buffer;trafficSource.loop=true;
  const trafficFilter=audioCtx.createBiquadFilter();trafficFilter.type='lowpass';trafficFilter.frequency.value=420;trafficFilter.Q.value=.45;
- const trafficGain=audioCtx.createGain();trafficGain.gain.value=0;
- trafficSource.connect(trafficFilter);trafficFilter.connect(trafficGain);trafficGain.connect(limiter);trafficSource.start();
+ const trafficTexture=audioCtx.createGain();trafficTexture.gain.value=.82;
+ const trafficMaster=audioCtx.createGain();trafficMaster.gain.value=0;
+ trafficSource.connect(trafficFilter);trafficFilter.connect(trafficTexture);trafficTexture.connect(trafficMaster);trafficMaster.connect(limiter);trafficSource.start();
  const trafficLfo=audioCtx.createOscillator(),trafficDepth=audioCtx.createGain();
- trafficLfo.type='sine';trafficLfo.frequency.value=.075;trafficDepth.gain.value=.12;
- trafficLfo.connect(trafficDepth);trafficDepth.connect(trafficGain.gain);trafficLfo.start();
- nodes.traffic={gain:trafficGain,source:trafficSource,lfo:trafficLfo};
+ trafficLfo.type='sine';trafficLfo.frequency.value=.075;trafficDepth.gain.value=.16;
+ trafficLfo.connect(trafficDepth);trafficDepth.connect(trafficTexture.gain);trafficLfo.start();
+ nodes.traffic={gain:trafficMaster,source:trafficSource,lfo:trafficLfo};
 }
 function nearestSettlement(){
  if(!map)return null;
