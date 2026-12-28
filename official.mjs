@@ -3,7 +3,7 @@ import {clubs} from './data.js';
 const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
 const attr=(n,k)=>n?.attrs?.find(a=>a.name===k)?.value||'';
 const has=(n,c)=>attr(n,'class').split(/\s+/).includes(c);
-const liveFlag=n=>/\bLIVE\b|právě se hraje|probíhá|poločas|1\.\s*poločas|2\.\s*poločas/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
+const liveFlag=n=>/\bLIVE\b|živě|právě se hraje|probíhá|poločas|1\.\s*poločas|2\.\s*poločas|[123]\.\s*třetin|přestávk|prodloužen|nájezd/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
 const finishedFlag=n=>/\bFT\b|po zápase|konec|ukončen|finished|final/i.test(txt(n))||find(n,x=>/(^|\s)(finished|full-time|final)(\s|$)/i.test(attr(x,'class'))).length>0;
 function find(n,p){return n?[...(p(n)?[n]:[]),...(n.childNodes||[]).flatMap(x=>find(x,p))]:[]}
 function txt(n){return (n?.value||(n?.childNodes||[]).map(txt).join('')).replace(/\s+/g,' ').trim()}
@@ -43,9 +43,9 @@ function identify(name,league){
 export const sources={
  F1:{table:'https://www.chanceliga.cz/tabulka',games:'https://www.chanceliga.cz/zapasy'},
  F2:{table:'https://www.chnliga.cz/tabulka',games:'https://www.chnliga.cz/zapasy/'+(new Date().getFullYear()-(new Date().getMonth()<6?1:0))+'?id_round=999'},
- H1:{table:'https://www.czehockey.cz/competition/standings/14',games:'https://www.czehockey.cz/competition/games/14'},
- H2:{page:'https://www.czehockey.cz/souteze-muzi/maxa-liga',table:'https://www.czehockey.cz/competition/standings/2',games:'https://www.czehockey.cz/competition/games/2'},
- H3:{page:'https://www.czehockey.cz/souteze-muzi/2-liga',table:'https://www.czehockey.cz/competition/standings/18',games:'https://www.czehockey.cz/competition/games/18'}
+ H1:{page:'https://ceskyhokej.cz/souteze-muzi/tipsport-extraliga',table:'https://ceskyhokej.cz/competition/standings/14',games:'https://ceskyhokej.cz/competition/games/14'},
+ H2:{page:'https://ceskyhokej.cz/souteze-muzi/maxa-liga',table:'https://ceskyhokej.cz/competition/standings/2',games:'https://ceskyhokej.cz/competition/games/2'},
+ H3:{page:'https://ceskyhokej.cz/souteze-muzi/2-liga',table:'https://ceskyhokej.cz/competition/standings/18',games:'https://ceskyhokej.cz/competition/games/18'}
 };
 async function get(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
@@ -331,7 +331,7 @@ export async function officialState(){
    // Czech Hockey uses the same paginated game-list widget for the senior leagues.
    // Load later pages as well; otherwise the first page can leave the season stuck
    // on its opening September rounds.
-   if(league[0]==='H'&&urls.games.includes('czehockey.cz')){
+   if(league[0]==='H'&&(urls.games.includes('ceskyhokej.cz')||urls.games.includes('czehockey.cz'))){
     let extra=[],lastPage=league==='H3'?8:6;
     const seen=new Set(games.map(g=>g.url||[g.home,g.away,g.timestamp].join('|')));
     for(let first=2;first<=lastPage;first+=4){
