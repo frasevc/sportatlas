@@ -1852,7 +1852,7 @@ function wirePlaceFeedbackButtons(){
     }});
     if(error)throw error;
     if(data?.error)throw new Error(data.error);
-    modal('Podnět byl odeslán','<div class="place-feedback-success"><strong>Děkujeme za pomoc!</strong><p>Váš podnět k '+esc(name)+' jsme úspěšně přijali a uložili. Děkujeme, že pomáháte atlas udržovat aktuální.</p></div>');
+    modal('Podnět byl odeslán','<div class="place-feedback-success"><strong>Děkujeme za pomoc!</strong><p>Váš podnět k '+esc(name)+' jsme úspěšně přijali a budeme se mu věnovat. Děkujeme, že pomáháte atlas udržovat aktuální.</p></div>');
    }catch(error){
     const errorMessage=error?.message||'Podnět se nepodařilo odeslat. Zkuste to prosím znovu.';
     const note=$('.place-feedback-note');if(note)note.textContent=errorMessage;
