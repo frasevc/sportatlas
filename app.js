@@ -1234,6 +1234,7 @@ function updateMarkers(){
 }
 function updateMarkersNow(){
  ensureClubMapLocations();
+ scheduleBiathlonAddressGeocoding();
  if(!map?.getSource('venues'))return;
  const zoom=map.getZoom(),showFacilities=zoom>=7.5;
  const showEvidenceBiathlon=filter==='all'||filter==='biathlon';
@@ -1513,6 +1514,29 @@ function resolveClubAddressLocation(club){
   updateMarkers();
  }).catch(error=>console.warn('Club address geocoding failed:',club.name,error.message)).finally(()=>pending.delete(club.id));
  resolveClubAddressLocation.queue=task.catch(()=>{});
+}
+
+// After the map data is ready, correct registered biathlon club addresses in
+// the background. Requests stay serialized and successful points are cached.
+// Prostějov is intentionally excluded from this sweep.
+let biathlonAddressSweepStarted=false;
+function scheduleBiathlonAddressGeocoding(){
+ if(biathlonAddressSweepStarted)return;
+ biathlonAddressSweepStarted=true;
+ const targets=clubs.filter(club=>{
+  if(!isOfficialBiathlonClub(club)||club.id==='csb-114'||/prostějov/i.test(club.name||''))return false;
+  const address=String(club.address||club.biathlonEvidenceAddress||club.venue||'').trim();
+  const current=venues[club.id]||club.location;
+  return !!address&&(current?.approximate||current?.municipalityCentroid||!current?.coord);
+ });
+ let index=0;
+ const processNext=()=>{
+  const club=targets[index++];
+  if(!club)return;
+  resolveClubAddressLocation(club);
+  if(index<targets.length)setTimeout(processNext,1200);
+ };
+ if(targets.length)setTimeout(processNext,1800);
 }
 
 function renderMultisportDetail(c){
