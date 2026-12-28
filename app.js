@@ -2205,7 +2205,7 @@ function showLeague(initial='F1',focusClubId=null){
 $('#leagueBtn').onclick=()=>showCompetitionExplorer();
 $('#closeModal').addEventListener('click',()=>openLeague=null);
 $('#modal').addEventListener('close',()=>openLeague=null);
-$('#aboutBtn').onclick=()=>modal('O sportovním atlasu','<p>Mapa využívá OpenFreeMap, OpenStreetMap a výšková data Mapzen. Budovy jsou zobrazeny podle dostupných mapových dat. </p><p>Výsledky a tabulky se načítají z webů profesionálních soutěží, Českého hokeje, MSFL a Jihočeského krajského fotbalového svazu. Pokrytí nižších soutěží je zatím částečné. Při nedostupnosti zdroje se údaje nezobrazují. Osvětlení vyžaduje potvrzený živý zápas i stadion.</p><p>Zvuky jsou ilustrační nahrávky. Zapněte je tlačítkem v záhlaví. Hlasitost závisí na vzdálenosti od stadionu a okolní zástavbě. Vítr u stadionu a v obydlených místech ustupuje lidským hlasům.</p><p><a href="/credits.html" target="_blank">Podklady a licence</a></p>');
+$('#aboutBtn').onclick=()=>modal('O sportovním atlasu','<p>Mapa využívá OpenFreeMap, OpenStreetMap a výšková data Mapzen. Budovy jsou zobrazeny podle dostupných mapových dat. </p><p>Výsledky a tabulky se načítají z webů profesionálních soutěží, Českého hokeje, MSFL a Jihočeského krajského fotbalového svazu. Pokrytí nižších soutěží je zatím částečné. Při nedostupnosti zdroje se údaje nezobrazují. Osvětlení vyžaduje potvrzený živý zápas i stadion.</p><p>Zvuková atmosféra se mění podle prostředí pod kamerou: městské ulice a doprava, venkovští ptáci a psi nebo klidná příroda. Zapněte ji tlačítkem v záhlaví. Hlasitost lze upravit posuvníkem. Použité zvukové efekty a jejich licence najdete v části Podklady a licence.</p><p><a href="/credits.html" target="_blank">Podklady a licence</a></p>');
 async function refresh(){
  try{
   let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();
@@ -2418,123 +2418,95 @@ function updatePitch(){
  source.setData(empty());
 }
 function distance(a,b){if(!a||!b)return Infinity;let rad=Math.PI/180,dy=(a[1]-b[1])*rad,dx=(a[0]-b[0])*rad;return 6371000*Math.hypot(dy,dx*Math.cos((a[1]+b[1])*rad/2))}
-let audioCtx=null,nodes={},masterVolume=1,limiter=null,audioScene='nature',audioEventTimer=null,audioNext={};
+let audioCtx=null,nodes={},masterVolume=1,audioScene=null,audioEventTimer=null,audioNext={};
+const AUDIO_ASSETS={
+ cityA:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P29.mp3',
+ cityB:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P30.mp3',
+ citySiren:'https://soundimage.org/wp-content/uploads/2019/08/Street-Corner_M30.mp3',
+ cityRail:'https://soundimage.org/wp-content/uploads/2022/06/Light-Rail-Train.mp3',
+ birds:'https://soundimage.org/wp-content/uploads/2016/05/Morning-Birds_Looping_01.mp3',
+ birdsDawn:'https://soundimage.org/wp-content/uploads/2022/06/Birds-Before-Dawn_2.mp3',
+ dog:'https://soundimage.org/wp-content/uploads/2023/05/Small-Dog-Barking.mp3'
+};
+function makeAmbientAudio(url,loop=false){
+ const audio=new Audio(url);audio.preload='none';audio.loop=loop;audio.volume=0;audio.playsInline=true;return audio;
+}
+function fadeAudio(audio,target,duration=1100){
+ if(!audio)return;
+ const from=audio.volume,steps=14,stepMs=Math.max(35,duration/steps);let step=0;
+ const timer=setInterval(()=>{
+  step++;audio.volume=Math.max(0,Math.min(1,from+(target-from)*(step/steps)));
+  if(step>=steps)clearInterval(timer);
+ },stepMs);
+}
+function startOneShot(audio,volume=0.5){
+ if(!audio||!sound)return;
+ try{audio.pause();audio.currentTime=0;audio.volume=Math.max(0,Math.min(1,masterVolume*volume));audio.play().catch(()=>{});}catch{}
+}
 function setupAudio(){
- if(audioCtx)return;
- audioCtx=new (window.AudioContext||window.webkitAudioContext)();
- limiter=audioCtx.createDynamicsCompressor();limiter.threshold.value=-18;limiter.knee.value=14;limiter.ratio.value=7;limiter.connect(audioCtx.destination);
- const makeLoop=(url,type,frequency)=>{
-  const audio=new Audio(url);audio.loop=true;audio.preload='auto';
-  const source=audioCtx.createMediaElementSource(audio),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
-  filter.type=type;filter.frequency.value=frequency;filter.Q.value=.35;
-  source.connect(filter);filter.connect(gain);gain.gain.value=0;gain.connect(limiter);
-  return {audio,gain};
- };
- nodes.people=makeLoop('/assets/crowd.flac','lowpass',2600);
- // Short reusable noise buffer for passing cars, rail movement and village ambience.
- const noiseBuffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=noiseBuffer.getChannelData(0);
- for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
- nodes.noiseBuffer=noiseBuffer;
- audioScene='nature';audioNext={};
- audioEventTimer=setInterval(()=>{if(sound&&audioCtx?.state==='running')scheduleAmbientEvent()},1100);
+ if(nodes.cityA)return;
+ nodes.cityA=makeAmbientAudio(AUDIO_ASSETS.cityA,true);
+ nodes.cityB=makeAmbientAudio(AUDIO_ASSETS.cityB,true);
+ nodes.citySiren=makeAmbientAudio(AUDIO_ASSETS.citySiren,false);
+ nodes.cityRail=makeAmbientAudio(AUDIO_ASSETS.cityRail,false);
+ nodes.villageBirds=makeAmbientAudio(AUDIO_ASSETS.birds,true);
+ nodes.forestBirds=makeAmbientAudio(AUDIO_ASSETS.birds,true);
+ nodes.forestDawn=makeAmbientAudio(AUDIO_ASSETS.birdsDawn,true);
+ nodes.dog=makeAmbientAudio(AUDIO_ASSETS.dog,false);
+ audioScene=null;audioNext={};
+ audioEventTimer=setInterval(()=>{if(sound)scheduleAmbientEvent()},1000);
 }
-function playTone({from=440,to=from,duration=.3,wave='sine',volume=.04,delay=0,pan=0}={}){
- if(!audioCtx||!limiter)return;
- const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),panner=audioCtx.createStereoPanner();
- osc.type=wave;osc.frequency.setValueAtTime(Math.max(30,from),t);
- if(to!==from)osc.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+duration);
- gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume*masterVolume),t+.025);
- gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
- panner.pan.value=pan;osc.connect(gain);gain.connect(panner);panner.connect(limiter);osc.start(t);osc.stop(t+duration+.04);
-}
-function playNoise({duration=1,volume=.04,low=100,high=900,delay=0,pan=0,shape='bandpass',swell=true}={}){
- if(!audioCtx||!nodes.noiseBuffer)return;
- const t=audioCtx.currentTime+delay,src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain(),panner=audioCtx.createStereoPanner();
- src.buffer=nodes.noiseBuffer;src.loop=true;filter.type=shape;filter.frequency.value=high;filter.Q.value=shape==='bandpass'?1.1:.6;
- const g=volume*masterVolume;gain.gain.setValueAtTime(.0001,t);
- if(swell){gain.gain.linearRampToValueAtTime(g,t+duration*.45);gain.gain.linearRampToValueAtTime(.0001,t+duration)}
- else{gain.gain.linearRampToValueAtTime(g,t+.08);gain.gain.setValueAtTime(g,t+duration*.65);gain.gain.linearRampToValueAtTime(.0001,t+duration)}
- panner.pan.value=pan;src.connect(filter);filter.connect(gain);gain.connect(panner);panner.connect(limiter);src.start(t);src.stop(t+duration+.05);
-}
-function birdChirp(){
- const count=2+Math.floor(Math.random()*3),base=2100+Math.random()*1300;
- for(let i=0;i<count;i++)playTone({from:base+Math.random()*350,to:base+700+Math.random()*700,duration:.10+Math.random()*.11,wave:'sine',volume:.018+Math.random()*.012,delay:i*(.13+Math.random()*.06),pan:Math.random()*.8-.4});
-}
-function passingCar(){
- const pan=Math.random()*.9-.45;
- playNoise({duration:3.8+Math.random()*2.2,volume:.085,low:80,high:480,pan});
- playTone({from:75+Math.random()*35,to:48+Math.random()*18,duration:3.5, wave:'sawtooth',volume:.012,pan});
-}
-function passingTram(){
- const pan=Math.random()*.7-.35;
- playNoise({duration:6.5,volume:.055,high:850,low:180,pan});
- [0,.16,.34].forEach((d,i)=>playTone({from:720-i*85,to:680-i*80,duration:.42,wave:'sine',volume:.045,delay:d,pan}));
- playTone({from:125,to:95,duration:5.8,wave:'sawtooth',volume:.016,pan});
-}
-function distantAmbulance(){
- const pan=Math.random()*.5-.25;
- for(let i=0;i<5;i++){
-  const t=i*.72;
-  playTone({from:660,to:920,duration:.7,wave:'sine',volume:.024,delay:t,pan});
-  playTone({from:920,to:660,duration:.7,wave:'sine',volume:.024,delay:t+.7,pan});
- }
-}
-function dogBark(){
- const pan=Math.random()*.8-.4;
- for(let i=0;i<2+Math.floor(Math.random()*2);i++){
-  const d=i*(.28+Math.random()*.08);
-  playTone({from:145+Math.random()*35,to:82+Math.random()*22,duration:.17,wave:'sawtooth',volume:.045,delay:d,pan});
-  playNoise({duration:.16,volume:.04,high:700,low:170,delay:d,pan});
- }
-}
-function circularSaw(){
- const pan=Math.random()*.5-.25;
- playTone({from:125,to:145,duration:4.5,wave:'sawtooth',volume:.012,pan});
- playTone({from:250,to:290,duration:4.5,wave:'sawtooth',volume:.008,pan});
- playNoise({duration:4.5,volume:.018,high:1900,low:650,pan});
+function setAudioVolume(audio,value,duration=1000){
+ if(!audio)return;
+ const target=Math.max(0,Math.min(1,masterVolume*value));
+ if(audio.paused&&target>0){audio.volume=0;audio.play().catch(()=>{});}
+ fadeAudio(audio,target,duration);
+ if(target===0)setTimeout(()=>{if(audio.volume<.01)audio.pause()},duration+150);
 }
 function scheduleAmbientEvent(){
- const now=Date.now(),scene=audioScene;
- const ready=(key,seconds)=>!audioNext[key]||now>audioNext[key];
+ const now=Date.now(),ready=key=>!audioNext[key]||now>audioNext[key];
  const later=(key,min,max)=>audioNext[key]=now+(min+Math.random()*(max-min))*1000;
- if(scene==='city'){
-  if(ready('car',7)&&Math.random()<.30){passingCar();later('car',10,24)}
-  if(ready('tram',18)&&Math.random()<.10){passingTram();later('tram',35,85)}
-  if(ready('ambulance',55)&&Math.random()<.018){distantAmbulance();later('ambulance',100,220)}
- }else if(scene==='village'){
-  if(ready('bird',3)&&Math.random()<.52){birdChirp();later('bird',5,13)}
-  if(ready('dog',16)&&Math.random()<.13){dogBark();later('dog',28,85)}
-  if(ready('saw',45)&&Math.random()<.035){circularSaw();later('saw',90,240)}
- }else{
-  if(ready('bird',3)&&Math.random()<.68){birdChirp();later('bird',4,11)}
+ if(audioScene==='city'){
+  if(ready('siren')&&Math.random()<.006){startOneShot(nodes.citySiren,.48);later('siren',150,260);}
+  if(ready('rail')&&Math.random()<.008){startOneShot(nodes.cityRail,.42);later('rail',100,190);}
+ }else if(audioScene==='village'){
+  if(ready('dog')&&Math.random()<.009){startOneShot(nodes.dog,.52);later('dog',75,150);}
  }
 }
 function nearestSettlement(){
  if(!map)return null;
- const center=map.getCenter(),point=[center.lng,center.lat];
- let best=null;
- for(const place of settlements){
-  const d=distance(point,place.coord);
-  if(!best||d<best.distance)best={...place,distance:d};
- }
+ const center=map.getCenter(),point=[center.lng,center.lat];let best=null;
+ for(const place of settlements){const d=distance(point,place.coord);if(!best||d<best.distance)best={...place,distance:d};}
  return best;
 }
 function updateAudio(){
- if(!audioCtx||!sound||!map)return;
+ if(!sound||!map||!nodes.cityA)return;
  const zoom=map.getZoom(),place=nearestSettlement(),type=place?.type||'';
  const cityNearby=place&&['city','town','suburb'].includes(type)&&place.distance<1500;
  const villageNearby=place&&['village','hamlet'].includes(type)&&place.distance<900;
  const city=zoom>=11.8&&((urbanAtCenter&&!villageNearby)||cityNearby&&zoom>=12.2);
  const village=!city&&zoom>=12.3&&villageNearby;
  const nextScene=city?'city':village?'village':'nature';
- if(nextScene!==audioScene){audioScene=nextScene;audioNext={};}
- const people=city ? 0.82 : village ? 0.12 : 0;
- const now=audioCtx.currentTime;
- nodes.people?.gain.gain.setTargetAtTime(masterVolume*people,now,1.35);
+ if(nextScene!==audioScene){
+  audioScene=nextScene;audioNext={};
+  if(city){
+   setAudioVolume(nodes.cityA,.62);setAudioVolume(nodes.cityB,.34);
+   setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
+   setAudioVolume(nodes.villageBirds,0);setAudioVolume(nodes.forestBirds,0);setAudioVolume(nodes.forestDawn,0);
+  }else if(village){
+   setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
+   setAudioVolume(nodes.villageBirds,.64);setAudioVolume(nodes.forestBirds,0);setAudioVolume(nodes.forestDawn,0);
+  }else{
+   setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
+   setAudioVolume(nodes.villageBirds,0);setAudioVolume(nodes.forestBirds,.92);setAudioVolume(nodes.forestDawn,.72);
+  }
+ }else{
+  const values=city?[[nodes.cityA,.62],[nodes.cityB,.34]]:village?[[nodes.villageBirds,.64]]:[[nodes.forestBirds,.92],[nodes.forestDawn,.72]];
+  values.forEach(([audio,value])=>{if(audio&&!audio.paused)audio.volume=Math.min(1,masterVolume*value)});
+ }
 }
 async function enableAudioPlayback(){
- setupAudio();await audioCtx.resume();
- await nodes.people.audio.play();
+ setupAudio();
  updateAudio();
 }
 function renderSoundButton(){
@@ -2546,7 +2518,7 @@ $('#soundBtn').onclick=async()=>{
  if(!sound){
   sound=true;try{await enableAudioPlayback()}catch{sound=false;modal('Zvuk není dostupný','<p>Prohlížeč nepovolil přehrávání zvuku. Zkuste znovu kliknout na tlačítko zvuku.</p>')}
  }else{
-  sound=false;Object.values(nodes).forEach(n=>{if(n.audio)n.audio.pause();if(n.gain)n.gain.gain.setTargetAtTime(0,audioCtx.currentTime,.08)});
+  sound=false;Object.values(nodes).forEach(n=>{if(n instanceof HTMLAudioElement){n.pause();n.currentTime=0;n.volume=0}});
  }
  try{localStorage.setItem('atlasSoundPreferenceV2',sound?'1':'0')}catch{}
  renderSoundButton();
@@ -2563,7 +2535,7 @@ if(sound){
  };
  document.addEventListener('pointerdown',startDefaultAudio,true);
 }else renderSoundButton();
-$('#volume').oninput=e=>{masterVolume=Number(e.target.value)/100;updateAudio()};
+$('#volume').oninput=e=>{masterVolume=Number(e.target.value)/100;updateAudio();if(nodes.cityA){const active=audioScene==='city'?[[nodes.cityA,.62],[nodes.cityB,.34]]:audioScene==='village'?[[nodes.villageBirds,.64]]:[[nodes.forestBirds,.92],[nodes.forestDawn,.72]];active.forEach(([a,v])=>{if(a&&!a.paused)a.volume=Math.min(1,masterVolume*v)})}};
 setInterval(updateAudio,500);
 setInterval(refresh,15000);
 setInterval(()=>{
