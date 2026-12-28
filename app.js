@@ -706,7 +706,8 @@ const biathlonLocationOverrides={
  'csb-141':{coord:[17.988613888889,49.328945555556],label:'Rokytnice 439 · Vsetín',approximate:false,source:'https://www.biatlon.cz/o-svazu/kluby',coordinateSource:'https://firmy.euro.cz/misto-vsetin-michala-urbanka-439-0-24291676'},
  'csb-214':{coord:[17.992096499957086,49.3307829924649],label:'Rokytnice 490 · Vsetín',approximate:false,source:'https://www.biatlon.cz/o-svazu/kluby',coordinateSource:'https://regiony.kurzy.cz/vsetin/rokytnice-cast/490/'},
  'csb-133':{coord:[17.4705425,49.169328333333],label:'Halenkovice 470 · sídlo klubu',approximate:false,source:'https://obec.halenkovice.cz/zivot-v-obci/kluby-a-spolkova-cinnost',coordinateSource:'https://firmy.euro.cz/misto-halenkovice-470-0-3923975'},
- 'csb-63':{coord:[16.395789166667,49.2129075],label:'Zahradní 525 · Říčany u Brna',approximate:false,source:'https://www.ricanyubrna.cz/organizace/klub-biatlonu/',coordinateSource:'https://firmy.euro.cz/misto-ricany-zahradni-525-0-13246682'}
+ 'csb-63':{coord:[16.395789166667,49.2129075],label:'Zahradní 525 · Říčany u Brna',approximate:false,source:'https://www.ricanyubrna.cz/organizace/klub-biatlonu/',coordinateSource:'https://firmy.euro.cz/misto-ricany-zahradni-525-0-13246682'},
+ 'csb-46':{coord:[16.642200555556,49.184213055556],label:'Kneslova 697/28 · Brno-Černovice',approximate:false,locationAccuracy:'exact-address',source:'https://www.biatlon.cz/o-svazu/kluby',coordinateSource:'https://www.podnikatel.cz/rejstrik/adresa/kneslova-697-28-brno-61800-19347677/'}
 };
 const biathlonOfficialWebsites={
  2:'https://kapslovna.cz/',
@@ -1461,7 +1462,61 @@ async function loadClubWebProfile(c){
  }catch(error){clubWebProfiles[c.id]={error:error.message}}
  finally{delete clubWebRequests[c.id]}
 }
+// Resolve directory club addresses to an actual address point instead of leaving
+// thousands of clubs pinned to their municipality centroid. Geocoding is lazy,
+// cached per club and serialized to respect the public geocoder's rate limits.
+function resolveClubAddressLocation(club){
+ if(!club?.id)return;
+ const current=venues[club.id];
+ if(current?.coord&&!current.approximate&&!current.municipalityCentroid)return;
+ const address=String(club.address||club.biathlonEvidenceAddress||club.venue||'').trim();
+ if(!address)return;
+ const cacheKey='sportatlas-address-geocode-v1:'+club.id;
+ try{
+  const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
+  if(saved?.coord?.length===2&&saved.coord.every(Number.isFinite)){
+   venues[club.id]={...(current||{}),coord:saved.coord,label:saved.label,approximate:false,municipalityCentroid:false,locationAccuracy:'exact-address',source:saved.source};
+   updateMarkers();return;
+  }
+  if(saved?.notFound&&Date.now()-saved.checkedAt<30*86400000)return;
+ }catch{}
+ const pending=resolveClubAddressLocation.pending||(resolveClubAddressLocation.pending=new Set());
+ if(pending.has(club.id))return;
+ pending.add(club.id);
+ const queue=resolveClubAddressLocation.queue||(resolveClubAddressLocation.queue=Promise.resolve());
+ const task=queue.then(async()=>{
+  await new Promise(resolve=>setTimeout(resolve,1100));
+  const street=address.split(',')[0].trim();
+  const query=[address,club.city,'Czechia'].filter(Boolean).join(', ');
+  const url='https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?'+new URLSearchParams({SingleLine:query,sourceCountry:'CZE',outFields:'Addr_type,Match_addr',maxLocations:'5',f:'pjson'});
+  const response=await fetch(url,{headers:{Accept:'application/json'}});
+  if(!response.ok)throw Error('Address geocoder returned '+response.status);
+  const data=await response.json();
+  const normalize=value=>norm(String(value||'')).replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+  const streetKey=normalize(street),streetWords=streetKey.split(' ').filter(word=>word.length>2&&!/^\d/.test(word));
+  const houseNumbers=(street.match(/\d+[a-z]?(?:\/\d+[a-z]?)?/gi)||[]).map(normalize).flatMap(value=>value.split(' '));
+  const cityKey=normalize(club.city);
+  const candidate=(data.candidates||[]).find(item=>{
+   const attrs=item.attributes||{},match=normalize(attrs.Match_addr),type=String(attrs.Addr_type||'').toLowerCase();
+   return Number(item.score)>=90&&['pointaddress','subaddress'].includes(type)&&
+    streetWords.length>0&&streetWords.every(word=>match.includes(word))&&
+    houseNumbers.some(number=>number.length>0&&match.split(' ').includes(number))&&
+    (!cityKey||match.includes(cityKey));
+  });
+  if(!candidate||!Number.isFinite(candidate.location?.x)||!Number.isFinite(candidate.location?.y)){
+   try{localStorage.setItem(cacheKey,JSON.stringify({notFound:true,checkedAt:Date.now()}))}catch{}
+   return;
+  }
+  const result={coord:[candidate.location.x,candidate.location.y],label:candidate.attributes?.Match_addr||street+' · '+club.city,source:'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer',checkedAt:Date.now()};
+  venues[club.id]={...(venues[club.id]||{}),...result,approximate:false,municipalityCentroid:false,locationAccuracy:'exact-address'};
+  try{localStorage.setItem(cacheKey,JSON.stringify(result))}catch{}
+  updateMarkers();
+ }).catch(error=>console.warn('Club address geocoding failed:',club.name,error.message)).finally(()=>pending.delete(club.id));
+ resolveClubAddressLocation.queue=task.catch(()=>{});
+}
+
 function renderMultisportDetail(c){
+ resolveClubAddressLocation(c);
  const available=sportsForClub(c);
  const active=filter!=='all'&&available.includes(filter)?filter:(c.sport||available[0]);
  const info=sportConfig(active)||sportTypes.find(s=>available.includes(s.id));
@@ -1633,6 +1688,7 @@ function renderMultisportDetail(c){
 }
 function renderDetail(){
  let c=selected;
+ resolveClubAddressLocation(c);
  if(c?.sport==='football'&&(c.facr||c.id==='club-6'||clubKey(c.name)==='fc zbrojovka brno')){const preferred=preferredFootballLeague(c);if(preferred)c.league=preferred}
  if(c?.multisportOnly||(c?.cusSource&&filter!=='all'&&filter!==c.sport)){renderMultisportDetail(c);return}
  let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),now=Date.now(),hockeyLive=c.sport==='hockey'?all.filter(x=>x.status==='live'&&Number.isFinite(x.timestamp)&&x.timestamp<=now&&now-x.timestamp<=3*3600000).sort((a,b)=>b.timestamp-a.timestamp)[0]:null,liveCandidate=all.filter(m=>m.status==='live'||(m.status!=='finished'&&m.score&&Number.isFinite(m.timestamp)&&m.timestamp<=now&&now-m.timestamp<=4*3600000)).sort((a,b)=>b.timestamp-a.timestamp)[0],live= c.sport==='hockey'?(hockeyLive?{...hockeyLive,status:'live'}:null):(liveCandidate?{...liveCandidate,status:'live'}:null),next=(c.sport==='hockey'?all.filter(m=>m.status!=='finished'&&m.timestamp>now):all.filter(m=>m.status==='scheduled'&&m.timestamp>now)).sort((a,b)=>a.timestamp-b.timestamp)[0],last=(c.sport==='hockey'?all.filter(m=>Number.isFinite(m.timestamp)&&m.timestamp<now&&m!==hockeyLive&&(m.status==='finished'||m.status!=='live'||now-m.timestamp>3*3600000)):all.filter(m=>m.status==='finished')).sort((a,b)=>b.timestamp-a.timestamp)[0],recentlyFinished=false,m=live||next,peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
