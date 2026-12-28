@@ -2498,10 +2498,10 @@ function updateAudio(){
    setAudioVolume(nodes.villageBirds,.64);setAudioVolume(nodes.forestBirds,0);setAudioVolume(nodes.forestDawn,0);
   }else{
    setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);
-   setAudioVolume(nodes.villageBirds,0);setAudioVolume(nodes.forestBirds,.78);setAudioVolume(nodes.forestDawn,.62);
+   setAudioVolume(nodes.villageBirds,0);setAudioVolume(nodes.forestBirds,.92);setAudioVolume(nodes.forestDawn,.72);
   }
  }else{
-  const values=city?[[nodes.cityA,.62],[nodes.cityB,.34]]:village?[[nodes.villageBirds,.64]]:[[nodes.forestBirds,.78],[nodes.forestDawn,.62]];
+  const values=city?[[nodes.cityA,.62],[nodes.cityB,.34]]:village?[[nodes.villageBirds,.64]]:[[nodes.forestBirds,.92],[nodes.forestDawn,.72]];
   values.forEach(([audio,value])=>{if(audio&&!audio.paused)audio.volume=Math.min(1,masterVolume*value)});
  }
 }
@@ -2535,7 +2535,7 @@ if(sound){
  };
  document.addEventListener('pointerdown',startDefaultAudio,true);
 }else renderSoundButton();
-$('#volume').oninput=e=>{masterVolume=Number(e.target.value)/100;updateAudio();if(nodes.cityA){const active=audioScene==='city'?[[nodes.cityA,.62],[nodes.cityB,.34]]:audioScene==='village'?[[nodes.villageBirds,.64]]:[[nodes.forestBirds,.78],[nodes.forestDawn,.62]];active.forEach(([a,v])=>{if(a&&!a.paused)a.volume=Math.min(1,masterVolume*v)})}};
+$('#volume').oninput=e=>{masterVolume=Number(e.target.value)/100;updateAudio();if(nodes.cityA){const active=audioScene==='city'?[[nodes.cityA,.62],[nodes.cityB,.34]]:audioScene==='village'?[[nodes.villageBirds,.64]]:[[nodes.forestBirds,.92],[nodes.forestDawn,.72]];active.forEach(([a,v])=>{if(a&&!a.paused)a.volume=Math.min(1,masterVolume*v)})}};
 setInterval(updateAudio,500);
 setInterval(refresh,15000);
 setInterval(()=>{
