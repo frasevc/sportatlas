@@ -193,6 +193,26 @@ for(const club of byId.values()){
  club.sport=club.sports[0]||club.sport;
  club.disciplines=[...new Set(club.disciplines)];
 }
+// Curated exact address override: the CUS record contains the full street address,
+// so do not leave this club at the municipality centroid.
+const verifiedClubLocations={
+ 'cus-3701065':{
+  coord:[16.6663088518756,49.5673329288756],
+  label:'Vanovice 132 · sídlo TJ Sokol Vanovice',
+  approximate:false,
+  source:'https://regiony.kurzy.cz/vanovice/vanovice-cast/132/',
+  coordinateSource:'https://regiony.kurzy.cz/vanovice/vanovice-cast/132/'
+ }
+};
+for(const club of byId.values()){
+ const verified=verifiedClubLocations[club.id];
+ if(!verified)continue;
+ club.location={...verified};
+ club.locationAccuracy='exact-address';
+ club.city='Vanovice';
+ club.address='Vanovice 132, 679 36 Vanovice';
+ club.venue=club.address;
+}
 const output=[...byId.values()].sort((a,b)=>a.name.localeCompare(b.name,'cs'));
 if(output.length<100)throw Error('ČUS sync produced too few clubs ('+output.length+'); refusing to write incomplete data.');
 for(const [sportId,coverage] of Object.entries(sportCoverage)){
