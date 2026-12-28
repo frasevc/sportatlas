@@ -554,3 +554,12 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #modalBody .account-professional-note h3{margin-bottom:6px}
 #modalBody .account-professional-note p{margin:5px 0;color:#66746a}
 @media(max-width:480px){#modalBody .account-section-nav{gap:4px}#modalBody .account-section-nav button{padding:9px 8px;font-size:10px}}
+
+
+/* Make the separate Professional supporter status clearly visible in the account. */
+#modalBody .account-professional-note{position:relative;overflow:hidden;padding:16px 16px 15px;border:1.5px solid #d5a43b;background:linear-gradient(135deg,#fff9e8 0%,#f8edcc 58%,#f4e4b7 100%);box-shadow:0 3px 12px rgba(153,111,28,.12)}
+#modalBody .account-professional-note:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(180deg,#f1d98c,#b98220)}
+#modalBody .account-professional-note h3{display:flex;align-items:center;gap:7px;margin:0 0 9px;color:#795313;font-size:14px;font-weight:850}
+#modalBody .account-professional-note h3:before{content:"★";color:#c08a22;font-size:15px;text-shadow:0 1px 0 #fff}
+#modalBody .account-professional-note p{color:#705f3b}
+#modalBody .account-professional-note p.account-muted{color:#89764f}
