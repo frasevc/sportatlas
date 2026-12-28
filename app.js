@@ -1818,7 +1818,7 @@ async function loadAccountFavorites(){
 function publicAvatarUrl(path){if(!supabaseClient||!path)return '';return supabaseClient.storage.from('profile-avatars').getPublicUrl(path).data?.publicUrl||''}
 async function loadAccountAvatar(){accountAvatarUrl=publicAvatarUrl(accountAvatarPath)}
 function accountAvatarFallback(){return esc((accountNickname.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'SA').toUpperCase())}
-function profileLevelInfo(points,isSupporter=false){if(isSupporter)return {name:'Profesionál',className:'professional',color:'#d5a43b',next:null,progress:100};const p=Math.max(0,Number(points)||0);if(p>=150)return {name:'Ambasador sportu',className:'ambassador',color:'#b77a38',next:null,progress:100};if(p>=60)return {name:'Sportovní srdcař',className:'heart',color:'#9270c5',next:150,progress:Math.round((p-60)/90*100)};if(p>=20)return {name:'Aktivní sportovec',className:'active',color:'#4c8db8',next:60,progress:Math.round((p-20)/40*100)};return {name:'Nadšený sportovec',className:'enthusiast',color:'#d9ded5',next:20,progress:Math.round(p/20*100)}}
+function profileLevelInfo(points,isSupporter=false){if(isSupporter)return {name:'Profesionál',className:'professional',color:'#d5a43b',next:null,progress:100};const p=Math.max(0,Number(points)||0);if(p>=300)return {name:'Ambasador sportu',className:'ambassador',color:'#b77a38',next:null,progress:100};if(p>=150)return {name:'Sportovní srdcař',className:'heart',color:'#9270c5',next:300,progress:Math.round((p-150)/150*100)};if(p>=50)return {name:'Aktivní sportovec',className:'active',color:'#4c8db8',next:150,progress:Math.round((p-50)/100*100)};return {name:'Nadšený sportovec',className:'enthusiast',color:'#d9ded5',next:50,progress:Math.round(p/50*100)}}
 function profileLevelBadgeHtml(points,isSupporter=false){const level=profileLevelInfo(points,isSupporter);return '<span class="profile-level-badge level-'+level.className+'">'+esc(level.name)+'</span>'}
 function renderAccountAvatar(){const el=$('#accountAvatarPreview');if(!el)return;el.innerHTML=accountAvatarUrl?'<img src="'+esc(accountAvatarUrl)+'" alt="Profilová fotografie">':'<span>'+accountAvatarFallback()+'</span>'}
 function renderAccountButton(){const b=$('#accountBtn');if(!b)return;b.textContent=accountUser?(accountNickname||'Můj účet'):'Přihlásit se';b.title=accountUser?'Přihlášený účet':'Přihlášení a registrace'}
@@ -2100,10 +2100,10 @@ function accountProgressHtml(){
  const points=Math.max(0,Number(accountPoints)||0),level=profileLevelInfo(points,accountSupporter);
  const next=profileLevelInfo(points,false).next,remaining=next===null?0:Math.max(0,next-points);
  const tiers=[
-  {name:'Nadšený sportovec',range:'0–19 bodů',min:0,max:20,className:'enthusiast'},
-  {name:'Aktivní sportovec',range:'20–59 bodů',min:20,max:60,className:'active'},
-  {name:'Sportovní srdcař',range:'60–149 bodů',min:60,max:150,className:'heart'},
-  {name:'Ambasador sportu',range:'150 a více bodů',min:150,max:null,className:'ambassador'}
+  {name:'Nadšený sportovec',range:'0–49 bodů',min:0,max:50,className:'enthusiast'},
+  {name:'Aktivní sportovec',range:'50–149 bodů',min:50,max:150,className:'active'},
+  {name:'Sportovní srdcař',range:'150–299 bodů',min:150,max:300,className:'heart'},
+  {name:'Ambasador sportu',range:'300 a více bodů',min:300,max:null,className:'ambassador'}
  ];
  const current=tiers.findIndex(item=>points>=item.min&&(item.max===null||points<item.max));
  const progress=next===null?100:Math.max(0,Math.min(100,Math.round((points-(current<0?0:tiers[current].min))/(next-(current<0?0:tiers[current].min))*100)));
