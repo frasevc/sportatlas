@@ -18,7 +18,7 @@ const aliases=[
  ['Piráti Chomutov'],['HC Baník Sokolov'],['HC Dukla Jihlava'],['HC DYNAMO PARDUBICE B'],['HC Frýdek-Místek'],['HC Slavia Praha'],['HC Stadion Litoměřice'],['HC ZUBR Přerov'],['HC Tábor'],['Berani Zlín'],['Valašský hokejový klub'],['SK H.Slavia Třebíč'],['HC AZ Havířov'],['SC Retia Kolín']
 ];
 const secondLeagueTeams=[
- 'BK Havlíčkův Brod','DRACI PARS ŠUMPERK','HC Benátky n.J.','HC Bobři Val. Meziříčí','HC Děčín','HC Kobra Praha','HC Kopřivnice','HC Milevsko 1934','HC Orli Znojmo','HC Příbram','HC RT TORAX PORUBA 2011','HC Slezan Opava s.r.o.','HC SPARTAK Uherský Brod','HC Stadion Cheb','HC Stadion Vrchlabí','HHK Velké Meziříčí','HK Kralupy n.Vltavou','HK Kroměříž','HK Nový Jičín','IHC Králové Písek','LHK Jestřábi Prostějov','MOSTEČTÍ LVI','SHKM Hodonín','SK Kadaň','SK Prostějov 1913','SKLH Žďár n. Sázavou','Slovan Ústí n.Labem','TECHNIKA HOCKEY BRNO'
+ 'BK Havlíčkův Brod','DRACI PARS ŠUMPERK','HC Benátky n.J.','HC Bobři Val. Meziříčí','HC Děčín','HC Kobra Praha','HC Kopřivnice','HC Milevsko 1934','HC Orli Znojmo','HC Příbram','HC RT TORAX PORUBA 2011','HC Slezan Opava s.r.o.','HC SPARTAK Uherský Brod','HC Stadion Cheb','HC Stadion Vrchlabí','HHK Velké Meziříčí','HK Kralupy n.Vltavou','HK Kroměříž','HK Nový Jičín','IHC Králové Písek','LHK Jestřábi Prostějov','MOSTEČTÍ LVI','SHKM Hodonín','SK Kadaň','SK Prostějov 1913','SKLH Žďár n. Sázavou','Slovan Ústí n.Labem','TECHNIKA HOCKEY BRNO','Valašské Meziříčí'
 ];
 function identify(name,league){
  const n=norm(name);
@@ -88,7 +88,8 @@ const hokejczShortNames={
   'MOSTEČTÍ LVI':['Most','Mostečtí Lvi'],'SHKM Hodonín':['Hodonín','SHK Hodonín'],'SK Kadaň':['Kadaň','SK Trhači Kadaň'],
   'SK Prostějov 1913':['Prostějov PRS','Prostějov 1913'],
   'SKLH Žďár n. Sázavou':['Žďár n. Sázavou','Žďár nad Sázavou','Zdar Nad Sazavou'],
-  'Slovan Ústí n.Labem':['Ústí nad Labem'],'TECHNIKA HOCKEY BRNO':['Technika Brno']
+  'Slovan Ústí n.Labem':['Ústí nad Labem'],'TECHNIKA HOCKEY BRNO':['Technika Brno','VSK Technika Brno'],
+  'Valašské Meziříčí':['Valasske Mezirici','Valašské Meziříčí']
  }
 };
 const hockeyFold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
