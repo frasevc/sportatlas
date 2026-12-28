@@ -2429,9 +2429,12 @@ const AUDIO_ASSETS={
  dog:'https://soundimage.org/wp-content/uploads/2023/05/Small-Dog-Barking.mp3',
  farm:'https://orangefreesounds.com/wp-content/uploads/2022/04/Farm-noises-sound-effect.mp3',
  villageAmbience:'https://soundimage.org/wp-content/uploads/2022/05/Amb_Suburban-Neighborhood_5-31-22.mp3',
- nightCity:'https://sfxmint.com/dl/city-traffic-ambience-02.mp3',
- nightVillage:'https://sfxmint.com/dl/village-ambience-06.mp3',
- nightForest:'https://sfxmint.com/dl/ambience-forest-51.mp3'
+ // Soundimage.org · Street Corner P29_2 (2:20), urban street ambience; attribution required.
+ nightCity:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P29_2.mp3',
+ // Soundimage.org · Ambience Suburban Night (1:47), crickets, distant traffic and dogs; attribution required.
+ nightVillage:'https://soundimage.org/wp-content/uploads/2019/04/Ambience_Suburban_Night.mp3',
+ // Orange Free Sounds · Free Night Sounds For Sleep (2:21), insects and frogs; CC BY 4.0, credit Alexander.
+ nightForest:'https://orangefreesounds.com/wp-content/uploads/2023/06/Free-night-sounds-for-sleep.mp3'
 };
 function makeAmbientAudio(url,loop=false){
  const audio=new Audio(url);audio.preload='none';audio.loop=loop;audio.volume=0;audio.playsInline=true;return audio;
