@@ -573,3 +573,12 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 .header-actions #accountBtn.account-cta.level-heart{background:linear-gradient(135deg,#b29bd8 0%,#9270c5 100%);border-color:#d1c2eb;color:#302247}
 .header-actions #accountBtn.account-cta.level-ambassador{background:linear-gradient(135deg,#d4a36a 0%,#b77a38 100%);border-color:#ebc99f;color:#3c2814}
 .header-actions #accountBtn.account-cta.level-professional{background:linear-gradient(135deg,#f0d98f 0%,#d5a43b 100%);border-color:#f7e6b5;color:#49340d}
+
+/* Clear, scannable instructions below the supporter QR code. */
+.support-instructions{margin-top:13px;padding:13px;border:1px solid #e3d5ad;border-radius:10px;background:#fffaf0;color:#3d493e}
+.support-instructions h3{margin:0 0 8px;color:#795313;font-size:13px;font-weight:850}
+.support-instructions .support-intro{margin:0 0 7px;font-size:11px;line-height:1.45;color:#68756b}
+.support-instructions ol{display:grid;gap:7px;margin:0;padding-left:19px;font-size:11px;line-height:1.5;color:#46564a}
+.support-instructions li::marker{color:#a87922;font-weight:800}
+.support-instructions .support-note{margin:10px 0 0;padding-top:9px;border-top:1px solid #eee3c8;font-size:11px;line-height:1.55;color:#685a3b}
+.support-instructions a{color:#315f69;font-weight:750;text-decoration:underline}
