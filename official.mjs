@@ -10,6 +10,7 @@ function txt(n){return (n?.value||(n?.childNodes||[]).map(txt).join('')).replace
 const byClass=(n,c)=>find(n,x=>has(x,c));
 const byTag=(n,t)=>find(n,x=>x.tagName===t);
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const teamKey=s=>norm(s).replace(/^(?:hc|hk|bk|lhk|ihc|shkm|sk|fk|fc)\s+/,'').replace(/\s+(?:a s|s r o|spol s r o)$/,'').trim();
 const aliases=[
  ['Sparta'],['Slavia'],['Bohemians'],['Plzeň'],['Baník'],['Sigma'],['Zbrojovka'],['Artis'],['Liberec'],['Jablonec'],['Ml Boleslav','Mladá Boleslav'],['Hradec Kr','Hradec Králové'],['Teplice'],['Pardubice'],['Zlín'],['Slovácko'],
  ['FK Dukla Praha'],['SK Slavia Praha B'],['FK Viktoria Žižkov'],['MFK Karviná'],['Slezský FC Opava'],['FC Vysočina Jihlava'],['Fotbal Příbram'],['FK VIAGEM Ústí nad Labem'],['FK Třinec'],['SK Kladno'],['FK Arsenal Česká Lípa'],['SK Hanácká Slavia Kroměříž'],['FC Baník Ostrava B'],['1.SK Prostějov','SK Prostějov'],['FC Sellier & Bellot Vlašim'],['FC SILON Táborsko'],
@@ -26,7 +27,7 @@ function identify(name,league){
  if(exact)return exact.club;
  // Match scoreboard labels that omit a club prefix/suffix or add a legal
  // designation. Only accept a fuzzy match when it identifies one club.
- const simplify=value=>norm(value).replace(/^(?:hc|hk|bk|lhk|ihc|shkm|sk|fk|fc)\s+/,'').replace(/\s+(?:a s|s r o|spol s r o)$/,'').trim();
+ const simplify=teamKey;
  const target=simplify(name);
  const candidates=entries.filter(entry=>entry.names.some(value=>{
   const candidate=simplify(value);
@@ -233,8 +234,8 @@ function hockeyGames(doc,league){
  let teamEntries=clubs.filter(c=>c.league===league).map(c=>({names:[c.name,...(aliases[clubs.indexOf(c)]||[])]}));
  if(league==='H3')teamEntries.push(...secondLeagueTeams.map(name=>({names:[name]})));
  const matchedTeams=value=>{
-  let normalized=norm(value);
-  return teamEntries.map(team=>({name:team.names.filter(name=>normalized.includes(norm(name))).sort((a,b)=>b.length-a.length)[0]})).filter(x=>x.name);
+  let normalized=norm(value),simplified=teamKey(value);
+  return teamEntries.map(team=>({name:team.names.filter(name=>{let key=teamKey(name);return key.length>=5&&(normalized.includes(norm(name))||simplified.includes(key));}).sort((a,b)=>b.length-a.length)[0]})).filter(x=>x.name);
  };
  const isMatchNode=n=>{
   if(!n?.tagName)return false;
