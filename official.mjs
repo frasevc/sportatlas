@@ -98,15 +98,12 @@ function dateParse(s){
  m=s.match(/(\d{2})\/(\d{2})\/(\d{2})[\s\S]*?(\d{1,2}):(\d{2})/);
  return m?pragueDate(2000+ +m[3],+m[2],+m[1],+m[4],+m[5]):null;
 }
-const hokejScoreboardCache=new Map(),hokejScoreboardCacheAt=new Map(),hokejScoreboardPending=new Map();
-async function hokejScoreboardGames(league){
- if(hokejScoreboardCache.has(league)&&Date.now()-(hokejScoreboardCacheAt.get(league)||0)<300000)return hokejScoreboardCache.get(league);
- if(hokejScoreboardPending.has(league))return hokejScoreboardPending.get(league);
- const pending=(async()=>{
+let hokejScoreboardPayloadCache=null,hokejScoreboardPayloadAt=0,hokejScoreboardPayloadPending=null;
+async function hokejScoreboardPayloads(){
+ if(hokejScoreboardPayloadCache&&Date.now()-hokejScoreboardPayloadAt<15000)return hokejScoreboardPayloadCache;
+ if(hokejScoreboardPayloadPending)return hokejScoreboardPayloadPending;
+ hokejScoreboardPayloadPending=(async()=>{
   const now=Date.now(),dates=[];
-  // The scoreboard also contains scheduled games. Include the next two weeks,
-  // not just the previous 12 days, so a club's next fixture is not skipped
-  // when the paginated competition schedule omits a near-term round.
   for(let offset=-14;offset<12;offset++){
    const date=new Date(now+offset*86400000);
    dates.push(date.toISOString().slice(0,10));
@@ -115,6 +112,20 @@ async function hokejScoreboardGames(league){
    try{return await getJson('https://json.esports.cz/hokejcz/scoreboard/'+date+'.json')}
    catch{return null}
   }));
+  return pages.filter(payload=>payload&&typeof payload==='object');
+ })();
+ try{
+  hokejScoreboardPayloadCache=await hokejScoreboardPayloadPending;
+  hokejScoreboardPayloadAt=Date.now();
+  return hokejScoreboardPayloadCache;
+ }finally{hokejScoreboardPayloadPending=null}
+}
+const hokejScoreboardCache=new Map(),hokejScoreboardCacheAt=new Map(),hokejScoreboardPending=new Map();
+async function hokejScoreboardGames(league){
+ if(hokejScoreboardCache.has(league)&&Date.now()-(hokejScoreboardCacheAt.get(league)||0)<15000)return hokejScoreboardCache.get(league);
+ if(hokejScoreboardPending.has(league))return hokejScoreboardPending.get(league);
+ const pending=(async()=>{
+  const pages=await hokejScoreboardPayloads();
   const out=new Map();
   for(const payload of pages){
    if(!payload||typeof payload!=='object')continue;
@@ -127,8 +138,14 @@ async function hokejScoreboardGames(league){
      const timestamp=pragueDate(+matchDate[3],+matchDate[2],+matchDate[1],+time[1],+time[2]);
      const homeScore=Number(raw.score_home),awayScore=Number(raw.score_visitor);
      const hasScore=raw.score_home!==null&&raw.score_home!==undefined&&raw.score_visitor!==null&&raw.score_visitor!==undefined&&Number.isFinite(homeScore)&&Number.isFinite(awayScore);
-     const statusText=String(raw.match_status||raw.match_actual_time_name||'').toLocaleLowerCase('cs');
-     const status=/prob[ií]h|tretin|třetin|p[aá]uza|live/.test(statusText)?'live':/po z[aá]pase|konec/.test(statusText)?'finished':hasScore&&timestamp<Date.now()-4*3600000?'finished':timestamp>Date.now()?'scheduled':'unconfirmed';
+     const statusText=String(raw.match_status||raw.match_actual_time_name||raw.status||'').toLocaleLowerCase('cs');
+     const now=Date.now();
+     const finished=/po z[aá]pase|konec|ukon[cč]en|finished|final/.test(statusText);
+     const active=/prob[ií]h|tretin|třetin|p[aá]uza|přest[aá]vk|prest[aá]vk|intermission|break|overtime|prodlou|n[aá]jez|shootout|live/.test(statusText);
+     // During an active game the scoreboard may report only a numeric status or
+     // a localized intermission label. A recent started match with a score is live.
+     const inPlayingWindow=timestamp<=now&&timestamp>=now-4*3600000&&hasScore;
+     const status=finished||hasScore&&timestamp<now-4*3600000?'finished':active||inPlayingWindow?'live':timestamp>now?'scheduled':'unconfirmed';
      const homeClub=identify(home,league),awayClub=identify(away,league);
      if(!homeClub||!awayClub)continue;
      const item={
@@ -277,7 +294,7 @@ export async function officialState(){
    catch(error){lastError=error}
    if(!loaded){entry.tableAt=now;entry.tableError=true;entry.tableErrorMessage=lastError?.message||'Tabulku se nepodařilo načíst'}
   }
-  let gameRefresh=league==='H1'?60000:league[0]==='H'?120000:15000;
+  let gameRefresh=league==='H1'?20000:league[0]==='H'?30000:15000;
   if(now-entry.gameAt>gameRefresh)try{
    let games=[],gameSource=null,lastGameError=null;
    try{const d=await get(urls.games);games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);if(!games.length)throw Error('Oficiální svaz nevrátil rozpoznatelné zápasy');gameSource='Český hokej'}
