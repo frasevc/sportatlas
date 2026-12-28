@@ -1628,7 +1628,7 @@ function renderDetail(){
  let c=selected;
  if(c?.sport==='football'&&(c.facr||c.id==='club-6'||clubKey(c.name)==='fc zbrojovka brno')){const preferred=preferredFootballLeague(c);if(preferred)c.league=preferred}
  if(c?.multisportOnly||(c?.cusSource&&filter!=='all'&&filter!==c.sport)){renderMultisportDetail(c);return}
- let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),live=all.find(m=>m.status==='live'),next=all.filter(m=>m.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0],last=all.filter(m=>m.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0],m=live||next||last||feed?.matches?.[c.id],peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
+ let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),live=all.filter(m=>m.status==='live').sort((a,b)=>b.timestamp-a.timestamp)[0],next=all.filter(m=>m.status==='scheduled'&&m.timestamp>Date.now()).sort((a,b)=>a.timestamp-b.timestamp)[0],m=live||next,peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
  $('#detail').dataset.clubId=c.id;
  let logo=c.logo||v?.logo;
  let photo=v?.photo?'<img id="venuePhoto" src="'+esc(v.photo)+'" alt="Fotografie stadionu '+esc(c.venue)+'">'+
@@ -1653,11 +1653,8 @@ function renderDetail(){
   if(!t)requestTicket(c,nextHome);
   if(t)ticketBox+='<a class="ticket-button" href="'+esc(t)+'" target="_blank" rel="noopener">🎟 Prodej na domácí zápas · '+esc(nextHome.away)+' ↗</a>';
  }
-  let uncertain=all.find(m=>m.status==='unconfirmed'&&m.score&&m.timestamp<=Date.now()&&Date.now()-m.timestamp<14400000);
- let match=(live?matchCard(live,'Právě probíhá'):uncertain?matchCard(uncertain,'Zveřejněné skóre · stav nepotvrzen'): '')+matchCard(next,next&&venueMatches(next,c)?'Nadcházející zápas na stadionu':'Nadcházející zápas týmu')+matchCard(last,last&&venueMatches(last,c)?'Poslední zápas na stadionu':'Poslední zápas týmu');
+  let match=live?matchCard(live,'Právě probíhá'):next?matchCard(next,venueMatches(next,c)?'Nadcházející zápas na stadionu':'Nadcházející zápas týmu'):'<div class="match"><div class="match-head">Nadcházející zápas</div><div class="match-note">Termín dalšího utkání zatím není dostupný.</div></div>';
  if(c.sport==='football'&&(c.facr||c.directoryOnly)){
-  if(!next)match+='<div class="match"><div class="match-head">Nadcházející zápas</div><div class="match-note">Potvrzený termín není dostupný.</div></div>';
-  if(!last)match+='<div class="match"><div class="match-head">Poslední zápas</div><div class="match-note">Potvrzený výsledek není dostupný.</div></div>';
   const issue=c.facr?facrFeed[c.league]?.fixturesError:null;
   if(issue)match+='<p class="approx-note">Rozpis FAČR se nepodařilo načíst: '+esc(issue)+'. Údaje nejsou nahrazeny odhadem.</p>';
  }
