@@ -563,3 +563,13 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #modalBody .account-professional-note h3:before{content:"★";color:#c08a22;font-size:15px;text-shadow:0 1px 0 #fff}
 #modalBody .account-professional-note p{color:#705f3b}
 #modalBody .account-professional-note p.account-muted{color:#89764f}
+
+
+/* Account CTA: unauthenticated users keep the same amber button;
+   signed-in users get the color associated with their current profile status. */
+#modalBody .account-progress-overview[hidden]{display:none!important}
+.header-actions #accountBtn.account-cta.level-enthusiast{background:linear-gradient(135deg,#e1e5df 0%,#cbd3ca 100%);border-color:#eef1eb;color:#34443c}
+.header-actions #accountBtn.account-cta.level-active{background:linear-gradient(135deg,#78b2d8 0%,#4c8db8 100%);border-color:#a9d2ec;color:#15394f}
+.header-actions #accountBtn.account-cta.level-heart{background:linear-gradient(135deg,#b29bd8 0%,#9270c5 100%);border-color:#d1c2eb;color:#302247}
+.header-actions #accountBtn.account-cta.level-ambassador{background:linear-gradient(135deg,#d4a36a 0%,#b77a38 100%);border-color:#ebc99f;color:#3c2814}
+.header-actions #accountBtn.account-cta.level-professional{background:linear-gradient(135deg,#f0d98f 0%,#d5a43b 100%);border-color:#f7e6b5;color:#49340d}
