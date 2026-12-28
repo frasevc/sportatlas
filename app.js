@@ -2418,7 +2418,7 @@ function updatePitch(){
  source.setData(empty());
 }
 function distance(a,b){if(!a||!b)return Infinity;let rad=Math.PI/180,dy=(a[1]-b[1])*rad,dx=(a[0]-b[0])*rad;return 6371000*Math.hypot(dy,dx*Math.cos((a[1]+b[1])*rad/2))}
-let audioCtx=null,nodes={},masterVolume=1,audioScene=null,audioEventTimer=null,audioNext={};
+let audioCtx=null,nodes={},masterVolume=1,audioScene=null,audioEventTimer=null,audioNext={},audioFadeTimers=new WeakMap();
 const AUDIO_ASSETS={
  cityA:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P29.mp3',
  cityB:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P30.mp3',
@@ -2426,18 +2426,24 @@ const AUDIO_ASSETS={
  cityRail:'https://soundimage.org/wp-content/uploads/2022/06/Light-Rail-Train.mp3',
  birds:'https://soundimage.org/wp-content/uploads/2016/05/Morning-Birds_Looping_01.mp3',
  birdsDawn:'https://soundimage.org/wp-content/uploads/2022/06/Birds-Before-Dawn_2.mp3',
- dog:'https://soundimage.org/wp-content/uploads/2023/05/Small-Dog-Barking.mp3'
+ dog:'https://soundimage.org/wp-content/uploads/2023/05/Small-Dog-Barking.mp3',
+ farm:'https://orangefreesounds.com/wp-content/uploads/2022/04/Farm-noises-sound-effect.mp3',
+ saw:'https://pixabay.com/sound-effects/technology-circ-saw-03-87937/'
 };
 function makeAmbientAudio(url,loop=false){
  const audio=new Audio(url);audio.preload='none';audio.loop=loop;audio.volume=0;audio.playsInline=true;return audio;
 }
-function fadeAudio(audio,target,duration=1100){
+function fadeAudio(audio,target,duration=2400){
  if(!audio)return;
- const from=audio.volume,steps=14,stepMs=Math.max(35,duration/steps);let step=0;
+ const previous=audioFadeTimers.get(audio);if(previous)clearInterval(previous);
+ const from=audio.volume,steps=48,stepMs=Math.max(30,duration/steps);let step=0;
  const timer=setInterval(()=>{
-  step++;audio.volume=Math.max(0,Math.min(1,from+(target-from)*(step/steps)));
-  if(step>=steps)clearInterval(timer);
+  step++;const t=step/steps;
+  const eased=t*t*(3-2*t);
+  audio.volume=Math.max(0,Math.min(1,from+(target-from)*eased));
+  if(step>=steps){clearInterval(timer);audioFadeTimers.delete(audio);}
  },stepMs);
+ audioFadeTimers.set(audio,timer);
 }
 function startOneShot(audio,volume=0.5){
  if(!audio||!sound)return;
@@ -2453,6 +2459,8 @@ function setupAudio(){
  nodes.forestBirds=makeAmbientAudio(AUDIO_ASSETS.birds,true);
  nodes.forestDawn=makeAmbientAudio(AUDIO_ASSETS.birdsDawn,true);
  nodes.dog=makeAmbientAudio(AUDIO_ASSETS.dog,false);
+ nodes.farm=makeAmbientAudio(AUDIO_ASSETS.farm,true);
+ nodes.saw=makeAmbientAudio(AUDIO_ASSETS.saw,false);
  audioScene=null;audioNext={};
  audioEventTimer=setInterval(()=>{if(sound)scheduleAmbientEvent()},1000);
 }
@@ -2470,7 +2478,9 @@ function scheduleAmbientEvent(){
   if(ready('siren')&&Math.random()<.006){startOneShot(nodes.citySiren,.48);later('siren',150,260);}
   if(ready('rail')&&Math.random()<.008){startOneShot(nodes.cityRail,.42);later('rail',100,190);}
  }else if(audioScene==='village'){
-  if(ready('dog')&&Math.random()<.009){startOneShot(nodes.dog,.52);later('dog',75,150);}
+  if(ready('farm')&&Math.random()<.004){startOneShot(nodes.farm,.48);later('farm',210,360);}
+  if(ready('dog')&&Math.random()<.012){startOneShot(nodes.dog,.42);later('dog',65,130);}
+  if(ready('saw')&&Math.random()<.003){startOneShot(nodes.saw,.26);later('saw',240,420);}
  }
 }
 function nearestSettlement(){
@@ -2485,24 +2495,17 @@ function updateAudio(){
  const cityNearby=place&&['city','town','suburb'].includes(type)&&place.distance<1500;
  const villageNearby=place&&['village','hamlet'].includes(type)&&place.distance<900;
  const city=zoom>=11.8&&((urbanAtCenter&&!villageNearby)||cityNearby&&zoom>=12.2);
- const village=!city&&zoom>=12.3&&villageNearby;
- const nextScene=city?'city':village?'village':'nature';
+ const village=zoom>=11.8&&!city&&villageNearby;
+ const nextScene=zoom<11.8?'silent':city?'city':village?'village':'nature';
  if(nextScene!==audioScene){
   audioScene=nextScene;audioNext={};
-  if(city){
-   setAudioVolume(nodes.cityA,.62);setAudioVolume(nodes.cityB,.34);
-   setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
-   setAudioVolume(nodes.villageBirds,0);setAudioVolume(nodes.forestBirds,0);setAudioVolume(nodes.forestDawn,0);
-  }else if(village){
-   setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
-   setAudioVolume(nodes.villageBirds,.64);setAudioVolume(nodes.forestBirds,0);setAudioVolume(nodes.forestDawn,0);
-  }else{
-   setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
-   setAudioVolume(nodes.villageBirds,0);setAudioVolume(nodes.forestBirds,.92);setAudioVolume(nodes.forestDawn,.72);
-  }
- }else{
-  const values=city?[[nodes.cityA,.62],[nodes.cityB,.34]]:village?[[nodes.villageBirds,.64]]:[[nodes.forestBirds,.92],[nodes.forestDawn,.72]];
-  values.forEach(([audio,value])=>{if(audio&&!audio.paused)audio.volume=Math.min(1,masterVolume*value)});
+  const targets={
+   city:[[nodes.cityA,.62],[nodes.cityB,.34],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
+   village:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,.68],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,.38],[nodes.saw,0]],
+   nature:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.forestBirds,.88],[nodes.forestDawn,.7],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
+   silent:Object.values(nodes).filter(a=>a instanceof HTMLAudioElement).map(a=>[a,0])
+  };
+  (targets[nextScene]||targets.silent).forEach(([audio,value])=>setAudioVolume(audio,value,2600));
  }
 }
 async function enableAudioPlayback(){
