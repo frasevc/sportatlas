@@ -467,3 +467,10 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
  #detail .place-feedback-button,#modalBody .place-feedback-button{font-size:10px}
  #modalBody .place-feedback-actions{flex-wrap:wrap}
 }
+
+/* Direct place-feedback submission states and invisible anti-spam honeypot. */
+#modalBody .place-feedback-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+#modalBody .place-feedback-success{padding:14px;border:1px solid #d5e1d3;border-radius:10px;background:#f5f8f1;color:var(--ink);font-size:13px;line-height:1.55}
+#modalBody .place-feedback-success strong{display:block;margin-bottom:5px;font-size:15px}
+#modalBody .place-feedback-success p{margin:0}
+#modalBody #placeFeedbackSubmit:disabled{opacity:.6;cursor:wait}
