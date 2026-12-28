@@ -2418,7 +2418,7 @@ function updatePitch(){
  source.setData(empty());
 }
 function distance(a,b){if(!a||!b)return Infinity;let rad=Math.PI/180,dy=(a[1]-b[1])*rad,dx=(a[0]-b[0])*rad;return 6371000*Math.hypot(dy,dx*Math.cos((a[1]+b[1])*rad/2))}
-let audioCtx=null,nodes={},masterVolume=1,audioScene=null,audioEventTimer=null,audioNext={},audioFadeTimers=new WeakMap();
+let nodes={},masterVolume=1,audioScene=null,audioEventTimer=null,audioNext={},audioFadeTimers=new WeakMap(),audioPauseTimers=new WeakMap(),audioSceneGain=0,audioSceneLevels={};
 const AUDIO_ASSETS={
  cityA:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P29.mp3',
  cityB:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P30.mp3',
@@ -2428,18 +2428,20 @@ const AUDIO_ASSETS={
  birdsDawn:'https://soundimage.org/wp-content/uploads/2022/06/Birds-Before-Dawn_2.mp3',
  dog:'https://soundimage.org/wp-content/uploads/2023/05/Small-Dog-Barking.mp3',
  farm:'https://orangefreesounds.com/wp-content/uploads/2022/04/Farm-noises-sound-effect.mp3',
- saw:null
+ nightCity:'https://soundimage.org/wp-content/uploads/2019/04/Ambience_Suburban_Night.mp3',
+ nightVillage:'https://soundimage.org/wp-content/uploads/2019/04/Ambience_Suburban_Night.mp3',
+ nightForest:'https://soundimage.org/wp-content/uploads/2019/04/Ambience_Suburban_Night.mp3',
+ nightWind:'/assets/wind.ogg'
 };
 function makeAmbientAudio(url,loop=false){
  const audio=new Audio(url);audio.preload='none';audio.loop=loop;audio.volume=0;audio.playsInline=true;return audio;
 }
-function fadeAudio(audio,target,duration=2400){
+function fadeAudio(audio,target,duration=2800){
  if(!audio)return;
  const previous=audioFadeTimers.get(audio);if(previous)clearInterval(previous);
- const from=audio.volume,steps=48,stepMs=Math.max(30,duration/steps);let step=0;
+ const from=audio.volume,steps=Math.max(24,Math.round(duration/45)),stepMs=Math.max(30,duration/steps);let step=0;
  const timer=setInterval(()=>{
-  step++;const t=step/steps;
-  const eased=t*t*(3-2*t);
+  step++;const t=Math.min(1,step/steps),eased=t*t*(3-2*t);
   audio.volume=Math.max(0,Math.min(1,from+(target-from)*eased));
   if(step>=steps){clearInterval(timer);audioFadeTimers.delete(audio);}
  },stepMs);
@@ -2460,25 +2462,30 @@ function setupAudio(){
  nodes.forestDawn=makeAmbientAudio(AUDIO_ASSETS.birdsDawn,true);
  nodes.dog=makeAmbientAudio(AUDIO_ASSETS.dog,false);
  nodes.farm=makeAmbientAudio(AUDIO_ASSETS.farm,true);
- nodes.saw=null;
- audioScene=null;audioNext={};
+ nodes.nightCity=makeAmbientAudio(AUDIO_ASSETS.nightCity,true);
+ nodes.nightVillage=makeAmbientAudio(AUDIO_ASSETS.nightVillage,true);
+ nodes.nightForest=makeAmbientAudio(AUDIO_ASSETS.nightForest,true);
+ nodes.nightWind=makeAmbientAudio(AUDIO_ASSETS.nightWind,true);
+ audioScene=null;audioNext={};audioSceneGain=0;audioSceneLevels={};
  audioEventTimer=setInterval(()=>{if(sound)scheduleAmbientEvent()},1000);
 }
 function setAudioVolume(audio,value,duration=1000){
  if(!audio)return;
  const target=Math.max(0,Math.min(1,masterVolume*value));
+ const pauseTimer=audioPauseTimers.get(audio);if(pauseTimer){clearTimeout(pauseTimer);audioPauseTimers.delete(audio);}
  if(audio.paused&&target>0){audio.volume=0;audio.play().catch(()=>{});}
  fadeAudio(audio,target,duration);
- if(target===0)setTimeout(()=>{if(audio.volume<.01)audio.pause()},duration+150);
+ if(target===0){
+  const timer=setTimeout(()=>{if(audio.volume<.01){audio.pause();audio.currentTime=0;}audioPauseTimers.delete(audio);},duration+180);
+  audioPauseTimers.set(audio,timer);
+ }
 }
 function scheduleAmbientEvent(){
  const now=Date.now(),ready=key=>!audioNext[key]||now>audioNext[key];
  const later=(key,min,max)=>audioNext[key]=now+(min+Math.random()*(max-min))*1000;
- if(audioScene==='city'){
+ if(audioScene==='city-day'){
   if(ready('siren')&&Math.random()<.006){startOneShot(nodes.citySiren,.48);later('siren',150,260);}
   if(ready('rail')&&Math.random()<.008){startOneShot(nodes.cityRail,.42);later('rail',100,190);}
- }else if(audioScene==='village'){
-  
  }
 }
 function nearestSettlement(){
@@ -2487,28 +2494,43 @@ function nearestSettlement(){
  for(const place of settlements){const d=distance(point,place.coord);if(!best||d<best.distance)best={...place,distance:d};}
  return best;
 }
-function updateAudio(){
+function audioLevelsForScene(scene){
+ const all=Object.values(nodes).filter(a=>a instanceof HTMLAudioElement).map(a=>[a,0]);
+ const levels=new Map(all);
+ const add=(name,value)=>{if(nodes[name])levels.set(nodes[name],value);};
+ if(scene==='city-day'){add('cityA',.62);add('cityB',.34);}
+ else if(scene==='village-day'){add('villageBirds',.68);add('farm',.52);}
+ else if(scene==='nature-day'){add('forestBirds',.88);add('forestDawn',.7);}
+ else if(scene==='city-night'){add('nightCity',.24);}
+ else if(scene==='village-night'){add('nightVillage',.29);}
+ else if(scene==='nature-night'){add('nightWind',.24);add('nightForest',.16);}
+ return levels;
+}
+function applyAudioLevels(duration=900){
+ for(const [audio,level] of audioSceneLevels)setAudioVolume(audio,level*audioSceneGain,duration);
+}
+function updateAudio(force=false){
  if(!sound||!map||!nodes.cityA)return;
  const zoom=map.getZoom(),place=nearestSettlement(),type=place?.type||'';
  const cityNearby=place&&['city','town','suburb'].includes(type)&&place.distance<1500;
  const villageNearby=place&&['village','hamlet'].includes(type)&&place.distance<900;
- const city=zoom>=11.8&&((urbanAtCenter&&!villageNearby)||cityNearby&&zoom>=12.2);
- const village=zoom>=11.8&&!city&&villageNearby;
- const nextScene=zoom<11.8?'silent':city?'city':village?'village':'nature';
- if(nextScene!==audioScene){
-  audioScene=nextScene;audioNext={};
-  const targets={
-   city:[[nodes.cityA,.62],[nodes.cityB,.34],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.farm,0],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
-   village:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,.68],[nodes.farm,.52],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.saw,0]],
-   nature:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.farm,0],[nodes.forestBirds,.88],[nodes.forestDawn,.7],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
-   silent:Object.values(nodes).filter(a=>a instanceof HTMLAudioElement).map(a=>[a,0])
-  };
-  (targets[nextScene]||targets.silent).forEach(([audio,value])=>setAudioVolume(audio,value,2600));
- }
+ const city=!!((urbanAtCenter&&!villageNearby)||(cityNearby&&zoom>=12.2));
+ const village=!!(!city&&villageNearby);
+ const area=city?'city':village?'village':'nature';
+ const nextScene=area+(night?'-night':'-day');
+ // Ambience fades in only when the map is close enough, and fades fully out
+ // when zoomed out. This avoids a hard on/off edge around the old threshold.
+ const nextGain=Math.max(0,Math.min(1,(zoom-11.45)/.55));
+ const sceneChanged=nextScene!==audioScene;
+ const gainChanged=Math.abs(nextGain-audioSceneGain)>=.025;
+ if(!sceneChanged&&!gainChanged&&!force)return;
+ audioScene=nextScene;audioSceneGain=nextGain;
+ if(sceneChanged){audioNext={};audioSceneLevels=audioLevelsForScene(nextScene);}
+ applyAudioLevels(sceneChanged?3200:850);
 }
 async function enableAudioPlayback(){
  setupAudio();
- updateAudio();
+ updateAudio(true);
 }
 function renderSoundButton(){
  $('#soundBtn').setAttribute('aria-pressed',String(sound));
@@ -2519,7 +2541,7 @@ $('#soundBtn').onclick=async()=>{
  if(!sound){
   sound=true;try{await enableAudioPlayback()}catch{sound=false;modal('Zvuk není dostupný','<p>Prohlížeč nepovolil přehrávání zvuku. Zkuste znovu kliknout na tlačítko zvuku.</p>')}
  }else{
-  sound=false;Object.values(nodes).forEach(n=>{if(n instanceof HTMLAudioElement){n.pause();n.currentTime=0;n.volume=0}});
+  sound=false;Object.values(nodes).forEach(n=>{if(n instanceof HTMLAudioElement){const timer=audioFadeTimers.get(n);if(timer)clearInterval(timer);const pauseTimer=audioPauseTimers.get(n);if(pauseTimer)clearTimeout(pauseTimer);n.pause();n.currentTime=0;n.volume=0}});
  }
  try{localStorage.setItem('atlasSoundPreferenceV2',sound?'1':'0')}catch{}
  renderSoundButton();
@@ -2536,8 +2558,11 @@ if(sound){
  };
  document.addEventListener('pointerdown',startDefaultAudio,true);
 }else renderSoundButton();
-$('#volume').oninput=e=>{masterVolume=Number(e.target.value)/100;updateAudio();if(nodes.cityA){const active=audioScene==='city'?[[nodes.cityA,.62],[nodes.cityB,.34]]:audioScene==='village'?[[nodes.villageBirds,.68],[nodes.farm,.52]]:audioScene==='nature'?[[nodes.forestBirds,.88],[nodes.forestDawn,.7]]:[];active.forEach(([a,v])=>{if(a&&!a.paused)a.volume=Math.min(1,masterVolume*v)})}};
-setInterval(updateAudio,500);
+$('#volume').oninput=e=>{
+ masterVolume=Number(e.target.value)/100;
+ applyAudioLevels(220);
+};
+setInterval(()=>updateAudio(),500);
 setInterval(refresh,15000);
 setInterval(()=>{
  let n=dark();if(mode==='auto'&&n!==night&&map)setTheme('auto');
