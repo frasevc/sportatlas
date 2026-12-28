@@ -2726,7 +2726,8 @@ async function ensureMapLibre(){
 async function start(){
  const startupNotice=document.getElementById('startupNotice');
  if(startupNotice){
-  window.setTimeout(()=>{startupNotice.classList.add('is-hidden');window.setTimeout(()=>startupNotice.remove(),450)},6500);
+  const startupNoticeDuration=window.matchMedia('(max-width: 700px)').matches?10000:6500;
+  window.setTimeout(()=>{startupNotice.classList.add('is-hidden');window.setTimeout(()=>startupNotice.remove(),450)},startupNoticeDuration);
  }
  startupPhase='načítání mapové knihovny';
  try{
