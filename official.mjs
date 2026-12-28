@@ -26,7 +26,7 @@ function identify(name,league){
  if(exact)return exact.club;
  // Match scoreboard labels that omit a club prefix/suffix or add a legal
  // designation. Only accept a fuzzy match when it identifies one club.
- const simplify=value=>norm(value).replace(/^(?:hc|hk|bk|lhk|ihc|shkm|sk|fk|fc)\\s+/,'').replace(/\\s+(?:a s|s r o|spol s r o)$/,'').trim();
+ const simplify=value=>norm(value).replace(/^(?:hc|hk|bk|lhk|ihc|shkm|sk|fk|fc)\s+/,'').replace(/\s+(?:a s|s r o|spol s r o)$/,'').trim();
  const target=simplify(name);
  const candidates=entries.filter(entry=>entry.names.some(value=>{
   const candidate=simplify(value);
