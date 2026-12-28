@@ -2491,13 +2491,13 @@ function updateAudio(){
   audioScene=nextScene;audioNext={};
   if(city){
    setAudioVolume(nodes.cityA,.62);setAudioVolume(nodes.cityB,.34);
-   setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);
+   setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
    setAudioVolume(nodes.villageBirds,0);setAudioVolume(nodes.forestBirds,0);setAudioVolume(nodes.forestDawn,0);
   }else if(village){
-   setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);
+   setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
    setAudioVolume(nodes.villageBirds,.64);setAudioVolume(nodes.forestBirds,0);setAudioVolume(nodes.forestDawn,0);
   }else{
-   setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);
+   setAudioVolume(nodes.cityA,0);setAudioVolume(nodes.cityB,0);setAudioVolume(nodes.citySiren,0);setAudioVolume(nodes.cityRail,0);setAudioVolume(nodes.dog,0);
    setAudioVolume(nodes.villageBirds,0);setAudioVolume(nodes.forestBirds,.92);setAudioVolume(nodes.forestDawn,.72);
   }
  }else{
