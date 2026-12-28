@@ -1579,11 +1579,9 @@ function renderMultisportDetail(c){
  if(isBiathlon){
   const biathlonId=Number(c.biathlonEvidenceId||String(c.id||'').replace(/^csb-/,''));
   const clubWebsite=biathlonOfficialWebsites[biathlonId]||null;
-  if(clubWebsite)sources.push('<a href="'+esc(clubWebsite)+'" target="_blank" rel="noopener">Web klubu ↗</a>');
   sources.push('<a href="https://www.biatlon.cz/" target="_blank" rel="noopener">Český svaz biatlonu ↗</a>');
   sources.push('<a href="https://evidence.biatlon.cz/#/udalosti" target="_blank" rel="noopener">Evidence · události ↗</a>');
  }else{
-  if(c.website&&c.officialWebsite&&/^https?:\/\//i.test(c.website))sources.push('<a href="'+esc(c.website)+'" target="_blank" rel="noopener">Oficiální web klubu ↗</a>');
   if(!c.officialWebsite){
    const fallback=c.cusProfileUrl||c.profileUrl;
    if(fallback)sources.push('<a href="'+esc(fallback)+'" target="_blank" rel="noopener">Doplňující profil v ČUS ↗</a>');
