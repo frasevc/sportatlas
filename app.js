@@ -1851,7 +1851,7 @@ function wirePlaceFeedbackButtons(){
    '<label for="placeFeedbackEmail">Kontaktní e-mail (nepovinné)</label><input id="placeFeedbackEmail" type="email" maxlength="254" placeholder="vas@email.cz">'+
    '<label class="place-feedback-honeypot" aria-hidden="true">Webová stránka<input id="placeFeedbackWebsite" type="text" tabindex="-1" autocomplete="off"></label>'+
    '<div class="place-feedback-actions"><button type="button" class="secondary" id="placeFeedbackCancel">Zrušit</button><button type="submit" class="primary" id="placeFeedbackSubmit">Odeslat</button></div>'+
-   '<p class="place-feedback-note">Podnět se bezpečně uloží přímo na webu. E-mailovou aplikaci už nebude potřeba otevírat.</p></form>');
+   '<p class="place-feedback-note" aria-live="polite"></p></form>');
   $('#placeFeedbackCancel').onclick=()=>$('#modal').close();
   $('#placeFeedbackForm').onsubmit=async event=>{
    event.preventDefault();
