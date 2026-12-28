@@ -2499,7 +2499,7 @@ function updateAudio(){
   audioScene=nextScene;audioNext={};
   const targets={
    city:[[nodes.cityA,.62],[nodes.cityB,.34],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.farm,0],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
-   village:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,.68],[nodes.farm,.52],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.farm,.38],[nodes.saw,0]],
+   village:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,.68],[nodes.farm,.52],[nodes.forestBirds,0],[nodes.forestDawn,0],[nodes.dog,0],[nodes.saw,0]],
    nature:[[nodes.cityA,0],[nodes.cityB,0],[nodes.citySiren,0],[nodes.cityRail,0],[nodes.villageBirds,0],[nodes.farm,0],[nodes.forestBirds,.88],[nodes.forestDawn,.7],[nodes.dog,0],[nodes.farm,0],[nodes.saw,0]],
    silent:Object.values(nodes).filter(a=>a instanceof HTMLAudioElement).map(a=>[a,0])
   };
@@ -2536,7 +2536,7 @@ if(sound){
  };
  document.addEventListener('pointerdown',startDefaultAudio,true);
 }else renderSoundButton();
-$('#volume').oninput=e=>{masterVolume=Number(e.target.value)/100;updateAudio();if(nodes.cityA){const active=audioScene==='city'?[[nodes.cityA,.62],[nodes.cityB,.34]]:audioScene==='village'?[[nodes.villageBirds,.64]]:[[nodes.forestBirds,.92],[nodes.forestDawn,.72]];active.forEach(([a,v])=>{if(a&&!a.paused)a.volume=Math.min(1,masterVolume*v)})}};
+$('#volume').oninput=e=>{masterVolume=Number(e.target.value)/100;updateAudio();if(nodes.cityA){const active=audioScene==='city'?[[nodes.cityA,.62],[nodes.cityB,.34]]:audioScene==='village'?[[nodes.villageBirds,.68],[nodes.farm,.52]]:audioScene==='nature'?[[nodes.forestBirds,.88],[nodes.forestDawn,.7]]:[];active.forEach(([a,v])=>{if(a&&!a.paused)a.volume=Math.min(1,masterVolume*v)})}};
 setInterval(updateAudio,500);
 setInterval(refresh,15000);
 setInterval(()=>{
