@@ -474,3 +474,10 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #modalBody .place-feedback-success strong{display:block;margin-bottom:5px;font-size:15px}
 #modalBody .place-feedback-success p{margin:0}
 #modalBody #placeFeedbackSubmit:disabled{opacity:.6;cursor:wait}
+
+
+/* Keep long search results inside their own scroll area so they never cover club details. */
+#results{position:relative;z-index:1;max-height:210px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+#results:empty{display:none}
+#results .results-list{max-height:none;overflow:visible;margin-top:0}
+#results .results-list button{overflow-wrap:anywhere}
