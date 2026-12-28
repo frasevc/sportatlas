@@ -131,7 +131,7 @@ function hokejczGames(doc,league){
   const statusText=hockeyFold(value);
   if(/odlozeno|zruseno|neodehraje se|kontumac/.test(statusText))continue;
   const isLive=liveFlag(node)||/\bzive\b/.test(statusText);
-  const isFinished=finishedFlag(node)||/po prodl\\.?|po prodlouzeni|po najezdech|\\bkonec\\b/.test(statusText);
+  const isFinished=finishedFlag(node)||/po prodl\.?|po prodlouzeni|po najezdech|\bkonec\b/.test(statusText);
   let score='';
   if(isLive||isFinished){
    const scoreText=value
