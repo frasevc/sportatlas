@@ -2098,7 +2098,7 @@ async function renderAccountComments(){
 
 function accountProgressHtml(){
  const points=Math.max(0,Number(accountPoints)||0),level=profileLevelInfo(points,accountSupporter);
- const next=level.next,remaining=next===null?0:Math.max(0,next-points);
+ const next=profileLevelInfo(points,false).next,remaining=next===null?0:Math.max(0,next-points);
  const tiers=[
   {name:'Nadšený sportovec',range:'0–19 bodů',min:0,max:20,className:'enthusiast'},
   {name:'Aktivní sportovec',range:'20–59 bodů',min:20,max:60,className:'active'},
