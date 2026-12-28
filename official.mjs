@@ -104,8 +104,11 @@ async function hokejScoreboardGames(){
  if(hokejScoreboardPending)return hokejScoreboardPending;
  hokejScoreboardPending=(async()=>{
   const now=Date.now(),dates=[];
-  for(let offset=0;offset<12;offset++){
-   const date=new Date(now-offset*86400000);
+  // The scoreboard also contains scheduled games. Include the next two weeks,
+  // not just the previous 12 days, so a club's next fixture is not skipped
+  // when the paginated competition schedule omits a near-term round.
+  for(let offset=-14;offset<12;offset++){
+   const date=new Date(now+offset*86400000);
    dates.push(date.toISOString().slice(0,10));
   }
   const pages=await Promise.all(dates.map(async date=>{
