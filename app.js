@@ -569,7 +569,7 @@ function fixturesFor(c){
  let all=c.facr?facrFeed[c.league]?.fixtures:catalog[c.league]?regionalFeed[c.league]?.fixtures:feed?.fixtures?.[c.league];
  if(c.sport==='hockey')all=feed?.fixtures?.[c.league]||all;
  const id=c.facrId||c.id;
- const hockeyKey=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/^(?:hc|hk|bk|lhk|ihc|shkm|sk)\\s+/,'').replace(/\\s+(?:a s|s r o)$/,'').trim();
+ const hockeyKey=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/^(?:hc|hk|bk|lhk|ihc|shkm|sk)\s+/,'').replace(/\s+(?:a s|s r o)$/,'').trim();
  const clubNames=new Set([c.name,...(c.aliases||[])].map(hockeyKey).filter(Boolean));
  const sameTeam=value=>c.sport==='hockey'&&clubNames.has(hockeyKey(value));
  let primary=[...(all||[]),...europeFixtures].filter(m=>m.homeId===id||m.awayId===id||m.clubId===id||c.aliases?.includes(m.homeId)||c.aliases?.includes(m.awayId)||sameTeam(m.home)||sameTeam(m.away));
@@ -577,7 +577,7 @@ function fixturesFor(c){
  // by the actual fixture identity, never by that shared URL.
  let combined=[...primary,...(profileFixtures[c.id]||[])],seen=new Set();
  return combined.filter(m=>{
-  let key=[m.homeId||hockeyKey(m.home),m.awayId||hockeyKey(m.away),m.timestamp||'',m.url?.includes('/game/detail/')?m.url:''].join('|');
+  let key=c.sport==='hockey'?[m.homeId||hockeyKey(m.home),m.awayId||hockeyKey(m.away),m.timestamp||'',m.url?.includes('/game/detail/')?m.url:''].join('|'):m.url||[m.home,m.away,m.timestamp].join('|');
   if(seen.has(key))return false;seen.add(key);return true;
  });
 }
@@ -1635,7 +1635,7 @@ function renderDetail(){
  let c=selected;
  if(c?.sport==='football'&&(c.facr||c.id==='club-6'||clubKey(c.name)==='fc zbrojovka brno')){const preferred=preferredFootballLeague(c);if(preferred)c.league=preferred}
  if(c?.multisportOnly||(c?.cusSource&&filter!=='all'&&filter!==c.sport)){renderMultisportDetail(c);return}
- let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),now=Date.now(),hockeyLive=c.sport==='hockey'?all.filter(x=>x.status!=='finished'&&Number.isFinite(x.timestamp)&&x.timestamp<=now&&now-x.timestamp<=4*3600000).sort((a,b)=>b.timestamp-a.timestamp)[0]:null,liveCandidate=all.filter(m=>m.status==='live'||(m.status!=='finished'&&m.score&&Number.isFinite(m.timestamp)&&m.timestamp<=now&&now-m.timestamp<=4*3600000)).sort((a,b)=>b.timestamp-a.timestamp)[0],live= c.sport==='hockey'?(hockeyLive?{...hockeyLive,status:'live'}:null):(liveCandidate?{...liveCandidate,status:'live'}:null),next=all.filter(m=>m.status!=='finished'&&m.timestamp>now).sort((a,b)=>a.timestamp-b.timestamp)[0],last=all.filter(m=>m.timestamp<now&&m!==hockeyLive&&(m.status==='finished'||now-m.timestamp>4*3600000)).sort((a,b)=>b.timestamp-a.timestamp)[0],recentlyFinished=false,m=live||next,peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
+ let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),now=Date.now(),hockeyLive=c.sport==='hockey'?all.filter(x=>x.status!=='finished'&&Number.isFinite(x.timestamp)&&x.timestamp<=now&&now-x.timestamp<=4*3600000).sort((a,b)=>b.timestamp-a.timestamp)[0]:null,liveCandidate=all.filter(m=>m.status==='live'||(m.status!=='finished'&&m.score&&Number.isFinite(m.timestamp)&&m.timestamp<=now&&now-m.timestamp<=4*3600000)).sort((a,b)=>b.timestamp-a.timestamp)[0],live= c.sport==='hockey'?(hockeyLive?{...hockeyLive,status:'live'}:null):(liveCandidate?{...liveCandidate,status:'live'}:null),next=(c.sport==='hockey'?all.filter(m=>m.status!=='finished'&&m.timestamp>now):all.filter(m=>m.status==='scheduled'&&m.timestamp>now)).sort((a,b)=>a.timestamp-b.timestamp)[0],last=(c.sport==='hockey'?all.filter(m=>m.timestamp<now&&m!==hockeyLive&&(m.status==='finished'||now-m.timestamp>4*3600000)):all.filter(m=>m.status==='finished')).sort((a,b)=>b.timestamp-a.timestamp)[0],recentlyFinished=false,m=live||next,peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
  $('#detail').dataset.clubId=c.id;
  let logo=c.logo||v?.logo;
  let photo=v?.photo?'<img id="venuePhoto" src="'+esc(v.photo)+'" alt="Fotografie stadionu '+esc(c.venue)+'">'+
@@ -1681,8 +1681,8 @@ function renderDetail(){
   if(issue)match+='<p class="approx-note">Rozpis FAČR se nepodařilo načíst: '+esc(issue)+'. Údaje nejsou nahrazeny odhadem.</p>';
  }
  let atGround=stadiumGames(c),groundNext=atGround.filter(x=>x.status==='scheduled').sort((a,b)=>a.timestamp-b.timestamp)[0],groundLast=atGround.filter(x=>x.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0];
- if(groundNext&&groundNext.url!==next?.url&&venueMatches(groundNext,c))match+=matchCard(groundNext,'Příští zápas na stadionu');
- if(groundLast&&groundLast.url!==last?.url&&venueMatches(groundLast,c))match+=matchCard(groundLast,'Poslední zápas na stadionu');
+ if(c.sport!=='hockey'&&groundNext&&groundNext.url!==next?.url&&venueMatches(groundNext,c))match+=matchCard(groundNext,'Příští zápas na stadionu');
+ if(c.sport!=='hockey'&&groundLast&&groundLast.url!==last?.url&&venueMatches(groundLast,c))match+=matchCard(groundLast,'Poslední zápas na stadionu');
  if(!match)match='<div class="match"><div class="match-head">Zápas</div><div class="match-note">Zdroj nyní neposkytuje potvrzený zápas.</div></div>';
  $('#detail').innerHTML='<div class="hero">'+photo+'</div><div class="detail-content"><div class="detail-kicker">'+esc(c.city==='Viktoria Žižkov'?'Praha':c.city)+'</div><h2>'+esc(c.name)+'</h2><div class="venue">'+esc(v?.approximate?(c.venue||'Fotbalové hřiště'):v?.label||c.venue)+'</div>'+
  (v?.approximate?'<p class="approx-note">○ '+(v.pitchCandidate?'Hřiště přiřazeno podle vzdálenosti. Domácí využití není ověřeno.':'Orientační poloha obce podle názvu klubu. Přesná poloha hřiště není ověřena.')+'</p>':'')+
