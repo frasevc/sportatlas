@@ -2096,7 +2096,8 @@ async function renderAccountComments(){
  $$('[data-open-own-comment]').forEach(button=>button.onclick=()=>openComments(button.dataset.ownCommentType,button.dataset.ownCommentEntity));
 }
 
-function showAccount(message='',activeSection='manage'){
+async function showAccount(message='',activeSection='manage'){
+ if(accountUser)await loadAccountNickname();
  if(!supabaseClient){modal('Uživatelský účet','<p>Účty se právě načítají. Zkus to prosím za chvíli.</p>');return}
  const signedIn=!!accountUser;
  modal(signedIn?'Můj účet':'Uživatelský účet',signedIn?
