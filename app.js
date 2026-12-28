@@ -2429,9 +2429,9 @@ const AUDIO_ASSETS={
  dog:'https://soundimage.org/wp-content/uploads/2023/05/Small-Dog-Barking.mp3',
  farm:'https://orangefreesounds.com/wp-content/uploads/2022/04/Farm-noises-sound-effect.mp3',
  villageAmbience:'https://soundimage.org/wp-content/uploads/2022/05/Amb_Suburban-Neighborhood_5-31-22.mp3',
- nightCity:'https://soundimage.org/wp-content/uploads/2019/09/Street_R29.mp3',
- nightVillage:'https://soundimage.org/wp-content/uploads/2019/04/Ambience_Suburban_Night.mp3',
- nightForest:'https://upload.wikimedia.org/wikipedia/commons/f/fe/Nature_sounds_ambience_in_a_Dordogne_pond.ogg'
+ nightCity:'https://sfxmint.com/dl/city-traffic-ambience-02.mp3',
+ nightVillage:'https://sfxmint.com/dl/village-ambience-06.mp3',
+ nightForest:'https://sfxmint.com/dl/ambience-forest-51.mp3'
 };
 function makeAmbientAudio(url,loop=false){
  const audio=new Audio(url);audio.preload='none';audio.loop=loop;audio.volume=0;audio.playsInline=true;return audio;
