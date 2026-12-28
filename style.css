@@ -437,7 +437,7 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 
 /* Give the account dialog a little more horizontal room on desktop. */
 @media(min-width:701px){
- #modal{width:min(640px,calc(100vw - 48px))}
+ #modal{width:min(900px,calc(100vw - 48px))}
 }
 
 /* Discreet, clearly labeled action for reporting or correcting place information. */
