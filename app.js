@@ -1794,16 +1794,17 @@ function renderFacilityAerialPreview(f){
  if(!container||!Array.isArray(f?.coord)||!lib?.Map)return;
  disposeFacilityAerialPreview();
  try{
-  facilityPreviewMap=new lib.Map({
+  const previewMap=new lib.Map({
    container,
    style:{version:8,sources:{cuzkOrtho:{type:'raster',tiles:['https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Ortofoto © ČÚZK'}},layers:[{id:'cuzkOrthoLayer',type:'raster',source:'cuzkOrtho'}]},
    center:f.coord,zoom:17.2,minZoom:13,maxZoom:19,attributionControl:false,
    interactive:true,dragRotate:false,pitchWithRotate:false,scrollZoom:false
   });
-  facilityPreviewMap.on('load',()=>{
-   if(!facilityPreviewMap)return;
-   facilityPreviewMarker=new lib.Marker({color:'#e5ad50',scale:1.05}).setLngLat(f.coord).addTo(facilityPreviewMap);
-   facilityPreviewMap.resize();
+  facilityPreviewMap=previewMap;
+  previewMap.on('load',()=>{
+   if(facilityPreviewMap!==previewMap)return;
+   facilityPreviewMarker=new lib.Marker({color:'#e5ad50',scale:1.05}).setLngLat(f.coord).addTo(previewMap);
+   previewMap.resize();
   });
  }catch(error){container.innerHTML='<div class="facility-aerial-error">Letecký snímek se nepodařilo načíst.</div>'}
 }
