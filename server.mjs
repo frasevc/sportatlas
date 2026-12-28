@@ -41,7 +41,7 @@ function state(){
  return current;
 }
 // Start warming feeds without holding up HTTP responses or the first page render.
-setTimeout(()=>refreshState().catch(error=>console.error('Initial feed refresh failed:',error.message)),0).unref();
+// The first official-feed refresh is started after the HTTP listener is ready.
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.ogg':'audio/ogg','.flac':'audio/flac','.webm':'video/webm','.txt':'text/plain; charset=utf-8'};
 http.createServer(async(req,res)=>{
  try{
@@ -159,4 +159,8 @@ http.createServer(async(req,res)=>{
    ['/sport-facilities.json','/multisport-clubs.json','/multisport-meta.json','/basketball-data.json'].includes(rel)?'public, max-age=60':'public, max-age=300';
   res.writeHead(200,{'Content-Type':contentType,'Cache-Control':cacheControl});res.end(bytes);
  }catch(e){console.error(e.message);res.writeHead(503);res.end('Zdroj není dostupný')}
-}).listen(port,process.env.HOST||'0.0.0.0',()=>console.log('Sportovní atlas listening on '+(process.env.HOST||'0.0.0.0')+':'+port));
+}).listen(port,process.env.HOST||'0.0.0.0',()=>{
+ console.log('Sportovní atlas listening on '+(process.env.HOST||'0.0.0.0')+':'+port);
+ console.log('[feed] Starting initial official data refresh');
+ refreshState().catch(error=>console.error('Initial feed refresh failed:',error.message));
+});
