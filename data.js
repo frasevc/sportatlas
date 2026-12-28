@@ -91,6 +91,7 @@ SK Prostějov 1913|Prostějov|Zimní stadion Prostějov|H3|czehockey.cz|#397298
 SKLH Žďár n. Sázavou|Žďár nad Sázavou|Zimní stadion Žďár nad Sázavou|H3|czehockey.cz|#397298
 Slovan Ústí n.Labem|Ústí nad Labem|Zimní stadion Ústí nad Labem|H3|czehockey.cz|#397298
 TECHNIKA HOCKEY BRNO|Brno|Hokejová hala dětí a mládeže|H3|czehockey.cz|#397298
+Valašské Meziříčí|Valašské Meziříčí|Zimní stadion Valašské Meziříčí|H3|czehockey.cz|#397298
 `;
 export const clubs=rows.trim().split('\n').map((r,i)=>{let [name,city,venue,league,website,color]=r.split('|');return {id:'club-'+i,name,city,venue,league,website:'https://'+website,color,sport:league[0]==='F'?'football':'hockey'}});
 export const leagues={F1:'1. fotbalová liga',F2:'2. fotbalová liga',H1:'Tipsport extraliga',H2:'Maxa liga (1. hokejová liga)',H3:'2. hokejová liga'};
