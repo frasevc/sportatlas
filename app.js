@@ -2418,7 +2418,7 @@ function updatePitch(){
  source.setData(empty());
 }
 function distance(a,b){if(!a||!b)return Infinity;let rad=Math.PI/180,dy=(a[1]-b[1])*rad,dx=(a[0]-b[0])*rad;return 6371000*Math.hypot(dy,dx*Math.cos((a[1]+b[1])*rad/2))}
-let audioCtx=null,nodes={},masterVolume=1,audioScene='nature',audioEventTimer=null,audioNext={};
+let audioCtx=null,nodes={},masterVolume=1,audioScene=null,audioEventTimer=null,audioNext={};
 const AUDIO_ASSETS={
  cityA:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P29.mp3',
  cityB:'https://soundimage.org/wp-content/uploads/2019/09/Street-Corner_P30.mp3',
@@ -2507,8 +2507,6 @@ function updateAudio(){
 }
 async function enableAudioPlayback(){
  setupAudio();
- const initial=audioScene;
- [nodes.cityA,nodes.cityB,nodes.villageBirds,nodes.forestBirds,nodes.forestDawn].forEach(a=>{a.play().catch(()=>{});});
  updateAudio();
 }
 function renderSoundButton(){
