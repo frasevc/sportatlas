@@ -161,6 +161,20 @@ async function get(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
  if(!r.ok)throw Error('HTTP '+r.status);return parse(await r.text());
 }
+async function getHokejcz(url){
+ const r=await fetch(url,{
+  headers:{
+   'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+   'Accept':'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+   'Accept-Language':'cs-CZ,cs;q=0.9,en-US;q=0.8,en;q=0.7',
+   'Referer':'https://www.hokej.cz/',
+   'Cache-Control':'no-cache'
+  },
+  signal:AbortSignal.timeout(18000)
+ });
+ if(!r.ok)throw Error('HTTP '+r.status);
+ return parse(await r.text());
+}
 async function getJson(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Accept':'application/json','Cache-Control':'no-cache'},signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error('HTTP '+r.status);
@@ -425,13 +439,14 @@ export async function officialState(){
    let games=[],gameSource=null,lastGameError=null;
    if(league[0]==='H'){
     try{
-     games=hokejczGames(await get(hokejczGamesUrl(league)),league);
+     games=hokejczGames(await getHokejcz(hokejczGamesUrl(league)),league);
      const minimum={H1:5,H2:5,H3:10}[league]||1;
      if(games.length<minimum)throw Error('Hokej.cz vrátil pouze '+games.length+' rozpoznatelných zápasů');
      gameSource='Hokej.cz';
     }catch(error){lastGameError=error;console.warn('[hockey-feed] '+league+' Hokej.cz: '+(error?.message||error))}
     if(!gameSource)try{
-     const d=await get(urls.games);games=hockeyGames(d,league);
+     const d=await get(urls.games);games=hokejczGames(d,league);
+     if(games.length<({H1:5,H2:5,H3:10}[league]||1))games=hockeyGames(d,league);
      if(!games.length)throw Error('Český hokej nevrátil rozpoznatelné zápasy');
      gameSource='Český hokej';
     }catch(error){lastGameError=error;console.warn('[hockey-feed] '+league+' Český hokej: '+(error?.message||error))}
@@ -446,16 +461,17 @@ export async function officialState(){
    // on its opening September rounds.
    if(league[0]==='H'&&gameSource==='Český hokej'&&(urls.games.includes('ceskyhokej.cz')||urls.games.includes('czehockey.cz'))){
     let extra=[],lastPage=league==='H3'?8:6;
-    const seen=new Set(games.map(g=>g.url||[g.home,g.away,g.timestamp].join('|')));
+    const fixtureKey=g=>[g.homeId||g.clubId||g.home,g.awayId||g.away,g.timestamp].join('|');
+    const seen=new Set(games.map(fixtureKey));
     for(let first=2;first<=lastPage;first+=4){
      let count=Math.min(4,lastPage-first+1);
      let batch=await Promise.all(Array.from({length:count},async(_,i)=>{
       let u=new URL(urls.games);
       u.searchParams.set('gameListWidget-page',String(first+i));
-      try{return hockeyGames(await get(u.href),league)}catch{return []}
+      try{return hokejczGames(await get(u.href),league)}catch{return []}
      }));
      let fresh=batch.flat().filter(g=>{
-      let key=g.url||[g.home,g.away,g.timestamp].join('|');
+      let key=fixtureKey(g);
       if(seen.has(key))return false;
       seen.add(key);return true;
      });
@@ -463,7 +479,7 @@ export async function officialState(){
      if(!fresh.length)break;
      extra.push(...fresh);
     }
-    let merged=new Map([...games,...extra].map(g=>[g.url||[g.home,g.away,g.timestamp].join('|'),g]));
+    let merged=new Map([...games,...extra].map(g=>[fixtureKey(g),g]));
     games=[...merged.values()];
    }
    if(league==='F1'){
