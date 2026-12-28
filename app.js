@@ -1884,7 +1884,8 @@ function showSportFacility(id){
   (confidenceType?'<p>Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
   (f.source?'<p>Zdroj: <a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.sourceLabel||'OpenStreetMap')+' ↗</a></p>':'')+
   '</section>';
- let aerialPreview=f.coord?'<section class="facility-aerial"><div class="facility-aerial-heading">Letecký snímek sportoviště</div><div id="facilityAerialPreview" role="img" aria-label="Letecký snímek sportoviště s vyznačenou polohou"></div><div class="facility-aerial-credit">Ortofoto © ČÚZK · poloha podle mapových dat</div></section>':'';\n let html=aerialPreview+mainInfo+'<div class="facility-favorite">'+favoriteButtonHtml('facility',f.id)+commentButtonHtml('facility',f.id)+placeFeedbackButtonHtml('facility',f.id,f.name)+'</div>'+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
+ let aerialPreview=f.coord?'<section class="facility-aerial"><div class="facility-aerial-heading">Letecký snímek sportoviště</div><div id="facilityAerialPreview" role="img" aria-label="Letecký snímek sportoviště s vyznačenou polohou"></div><div class="facility-aerial-credit">Ortofoto © ČÚZK · poloha podle mapových dat</div></section>':'';
+ let html=aerialPreview+mainInfo+'<div class="facility-favorite">'+favoriteButtonHtml('facility',f.id)+commentButtonHtml('facility',f.id)+placeFeedbackButtonHtml('facility',f.id,f.name)+'</div>'+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
   (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
  modal(f.name,html);if(f.coord)requestAnimationFrame(()=>renderFacilityAerialPreview(f));wireList();wireFavoriteButtons();wireCommentButtons();wirePlaceFeedbackButtons();
  $('#showFacilityOrtho')?.addEventListener('click',()=>{
