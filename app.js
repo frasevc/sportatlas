@@ -2706,7 +2706,7 @@ async function start(){
   rebuildClubLookupIndex();
   for(let [id,o] of Object.entries(overrides)){
    let c=lookup(id);if(!c)continue;
-   if(o.name)c.name=o.name;if(o.city)c.city=o.city;if(o.venue)c.venue=o.venue;
+   if(o.name)c.name=o.name;if(o.city)c.city=o.city;if(o.venue)c.venue=o.venue;if(o.description)c.description=o.description;
    if(o.website){c.website=o.website;c.officialWebsite=true}
    if(o.logo)c.logo=o.logo;if(o.location)venues[c.id]=o.location;
    if(o.ticketPortal)ticketPortals[c.id]={portal:o.ticketPortal};
