@@ -213,6 +213,7 @@ function livevysledkyGames(doc,league,sourceUrl){
    const scoreText=value
     .replace(/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/g,' ')
     .replace(/\d{1,2}\.\s*\d{1,2}\.(?:\s*\d{4})?/g,' ')
+    .replace(/\d{1,2}\.\s*(?:ledna|února|unora|března|brezna|dubna|května|kvetna|června|cervna|července|cervence|srpna|září|zari|října|rijna|listopadu|prosince)/gi,' ')
     .replace(/\d{1,2}:\d{2}/g,' ')
     .replace(/\b[123]\.\s*(?:tř|tr|př|pr)[^\s]*/gi,' ')
     .replace(/\b\d+\.\s*kolo\b/gi,' ');
