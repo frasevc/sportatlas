@@ -143,7 +143,7 @@ function hokejczGames(doc,league){
   match.sourceLabel='Český hokej';
   const key=[match.homeId,match.awayId,match.timestamp].join('|');
   const old=out.get(key);
-  const priority={live:4,scheduled:3,unconfirmed:2,finished:1};
+  const priority={live:4,finished:3,scheduled:2,unconfirmed:1};
   if(!old||priority[match.status]>priority[old.status])out.set(key,match);
  }
  return [...out.values()].sort((a,b)=>a.timestamp-b.timestamp);
