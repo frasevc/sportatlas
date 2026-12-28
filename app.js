@@ -1824,7 +1824,7 @@ function favoriteButtonHtml(type,id){
 function commentButtonHtml(type,id){return '<button type="button" class="secondary comment-open" data-comment-type="'+esc(type)+'" data-comment-id="'+esc(id)+'">Komentáře</button>'}
 function placeFeedbackButtonHtml(type,id,name){return '<button type="button" class="place-feedback-button" data-place-feedback data-feedback-type="'+esc(type)+'" data-feedback-id="'+esc(id)+'" data-feedback-name="'+esc(name||'')+'" title="Doplnit nebo opravit údaje"><span aria-hidden="true">✎</span><span>Doplnit nebo opravit údaje</span></button>'}
 function wirePlaceFeedbackButtons(){
- $('[data-place-feedback]').forEach(button=>button.onclick=()=>{
+ $$('[data-place-feedback]').forEach(button=>button.onclick=()=>{
   const type=button.dataset.feedbackType==='facility'?'sportoviště':'klub';
   const name=button.dataset.feedbackName||'Neznámé místo',id=button.dataset.feedbackId||'';
   modal('Doplnit nebo opravit údaje',
