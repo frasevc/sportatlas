@@ -3,7 +3,8 @@ import {clubs} from './data.js';
 const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
 const attr=(n,k)=>n?.attrs?.find(a=>a.name===k)?.value||'';
 const has=(n,c)=>attr(n,'class').split(/\s+/).includes(c);
-const liveFlag=n=>/\bLIVE\b|právě se hraje/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
+const liveFlag=n=>/\bLIVE\b|právě se hraje|probíhá|poločas|1\.\s*poločas|2\.\s*poločas/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
+const finishedFlag=n=>/\bFT\b|po zápase|konec|ukončen|finished|final/i.test(txt(n))||find(n,x=>/(^|\s)(finished|full-time|final)(\s|$)/i.test(attr(x,'class'))).length>0;
 function find(n,p){return n?[...(p(n)?[n]:[]),...(n.childNodes||[]).flatMap(x=>find(x,p))]:[]}
 function txt(n){return (n?.value||(n?.childNodes||[]).map(txt).join('')).replace(/\s+/g,' ').trim()}
 const byClass=(n,c)=>find(n,x=>has(x,c));
@@ -178,14 +179,17 @@ function footballSchedule(doc){
  for(let tr of byTag(doc,'tr').filter(n=>has(n,'game'))){
   let logos=byClass(tr,'logo').map(n=>attr(byTag(n,'img')[0],'alt')),home=logos[0],away=logos[1];
   let date=txt(byClass(tr,'date')[0])+' '+txt(byClass(tr,'time')[0]),sc=byClass(tr,'score')[0],link=attr(byTag(sc,'a')[0],'href');
-  let g=game(home,away,txt(sc),date,'https://www.chanceliga.cz'+link,liveFlag(tr),'F1');
+  let g=game(home,away,txt(sc),date,'https://www.chanceliga.cz'+link,liveFlag(tr),'F1',finishedFlag(tr));
   if(g&&link)out.push(g);
  }return out;
 }
-function game(home,away,score,date,link,explicitLive,league){
- let c=identify(home,league),ts=dateParse(date),sc=score.match(/^(\d+)\s*[:–-]\s*(\d+)$/);
+function game(home,away,score,date,link,explicitLive,league,explicitFinished=false){
+ let c=identify(home,league),ts=dateParse(date),sc=String(score||'').match(/(\d+)\s*[:–-]\s*(\d+)/);
  if(!c||!ts)return null;
- let status=explicitLive&&sc?'live':ts>Date.now()?'scheduled':sc&&Date.now()-ts>4*3600000?'finished':'unconfirmed',clock=/\d{1,2}:\d{2}/.test(date);
+ const elapsed=Date.now()-ts;
+ // A score attached to a match that has already started is live unless the
+ // source explicitly marks it as finished. This covers feeds that omit LIVE.
+ let status=explicitFinished&&sc?'finished':explicitLive&&sc?'live':ts>Date.now()?'scheduled':sc&&elapsed>=0&&elapsed<=4*3600000?'live':sc&&elapsed>4*3600000?'finished':'unconfirmed',clock=/\d{1,2}:\d{2}/.test(date);
  return {clubId:c.id,homeId:c.id,awayId:identify(away,league)?.id,home,away,score:sc&&status!=='scheduled'?[+sc[1],+sc[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',...(clock?{hour:'2-digit',minute:'2-digit'}:{})}).format(ts)+(clock?'':' · čas neurčen'),url:link,venueVerified:false};
 }
 function footballGames(doc,league){
@@ -195,13 +199,13 @@ function footballGames(doc,league){
   for(let li of byTag(bar,'li')){
    let teams=byClass(li,'team').map(n=>attr(byTag(n,'img')[0],'alt')),score=txt(byClass(li,'number')[0]),date=txt(byClass(li,'info-container')[0]);
    let link=attr(byTag(byClass(li,'number')[0],'a')[0],'href'),info=txt(byClass(li,'info-container')[0]);
-   let g=game(teams[0],teams[1],score,date,'https://www.chanceliga.cz'+link,liveFlag(li),league);if(g)out.push(g);
+   let g=game(teams[0],teams[1],score,date,'https://www.chanceliga.cz'+link,liveFlag(li),league,finishedFlag(li));if(g)out.push(g);
   }
  }else{
   for(let r of byTag(doc,'tr')){
    let h=byClass(r,'schedule_table__team--home')[0],a=byClass(r,'schedule_table__team--away')[0];if(!h||!a)continue;
    let name=n=>txt(byClass(n,'schedule_table__team__name')[0]),sc=byClass(r,'schedule_table__score__box')[0],date=txt(byClass(r,'schedule_table__date--full')[0]),link=attr(byTag(sc,'a')[0],'href');
-   let g=game(name(h),name(a),txt(sc),date,'https://www.chnliga.cz'+link,liveFlag(r),league);if(g)out.push(g);
+   let g=game(name(h),name(a),txt(sc),date,'https://www.chnliga.cz'+link,liveFlag(r),league,finishedFlag(r));if(g)out.push(g);
   }
  }return out;
 }
@@ -210,7 +214,7 @@ function hockeyGames(doc,league){
  for(let n of byClass(doc,'game-item')){
   let h=byClass(n,'team-left')[0],a=byClass(n,'team-right')[0],home=txt(byTag(h,'h4')[0]),away=txt(byTag(a,'h4')[0]),x=txt(byClass(h,'score')[0]),y=txt(byClass(a,'score')[0]),date=txt(byTag(byClass(n,'game-info')[0],'small')[0]);
   let href=attr(byTag(n,'a')[0],'href')||attr(n,'href'),url=href?new URL(href,'https://ceskyhokej.cz').href:'';
-  let g=game(home,away,/^\d+$/.test(x)&&/^\d+$/.test(y)?x+':'+y:'',date,url,liveFlag(n),league);if(g)out.push(g);
+  let g=game(home,away,/^\d+$/.test(x)&&/^\d+$/.test(y)?x+':'+y:'',date,url,liveFlag(n),league,finishedFlag(n));if(g)out.push(g);
  }
  if(out.length)return [...new Map(out.map(g=>[[g.home,g.away,g.timestamp].join('|'),g])).values()];
 
