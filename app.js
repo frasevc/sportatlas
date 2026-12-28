@@ -2418,11 +2418,11 @@ function updatePitch(){
  source.setData(empty());
 }
 function distance(a,b){if(!a||!b)return Infinity;let rad=Math.PI/180,dy=(a[1]-b[1])*rad,dx=(a[0]-b[0])*rad;return 6371000*Math.hypot(dy,dx*Math.cos((a[1]+b[1])*rad/2))}
-let audioCtx=null,nodes={},masterVolume=1,limiter=null;
+let audioCtx=null,nodes={},masterVolume=1,limiter=null,audioScene='nature',audioEventTimer=null,audioNext={};
 function setupAudio(){
  if(audioCtx)return;
  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
- limiter=audioCtx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=8;limiter.connect(audioCtx.destination);
+ limiter=audioCtx.createDynamicsCompressor();limiter.threshold.value=-18;limiter.knee.value=14;limiter.ratio.value=7;limiter.connect(audioCtx.destination);
  const makeLoop=(url,type,frequency)=>{
   const audio=new Audio(url);audio.loop=true;audio.preload='auto';
   const source=audioCtx.createMediaElementSource(audio),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
@@ -2431,21 +2431,83 @@ function setupAudio(){
   return {audio,gain};
  };
  nodes.people=makeLoop('/assets/crowd.flac','lowpass',2600);
- nodes.nature=makeLoop('/assets/wind.ogg','lowpass',1800);
-
- // A quiet, continuously moving filtered-noise bed gives the city a distant
- // traffic wash without introducing abrupt engine sounds or extra downloads.
- const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*3,audioCtx.sampleRate),channel=buffer.getChannelData(0);
- for(let i=0;i<channel.length;i++)channel[i]=(Math.random()*2-1)*.32;
- const trafficSource=audioCtx.createBufferSource();trafficSource.buffer=buffer;trafficSource.loop=true;
- const trafficFilter=audioCtx.createBiquadFilter();trafficFilter.type='lowpass';trafficFilter.frequency.value=420;trafficFilter.Q.value=.45;
- const trafficTexture=audioCtx.createGain();trafficTexture.gain.value=.82;
- const trafficMaster=audioCtx.createGain();trafficMaster.gain.value=0;
- trafficSource.connect(trafficFilter);trafficFilter.connect(trafficTexture);trafficTexture.connect(trafficMaster);trafficMaster.connect(limiter);trafficSource.start();
- const trafficLfo=audioCtx.createOscillator(),trafficDepth=audioCtx.createGain();
- trafficLfo.type='sine';trafficLfo.frequency.value=.075;trafficDepth.gain.value=.16;
- trafficLfo.connect(trafficDepth);trafficDepth.connect(trafficTexture.gain);trafficLfo.start();
- nodes.traffic={gain:trafficMaster,source:trafficSource,lfo:trafficLfo};
+ // Short reusable noise buffer for passing cars, rail movement and village ambience.
+ const noiseBuffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=noiseBuffer.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ nodes.noiseBuffer=noiseBuffer;
+ audioScene='nature';audioNext={};
+ audioEventTimer=setInterval(()=>{if(sound&&audioCtx?.state==='running')scheduleAmbientEvent()},1100);
+}
+function playTone({from=440,to=from,duration=.3,wave='sine',volume=.04,delay=0,pan=0}={}){
+ if(!audioCtx||!limiter)return;
+ const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),panner=audioCtx.createStereoPanner();
+ osc.type=wave;osc.frequency.setValueAtTime(Math.max(30,from),t);
+ if(to!==from)osc.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+duration);
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume*masterVolume),t+.025);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ panner.pan.value=pan;osc.connect(gain);gain.connect(panner);panner.connect(limiter);osc.start(t);osc.stop(t+duration+.04);
+}
+function playNoise({duration=1,volume=.04,low=100,high=900,delay=0,pan=0,shape='bandpass',swell=true}={}){
+ if(!audioCtx||!nodes.noiseBuffer)return;
+ const t=audioCtx.currentTime+delay,src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain(),panner=audioCtx.createStereoPanner();
+ src.buffer=nodes.noiseBuffer;src.loop=true;filter.type=shape;filter.frequency.value=high;filter.Q.value=shape==='bandpass'?1.1:.6;
+ const g=volume*masterVolume;gain.gain.setValueAtTime(.0001,t);
+ if(swell){gain.gain.linearRampToValueAtTime(g,t+duration*.45);gain.gain.linearRampToValueAtTime(.0001,t+duration)}
+ else{gain.gain.linearRampToValueAtTime(g,t+.08);gain.gain.setValueAtTime(g,t+duration*.65);gain.gain.linearRampToValueAtTime(.0001,t+duration)}
+ panner.pan.value=pan;src.connect(filter);filter.connect(gain);gain.connect(panner);panner.connect(limiter);src.start(t);src.stop(t+duration+.05);
+}
+function birdChirp(){
+ const count=2+Math.floor(Math.random()*3),base=2100+Math.random()*1300;
+ for(let i=0;i<count;i++)playTone({from:base+Math.random()*350,to:base+700+Math.random()*700,duration:.10+Math.random()*.11,wave:'sine',volume:.018+Math.random()*.012,delay:i*(.13+Math.random()*.06),pan:Math.random()*.8-.4});
+}
+function passingCar(){
+ const pan=Math.random()*.9-.45;
+ playNoise({duration:3.8+Math.random()*2.2,volume:.085,low:80,high:480,pan});
+ playTone({from:75+Math.random()*35,to:48+Math.random()*18,duration:3.5, wave:'sawtooth',volume:.012,pan});
+}
+function passingTram(){
+ const pan=Math.random()*.7-.35;
+ playNoise({duration:6.5,volume:.055,high:850,low:180,pan});
+ [0,.16,.34].forEach((d,i)=>playTone({from:720-i*85,to:680-i*80,duration:.42,wave:'sine',volume:.045,delay:d,pan}));
+ playTone({from:125,to:95,duration:5.8,wave:'sawtooth',volume:.016,pan});
+}
+function distantAmbulance(){
+ const pan=Math.random()*.5-.25;
+ for(let i=0;i<5;i++){
+  const t=i*.72;
+  playTone({from:660,to:920,duration:.7,wave:'sine',volume:.024,delay:t,pan});
+  playTone({from:920,to:660,duration:.7,wave:'sine',volume:.024,delay:t+.7,pan});
+ }
+}
+function dogBark(){
+ const pan=Math.random()*.8-.4;
+ for(let i=0;i<2+Math.floor(Math.random()*2);i++){
+  const d=i*(.28+Math.random()*.08);
+  playTone({from:145+Math.random()*35,to:82+Math.random()*22,duration:.17,wave:'sawtooth',volume:.045,delay:d,pan});
+  playNoise({duration:.16,volume:.04,high:700,low:170,delay:d,pan});
+ }
+}
+function circularSaw(){
+ const pan=Math.random()*.5-.25;
+ playTone({from:125,to:145,duration:4.5,wave:'sawtooth',volume:.012,pan});
+ playTone({from:250,to:290,duration:4.5,wave:'sawtooth',volume:.008,pan});
+ playNoise({duration:4.5,volume:.018,high:1900,low:650,pan});
+}
+function scheduleAmbientEvent(){
+ const now=Date.now(),scene=audioScene;
+ const ready=(key,seconds)=>!audioNext[key]||now>audioNext[key];
+ const later=(key,min,max)=>audioNext[key]=now+(min+Math.random()*(max-min))*1000;
+ if(scene==='city'){
+  if(ready('car',7)&&Math.random()<.30){passingCar();later('car',10,24)}
+  if(ready('tram',18)&&Math.random()<.10){passingTram();later('tram',35,85)}
+  if(ready('ambulance',55)&&Math.random()<.018){distantAmbulance();later('ambulance',100,220)}
+ }else if(scene==='village'){
+  if(ready('bird',3)&&Math.random()<.52){birdChirp();later('bird',5,13)}
+  if(ready('dog',16)&&Math.random()<.13){dogBark();later('dog',28,85)}
+  if(ready('saw',45)&&Math.random()<.035){circularSaw();later('saw',90,240)}
+ }else{
+  if(ready('bird',3)&&Math.random()<.68){birdChirp();later('bird',4,11)}
+ }
 }
 function nearestSettlement(){
  if(!map)return null;
@@ -2459,36 +2521,20 @@ function nearestSettlement(){
 }
 function updateAudio(){
  if(!audioCtx||!sound||!map)return;
- const center=map.getCenter(),zoom=map.getZoom();
- const place=nearestSettlement();
- const placeType=place?.type||'';
- const cityNearby=place&&['city','town','suburb'].includes(placeType)&&place.distance<1500;
- const villageNearby=place&&['village','hamlet'].includes(placeType)&&place.distance<850;
- const inCity=zoom>=11.8&&((urbanAtCenter&&!villageNearby)||cityNearby&&zoom>=12.2);
- const inVillage=!inCity&&zoom>=12.5&&villageNearby;
- let people=0,traffic=0,nature=0;
- if(inCity){
-  const urbanStrength=urbanAtCenter?1:Math.max(0,Math.min(1,(1500-place.distance)/950));
-  people=.9*Math.max(.55,urbanStrength);
-  traffic=.34*Math.max(.35,urbanStrength);
-  nature=.10;
- }else if(inVillage){
-  const villageStrength=Math.max(0,Math.min(1,(850-place.distance)/500));
-  people=.22*Math.max(.35,villageStrength);
-  traffic=.035;
-  nature=.62;
- }else{
-  // Outside built-up areas the soundscape becomes exclusively natural.
-  people=0;traffic=0;nature=.88;
- }
+ const zoom=map.getZoom(),place=nearestSettlement(),type=place?.type||'';
+ const cityNearby=place&&['city','town','suburb'].includes(type)&&place.distance<1500;
+ const villageNearby=place&&['village','hamlet'].includes(type)&&place.distance<900;
+ const city=zoom>=11.8&&((urbanAtCenter&&!villageNearby)||cityNearby&&zoom>=12.2);
+ const village=!city&&zoom>=12.3&&villageNearby;
+ const nextScene=city?'city':village?'village':'nature';
+ if(nextScene!==audioScene){audioScene=nextScene;audioNext={};}
+ const people=city ? 0.82 : village ? 0.12 : 0;
  const now=audioCtx.currentTime;
- nodes.people?.gain.gain.setTargetAtTime(masterVolume*people,now,1.15);
- nodes.traffic?.gain.gain.setTargetAtTime(masterVolume*traffic,now,1.8);
- nodes.nature?.gain.gain.setTargetAtTime(masterVolume*nature,now,1.6);
+ nodes.people?.gain.gain.setTargetAtTime(masterVolume*people,now,1.35);
 }
 async function enableAudioPlayback(){
  setupAudio();await audioCtx.resume();
- await Promise.all([nodes.people.audio.play(),nodes.nature.audio.play()]);
+ await nodes.people.audio.play();
  updateAudio();
 }
 function renderSoundButton(){
