@@ -239,13 +239,13 @@ async function get(url){
  let r=await fetch(url,{headers:{'User-Agent':'SportovniAtlas/2.0','Cache-Control':'no-cache'},signal:AbortSignal.timeout(18000)});
  if(!r.ok)throw Error('HTTP '+r.status);return parse(await r.text());
 }
-async function getHokejcz(url){
+async function getHokejcz(url,referer='https://www.hokej.cz/'){
  const r=await fetch(url,{
   headers:{
    'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
    'Accept':'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
    'Accept-Language':'cs-CZ,cs;q=0.9,en-US;q=0.8,en;q=0.7',
-   'Referer':'https://www.hokej.cz/',
+   'Referer':referer,
    'Cache-Control':'no-cache'
   },
   signal:AbortSignal.timeout(18000)
@@ -517,6 +517,24 @@ export async function officialState(){
    let games=[],gameSource=null,lastGameError=null;
    if(league[0]==='H'){
     try{
+     const overviewUrl=livevysledkyUrl(league,false),programUrl=livevysledkyUrl(league,true);
+     const [overviewDoc,programDoc]=await Promise.all([
+      getHokejcz(overviewUrl,'https://www.livevysledky.cz/hokej/'),
+      getHokejcz(programUrl,'https://www.livevysledky.cz/hokej/')
+     ]);
+     const overview=livevysledkyGames(overviewDoc,league,overviewUrl);
+     const program=livevysledkyGames(programDoc,league,programUrl);
+     const priority={live:4,finished:3,scheduled:2,unconfirmed:1},merged=new Map();
+     for(const match of [...program,...overview]){
+      const key=[match.homeId,match.awayId,match.timestamp].join('|'),old=merged.get(key);
+      if(!old||priority[match.status]>priority[old.status])merged.set(key,match);
+     }
+     games=[...merged.values()];
+     const minimum={H1:5,H2:5,H3:5}[league]||1;
+     if(games.length<minimum)throw Error('LiveVýsledky.cz vrátilo pouze '+games.length+' rozpoznatelných zápasů');
+     gameSource='LiveVýsledky.cz';
+    }catch(error){lastGameError=error;console.warn('[hockey-feed] '+league+' LiveVýsledky.cz: '+(error?.message||error))}
+    if(!gameSource)try{
      games=hokejczGames(await getHokejcz(hokejczGamesUrl(league)),league);
      const minimum={H1:5,H2:5,H3:10}[league]||1;
      if(games.length<minimum)throw Error('Hokej.cz vrátil pouze '+games.length+' rozpoznatelných zápasů');
