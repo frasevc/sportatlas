@@ -474,6 +474,26 @@ export async function officialState(){
     for(let g of games)if(g.status==='live'||!byUrl.has(g.url))byUrl.set(g.url,g);
     games=[...byUrl.values()];
    }
+   if(league[0]==='H'&&gameSource==='Český hokej'){
+    try{
+     const scoreboard=await hokejScoreboardGames(league);
+     const priority={live:4,finished:3,scheduled:2,unconfirmed:1},byKey=new Map();
+     const keyOf=g=>[g.homeId||g.clubId||g.home,g.awayId||g.away,g.timestamp].join('|');
+     for(const match of games)byKey.set(keyOf(match),match);
+     for(const match of scoreboard){
+      const key=keyOf(match),old=byKey.get(key);
+      if(!old||priority[match.status]>priority[old.status])byKey.set(key,{...old,...match,sourceLabel:'Český hokej'});
+     }
+     games=[...byKey.values()];
+    }catch(error){console.warn('[hockey-scoreboard] '+league+' '+(error?.message||error))}
+   }
+   const previous=new Map((entry.games||[]).map(g=>[[g.homeId||g.clubId||g.home,g.awayId||g.away,g.timestamp].join('|'),g]));
+   games=games.map(match=>{
+    const old=previous.get([match.homeId||match.clubId||match.home,match.awayId||match.away,match.timestamp].join('|'));
+    if(match.status==='finished')match.finishedAt=old?.finishedAt||(old?.status==='live'?now:now);
+    else if(old?.finishedAt)match.finishedAt=old.finishedAt;
+    return match;
+   });
    entry.games=games;entry.gameAt=now;entry.gameError=false;entry.gameSource=gameSource;
    if(league[0]==='H')console.log('[hockey-feed] '+league+' '+gameSource+': '+games.length+' matches, '+games.filter(g=>g.status==='live').length+' live, '+games.filter(g=>g.status==='scheduled'&&g.timestamp>Date.now()).length+' upcoming');
    // Venue verification is secondary: never delay standings and match data for it.
