@@ -207,7 +207,7 @@ function livevysledkyGames(doc,league,sourceUrl){
   const statusText=hockeyFold(value);
   if(/odlozeno|zruseno|neodehraje se|kontumac/.test(statusText))continue;
   const isLive=liveFlag(node)||/\blive\b|\bzive\b/.test(statusText);
-  const isFinished=finishedFlag(node)||/po prodlouzeni|po najezdech|\bkonec\b/.test(statusText);
+    const isFinished=finishedFlag(node)||/po prodl\.?|po prodlouzeni|po najezdech|\bkonec\b/.test(statusText);
   let score='';
   if(isLive||isFinished||timestamp<=now){
    const scoreText=value
