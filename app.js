@@ -2429,9 +2429,9 @@ const AUDIO_ASSETS={
  dog:'https://soundimage.org/wp-content/uploads/2023/05/Small-Dog-Barking.mp3',
  farm:'https://orangefreesounds.com/wp-content/uploads/2022/04/Farm-noises-sound-effect.mp3',
  villageAmbience:'https://soundimage.org/wp-content/uploads/2022/05/Amb_Suburban-Neighborhood_5-31-22.mp3',
- nightCity:'https://soundimage.org/wp-content/uploads/2019/04/Ambience_Suburban_Night.mp3',
- nightVillage:'https://soundimage.org/wp-content/uploads/2022/06/Birds-Before-Dawn_1.mp3',
- nightForest:'https://soundimage.org/wp-content/uploads/2022/06/Birds-Before-Dawn_3.mp3'
+ nightCity:'https://soundimage.org/wp-content/uploads/2019/09/Street_R29.mp3',
+ nightVillage:'https://soundimage.org/wp-content/uploads/2019/04/Ambience_Suburban_Night.mp3',
+ nightForest:'https://upload.wikimedia.org/wikipedia/commons/f/fe/Nature_sounds_ambience_in_a_Dordogne_pond.ogg'
 };
 function makeAmbientAudio(url,loop=false){
  const audio=new Audio(url);audio.preload='none';audio.loop=loop;audio.volume=0;audio.playsInline=true;return audio;
@@ -2487,7 +2487,7 @@ function scheduleAmbientEvent(){
   if(ready('siren')&&Math.random()<.006){startOneShot(nodes.citySiren,.48);later('siren',150,260);}
   if(ready('rail')&&Math.random()<.008){startOneShot(nodes.cityRail,.42);later('rail',100,190);}
  }
- if(audioScene==='village-day'||audioScene==='village-night'){
+ if(audioScene==='village-day'){
   if(ready('villageDog')&&Math.random()<.0035){startOneShot(nodes.dog,.22);later('villageDog',150,240);}
  }
 }
@@ -2505,8 +2505,8 @@ function audioLevelsForScene(scene){
  else if(scene==='village-day'){add('villageBirds',.30);add('villageAmbience',.42);add('farm',.48);}
  else if(scene==='nature-day'){add('forestBirds',.78);add('forestDawn',.62);}
  else if(scene==='city-night'){add('nightCity',.24);}
- else if(scene==='village-night'){add('nightVillage',.20);add('farm',.08);}
- else if(scene==='nature-night'){add('nightForest',.28);add('forestDawn',.10);}
+ else if(scene==='village-night'){add('nightVillage',.22);}
+ else if(scene==='nature-night'){add('nightForest',.30);}
  return levels;
 }
 function applyAudioLevels(duration=900){
