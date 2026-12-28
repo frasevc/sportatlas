@@ -2528,7 +2528,7 @@ function updateAudio(){
  const village=!city&&zoom>=12.3&&villageNearby;
  const nextScene=city?'city':village?'village':'nature';
  if(nextScene!==audioScene){audioScene=nextScene;audioNext={};}
- const people=city?.82:village?.12:0;
+ const people=city ? 0.82 : village ? 0.12 : 0;
  const now=audioCtx.currentTime;
  nodes.people?.gain.gain.setTargetAtTime(masterVolume*people,now,1.35);
 }
