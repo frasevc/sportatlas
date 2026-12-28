@@ -1,6 +1,6 @@
 import {clubs,leagues,cities} from './data.js';
 let supabaseClient=null,accountUser=null,accountNickname='',accountAvatarPath='',accountAvatarUrl='',accountPoints=0,accountSupporter=false;
-const PAYPAL_ME_URL=''; // Doplňte vlastní PayPal.Me adresu pro aktivaci plateb a QR kódu.
+const PAYPAL_ME_URL='https://paypal.me/sportovniatlas';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
