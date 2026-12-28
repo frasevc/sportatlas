@@ -76,18 +76,18 @@ const hokejczShortNames={
  },
  H3:{
   'BK Havlíčkův Brod':['Havl. Brod'],'DRACI PARS ŠUMPERK':['Šumperk'],
-  'HC Benátky n.J.':['Benátky n. Jiz.'],'HC Bobři Val. Meziříčí':['Val. Meziříčí'],
+  'HC Benátky n.J.':['Benátky n. Jiz.','Benátky nad Jizerou','Benatky nad Jizerou'],'HC Bobři Val. Meziříčí':['Val. Meziříčí','Valašské Meziříčí','Valasske Mezirici'],
   'HC Děčín':['Děčín'],'HC Kobra Praha':['Kobra Praha'],'HC Kopřivnice':['Kopřivnice'],
-  'HC Milevsko 1934':['Milevsko'],'HC Orli Znojmo':['Znojmo'],'HC Příbram':['Příbram'],
-  'HC RT TORAX PORUBA 2011':['Poruba'],'HC Slezan Opava s.r.o.':['Opava'],
-  'HC SPARTAK Uherský Brod':['Uherský Brod'],'HC Stadion Cheb':['Cheb'],
-  'HC Stadion Vrchlabí':['Vrchlabí'],'HHK Velké Meziříčí':['Velké Meziříčí'],
+  'HC Milevsko 1934':['Milevsko','HC Milevsko 2010'],'HC Orli Znojmo':['Znojmo','Orli Znojmo'],'HC Příbram':['Příbram'],
+  'HC RT TORAX PORUBA 2011':['Poruba','HC RT Torax Poruba'],'HC Slezan Opava s.r.o.':['Opava','Slezan Opava'],
+  'HC SPARTAK Uherský Brod':['Uherský Brod','HC Spartak Uherský Brod'],'HC Stadion Cheb':['Cheb'],
+  'HC Stadion Vrchlabí':['Vrchlabí','HC Vrchlabí'],'HHK Velké Meziříčí':['Velké Meziříčí'],
   'HK Kralupy n.Vltavou':['Kralupy'],'HK Kroměříž':['Kroměříž'],
   'HK Nový Jičín':['Nový Jičín'],'IHC Králové Písek':['Písek'],
   'LHK Jestřábi Prostějov':['Prostějov PRO','Jestřábi Prostějov'],
-  'MOSTEČTÍ LVI':['Most'],'SHKM Hodonín':['Hodonín'],'SK Kadaň':['Kadaň'],
+  'MOSTEČTÍ LVI':['Most','Mostečtí Lvi'],'SHKM Hodonín':['Hodonín','SHK Hodonín'],'SK Kadaň':['Kadaň','SK Trhači Kadaň'],
   'SK Prostějov 1913':['Prostějov PRS','Prostějov 1913'],
-  'SKLH Žďár n. Sázavou':['Žďár n. Sázavou'],
+  'SKLH Žďár n. Sázavou':['Žďár n. Sázavou','Žďár nad Sázavou','Zdar Nad Sazavou'],
   'Slovan Ústí n.Labem':['Ústí nad Labem'],'TECHNIKA HOCKEY BRNO':['Technika Brno']
  }
 };
@@ -152,6 +152,84 @@ function hokejczGames(doc,league){
   const key=[match.homeId,match.awayId,match.timestamp].join('|');
   const old=out.get(key);
   const priority={live:4,scheduled:3,unconfirmed:2,finished:1};
+  if(!old||priority[match.status]>priority[old.status])out.set(key,match);
+ }
+ return [...out.values()].sort((a,b)=>a.timestamp-b.timestamp);
+}
+
+const livevysledkyPaths={H1:'tipsport-extraliga',H2:'maxa-liga',H3:'2-liga'};
+function livevysledkyUrl(league,program=false){
+ const path=livevysledkyPaths[league];
+ if(!path)throw Error('Neznámá hokejová soutěž '+league);
+ return 'https://www.livevysledky.cz/hokej/cesko/'+path+'/'+(program?'program/':'');
+}
+const monthWords={'ledna':1,'února':2,'unora':2,'března':3,'brezna':3,'dubna':4,'května':5,'kvetna':5,'června':6,'cervna':6,'července':7,'cervence':7,'srpna':8,'září':9,'zari':9,'října':10,'rijna':10,'listopadu':11,'prosince':12};
+function livevysledkyTimestamp(value,context){
+ const time=value.match(/\b(\d{1,2}):(\d{2})\b/)||context.match(/\b(\d{1,2}):(\d{2})\b/);
+ if(!time)return null;
+ const combined=value+' '+context;
+ const full=combined.match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
+ let day,month,year;
+ if(full){day=+full[1];month=+full[2];year=+full[3];}
+ else{
+  const numeric=combined.match(/(\d{1,2})\.\s*(\d{1,2})\.(?:\s*(\d{4}))?/);
+  const word=combined.match(/(\d{1,2})\.\s*(ledna|února|unora|března|brezna|dubna|května|kvetna|června|cervna|července|cervence|srpna|září|zari|října|rijna|listopadu|prosince)/i);
+  if(numeric){day=+numeric[1];month=+numeric[2];year=numeric[3]?+numeric[3]:null;}
+  else if(word){day=+word[1];month=monthWords[word[2].toLocaleLowerCase('cs')]||monthWords[word[2].toLowerCase()];year=null;}
+  else return null;
+  if(!year){const current=new Date(),currentYear=current.getFullYear(),currentMonth=current.getMonth()+1;year=month<currentMonth?currentYear+1:currentYear;}
+ }
+ return pragueDate(year,month,day,+time[1],+time[2]);
+}
+function livevysledkyGames(doc,league,sourceUrl){
+ const entries=hokejczEntries(league),candidates=find(doc,n=>{
+  if(!n?.tagName||n.tagName==='html'||n.tagName==='body')return false;
+  const value=txt(n);
+  return /\b\d{1,2}:\d{2}\b/.test(value)&&hokejczMatches(value,entries).length===2;
+ });
+ candidates.sort((a,b)=>txt(a).length-txt(b).length);
+ const out=new Map(),now=Date.now();
+ for(const node of candidates){
+  const value=txt(node),matched=hokejczMatches(value,entries);
+  if(matched.length!==2)continue;
+  const ordered=matched.map(entry=>({entry,position:hokejczPosition(entry,value)})).filter(x=>x.position);
+  if(ordered.length!==2)continue;
+  ordered.sort((a,b)=>a.position.pos-b.position.pos);
+  const home=ordered[0].entry.club,away=ordered[1].entry.club;
+  let context=value,parent=node.parentNode;
+  for(let depth=0;parent&&depth<6;depth++,parent=parent.parentNode){
+   const parentText=txt(parent);
+   if(/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}|\d{1,2}\.\s*(?:ledna|února|unora|března|brezna|dubna|května|kvetna|června|cervna|července|cervence|srpna|září|zari|října|rijna|listopadu|prosince)/i.test(parentText)){context=parentText;break;}
+  }
+  const timestamp=livevysledkyTimestamp(value,context);
+  if(!Number.isFinite(timestamp))continue;
+  const statusText=hockeyFold(value);
+  if(/odlozeno|zruseno|neodehraje se|kontumac/.test(statusText))continue;
+  const isLive=liveFlag(node)||/\blive\b|\bzive\b/.test(statusText);
+  const isFinished=finishedFlag(node)||/po prodlouzeni|po najezdech|\bkonec\b/.test(statusText);
+  let score='';
+  if(isLive||isFinished||timestamp<=now){
+   const scoreText=value
+    .replace(/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/g,' ')
+    .replace(/\d{1,2}\.\s*\d{1,2}\.(?:\s*\d{4})?/g,' ')
+    .replace(/\d{1,2}:\d{2}/g,' ')
+    .replace(/\b[123]\.\s*(?:tř|tr|př|pr)[^\s]*/gi,' ')
+    .replace(/\b\d+\.\s*kolo\b/gi,' ');
+   const numbers=[...scoreText.matchAll(/(?:^|\s)(\d{1,2})(?=\s|$)/g)].map(m=>Number(m[1]));
+   if(numbers.length>=2)score=numbers[0]+':'+numbers[1];
+  }
+  const scoreMatch=score.match(/^(\d+):(\d+)$/);
+  let status=isFinished?'finished':isLive?'live':timestamp>now?'scheduled':scoreMatch&&now-timestamp<=4*3600000?'live':scoreMatch?'finished':'unconfirmed';
+  const href=attr(byTag(node,'a')[0],'href');
+  const url=href?(href.startsWith('http')?href:'https://www.livevysledky.cz'+href):sourceUrl;
+  const match={
+   clubId:home.id,homeId:home.id,awayId:away.id,home:home.name,away:away.name,
+   score:scoreMatch&&status!=='scheduled'?[+scoreMatch[1],+scoreMatch[2]]:null,status,timestamp,
+   start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(timestamp),
+   url,venueVerified:false,sourceLabel:'LiveVýsledky.cz'
+  };
+  const key=[match.homeId,match.awayId,match.timestamp].join('|');
+  const old=out.get(key),priority={live:4,scheduled:3,unconfirmed:2,finished:1};
   if(!old||priority[match.status]>priority[old.status])out.set(key,match);
  }
  return [...out.values()].sort((a,b)=>a.timestamp-b.timestamp);
