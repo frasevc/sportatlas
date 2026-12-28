@@ -1,5 +1,6 @@
 import {clubs,leagues,cities} from './data.js';
-let supabaseClient=null,accountUser=null,accountNickname='',accountAvatarPath='',accountAvatarUrl='';
+let supabaseClient=null,accountUser=null,accountNickname='',accountAvatarPath='',accountAvatarUrl='',accountPoints=0,accountSupporter=false;
+const PAYPAL_ME_URL=''; // Doplňte vlastní PayPal.Me adresu pro aktivaci plateb a QR kódu.
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1792,9 +1793,9 @@ async function initAccount(){
 async function setAccountUser(user){accountUser=user;await loadAccountNickname();await loadAccountFavorites();syncFavoriteButtons();renderAccountButton()}
 async function loadAccountNickname(){
  if(!supabaseClient||!accountUser)return;
- const {data,error}=await supabaseClient.from('profiles').select('nickname,avatar_path').eq('id',accountUser.id).maybeSingle();
+ const {data,error}=await supabaseClient.from('profiles').select('nickname,avatar_path,points,is_supporter').eq('id',accountUser.id).maybeSingle();
  if(error)console.warn('Profil se nepodařilo načíst:',error.message);
- accountNickname=data?.nickname||'';accountAvatarPath=data?.avatar_path||'';await loadAccountAvatar();renderAccountButton();
+ accountNickname=data?.nickname||'';accountAvatarPath=data?.avatar_path||'';accountPoints=Number(data?.points)||0;accountSupporter=!!data?.is_supporter;await loadAccountAvatar();renderAccountButton();
 }
 let accountFavorites=[];
 const clubFavoriteCountCache=new Map();
@@ -1817,6 +1818,8 @@ async function loadAccountFavorites(){
 function publicAvatarUrl(path){if(!supabaseClient||!path)return '';return supabaseClient.storage.from('profile-avatars').getPublicUrl(path).data?.publicUrl||''}
 async function loadAccountAvatar(){accountAvatarUrl=publicAvatarUrl(accountAvatarPath)}
 function accountAvatarFallback(){return esc((accountNickname.trim().split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]||'').join('')||'SA').toUpperCase())}
+function profileLevelInfo(points,isSupporter=false){if(isSupporter)return {name:'Profesionál',className:'professional',color:'#d5a43b',next:null,progress:100};const p=Math.max(0,Number(points)||0);if(p>=150)return {name:'Ambasador sportu',className:'ambassador',color:'#b77a38',next:null,progress:100};if(p>=60)return {name:'Sportovní srdcař',className:'heart',color:'#9270c5',next:150,progress:Math.round((p-60)/90*100)};if(p>=20)return {name:'Aktivní sportovec',className:'active',color:'#4c8db8',next:60,progress:Math.round((p-20)/40*100)};return {name:'Nadšený sportovec',className:'enthusiast',color:'#d9ded5',next:20,progress:Math.round(p/20*100)}}
+function profileLevelBadgeHtml(points,isSupporter=false){const level=profileLevelInfo(points,isSupporter);return '<span class="profile-level-badge level-'+level.className+'">'+esc(level.name)+'</span>'}
 function renderAccountAvatar(){const el=$('#accountAvatarPreview');if(!el)return;el.innerHTML=accountAvatarUrl?'<img src="'+esc(accountAvatarUrl)+'" alt="Profilová fotografie">':'<span>'+accountAvatarFallback()+'</span>'}
 function renderAccountButton(){const b=$('#accountBtn');if(!b)return;b.textContent=accountUser?(accountNickname||'Můj účet'):'Přihlásit se';b.title=accountUser?'Přihlášený účet':'Přihlášení a registrace'}
 function accountNotice(message,type='info'){const el=$('#accountMessage');if(!el)return;el.textContent=message;el.className='account-message '+type;el.hidden=!message}
@@ -1888,12 +1891,17 @@ async function openComments(type,id){
  if(!supabaseClient){$('#modalBody').innerHTML='<p>Komentáře se nepodařilo načíst. Zkus to prosím znovu.</p>';return}
  const {data,error}=await supabaseClient.from('comments').select('id,user_id,author_nickname,author_avatar_path,content,created_at,parent_comment_id').eq('entity_type',type).eq('entity_id',String(id)).eq('is_visible',true).order('created_at',{ascending:true}).limit(200);
  if(error){$('#modalBody').innerHTML='<p>Komentáře se nepodařilo načíst: '+esc(error.message)+'</p>';return}
- const rows=data||[],topLevel=rows.filter(item=>!item.parent_comment_id),replies=rows.filter(item=>item.parent_comment_id);
+ const rows=data||[];
+ const authorIds=[...new Set(rows.map(item=>item.user_id).filter(Boolean))];
+ let authorLevels=new Map();
+ if(authorIds.length){const {data:levels,error:levelsError}=await supabaseClient.rpc('get_comment_author_levels',{p_user_ids:authorIds});if(!levelsError)authorLevels=new Map((levels||[]).map(item=>[item.user_id,item]));}
+ const topLevel=rows.filter(item=>!item.parent_comment_id),replies=rows.filter(item=>item.parent_comment_id);
  const repliesByParent=new Map();for(const reply of replies){const bucket=repliesByParent.get(reply.parent_comment_id)||[];bucket.push(reply);repliesByParent.set(reply.parent_comment_id,bucket)}
  const renderOne=(item,isReply=false)=>{
   const own=accountUser&&item.user_id===accountUser.id;
   const date=new Date(item.created_at),dateText=Number.isNaN(date.getTime())?'':date.toLocaleString('cs-CZ',{dateStyle:'short',timeStyle:'short'});
-  return '<article class="comment-item '+(isReply?'comment-reply-item':'')+'" data-comment-row="'+esc(item.id)+'"><div class="comment-avatar">'+commentAvatarHtml(item.author_avatar_path,item.author_nickname)+'</div><div class="comment-main"><div class="comment-meta"><b>'+esc(item.author_nickname||'Sportovec')+'</b><time>'+esc(dateText)+'</time></div><p class="comment-content">'+esc(item.content)+'</p>'+(own?'<div class="comment-own-actions"><button type="button" data-comment-edit="'+esc(item.id)+'">Upravit</button><button type="button" data-comment-delete="'+esc(item.id)+'">Smazat</button></div>':'')+'</div></article>';
+  const authorLevel=authorLevels.get(item.user_id),levelInfo=profileLevelInfo(authorLevel?.points,authorLevel?.is_supporter);
+  return '<article class="comment-item '+(isReply?'comment-reply-item':'')+'" data-comment-row="'+esc(item.id)+'"><div class="comment-avatar level-ring level-'+levelInfo.className+'">'+commentAvatarHtml(item.author_avatar_path,item.author_nickname)+'</div><div class="comment-main"><div class="comment-meta"><b>'+esc(item.author_nickname||'Sportovec')+'</b> '+profileLevelBadgeHtml(authorLevel?.points,authorLevel?.is_supporter)+'<time>'+esc(dateText)+'</time></div><p class="comment-content">'+esc(item.content)+'</p>'+(own?'<div class="comment-own-actions"><button type="button" data-comment-edit="'+esc(item.id)+'">Upravit</button><button type="button" data-comment-delete="'+esc(item.id)+'">Smazat</button></div>':'')+'</div></article>';
  };
  const commentsHtml=topLevel.length?topLevel.map(item=>{
   const itemReplies=repliesByParent.get(item.id)||[];
@@ -3141,5 +3149,5 @@ function suggestCompetitions(hint){
  });
 }
 $('#leagueBtn').onclick=showCompetitionExplorer;
-$('#contactBtn').onclick=()=>modal('Kontakt','<div class="contact-card"><b>Sportovní atlas</b><p>Poznatky, návrhy na zlepšení a stížnosti můžete poslat na</p><a href="mailto:sportovniatlas@seznam.cz?subject=Sportovní%20atlas">sportovniatlas@seznam.cz</a></div>');
+$('#contactBtn').onclick=()=>modal('Kontakt a podpora','<div class="contact-card"><b>Sportovní atlas</b><p>Poznatky, návrhy na zlepšení a stížnosti můžete poslat na</p><a href="mailto:sportovniatlas@seznam.cz?subject=Sportovní%20atlas">sportovniatlas@seznam.cz</a></div><section class="support-card"><div class="support-card-heading"><span>♥</span><div><b>Podpořit Sportovní atlas</b><small>Pomozte nám atlas dál rozvíjet.</small></div></div>'+(PAYPAL_ME_URL?'<a class="support-paypal" href="'+esc(PAYPAL_ME_URL)+'" target="_blank" rel="noopener">Podpořit přes PayPal ↗</a><img class="support-qr" alt="QR kód pro podporu přes PayPal" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data='+encodeURIComponent(PAYPAL_ME_URL)+'"><p class="support-note">Po potvrzení platby bude možné připsat podporovateli zvláštní status Profesionál.</p>':'<p class="support-note">Platební odkaz a QR kód budou aktivovány po nastavení PayPal.Me adresy. Zatím zde není aktivní žádná platba a body se za kliknutí nepřidělují.</p>')+'</section><p class="support-level-note">Aktivita v atlasu přináší body. Finanční podpora je samostatná cesta k úrovni Profesionál.</p>');
 
