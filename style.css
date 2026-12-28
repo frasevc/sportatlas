@@ -439,3 +439,31 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 @media(min-width:701px){
  #modal{width:min(640px,calc(100vw - 48px))}
 }
+
+/* Discreet, clearly labeled action for reporting or correcting place information. */
+#detail .place-feedback-button,
+#modalBody .place-feedback-button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:30px;padding:6px 9px;border:1px solid #d8dfd3;border-radius:7px;
+ background:#fbfcf8;color:#53665c;font-size:11px;font-weight:650;line-height:1.25;
+ cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+}
+#detail .place-feedback-button>span:first-child,
+#modalBody .place-feedback-button>span:first-child{font-size:15px;line-height:1;color:#9a7848}
+#detail .place-feedback-button:hover,
+#modalBody .place-feedback-button:hover{background:#f4f2e9;border-color:#c9b991;color:#374f47}
+#detail .detail-community .place-feedback-button{margin-left:auto}
+#modalBody .place-feedback-intro{font-size:12px;line-height:1.55;color:var(--muted)}
+#modalBody .place-feedback-form{display:grid;gap:8px;margin-top:12px}
+#modalBody .place-feedback-form label{font-size:11px;font-weight:700;color:var(--ink)}
+#modalBody .place-feedback-form select,
+#modalBody .place-feedback-form input,
+#modalBody .place-feedback-form textarea{width:100%;padding:9px 10px;border:1px solid #d9dfd5;border-radius:8px;background:#fffef9;color:var(--ink);font:inherit;font-size:12px}
+#modalBody .place-feedback-form textarea{resize:vertical;min-height:90px;line-height:1.45}
+#modalBody .place-feedback-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+#modalBody .place-feedback-note{margin:0;font-size:10px;line-height:1.45;color:var(--muted)}
+@media(max-width:520px){
+ #detail .detail-community .place-feedback-button{margin-left:0}
+ #detail .place-feedback-button,#modalBody .place-feedback-button{font-size:10px}
+ #modalBody .place-feedback-actions{flex-wrap:wrap}
+}
