@@ -76,7 +76,7 @@ const hokejczShortNames={
  },
  H3:{
   'BK Havlíčkův Brod':['Havl. Brod'],'DRACI PARS ŠUMPERK':['Šumperk'],
-  'HC Benátky n.J.':['Benátky n. Jiz.','Benátky nad Jizerou','Benatky nad Jizerou'],'HC Bobři Val. Meziříčí':['Val. Meziříčí','Valašské Meziříčí','Valasske Mezirici'],
+  'HC Benátky n.J.':['Benátky n. Jiz.','Benátky nad Jizerou','Benatky nad Jizerou'],'HC Bobři Val. Meziříčí':['Val. Meziříčí','HC Bobři Valašské Meziříčí'],
   'HC Děčín':['Děčín'],'HC Kobra Praha':['Kobra Praha'],'HC Kopřivnice':['Kopřivnice'],
   'HC Milevsko 1934':['Milevsko','HC Milevsko 2010'],'HC Orli Znojmo':['Znojmo','Orli Znojmo'],'HC Příbram':['Příbram'],
   'HC RT TORAX PORUBA 2011':['Poruba','HC RT Torax Poruba'],'HC Slezan Opava s.r.o.':['Opava','Slezan Opava'],
@@ -131,7 +131,7 @@ function hokejczGames(doc,league){
   const statusText=hockeyFold(value);
   if(/odlozeno|zruseno|neodehraje se|kontumac/.test(statusText))continue;
   const isLive=liveFlag(node)||/\bzive\b/.test(statusText);
-  const isFinished=finishedFlag(node)||/po prodlouzeni|po najezdech|\bkonec\b/.test(statusText);
+  const isFinished=finishedFlag(node)||/po prodl\\.?|po prodlouzeni|po najezdech|\\bkonec\\b/.test(statusText);
   let score='';
   if(isLive||isFinished){
    const scoreText=value
