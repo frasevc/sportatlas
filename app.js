@@ -1825,24 +1825,39 @@ function commentButtonHtml(type,id){return '<button type="button" class="seconda
 function placeFeedbackButtonHtml(type,id,name){return '<button type="button" class="place-feedback-button" data-place-feedback data-feedback-type="'+esc(type)+'" data-feedback-id="'+esc(id)+'" data-feedback-name="'+esc(name||'')+'" title="Doplnit nebo opravit údaje"><span aria-hidden="true">✎</span><span>Doplnit nebo opravit údaje</span></button>'}
 function wirePlaceFeedbackButtons(){
  $$('[data-place-feedback]').forEach(button=>button.onclick=()=>{
-  const type=button.dataset.feedbackType==='facility'?'sportoviště':'klub';
+  const entityType=button.dataset.feedbackType==='facility'?'facility':'club';
+  const type=entityType==='facility'?'sportoviště':'klub';
   const name=button.dataset.feedbackName||'Neznámé místo',id=button.dataset.feedbackId||'';
   modal('Doplnit nebo opravit údaje',
-   '<p class="place-feedback-intro">Našli jste chybu, chybějící informaci nebo chcete nahlásit problém? Napište nám. Podnět se připraví jako e-mail na <b>sportovniatlas@seznam.cz</b>.</p>'+
+   '<p class="place-feedback-intro">Našli jste chybu, chybějící informaci nebo chcete nahlásit problém? Napište nám. Podnět odešleme přímo správci Sportovního atlasu.</p>'+
    '<form id="placeFeedbackForm" class="place-feedback-form">'+
    '<label for="placeFeedbackCategory">Čeho se podnět týká?</label><select id="placeFeedbackCategory" required><option value="Doplnění informací">Doplnění informací</option><option value="Oprava nesprávných údajů">Oprava nesprávných údajů</option><option value="Nesprávná poloha">Nesprávná poloha</option><option value="Neexistující nebo uzavřené místo">Místo neexistuje nebo je uzavřené</option><option value="Jiné hlášení">Jiné hlášení</option></select>'+
    '<label for="placeFeedbackMessage">Popis podnětu</label><textarea id="placeFeedbackMessage" rows="4" required maxlength="3000" placeholder="Co bychom měli doplnit, opravit nebo prověřit?"></textarea>'+
    '<label for="placeFeedbackEmail">Kontaktní e-mail (nepovinné)</label><input id="placeFeedbackEmail" type="email" maxlength="254" placeholder="vas@email.cz">'+
-   '<div class="place-feedback-actions"><button type="button" class="secondary" id="placeFeedbackCancel">Zrušit</button><button type="submit" class="primary">Pokračovat na e-mail</button></div>'+
-   '<p class="place-feedback-note">E-mail se otevře ve vaší poštovní aplikaci. Odeslání ještě potvrdíte sami.</p></form>');
+   '<label class="place-feedback-honeypot" aria-hidden="true">Webová stránka<input id="placeFeedbackWebsite" type="text" tabindex="-1" autocomplete="off"></label>'+
+   '<div class="place-feedback-actions"><button type="button" class="secondary" id="placeFeedbackCancel">Zrušit</button><button type="submit" class="primary" id="placeFeedbackSubmit">Odeslat</button></div>'+
+   '<p class="place-feedback-note">Podnět se odešle přímo z webu. E-mailovou aplikaci už nebude potřeba otevírat.</p></form>');
   $('#placeFeedbackCancel').onclick=()=>$('#modal').close();
-  $('#placeFeedbackForm').onsubmit=event=>{
+  $('#placeFeedbackForm').onsubmit=async event=>{
    event.preventDefault();
+   const submit=$('#placeFeedbackSubmit');
    const category=$('#placeFeedbackCategory').value,message=$('#placeFeedbackMessage').value.trim(),email=$('#placeFeedbackEmail').value.trim();
    if(!message){$('#placeFeedbackMessage').focus();return}
-   const body=['Dobrý den,','', 'rád/a bych poslal/a podnět k '+type+': '+name,'ID záznamu: '+id,'Kategorie: '+category,'','Popis: '+message,email?'Kontaktní e-mail: '+email:'','', 'Děkuji.'].filter(Boolean).join('\n');
-   const subject='Sportovní atlas – '+category+': '+name;
-   window.location.href='mailto:sportovniatlas@seznam.cz?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+   submit.disabled=true;submit.textContent='Odesílám…';
+   try{
+    for(let attempt=0;attempt<20&&!supabaseClient;attempt++)await new Promise(resolve=>setTimeout(resolve,150));
+    if(!supabaseClient)throw new Error('Odesílání není nyní dostupné. Zkuste to prosím později.');
+    const {data,error}=await supabaseClient.functions.invoke('submit-place-feedback',{body:{
+     entityType,entityId:id,entityName:name,category,message,contactEmail:email,website:$('#placeFeedbackWebsite').value
+    }});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    modal('Podnět byl odeslán','<div class="place-feedback-success"><strong>Děkujeme za pomoc!</strong><p>Váš podnět k '+esc(name)+' jsme úspěšně přijali a předali správci Sportovního atlasu.</p></div>');
+   }catch(error){
+    const errorMessage=error?.message||'Podnět se nepodařilo odeslat. Zkuste to prosím znovu.';
+    const note=$('.place-feedback-note');if(note)note.textContent=errorMessage;
+    submit.disabled=false;submit.textContent='Odeslat';
+   }
   };
  });
 }
