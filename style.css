@@ -481,3 +481,12 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 #results:empty{display:none}
 #results .results-list{max-height:none;overflow:visible;margin-top:0}
 #results .results-list button{overflow-wrap:anywhere}
+
+
+/* Keep club search visible while long club details scroll independently. */
+@media(min-width:701px){
+ .sidebar{overflow:hidden;}
+ .sidebar>.intro{flex:0 0 auto;}
+ .sidebar>#detail{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+}
+#detail .official-website-button{font-weight:750;box-shadow:0 2px 6px #263e4030;}
