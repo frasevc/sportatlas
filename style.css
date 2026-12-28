@@ -85,6 +85,13 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 @media(max-width:700px){#detail{max-height:none;overflow:visible}}
 
 /* Cleaner hierarchy for standalone sport-facility details */
+.facility-aerial{margin:0 0 14px;border:1px solid #d9ddcf;border-radius:12px;overflow:hidden;background:#e8ebdf}
+.facility-aerial-heading{padding:9px 12px 7px;font-size:12px;font-weight:750;letter-spacing:.25px;color:#30473f}
+#facilityAerialPreview{height:230px;width:100%;background:#dce1d4}
+#facilityAerialPreview .maplibregl-canvas{outline:none}
+.facility-aerial-credit{padding:6px 10px 7px;font-size:10px;color:#68756b;background:#f2f2e9}
+.facility-aerial-error{height:100%;display:grid;place-items:center;padding:18px;text-align:center;color:#68756b;font-size:12px}
+@media(max-width:700px){#facilityAerialPreview{height:190px}}
 #modalBody .facility-summary{padding:2px 0 10px}
 #modalBody .facility-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 #modalBody .facility-tag{display:inline-flex;align-items:center;border:1px solid #d8ddcf;background:#eef0e5;color:#40534a;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:650}
