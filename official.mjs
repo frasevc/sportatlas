@@ -98,11 +98,11 @@ function dateParse(s){
  m=s.match(/(\d{2})\/(\d{2})\/(\d{2})[\s\S]*?(\d{1,2}):(\d{2})/);
  return m?pragueDate(2000+ +m[3],+m[2],+m[1],+m[4],+m[5]):null;
 }
-let hokejScoreboardCache=null,hokejScoreboardCacheAt=0,hokejScoreboardPending=null;
-async function hokejScoreboardGames(){
- if(hokejScoreboardCache&&Date.now()-hokejScoreboardCacheAt<300000)return hokejScoreboardCache;
- if(hokejScoreboardPending)return hokejScoreboardPending;
- hokejScoreboardPending=(async()=>{
+const hokejScoreboardCache=new Map(),hokejScoreboardCacheAt=new Map(),hokejScoreboardPending=new Map();
+async function hokejScoreboardGames(league){
+ if(hokejScoreboardCache.has(league)&&Date.now()-(hokejScoreboardCacheAt.get(league)||0)<300000)return hokejScoreboardCache.get(league);
+ if(hokejScoreboardPending.has(league))return hokejScoreboardPending.get(league);
+ const pending=(async()=>{
   const now=Date.now(),dates=[];
   // The scoreboard also contains scheduled games. Include the next two weeks,
   // not just the previous 12 days, so a club's next fixture is not skipped
@@ -129,7 +129,8 @@ async function hokejScoreboardGames(){
      const hasScore=raw.score_home!==null&&raw.score_home!==undefined&&raw.score_visitor!==null&&raw.score_visitor!==undefined&&Number.isFinite(homeScore)&&Number.isFinite(awayScore);
      const statusText=String(raw.match_status||raw.match_actual_time_name||'').toLocaleLowerCase('cs');
      const status=/prob[ií]h|tretin|třetin|p[aá]uza|live/.test(statusText)?'live':/po z[aá]pase|konec/.test(statusText)?'finished':hasScore&&timestamp<Date.now()-4*3600000?'finished':timestamp>Date.now()?'scheduled':'unconfirmed';
-     const homeClub=identify(home,'H1'),awayClub=identify(away,'H1');
+     const homeClub=identify(home,league),awayClub=identify(away,league);
+     if(!homeClub||!awayClub)continue;
      const item={
       id:String(raw.hokejcz_id||[home,away,timestamp].join('|')),
       home,away,homeId:homeClub?.id,awayId:awayClub?.id,
@@ -146,11 +147,13 @@ async function hokejScoreboardGames(){
   }
   return [...out.values()].sort((a,b)=>a.timestamp-b.timestamp);
  })();
+ hokejScoreboardPending.set(league,pending);
  try{
-  hokejScoreboardCache=await hokejScoreboardPending;
-  hokejScoreboardCacheAt=Date.now();
-  return hokejScoreboardCache;
- }finally{hokejScoreboardPending=null}
+  const result=await pending;
+  hokejScoreboardCache.set(league,result);
+  hokejScoreboardCacheAt.set(league,Date.now());
+  return result;
+ }finally{hokejScoreboardPending.delete(league)}
 }
 
 function footballSchedule(doc){
@@ -279,9 +282,9 @@ export async function officialState(){
    let games=[],gameSource=null,lastGameError=null;
    try{const d=await get(urls.games);games=league[0]==='F'?footballGames(d,league):hockeyGames(d,league);if(!games.length)throw Error('Oficiální svaz nevrátil rozpoznatelné zápasy');gameSource='Český hokej'}
    catch(error){lastGameError=error}
-   if(league==='H1'){
+   if(league[0]==='H'){
     try{
-     const scoreboard=await hokejScoreboardGames();
+     const scoreboard=await hokejScoreboardGames(league);
      if(scoreboard.length){
       const combined=new Map(games.map(g=>[[String(g.home||'').toLocaleLowerCase('cs'),String(g.away||'').toLocaleLowerCase('cs'),g.timestamp].join('|'),g]));
       for(const match of scoreboard)combined.set([[match.home.toLocaleLowerCase('cs'),match.away.toLocaleLowerCase('cs'),match.timestamp].join('|'),match]);
