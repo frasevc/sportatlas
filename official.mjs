@@ -201,7 +201,7 @@ function game(home,away,score,date,link,explicitLive,league,explicitFinished=fal
  const elapsed=Date.now()-ts;
  // A score attached to a match that has already started is live unless the
  // source explicitly marks it as finished. This covers feeds that omit LIVE.
- let status=explicitFinished&&sc?'finished':explicitLive&&sc?'live':ts>Date.now()?'scheduled':sc&&elapsed>=0&&elapsed<=4*3600000?'live':sc&&elapsed>4*3600000?'finished':'unconfirmed',clock=/\d{1,2}:\d{2}/.test(date);
+ let status=explicitFinished?'finished':explicitLive?'live':ts>Date.now()?'scheduled':sc&&elapsed>=0&&elapsed<=4*3600000?'live':sc&&elapsed>4*3600000?'finished':'unconfirmed',clock=/\d{1,2}:\d{2}/.test(date);
  return {clubId:c.id,homeId:c.id,awayId:identify(away,league)?.id,home,away,score:sc&&status!=='scheduled'?[+sc[1],+sc[2]]:null,status,timestamp:ts,start:new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',...(clock?{hour:'2-digit',minute:'2-digit'}:{})}).format(ts)+(clock?'':' · čas neurčen'),url:link,venueVerified:false};
 }
 function footballGames(doc,league){
