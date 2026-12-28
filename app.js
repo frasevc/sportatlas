@@ -2504,9 +2504,9 @@ function audioLevelsForScene(scene){
  const all=Object.values(nodes).filter(a=>a instanceof HTMLAudioElement).map(a=>[a,0]);
  const levels=new Map(all);
  const add=(name,value)=>{if(nodes[name])levels.set(nodes[name],value);};
- if(scene==='city-day'){add('cityA',.62);add('cityB',.34);}
- else if(scene==='village-day'){add('villageBirds',.30);add('villageAmbience',.42);add('farm',.48);}
- else if(scene==='nature-day'){add('forestBirds',.78);add('forestDawn',.62);}
+ if(scene==='city-day'){add('cityA',.52);add('cityB',.28);}
+ else if(scene==='village-day'){add('villageBirds',.25);add('villageAmbience',.35);add('farm',.40);}
+ else if(scene==='nature-day'){add('forestBirds',.64);add('forestDawn',.50);}
  else if(scene==='city-night'){add('nightCity',.24);}
  else if(scene==='village-night'){add('nightVillage',.22);}
  else if(scene==='nature-night'){add('nightForest',.30);}
@@ -2532,7 +2532,8 @@ function updateAudio(force=false){
  if(!sceneChanged&&!gainChanged&&!force)return;
  audioScene=nextScene;audioSceneGain=nextGain;
  if(sceneChanged){audioNext={};audioSceneLevels=audioLevelsForScene(nextScene);}
- applyAudioLevels(sceneChanged?3200:850);
+ // Longer equal-power-feeling fades make day/night scene changes less abrupt.
+ applyAudioLevels(sceneChanged?4800:1100);
 }
 async function enableAudioPlayback(){
  setupAudio();
