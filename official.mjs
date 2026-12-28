@@ -3,8 +3,8 @@ import {clubs} from './data.js';
 const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
 const attr=(n,k)=>n?.attrs?.find(a=>a.name===k)?.value||'';
 const has=(n,c)=>attr(n,'class').split(/\s+/).includes(c);
-const liveFlag=n=>/\bLIVE\b|živě|právě se hraje|probíhá|poločas|1\.\s*poločas|2\.\s*poločas|[123]\.\s*třetin|přestávk|prodloužen|nájezd/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
-const finishedFlag=n=>/\bFT\b|po zápase|konec|ukončen|finished|final/i.test(txt(n))||find(n,x=>/(^|\s)(finished|full-time|final)(\s|$)/i.test(attr(x,'class'))).length>0;
+const liveFlag=n=>/\bLIVE\b|živě|právě se hraje|probíhá|poločas|1\.\s*poločas|2\.\s*poločas|[123]\.\s*třetin|[123]\.\s*(?:př|pr)\.|přestávk|prodloužen|nájezd/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
+const finishedFlag=n=>/\bFT\b|po zápase|po prodloužení|po nájezdech|konec|ukončen|finished|final/i.test(txt(n))||find(n,x=>/(^|\s)(finished|full-time|final)(\s|$)/i.test(attr(x,'class'))).length>0;
 function find(n,p){return n?[...(p(n)?[n]:[]),...(n.childNodes||[]).flatMap(x=>find(x,p))]:[]}
 function txt(n){return (n?.value||(n?.childNodes||[]).map(txt).join('')).replace(/\s+/g,' ').trim()}
 const byClass=(n,c)=>find(n,x=>has(x,c));
@@ -91,7 +91,7 @@ const hokejczShortNames={
   'Slovan Ústí n.Labem':['Ústí nad Labem'],'TECHNIKA HOCKEY BRNO':['Technika Brno']
  }
 };
-const hockeyFold=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const hockeyFold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function hokejczEntries(league){
  return clubs.filter(c=>c.league===league).map(club=>{
   const index=clubs.indexOf(club);
@@ -109,7 +109,7 @@ function hokejczPosition(entry,value){
   .filter(v=>v.pos>=0).sort((a,b)=>a.pos-b.pos||b.key.length-a.key.length)[0]||null;
 }
 function hokejczGames(doc,league){
- const entries=hokejczEntries(league),datePattern=/\\d{1,2}\\.\\s*\\d{1,2}\\.\\s*\\d{4}/;
+ const entries=hokejczEntries(league),datePattern=/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/;
  const candidates=find(doc,n=>{
   if(!n?.tagName||n.tagName==='html'||n.tagName==='body')return false;
   const value=txt(n);
@@ -124,23 +124,23 @@ function hokejczGames(doc,league){
   if(ordered.length!==2)continue;
   ordered.sort((a,b)=>a.position.pos-b.position.pos);
   const home=ordered[0].entry.club,away=ordered[1].entry.club;
-  const dateMatch=value.match(/\\d{1,2}\\.\\s*\\d{1,2}\\.\\s*\\d{4}[^\\d]{0,12}\\d{1,2}:\\d{2}/);
+  const dateMatch=value.match(/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}[^\d]{0,12}\d{1,2}:\d{2}/);
   if(!dateMatch)continue;
   const timestamp=dateParse(dateMatch[0]);
   if(!Number.isFinite(timestamp))continue;
   const statusText=hockeyFold(value);
   if(/odlozeno|zruseno|neodehraje se|kontumac/.test(statusText))continue;
-  const isLive=liveFlag(node)||/\\bzive\\b/.test(statusText);
-  const isFinished=finishedFlag(node)||/po prodlouzeni|po najezdech|\\bkonec\\b/.test(statusText);
+  const isLive=liveFlag(node)||/\bzive\b/.test(statusText);
+  const isFinished=finishedFlag(node)||/po prodlouzeni|po najezdech|\bkonec\b/.test(statusText);
   let score='';
   if(isLive||isFinished){
    const scoreText=value
-    .replace(/\\d{1,2}\\.\\s*\\d{1,2}\\.\\s*\\d{4}/g,' ')
-    .replace(/\\d{1,2}:\\d{2}/g,' ')
-    .replace(/\\b[123]\\.\\s*(?:tr|tř|pr|př)\\.?/gi,' ')
-    .replace(/\\b\\d+\\.\\s*kolo\\b/gi,' ')
-    .replace(/\\d{1,2}\\s*:\\s*\\d{1,2}/g,' ');
-   const numbers=[...scoreText.matchAll(/(?:^|\\s)(\\d{1,2})(?=\\s|$)/g)].map(m=>Number(m[1]));
+    .replace(/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/g,' ')
+    .replace(/\d{1,2}:\d{2}/g,' ')
+    .replace(/\b[123]\.\s*(?:tr|tř|pr|př)\.?/gi,' ')
+    .replace(/\b\d+\.\s*kolo\b/gi,' ')
+    .replace(/\d{1,2}\s*:\s*\d{1,2}/g,' ');
+   const numbers=[...scoreText.matchAll(/(?:^|\s)(\d{1,2})(?=\s|$)/g)].map(m=>Number(m[1]));
    if(numbers.length>=2)score=numbers[0]+':'+numbers[numbers.length-1];
   }
   const href=attr(byTag(node,'a')[0],'href');
@@ -443,7 +443,7 @@ export async function officialState(){
    // Czech Hockey uses the same paginated game-list widget for the senior leagues.
    // Load later pages as well; otherwise the first page can leave the season stuck
    // on its opening September rounds.
-   if(league[0]==='H'&&(urls.games.includes('ceskyhokej.cz')||urls.games.includes('czehockey.cz'))){
+   if(league[0]==='H'&&gameSource==='Český hokej'&&(urls.games.includes('ceskyhokej.cz')||urls.games.includes('czehockey.cz'))){
     let extra=[],lastPage=league==='H3'?8:6;
     const seen=new Set(games.map(g=>g.url||[g.home,g.away,g.timestamp].join('|')));
     for(let first=2;first<=lastPage;first+=4){
