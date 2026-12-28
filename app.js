@@ -758,11 +758,20 @@ const atlasFederationOverrides={
  teqball:{federationUrl:'https://www.teqball.cz/'},tchoukball:{federationUrl:'https://www.tchoukball.cz/'},
  dodgeball:{federationUrl:'https://www.vybijena.cz/'},bandy:{federationUrl:'https://www.czechbandy.cz/'}
 };
-function mergeMultisportDirectory(records){
+// Yield between batches so lower-powered phones can keep scrolling and painting.
+const largeDataChunkSize=(()=>{
+ try{return matchMedia('(max-width: 700px)').matches?180:650}catch{return 400}
+})();
+async function yieldForLargeData(index){
+ if(index>0&&index%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
+}
+async function mergeMultisportDirectory(records){
  if(!Array.isArray(records)||!records.length)return;
  // Keep a municipality-centroid index from the complete ČUS directory.
  // It also gives later FAČR-only clubs a usable fallback by municipality.
- for(const raw of records){
+ for(let i=0;i<records.length;i++){
+  await yieldForLargeData(i);
+  const raw=records[i];
   const coord=raw?.location?.coord,city=String(raw?.city||'').trim();
   if(!city||!Array.isArray(coord)||coord.length!==2||!coord.every(Number.isFinite))continue;
   const key=norm(city).replace(/[^a-z0-9]+/g,' ').trim();
@@ -784,8 +793,13 @@ function mergeMultisportDirectory(records){
    byNameCity.set(key,bucket);
   }
  };
- for(const c of clubs)indexClub(c);
- for(const raw of records){
+ for(let i=0;i<clubs.length;i++){
+  await yieldForLargeData(i);
+  indexClub(clubs[i]);
+ }
+ for(let i=0;i<records.length;i++){
+  await yieldForLargeData(i);
+  const raw=records[i];
   if(!raw?.id||!raw.name)continue;
   const rawSports=[...new Set(raw.sports||[raw.sport])].filter(Boolean);
   // Biathlon clubs are admitted only when they carry an active record from
@@ -855,7 +869,9 @@ function mergeMultisportDirectory(records){
  // Every club in the 26-sport directory must have a map position.
  // Prefer an explicitly linked venue; otherwise retain the ČUS municipality
  // centroid and keep its approximate flag so the UI can disclose the estimate.
- for(const club of clubs){
+ for(let i=0;i<clubs.length;i++){
+  await yieldForLargeData(i);
+  const club=clubs[i];
   if(!sportsForClub(club).some(id=>atlasDirectorySportIds.has(id)))continue;
   if(!venues[club.id]?.coord&&Array.isArray(club.location?.coord)){
    venues[club.id]={...club.location,approximate:true,
@@ -916,7 +932,9 @@ async function loadSportFacilities(recordsPromise=null){
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
   // Keep indoor, publicly accessible gyms separate from free outdoor fitness stations.
-  for(const facility of records){
+  for(let i=0;i<records.length;i++){
+   await yieldForLargeData(i);
+   const facility=records[i];
    if(norm(facility.type||'').replace(/[^a-z0-9]+/g,' ').trim()==='venkovni fitness'){
     facility.sport='outdoor-fitness';facility.sports=['outdoor-fitness'];
     facility.sportLabel='Venkovní fitness';
@@ -949,7 +967,9 @@ async function loadSportFacilities(recordsPromise=null){
    }
   }
   sportFacilities=records;
-  for(const facility of sportFacilities){
+  for(let i=0;i<sportFacilities.length;i++){
+   await yieldForLargeData(i);
+   const facility=sportFacilities[i];
    facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
   }
   startupPhase='propojování klubů se sportovišti';
@@ -973,7 +993,7 @@ async function loadMultisportDirectory(recordsPromise=null){
   ]);
   if(!Array.isArray(records))throw Error('Adresář klubů nemá očekávaný formát.');
   multisportMeta=meta||{};
-  mergeMultisportDirectory(records);
+  await mergeMultisportDirectory(records);
  }catch(error){console.warn('Multisport directory is not available:',error.message)}
 }
 async function loadMultisportEvents(sportId){
@@ -2479,8 +2499,16 @@ async function start(){
    if(!response.ok)throw Error(label+' · HTTP '+response.status);
    return response.json();
   }).catch(error=>{console.warn(label+' could not be preloaded:',error.message);return null});
-  const multisportDirectoryPromise=preloadJson('/multisport-clubs.json','Adresář klubů');
-  const sportFacilitiesPromise=preloadJson('/sport-facilities.json?v=6','Sportoviště');
+  // On phones and low-memory devices, wait until the first map frame is visible
+  // before downloading/parsing the two largest data sets. Desktop keeps the
+  // original parallel preload behavior.
+  const deferLargeMapData=(()=>{
+   try{return matchMedia('(max-width: 700px)').matches||
+    (navigator.deviceMemory&&navigator.deviceMemory<=4)||
+    (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)}catch{return false}
+  })();
+  const multisportDirectoryPromise=deferLargeMapData?null:preloadJson('/multisport-clubs.json','Adresář klubů');
+  const sportFacilitiesPromise=deferLargeMapData?null:preloadJson('/sport-facilities.json?v=6','Sportoviště');
   ticketPortals=tp;sportmapIndex=si;sportFacilities=[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
@@ -2640,10 +2668,18 @@ async function start(){
   rebuildClubLookupIndex();rebuildFacilityClubIndex();
   startupPhase='závěrečné obnovení mapy a dat';
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
-  // Both large files were fetched in parallel with catalogue preparation.
-  // Apply them immediately; do not add another idle-time delay.
-  loadMultisportDirectory(multisportDirectoryPromise);
-  loadSportFacilities(sportFacilitiesPromise);
+  if(deferLargeMapData){
+   // Let the browser paint the usable map before starting large JSON parsing.
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   // Process the two large data sets sequentially on phones to avoid two
+   // large JSON parses and their follow-up indexing competing for memory.
+   await loadMultisportDirectory(multisportDirectoryPromise);
+   await loadSportFacilities(sportFacilitiesPromise);
+  }else{
+   // Desktop retains parallel background loading.
+   loadMultisportDirectory(multisportDirectoryPromise);
+   loadSportFacilities(sportFacilitiesPromise);
+  }
  }catch(e){
   $('#mapError').hidden=false;
   const stack=e?.stack||String(e);
