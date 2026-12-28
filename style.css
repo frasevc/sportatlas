@@ -490,3 +490,33 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
  .sidebar>#detail{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
 }
 #detail .official-website-button{font-weight:750;box-shadow:0 2px 6px #263e4030;}
+
+
+/* Community reputation: profile photo rings and compact level labels. */
+.level-ring{box-sizing:border-box;box-shadow:0 0 0 2px var(--level-ring,#d9ded5);border:2px solid #fff}
+.level-enthusiast{--level-ring:#d9ded5}
+.level-active{--level-ring:#4c8db8}
+.level-heart{--level-ring:#9270c5}
+.level-ambassador{--level-ring:#b77a38}
+.level-professional{--level-ring:#d5a43b}
+#modalBody .account-avatar.level-ring{box-shadow:0 0 0 3px var(--level-ring,#d9ded5),0 0 0 5px rgba(255,255,255,.9)}
+#modalBody .account-avatar.level-professional{box-shadow:0 0 0 3px #d5a43b,0 0 0 5px #f4df9a,0 0 0 7px rgba(213,164,59,.22)}
+#modalBody .comment-avatar.level-ring{border:2px solid var(--level-ring,#d9ded5);box-shadow:0 0 0 1px rgba(255,255,255,.9)}
+#modalBody .comment-avatar.level-professional{box-shadow:0 0 0 2px #d5a43b,0 0 0 4px rgba(213,164,59,.22)}
+.profile-level-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:750;line-height:1.2;white-space:nowrap;background:#edf0eb;color:#58635a}
+.profile-level-badge.level-active{background:#e5eff6;color:#356b91}
+.profile-level-badge.level-heart{background:#eee9f7;color:#70539d}
+.profile-level-badge.level-ambassador{background:#f5eadc;color:#8e5c27}
+.profile-level-badge.level-professional{background:#f8edc9;color:#88621a;border:1px solid #e8cf81}
+#modalBody .account-points{display:block;color:var(--muted);font-size:11px}
+#modalBody .comment-meta .profile-level-badge{vertical-align:middle;margin-right:3px}
+.support-card{margin-top:16px;padding:15px;border:1px solid #d8d6c6;border-radius:12px;background:linear-gradient(145deg,#f7f5e9,#eef1e6)}
+.support-card-heading{display:flex;align-items:center;gap:11px}
+.support-card-heading>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f5e8c8;color:#9b7025;font-size:18px}
+.support-card-heading div{display:grid;gap:3px}
+.support-card-heading b{font-size:14px;color:#304743}
+.support-card-heading small,.support-note,.support-level-note{font-size:11px;line-height:1.5;color:#68756b}
+.support-note{margin:11px 0 0}
+.support-level-note{margin:12px 0 0}
+.support-paypal{display:inline-flex;margin-top:12px;padding:9px 13px;border-radius:8px;background:#253f45;color:#fff!important;font-size:12px;font-weight:750;text-decoration:none}
+.support-qr{display:block;width:150px;height:150px;margin:12px auto 0;border:8px solid white;border-radius:8px}
