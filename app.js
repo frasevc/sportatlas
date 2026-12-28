@@ -2453,7 +2453,7 @@ function setupAudio(){
  nodes.forestBirds=makeAmbientAudio(AUDIO_ASSETS.birds,true);
  nodes.forestDawn=makeAmbientAudio(AUDIO_ASSETS.birdsDawn,true);
  nodes.dog=makeAmbientAudio(AUDIO_ASSETS.dog,false);
- audioScene='nature';audioNext={};
+ audioScene=null;audioNext={};
  audioEventTimer=setInterval(()=>{if(sound)scheduleAmbientEvent()},1000);
 }
 function setAudioVolume(audio,value,duration=1000){
