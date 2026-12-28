@@ -1,1 +1,18 @@
-{}
+{
+  "cus-3701065": {
+    "venue": "Vanovice 132, 679 36 Vanovice",
+    "location": {
+      "coord": [
+        16.666308851868575,
+        49.5673329288756
+      ],
+      "label": "Vanovice 132 · sídlo TJ Sokol Vanovice",
+      "approximate": false,
+      "locationAccuracy": "exact-address",
+      "source": "https://regiony.kurzy.cz/vanovice/vanovice-cast/132/"
+    }
+  },
+  "csb-114": {
+    "description": "Areál střelnice ve Zdětíně není volně přístupný veřejnosti. Vstup a využívání střelnice jsou přísně zakázány bez předchozí dohody s Klubem biatlonu Prostějov."
+  }
+}
