@@ -583,4 +583,4 @@ dialog{border:1px solid #d2d5c5;border-radius:15px;background:var(--paper);color
 .support-instructions .support-note{margin:10px 0 0;padding-top:9px;border-top:1px solid #eee3c8;font-size:11px;line-height:1.55;color:#685a3b}
 .support-instructions a{color:#315f69;font-weight:750;text-decoration:underline}
 
-.match-live-link{display:block;margin-top:9px;padding:8px 10px;border-radius:7px;background:#a3482c;color:#fffaf0!important;text-align:center;text-decoration:none;font-size:12px;font-weight:750;letter-spacing:.1px}.match-live-link:hover{background:#853a26}
+.match .match-live-link{display:block;margin-top:10px;padding:10px 12px;border:1px solid #163b52;border-radius:8px;background:#12384f!important;color:#fff!important;text-align:center;text-decoration:none!important;font-size:13px;font-weight:800;letter-spacing:.1px;box-shadow:0 2px 6px rgba(0,0,0,.18)}.match .match-live-link:hover{background:#0b293b!important;color:#fff!important}
