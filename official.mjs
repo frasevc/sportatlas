@@ -426,7 +426,8 @@ export async function officialState(){
    if(league[0]==='H'){
     try{
      games=hokejczGames(await get(hokejczGamesUrl(league)),league);
-     if(!games.length)throw Error('Hokej.cz nevrátil rozpoznatelné zápasy');
+     const minimum={H1:5,H2:5,H3:10}[league]||1;
+     if(games.length<minimum)throw Error('Hokej.cz vrátil pouze '+games.length+' rozpoznatelných zápasů');
      gameSource='Hokej.cz';
     }catch(error){lastGameError=error;console.warn('[hockey-feed] '+league+' Hokej.cz: '+(error?.message||error))}
     if(!gameSource)try{
