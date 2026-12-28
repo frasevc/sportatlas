@@ -1604,12 +1604,12 @@ function renderMultisportDetail(c){
   (c.description?'<p>'+esc(c.description)+'</p>':'')+
   clubEventSection+competitionSection+eventSection+
   (webProfile?.error?'<p class="multisport-note">Veřejné informace z webu klubu se nepodařilo načíst. Odkaz na oficiální stránky zůstává dostupný.</p>':'')+
-  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'</div>'+'<section class="detail-community"><h3>Komunita</h3>'+favoriteButtonHtml('club',c.id)+'<span class="club-favorite-count" data-club-favorite-count="'+esc(c.id)+'" aria-label="Počet lidí, kteří mají klub v oblíbených">♡ …</span>'+commentButtonHtml('club',c.id)+'</section>'+
+  '<div class="detail-actions">'+placeButton+(clubTickets?'<span> · </span>'+clubTickets:'')+'</div>'+'<section class="detail-community"><h3>Komunita</h3>'+favoriteButtonHtml('club',c.id)+'<span class="club-favorite-count" data-club-favorite-count="'+esc(c.id)+'" aria-label="Počet lidí, kteří mají klub v oblíbených">♡ …</span>'+commentButtonHtml('club',c.id)+placeFeedbackButtonHtml('club',c.id,c.name)+'</section>'+
   (sources.length?'<div class="multisport-sources">'+sources.join(' · ')+'</div>':'')+
   linkedFacilitiesHtml(c)+
   '<div class="source-note">'+(c.officialWebsite?'Primárním zdrojem je oficiální web klubu.':'Oficiální web klubu nebyl nalezen; zobrazen je pouze doplňující záznam ČUS.')+' Poloha a přístupnost mohou být orientační.</div></div>';
  $('#fly')?.addEventListener('click',()=>{if(venue?.coord)map?.flyTo({center:venue.coord,zoom:Math.max(14,map.getZoom()),duration:650})});
- wireFacilityLinks();wireFavoriteButtons();wireCommentButtons();loadClubFavoriteCount(c.id);
+ wireFacilityLinks();wireFavoriteButtons();wireCommentButtons();wirePlaceFeedbackButtons();loadClubFavoriteCount(c.id);
 }
 function renderDetail(){
  let c=selected;
@@ -1665,7 +1665,7 @@ function renderDetail(){
  (c.venueInfo?'<div class="project-note"><a href="'+esc(c.venueInfo)+'" target="_blank" rel="noopener">Podrobnosti stadionu ↗</a></div>':'')+
  '<div class="source-note"><a href="'+esc(facrCatalog[c.league]?.table||catalog[c.league]?.source||feed?.sources?.[c.league]?.table||'#')+'" target="_blank" rel="noopener">Zdroj tabulky</a>'+(c.profileSource?' · <a href="'+esc(c.profileSource)+'" target="_blank" rel="noopener">Profil Sportmap</a>':'')+(v?.source?' · <a href="'+esc(v.source)+'" target="_blank" rel="noopener">Zdroj stadionu</a>':'')+(v?.credit?' · <a href="'+esc(v.credit.license)+'" target="_blank" rel="noopener">Zdroj fotografie</a>':'')+'</div></div>';
  $('#peer')?.addEventListener('change',e=>select(e.target.value,false));$('#fly')?.addEventListener('click',()=>select(c.id));wireFacilityLinks();wireFavoriteButtons();wireCommentButtons();loadClubFavoriteCount(c.id);
- $('#clubTable')?.addEventListener('click',()=>c.facr?showCompetitionTable(c.league,c.facrId||c.id):showLeague(c.league,c.id));
+ wirePlaceFeedbackButtons();$('#clubTable')?.addEventListener('click',()=>c.facr?showCompetitionTable(c.league,c.facrId||c.id):showLeague(c.league,c.id));
  $('#findCompetition')?.addEventListener('click',()=>showClubCompetition(c));
  $('#venuePhoto')?.addEventListener('error',e=>{e.target.replaceWith(Object.assign(document.createElement('span'),{className:'photo-empty',textContent:'Fotografii se nepodařilo načíst.'}))});
  $('#clubLogo')?.addEventListener('error',e=>{e.target.replaceWith(Object.assign(document.createElement('span'),{className:'photo-empty',textContent:'Logo se nepodařilo načíst.'}))});
@@ -1748,9 +1748,9 @@ function showSportFacility(id){
   (confidenceType?'<p>Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
   (f.source?'<p>Zdroj: <a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.sourceLabel||'OpenStreetMap')+' ↗</a></p>':'')+
   '</section>';
- let html=mainInfo+'<div class="facility-favorite">'+favoriteButtonHtml('facility',f.id)+commentButtonHtml('facility',f.id)+'</div>'+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
+ let html=mainInfo+'<div class="facility-favorite">'+favoriteButtonHtml('facility',f.id)+commentButtonHtml('facility',f.id)+placeFeedbackButtonHtml('facility',f.id,f.name)+'</div>'+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
   (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
- modal(f.name,html);wireList();wireFavoriteButtons();wireCommentButtons();
+ modal(f.name,html);wireList();wireFavoriteButtons();wireCommentButtons();wirePlaceFeedbackButtons();
  $('#showFacilityOrtho')?.addEventListener('click',()=>{
   orthophotoVisible=true;
   if(map?.getLayer('cuzk-ortho-layer'))map.setLayoutProperty('cuzk-ortho-layer','visibility','visible');
@@ -1822,6 +1822,30 @@ function favoriteButtonHtml(type,id){
  return '<button type="button" class="secondary favorite-toggle '+(active?'is-favorite':'')+'" data-favorite-type="'+esc(type)+'" data-favorite-id="'+esc(id)+'" aria-pressed="'+(active?'true':'false')+'">'+(active?'♥ V oblíbených':'♡ Přidat do oblíbených')+'</button>';
 }
 function commentButtonHtml(type,id){return '<button type="button" class="secondary comment-open" data-comment-type="'+esc(type)+'" data-comment-id="'+esc(id)+'">Komentáře</button>'}
+function placeFeedbackButtonHtml(type,id,name){return '<button type="button" class="place-feedback-button" data-place-feedback data-feedback-type="'+esc(type)+'" data-feedback-id="'+esc(id)+'" data-feedback-name="'+esc(name||'')+'" title="Doplnit nebo opravit údaje"><span aria-hidden="true">✎</span><span>Doplnit nebo opravit údaje</span></button>'}
+function wirePlaceFeedbackButtons(){
+ $('[data-place-feedback]').forEach(button=>button.onclick=()=>{
+  const type=button.dataset.feedbackType==='facility'?'sportoviště':'klub';
+  const name=button.dataset.feedbackName||'Neznámé místo',id=button.dataset.feedbackId||'';
+  modal('Doplnit nebo opravit údaje',
+   '<p class="place-feedback-intro">Našli jste chybu, chybějící informaci nebo chcete nahlásit problém? Napište nám. Podnět se připraví jako e-mail na <b>sportovniatlas@seznam.cz</b>.</p>'+
+   '<form id="placeFeedbackForm" class="place-feedback-form">'+
+   '<label for="placeFeedbackCategory">Čeho se podnět týká?</label><select id="placeFeedbackCategory" required><option value="Doplnění informací">Doplnění informací</option><option value="Oprava nesprávných údajů">Oprava nesprávných údajů</option><option value="Nesprávná poloha">Nesprávná poloha</option><option value="Neexistující nebo uzavřené místo">Místo neexistuje nebo je uzavřené</option><option value="Jiné hlášení">Jiné hlášení</option></select>'+
+   '<label for="placeFeedbackMessage">Popis podnětu</label><textarea id="placeFeedbackMessage" rows="4" required maxlength="3000" placeholder="Co bychom měli doplnit, opravit nebo prověřit?"></textarea>'+
+   '<label for="placeFeedbackEmail">Kontaktní e-mail (nepovinné)</label><input id="placeFeedbackEmail" type="email" maxlength="254" placeholder="vas@email.cz">'+
+   '<div class="place-feedback-actions"><button type="button" class="secondary" id="placeFeedbackCancel">Zrušit</button><button type="submit" class="primary">Pokračovat na e-mail</button></div>'+
+   '<p class="place-feedback-note">E-mail se otevře ve vaší poštovní aplikaci. Odeslání ještě potvrdíte sami.</p></form>');
+  $('#placeFeedbackCancel').onclick=()=>$('#modal').close();
+  $('#placeFeedbackForm').onsubmit=event=>{
+   event.preventDefault();
+   const category=$('#placeFeedbackCategory').value,message=$('#placeFeedbackMessage').value.trim(),email=$('#placeFeedbackEmail').value.trim();
+   if(!message){$('#placeFeedbackMessage').focus();return}
+   const body=['Dobrý den,','', 'rád/a bych poslal/a podnět k '+type+': '+name,'ID záznamu: '+id,'Kategorie: '+category,'','Popis: '+message,email?'Kontaktní e-mail: '+email:'','', 'Děkuji.'].filter(Boolean).join('\n');
+   const subject='Sportovní atlas – '+category+': '+name;
+   window.location.href='mailto:sportovniatlas@seznam.cz?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  };
+ });
+}
 const commentProfanityWords=['kurv','pica','pice','pico','picus','kokot','mrdat','mrdi','zmrde','zkurv','debil','idiot','retard','chuj','hovno','srack','curak','curaku','curaci','sukat','jeb','kripl','fuck','shit','bitch','asshole','motherfucker'];
 function normalizeCommentText(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
 function hasCommentProfanity(value){const words=' '+normalizeCommentText(value)+' ';return commentProfanityWords.some(word=>new RegExp('(^| )'+word+'[a-z]*( |$)').test(words))}
