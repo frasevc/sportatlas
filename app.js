@@ -2557,24 +2557,16 @@ async function start(){
   if(!si||typeof si!=='object')si={};
   if(!overrides||typeof overrides!=='object')overrides={};
   if(!Array.isArray(extraClubs))extraClubs=[];
-  // Start downloading the two large nationwide data sets now, while club
-  // catalogues are being merged. Their processing stays non-blocking and is
-  // applied as soon as the initial map data are ready.
-  const preloadJson=(url,label)=>fetch(url,{cache:'default'}).then(response=>{
-   if(!response.ok)throw Error(label+' · HTTP '+response.status);
-   return response.json();
-  }).catch(error=>{console.warn(label+' could not be preloaded:',error.message);return null});
-  // On phones and low-memory devices, wait until the first map frame is visible
-  // before downloading/parsing the two largest data sets. Desktop keeps the
-  // original parallel preload behavior.
+  // Large nationwide indexes remain available on every device. Their
+  // download and processing are scheduled after the first map is usable.
+  // Desktop loads them one at a time to avoid competing JSON parsing and
+  // index-building work during the initial interaction.
   const deferLargeMapData=(()=>{
    try{return matchMedia('(max-width: 700px)').matches||
     (navigator.deviceMemory&&navigator.deviceMemory<=4)||
     (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)}catch{return false}
   })();
   deferLargeMapDataForDevice=!!deferLargeMapData;
-  const multisportDirectoryPromise=deferLargeMapData?null:preloadJson('/multisport-clubs.json','Adresář klubů');
-  const sportFacilitiesPromise=deferLargeMapData?null:preloadJson('/sport-facilities.json?v=6','Sportoviště');
   ticketPortals=tp;sportmapIndex=si;sportFacilities=[];updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
@@ -2740,9 +2732,24 @@ async function start(){
    // facilities are requested after the visitor zooms into a local area.
    // This prevents delayed post-startup freezes caused by large JSON work.
   }else{
-   // Desktop retains parallel background loading.
-   loadMultisportDirectory(multisportDirectoryPromise);
-   loadSportFacilities(sportFacilitiesPromise);
+   // Keep both nationwide catalogues and all their existing features on
+   // desktop, but avoid fetching/parsing/merging them simultaneously.
+   const loadDesktopCataloguesWhenIdle=async()=>{
+    const waitForIdle=()=>new Promise(resolve=>{
+     if('requestIdleCallback' in window)requestIdleCallback(resolve,{timeout:1500});
+     else setTimeout(resolve,300);
+    });
+    try{
+     await waitForIdle();
+     await loadMultisportDirectory();
+     await new Promise(resolve=>setTimeout(resolve,120));
+     await waitForIdle();
+     await loadSportFacilities();
+    }catch(error){
+     console.warn('Desktop map catalogues could not be loaded:',error?.message||error);
+    }
+   };
+   loadDesktopCataloguesWhenIdle();
   }
  }catch(e){
   $('#mapError').hidden=false;
