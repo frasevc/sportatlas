@@ -445,9 +445,11 @@ export async function officialState(){
      gameSource='Hokej.cz';
     }catch(error){lastGameError=error;console.warn('[hockey-feed] '+league+' Hokej.cz: '+(error?.message||error))}
     if(!gameSource)try{
-     const d=await get(urls.games);games=hokejczGames(d,league);
-     if(games.length<({H1:5,H2:5,H3:10}[league]||1))games=hockeyGames(d,league);
-     if(!games.length)throw Error('Český hokej nevrátil rozpoznatelné zápasy');
+     const d=await get(urls.games);
+     const modern=hokejczGames(d,league),legacy=hockeyGames(d,league);
+     const merged=new Map([...legacy,...modern].map(g=>[[g.homeId||g.clubId||g.home,g.awayId||g.away,g.timestamp].join('|'),g]));
+     games=[...merged.values()];
+     if(games.length<({H1:5,H2:5,H3:10}[league]||1))throw Error('Český hokej nevrátil dostatek rozpoznatelných zápasů');
      gameSource='Český hokej';
     }catch(error){lastGameError=error;console.warn('[hockey-feed] '+league+' Český hokej: '+(error?.message||error))}
    }else{
