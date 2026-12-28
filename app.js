@@ -2459,12 +2459,12 @@ function nearestSettlement(){
 }
 function updateAudio(){
  if(!audioCtx||!sound||!map)return;
- const center=map.getCenter(),zoom=map.getZoom(),point=[center.lng,center.lat];
+ const center=map.getCenter(),zoom=map.getZoom();
  const place=nearestSettlement();
  const placeType=place?.type||'';
  const cityNearby=place&&['city','town','suburb'].includes(placeType)&&place.distance<1500;
  const villageNearby=place&&['village','hamlet'].includes(placeType)&&place.distance<850;
- const inCity=zoom>=11.8&&(urbanAtCenter||cityNearby&&zoom>=12.2);
+ const inCity=zoom>=11.8&&((urbanAtCenter&&!villageNearby)||cityNearby&&zoom>=12.2);
  const inVillage=!inCity&&zoom>=12.5&&villageNearby;
  let people=0,traffic=0,nature=0;
  if(inCity){
