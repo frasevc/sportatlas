@@ -3,7 +3,7 @@ import {clubs} from './data.js';
 const require=createRequire(import.meta.url);const {parse}=require('./vendor/parse5');
 const attr=(n,k)=>n?.attrs?.find(a=>a.name===k)?.value||'';
 const has=(n,c)=>attr(n,'class').split(/\s+/).includes(c);
-const liveFlag=n=>/\bLIVE\b|živě|právě se hraje|probíhá|poločas|1\.\s*poločas|2\.\s*poločas|[123]\.\s*třetin|[123]\.\s*(?:př|pr)\.|přestávk|prodloužen|nájezd/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
+const liveFlag=n=>/\bLIVE\b|živě|právě se hraje|probíhá|poločas|1\.\s*poločas|2\.\s*poločas|[123]\.\s*třetin|[123]\.\s*tř\.|[123]\.\s*(?:př|pr)\.|přestávk|prodloužen|nájezd/i.test(txt(n))||find(n,x=>/(^|\s)(live|in-progress|playing)(\s|$)/i.test(attr(x,'class'))).length>0;
 const finishedFlag=n=>/\bFT\b|po zápase|po prodloužení|po nájezdech|konec|ukončen|finished|final/i.test(txt(n))||find(n,x=>/(^|\s)(finished|full-time|final)(\s|$)/i.test(attr(x,'class'))).length>0;
 function find(n,p){return n?[...(p(n)?[n]:[]),...(n.childNodes||[]).flatMap(x=>find(x,p))]:[]}
 function txt(n){return (n?.value||(n?.childNodes||[]).map(txt).join('')).replace(/\s+/g,' ').trim()}
