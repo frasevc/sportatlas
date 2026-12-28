@@ -1201,7 +1201,17 @@ function ensureClubMapLocations(){
  clubMapLocationVersion=version;
  console.info('Club map coverage:',clubMapLocationStats);
 }
+let markerUpdateTimer=null;
 function updateMarkers(){
+ // Coalesce bursts of map/data events on phones into one GeoJSON refresh.
+ if(innerWidth<700){
+  clearTimeout(markerUpdateTimer);
+  markerUpdateTimer=setTimeout(()=>{markerUpdateTimer=null;updateMarkersNow()},80);
+  return;
+ }
+ updateMarkersNow();
+}
+function updateMarkersNow(){
  ensureClubMapLocations();
  if(!map?.getSource('venues'))return;
  const zoom=map.getZoom(),showFacilities=zoom>=7.5;
