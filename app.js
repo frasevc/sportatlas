@@ -992,6 +992,13 @@ async function loadSportFacilities(recordsPromise=null){
    }
   }
   sportFacilities=records;
+  // Curated access restriction for the biathlon shooting range in Zdětín.
+  const zdetinRange=sportFacilities.find(item=>item.id==='osm-way-1556452916');
+  if(zdetinRange){
+   zdetinRange.publicAccess=false;
+   zdetinRange.accessStatus='Nepřístupné veřejnosti bez předchozí dohody s Klubem biatlonu Prostějov';
+   zdetinRange.description='Tento areál střelnice není k dispozici veřejnosti. Vstup a využívání střelnice jsou přísně zakázány, pokud nejsou předem domluveny s Klubem biatlonu Prostějov.';
+  }
   for(let i=0;i<sportFacilities.length;i++){
    await yieldForLargeData(i);
    const facility=sportFacilities[i];
