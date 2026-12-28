@@ -847,6 +847,8 @@ async function mergeMultisportDirectory(records){
    existing.cusSource=true;
    if(curatedClubOverride.facr){existing.facr=true;existing.facrId=curatedClubOverride.facrId;existing.league=curatedClubOverride.league;existing.leagues=[...new Set([...(existing.leagues||[]),curatedClubOverride.league])];existing.directoryOnly=false;existing.multisportOnly=false;}
    if(curatedClubOverride.city)existing.city=curatedClubOverride.city;
+   if(curatedClubOverride.venue)existing.venue=curatedClubOverride.venue;
+   if(curatedClubOverride.description)existing.description=curatedClubOverride.description;
    existing.sports=[...new Set([...sportsForClub(existing),...relevantSports])];
    if(!existing.sport||!sportsForClub(existing).includes(existing.sport))existing.sport=relevantSports.includes('football')?'football':relevantSports.includes('hockey')?'hockey':relevantSports.includes('basketball')?'basketball':relevantSports[0]||'other';
    existing.disciplines=[...new Set([...(existing.disciplines||[]),...(raw.disciplines||[])])];
@@ -874,8 +876,9 @@ async function mergeMultisportDirectory(records){
   }
   const sports=relevantSports;
   const primary=sports.includes(raw.sport)?raw.sport:(sports.includes('football')?'football':sports.includes('hockey')?'hockey':sports.includes('basketball')?'basketball':'biathlon');
-  const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:curatedClubOverride.city||raw.city||'',venue:raw.venue||raw.address||'',
+  const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:curatedClubOverride.city||raw.city||'',venue:curatedClubOverride.venue||raw.venue||raw.address||'',
    address:raw.address||'',website:clubWebsite||'',officialWebsite:!!clubWebsite,
+   ...(curatedClubOverride.description?{description:curatedClubOverride.description}:{}),
    ...(listedBiathlonWebsite?{biathlonWebsiteSource}:{}),
    ...(officialLogo?{logo:officialLogo}:{}),
    location:mapLocation,
@@ -926,6 +929,8 @@ function anchorClubsToFacilities(){
  }
 }
 const curatedClubMetadataOverrides={
+ 'cus-3701065':{venue:'Vanovice 132, 679 36 Vanovice',location:{coord:[16.666308851868575,49.5673329288756],label:'Vanovice 132 · sídlo TJ Sokol Vanovice',approximate:false,locationAccuracy:'exact-address',source:'https://regiony.kurzy.cz/vanovice/vanovice-cast/132/'}},
+ 'csb-114':{description:'Areál střelnice ve Zdětíně není volně přístupný veřejnosti. Vstup a využívání střelnice jsou přísně zakázány bez předchozí dohody s Klubem biatlonu Prostějov.'},
  'cus-3407035':{city:'Mladotice',location:{coord:[13.3749706,49.9818428],label:'Fotbalové hřiště TJ Sokol Mladotice',approximate:false,facilityDerived:true,facilityId:'cus-pasport-8977',source:'https://iscus.cz/web/pasport/8977'}},
  'cus-3703079':{city:'Říčany u Brna',facr:true,facrId:'199008',league:'abeeec41-a0a7-4783-bf78-4ced522b612e',location:{coord:[16.402893,49.215902],label:'Fotbalový areál SK Říčany u Brna · U Hřiště 578',approximate:false,facilityDerived:true,facilityId:'osm-way-146491723',source:'https://www.skricany.cz/'} }
 };
@@ -2706,7 +2711,7 @@ async function start(){
   rebuildClubLookupIndex();
   for(let [id,o] of Object.entries(overrides)){
    let c=lookup(id);if(!c)continue;
-   if(o.name)c.name=o.name;if(o.city)c.city=o.city;if(o.venue)c.venue=o.venue;
+   if(o.name)c.name=o.name;if(o.city)c.city=o.city;if(o.venue)c.venue=o.venue;if(o.description)c.description=o.description;
    if(o.website){c.website=o.website;c.officialWebsite=true}
    if(o.logo)c.logo=o.logo;if(o.location)venues[c.id]=o.location;
    if(o.ticketPortal)ticketPortals[c.id]={portal:o.ticketPortal};

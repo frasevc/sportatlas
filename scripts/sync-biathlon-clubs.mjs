@@ -62,7 +62,7 @@ function municipalityIndex(csv){
 const directory=JSON.parse(await readFile(new URL('../multisport-clubs.json',import.meta.url),'utf8'));
 if(!Array.isArray(directory))throw Error('multisport-clubs.json is not an array.');
 const verifiedMapLocations={
- '114':{coord:[16.9863539,49.5144450],label:'Střelnice Zdětín · tréninkový areál',approximate:false,source:'https://biatlon-prostejov.webnode.cz/nas-tym/mapa-/',coordinateSource:'https://vikendo.cz/events/orientacni-beh-hanacka-oblast',city:'Zdětín',address:'Zdětín 65, 798 43 Zdětín'},
+ '114':{coord:[16.9863539,49.5144450],label:'Střelnice Zdětín · tréninkový areál',approximate:false,source:'https://biatlon-prostejov.webnode.cz/nas-tym/mapa-/',coordinateSource:'https://vikendo.cz/events/orientacni-beh-hanacka-oblast',city:'Zdětín',address:'Zdětín 65, 798 43 Zdětín',description:'Areál střelnice ve Zdětíně není volně přístupný veřejnosti. Vstup a využívání střelnice jsou přísně zakázány bez předchozí dohody s Klubem biatlonu Prostějov.'},
  '141':{coord:[17.988613888889,49.328945555556],label:'Rokytnice 439 · Vsetín',approximate:false,source:clubDirectoryUrl,coordinateSource:'https://firmy.euro.cz/misto-vsetin-michala-urbanka-439-0-24291676',city:'Vsetín',address:'Rokytnice 439, 755 01 Vsetín'},
  '214':{coord:[17.992096499957086,49.3307829924649],label:'Rokytnice 490 · Vsetín',approximate:false,source:clubDirectoryUrl,coordinateSource:'https://regiony.kurzy.cz/vsetin/rokytnice-cast/490/',city:'Vsetín',address:'Rokytnice 490, 755 01 Vsetín'},
  '133':{coord:[17.4705425,49.169328333333],label:'Halenkovice 470 · sídlo klubu',approximate:false,source:clubDirectoryUrl,coordinateSource:'https://firmy.euro.cz/misto-halenkovice-470-0-3923975',city:'Halenkovice',address:'Halenkovice 470, 763 63 Halenkovice'},
@@ -136,6 +136,7 @@ for(const item of active){
  target.disciplines=[...new Set([...(target.disciplines||[]),'Biatlon'])];
  target.sport=target.sport||'biathlon';
  target.biathlonEvidenceId=Number(item.clubId);
+ if(verifiedLocation?.description)target.description=verifiedLocation.description;
  target.biathlonEvidenceStatus=item.status;
  target.biathlonEvidenceAddress=address;
  target.biathlonEvidenceSource=evidence;
