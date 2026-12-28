@@ -1628,7 +1628,7 @@ function renderDetail(){
  let c=selected;
  if(c?.sport==='football'&&(c.facr||c.id==='club-6'||clubKey(c.name)==='fc zbrojovka brno')){const preferred=preferredFootballLeague(c);if(preferred)c.league=preferred}
  if(c?.multisportOnly||(c?.cusSource&&filter!=='all'&&filter!==c.sport)){renderMultisportDetail(c);return}
- let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),live=all.filter(m=>m.status==='live').sort((a,b)=>b.timestamp-a.timestamp)[0],next=all.filter(m=>m.status==='scheduled'&&m.timestamp>Date.now()).sort((a,b)=>a.timestamp-b.timestamp)[0],last=all.filter(m=>m.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0],m=live||next,peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
+ let v=venues[c.id],r=standingFor(c),all=fixturesFor(c),liveCandidate=all.filter(m=>m.status==='live'||(m.status!=='finished'&&m.score&&Number.isFinite(m.timestamp)&&m.timestamp<=Date.now()&&Date.now()-m.timestamp<=4*3600000)).sort((a,b)=>b.timestamp-a.timestamp)[0],live=liveCandidate?{...liveCandidate,status:'live'}:null,next=all.filter(m=>m.status==='scheduled'&&m.timestamp>Date.now()).sort((a,b)=>a.timestamp-b.timestamp)[0],last=all.filter(m=>m.status==='finished').sort((a,b)=>b.timestamp-a.timestamp)[0],m=live||next,peers=clubs.filter(x=>venues[x.id]?.coord&&v?.coord&&Math.hypot((venues[x.id].coord[0]-v.coord[0])*.65,venues[x.id].coord[1]-v.coord[1])<.001);
  $('#detail').dataset.clubId=c.id;
  let logo=c.logo||v?.logo;
  let photo=v?.photo?'<img id="venuePhoto" src="'+esc(v.photo)+'" alt="Fotografie stadionu '+esc(c.venue)+'">'+
