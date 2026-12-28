@@ -646,6 +646,9 @@ function updateSportFilterOptions(){
 }
 function setSportFilter(value){
  filter=value||'all';
+ // The nationwide ČUS directory is only needed after a visitor chooses a
+ // specific sport. Keep the default all-sports view lightweight on phones.
+ if(filter!=='all')ensureMobileDirectoryLoaded();
  const color=$('#sportFilterColor');if(color)color.style.background=filter==='all'?'#81908f':sportConfig(filter)?.color||'#81908f';
  updateSportMapStyles();
  updateMarkers();
@@ -759,6 +762,23 @@ const atlasFederationOverrides={
  dodgeball:{federationUrl:'https://www.vybijena.cz/'},bandy:{federationUrl:'https://www.czechbandy.cz/'}
 };
 // Yield between batches so lower-powered phones can keep scrolling and painting.
+let deferLargeMapDataForDevice=false;
+let mobileFacilityLoadPromise=null,mobileDirectoryLoadPromise=null;
+function ensureMobileFacilitiesLoaded(){
+ if(!deferLargeMapDataForDevice||sportFacilities.length||mobileFacilityLoadPromise)return mobileFacilityLoadPromise;
+ // Wait until the user deliberately zooms into a local area. The nationwide
+ // facilities catalogue must not compete with initial map interaction.
+ mobileFacilityLoadPromise=new Promise(resolve=>setTimeout(resolve,350))
+  .then(()=>loadSportFacilities())
+  .finally(()=>{if(!sportFacilities.length)mobileFacilityLoadPromise=null});
+ return mobileFacilityLoadPromise;
+}
+function ensureMobileDirectoryLoaded(){
+ if(!deferLargeMapDataForDevice||mobileDirectoryLoadPromise)return mobileDirectoryLoadPromise;
+ mobileDirectoryLoadPromise=loadMultisportDirectory()
+  .finally(()=>{if(!multisportMeta||!Object.keys(multisportMeta).length)mobileDirectoryLoadPromise=null});
+ return mobileDirectoryLoadPromise;
+}
 const largeDataChunkSize=(()=>{
  try{return matchMedia('(max-width: 700px)').matches?180:650}catch{return 400}
 })();
@@ -2181,7 +2201,12 @@ function createMap(){
    try{initLayers();updateLighting();bindMapInteractions()}
    catch(error){console.error('Map layer initialization failed:',error);$('#mapError').hidden=false;$('#mapError').textContent='Vrstvy mapy se nepodařilo načíst. Zkouším je obnovit.';setTimeout(()=>{try{if(map?.isStyleLoaded())initLayers()}catch(retryError){console.error('Map layer retry failed:',retryError)}},500)}
   });
- map.on('zoomend',()=>{syncTerrain();updateMarkers()});
+ map.on('zoomend',()=>{
+  syncTerrain();updateMarkers();
+  // Load the nationwide facilities catalogue only after a deliberate local
+  // zoom on mobile, never during the initial country-wide map startup.
+  if(deferLargeMapDataForDevice&&map.getZoom()>=9.5)ensureMobileFacilitiesLoaded();
+ });
  let mapInteractionsBound=false;
  function bindMapInteractions(){
   if(mapInteractionsBound)return;
@@ -2507,6 +2532,7 @@ async function start(){
     (navigator.deviceMemory&&navigator.deviceMemory<=4)||
     (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)}catch{return false}
   })();
+  deferLargeMapDataForDevice=!!deferLargeMapData;
   const multisportDirectoryPromise=deferLargeMapData?null:preloadJson('/multisport-clubs.json','Adresář klubů');
   const sportFacilitiesPromise=deferLargeMapData?null:preloadJson('/sport-facilities.json?v=6','Sportoviště');
   ticketPortals=tp;sportmapIndex=si;sportFacilities=[];updateSportFilterOptions();
@@ -2669,12 +2695,10 @@ async function start(){
   startupPhase='závěrečné obnovení mapy a dat';
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
   if(deferLargeMapData){
-   // Let the browser paint the usable map before starting large JSON parsing.
-   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   // Process the two large data sets sequentially on phones to avoid two
-   // large JSON parses and their follow-up indexing competing for memory.
-   await loadMultisportDirectory(multisportDirectoryPromise);
-   await loadSportFacilities(sportFacilitiesPromise);
+   // Do not automatically download or parse the two largest nationwide data
+   // sets on phones. The directory is requested when a sport is selected;
+   // facilities are requested after the visitor zooms into a local area.
+   // This prevents delayed post-startup freezes caused by large JSON work.
   }else{
    // Desktop retains parallel background loading.
    loadMultisportDirectory(multisportDirectoryPromise);
