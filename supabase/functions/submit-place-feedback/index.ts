@@ -44,10 +44,7 @@ Deno.serve(async (req: Request) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY");
-    const resendKey = Deno.env.get("RESEND_API_KEY");
-    const fromEmail = Deno.env.get("RESEND_FROM_EMAIL");
     if (!supabaseUrl || !serviceKey) return json({ error: "Server není správně nakonfigurován." }, 503, origin);
-    if (!resendKey || !fromEmail) return json({ error: "Odesílání e-mailů zatím není nakonfigurováno. Zkuste to prosím později." }, 503, origin);
 
     const forwardedFor = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(forwardedFor + ":" + supabaseUrl));
@@ -73,30 +70,9 @@ Deno.serve(async (req: Request) => {
     const inserted = await insertResponse.json();
     const feedbackId = inserted?.[0]?.id;
 
-    const emailText = [
-      "Nový podnět ze Sportovního atlasu", "",
-      "Typ záznamu: " + (entityType === "facility" ? "Sportoviště" : "Klub"),
-      "Název: " + entityName, "ID záznamu: " + entityId, "Kategorie: " + category, "",
-      "Popis:", message, "", "Kontaktní e-mail: " + (contactEmail || "neuveden"), "ID podnětu: " + feedbackId,
-    ].join("\n");
-    const mailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: fromEmail, to: ["sportovniatlas@seznam.cz"], reply_to: contactEmail || undefined,
-        subject: "Sportovní atlas – " + category + ": " + entityName, text: emailText }),
-    });
-    if (!mailResponse.ok) {
-      const errorText = (await mailResponse.text()).slice(0, 1000);
-      await fetch(supabaseUrl + "/rest/v1/place_feedback_submissions?id=eq." + encodeURIComponent(feedbackId), {
-        method: "PATCH", headers: { ...restHeaders, Prefer: "return=minimal" },
-        body: JSON.stringify({ status: "email_failed", email_error: errorText }),
-      });
-      return json({ error: "Podnět se uložil, ale e-mail se nepodařilo odeslat. Zkuste to prosím později." }, 502, origin);
-    }
-    await fetch(supabaseUrl + "/rest/v1/place_feedback_submissions?id=eq." + encodeURIComponent(feedbackId), {
-      method: "PATCH", headers: { ...restHeaders, Prefer: "return=minimal" }, body: JSON.stringify({ status: "emailed" }),
-    });
+    // The submission is stored privately for the Sportovní atlas administrator.
     return json({ success: true }, 200, origin);
+
   } catch {
     return json({ error: "Podnět se nepodařilo odeslat. Zkuste to prosím později." }, 500, origin);
   }
