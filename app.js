@@ -876,8 +876,9 @@ async function mergeMultisportDirectory(records){
   }
   const sports=relevantSports;
   const primary=sports.includes(raw.sport)?raw.sport:(sports.includes('football')?'football':sports.includes('hockey')?'hockey':sports.includes('basketball')?'basketball':'biathlon');
-  const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:curatedClubOverride.city||raw.city||'',venue:raw.venue||raw.address||'',
+  const club={...raw,id:raw.id,cusDirectoryId:raw.id,sport:primary,sports,city:curatedClubOverride.city||raw.city||'',venue:curatedClubOverride.venue||raw.venue||raw.address||'',
    address:raw.address||'',website:clubWebsite||'',officialWebsite:!!clubWebsite,
+   ...(curatedClubOverride.description?{description:curatedClubOverride.description}:{}),
    ...(listedBiathlonWebsite?{biathlonWebsiteSource}:{}),
    ...(officialLogo?{logo:officialLogo}:{}),
    location:mapLocation,
