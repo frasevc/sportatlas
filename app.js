@@ -1783,6 +1783,30 @@ function renderDetail(){
  $('#clubLogo')?.addEventListener('error',e=>{e.target.replaceWith(Object.assign(document.createElement('span'),{className:'photo-empty',textContent:'Logo se nepodařilo načíst.'}))});
  for(let game of [live,next,last,groundNext,groundLast])if(game?.url&&!c.facr&&!game.competition)loadMatch(game);
 }
+let facilityPreviewMap=null,facilityPreviewMarker=null;
+function disposeFacilityAerialPreview(){
+ if(facilityPreviewMarker){facilityPreviewMarker.remove();facilityPreviewMarker=null}
+ if(facilityPreviewMap){facilityPreviewMap.remove();facilityPreviewMap=null}
+}
+$('#modal')?.addEventListener('close',disposeFacilityAerialPreview);
+function renderFacilityAerialPreview(f){
+ const container=$('#facilityAerialPreview'),lib=window.maplibregl;
+ if(!container||!Array.isArray(f?.coord)||!lib?.Map)return;
+ disposeFacilityAerialPreview();
+ try{
+  facilityPreviewMap=new lib.Map({
+   container,
+   style:{version:8,sources:{cuzkOrtho:{type:'raster',tiles:['https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Ortofoto © ČÚZK'}},layers:[{id:'cuzkOrthoLayer',type:'raster',source:'cuzkOrtho'}]},
+   center:f.coord,zoom:17.2,minZoom:13,maxZoom:19,attributionControl:false,
+   interactive:true,dragRotate:false,pitchWithRotate:false,scrollZoom:false
+  });
+  facilityPreviewMap.on('load',()=>{
+   if(!facilityPreviewMap)return;
+   facilityPreviewMarker=new lib.Marker({color:'#e5ad50',scale:1.05}).setLngLat(f.coord).addTo(facilityPreviewMap);
+   facilityPreviewMap.resize();
+  });
+ }catch(error){container.innerHTML='<div class="facility-aerial-error">Letecký snímek se nepodařilo načíst.</div>'}
+}
 function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;if(!$('#modal').open)$('#modal').showModal()}
 function linkedFacilitiesHtml(club){
  const items=facilitiesByClub.get(club.id)||[];
@@ -1860,9 +1884,9 @@ function showSportFacility(id){
   (confidenceType?'<p>Přiřazení klubu: '+esc(confidence)+'.</p>':'')+
   (f.source?'<p>Zdroj: <a href="'+esc(f.source)+'" target="_blank" rel="noopener">'+esc(f.sourceLabel||'OpenStreetMap')+' ↗</a></p>':'')+
   '</section>';
- let html=mainInfo+'<div class="facility-favorite">'+favoriteButtonHtml('facility',f.id)+commentButtonHtml('facility',f.id)+placeFeedbackButtonHtml('facility',f.id,f.name)+'</div>'+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
+ let aerialPreview=f.coord?'<section class="facility-aerial"><div class="facility-aerial-heading">Letecký snímek sportoviště</div><div id="facilityAerialPreview" role="img" aria-label="Letecký snímek sportoviště s vyznačenou polohou"></div><div class="facility-aerial-credit">Ortofoto © ČÚZK · poloha podle mapových dat</div></section>':'';\n let html=aerialPreview+mainInfo+'<div class="facility-favorite">'+favoriteButtonHtml('facility',f.id)+commentButtonHtml('facility',f.id)+placeFeedbackButtonHtml('facility',f.id,f.name)+'</div>'+clubInfo+(f.website?'<p class="facility-website"><a href="'+esc(f.website)+'" target="_blank" rel="noopener">Web sportoviště ↗</a></p>':'')+sourceInfo+
   (f.coord?'<button class="secondary" id="showFacilityOrtho">Zobrazit na leteckém snímku</button>':'');
- modal(f.name,html);wireList();wireFavoriteButtons();wireCommentButtons();wirePlaceFeedbackButtons();
+ modal(f.name,html);if(f.coord)requestAnimationFrame(()=>renderFacilityAerialPreview(f));wireList();wireFavoriteButtons();wireCommentButtons();wirePlaceFeedbackButtons();
  $('#showFacilityOrtho')?.addEventListener('click',()=>{
   orthophotoVisible=true;
   if(map?.getLayer('cuzk-ortho-layer'))map.setLayoutProperty('cuzk-ortho-layer','visibility','visible');
