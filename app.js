@@ -372,7 +372,7 @@ async function applyBasketballFacilityLinks(){
    applied++;
   }
   if(!applied)return;
-  rebuildClubLookupIndex();rebuildFacilityClubIndex();anchorClubsToFacilities();await rebuildFacilitySpatialIndex();
+  rebuildClubLookupIndex();await rebuildFacilityClubIndex();await anchorClubsToFacilities();
   basketballFacilityLinksAppliedVersion=unresolved?version+'|partial':version;
   clubsDataVersion++;lastVenueDataKey='';lastFacilityDataKey='';
   updateSportFilterOptions();updateMarkers();if(selected)renderDetail();
@@ -1093,7 +1093,6 @@ async function loadSportFacilities(recordsPromise=null){
   updateMarkers();if(selected)renderDetail();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
   console.info('Sport facilities loaded:',sportFacilities.length);
-  applyBasketballFacilityLinks();
  }catch(error){
   console.warn('Sport facilities could not be loaded:',error.message);
  }
