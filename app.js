@@ -1186,8 +1186,9 @@ async function loadSportFacilities(recordsPromise=null){
   lastVenueDataKey='';lastFacilityDataKey='';
   updateMarkers();if(selected)renderDetail();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
-  const longitudes=sportFacilities.map(item=>item.coord?.[0]).filter(Number.isFinite);
-  console.info('Sport facilities loaded:',{count:sportFacilities.length,west:Math.min(...longitudes),east:Math.max(...longitudes),indexedCells:facilitySpatialIndex.size});
+  let west=Infinity,east=-Infinity;
+  for(const item of sportFacilities){const longitude=item.coord?.[0];if(Number.isFinite(longitude)){west=Math.min(west,longitude);east=Math.max(east,longitude)}}
+  console.info('Sport facilities loaded:',{count:sportFacilities.length,west,east,indexedCells:facilitySpatialIndex.size});
  }catch(error){
   console.error('Sport facilities could not be loaded:',error);
   throw error;
