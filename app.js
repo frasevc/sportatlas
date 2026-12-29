@@ -1044,9 +1044,11 @@ async function loadFacilitiesForViewport(){
   if(!requestedFacilityTiles.has(key)&&!pendingFacilityTiles.has(key)){pendingFacilityTiles.add(key);wanted.push({x,y,key})}
  }
  if(!wanted.length)return;
- const loaded=[];
- for(let i=0;i<wanted.length;i+=6){
-  const batch=wanted.slice(i,i+6);
+ // Fetch several regions at once and publish each completed batch immediately.
+ // Waiting for every tile before publishing made the map appear to contain only
+ // the separately loaded football pitches during initial startup.
+ for(let i=0;i<wanted.length;i+=12){
+  const batch=wanted.slice(i,i+12);
   const results=await Promise.all(batch.map(async tile=>{
    try{
     const response=await fetch('/api/sport-facilities?x='+tile.x+'&y='+tile.y,{cache:'default'});
@@ -1057,11 +1059,11 @@ async function loadFacilitiesForViewport(){
    }catch(error){console.warn('Sportoviště v oblasti '+tile.key+' se nepodařilo načíst:',error.message);return []}
    finally{pendingFacilityTiles.delete(tile.key)}
   }));
-  loaded.push(...results.flat());
- }
- if(loaded.length){
-  facilityMergeQueue=facilityMergeQueue.then(()=>loadSportFacilities(Promise.resolve(loaded))).catch(error=>console.warn('Zpracování sportovišť se nezdařilo:',error.message));
-  await facilityMergeQueue;
+  const loaded=results.flat();
+  if(loaded.length){
+   facilityMergeQueue=facilityMergeQueue.then(()=>loadSportFacilities(Promise.resolve(loaded))).catch(error=>console.warn('Zpracování sportovišť se nezdařilo:',error.message));
+   await facilityMergeQueue;
+  }
  }
 }
 async function loadSportFacilities(recordsPromise=null){
