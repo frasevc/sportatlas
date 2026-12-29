@@ -1044,7 +1044,7 @@ let facilityCatalogueLoadPromise=null;
 function loadFacilitiesForViewport(){
  if(facilityCatalogueLoadPromise)return facilityCatalogueLoadPromise;
  facilityCatalogueLoadPromise=loadSportFacilities()
-  .catch(error=>{facilityCatalogueLoadPromise=null;console.warn('Sport facilities could not be loaded:',error.message)});
+  .catch(error=>{facilityCatalogueLoadPromise=null;console.error('Sport facilities load failed; a later map event may retry:',error)});
  return facilityCatalogueLoadPromise;
 }
 function linkIncomingFacilityClubs(incoming){
@@ -1126,8 +1126,10 @@ async function loadSportFacilities(recordsPromise=null){
   // Prepare the full catalogue before publishing it; setting the GeoJSON twice
   // during startup caused a visible hitch while MapLibre rebuilt its clusters.
   sportFacilities=records;
-  // The compact preview publishes first; use the full catalogue only as a fallback.
-  if(!initialFacilityMarkersPublished)await publishInitialFacilityMarkers(records);
+  // Do not wait for a map style event here. The map can already have emitted
+  // style.load by the time the catalogue finishes downloading; waiting for a
+  // second style.load would stall the entire catalogue and leave every point blank.
+  // Build the spatial index first, then updateMarkers() publishes the visible points.
   // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
@@ -1184,9 +1186,12 @@ async function loadSportFacilities(recordsPromise=null){
   lastVenueDataKey='';lastFacilityDataKey='';
   updateMarkers();if(selected)renderDetail();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
-  console.info('Sport facilities loaded:',sportFacilities.length);
+  let west=Infinity,east=-Infinity;
+  for(const item of sportFacilities){const longitude=item.coord?.[0];if(Number.isFinite(longitude)){west=Math.min(west,longitude);east=Math.max(east,longitude)}}
+  console.info('Sport facilities loaded:',{count:sportFacilities.length,west,east,indexedCells:facilitySpatialIndex.size});
  }catch(error){
-  console.warn('Sport facilities could not be loaded:',error.message);
+  console.error('Sport facilities could not be loaded:',error);
+  throw error;
  }
 }
 async function loadMultisportDirectory(recordsPromise=null){
