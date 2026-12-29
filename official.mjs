@@ -124,14 +124,19 @@ function hokejczGames(doc,league){
   if(/odlozeno|zruseno|neodehraje se|kontumac/.test(statusText))continue;
   const isLive=liveFlag(node)||/\bzive\b/.test(statusText);
   const isFinished=finishedFlag(node)||/po prodl\.?|po prodlouzeni|po najezdech|\bkonec\b/.test(statusText);
+  // Extract the result before classifying the fixture. The previous cleanup
+  // removed every N:N pair, including the actual hockey score, so H3 finished
+  // games often appeared without a result.
   let score='';
-  if(isLive||isFinished){
-   const scoreText=value
-    .replace(/\d{1,2}\.\s*\d{1,2}\.\s*\d{4}/g,' ')
-    .replace(/\d{1,2}:\d{2}/g,' ')
-    .replace(/\b[123]\.\s*(?:tr|tř|pr|př)\.?/gi,' ')
-    .replace(/\b\d+\.\s*kolo\b/gi,' ')
-    .replace(/\d{1,2}\s*:\s*\d{1,2}/g,' ');
+  const scoreNodes=find(node,el=>attr(el,'class').split(/\s+/).some(name=>/^(?:score|game-score|match-score|result|score-home|score-away)$/i.test(name)));
+  const scoreTextFromNodes=scoreNodes.map(txt).filter(Boolean).join(' ');
+  const explicitScore=scoreTextFromNodes.match(/\b(\d{1,2})\s*[:–-]\s*(\d{1,2})\b/);
+  const scoreText=(explicitScore?scoreTextFromNodes:value.replace(dateMatch[0],' '))
+   .replace(/\b[123]\.\s*(?:tr|tř|pr|př)\.?/gi,' ')
+   .replace(/\b\d+\.\s*kolo\b/gi,' ');
+  const scorePair=explicitScore||scoreText.match(/\b(\d{1,2})\s*[:–-]\s*(\d{1,2})\b/);
+  if(scorePair)score=scorePair[1]+':'+scorePair[2];
+  if(!score&&(isLive||isFinished)){
    const numbers=[...scoreText.matchAll(/(?:^|\s)(\d{1,2})(?=\s|$)/g)].map(m=>Number(m[1]));
    if(numbers.length>=2)score=numbers[0]+':'+numbers[numbers.length-1];
   }
