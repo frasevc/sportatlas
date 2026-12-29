@@ -1129,7 +1129,7 @@ async function loadSportFacilities(recordsPromise=null){
    }
   }
   sportFacilities=[...sportFacilities,...incoming];
-  const zdetinRange=sportFacilities.find(item=>item.id==='osm-way-1556452916');
+  const zdetinRange=incoming.find(item=>item.id==='osm-way-1556452916');
   if(zdetinRange){
    zdetinRange.publicAccess=false;
    zdetinRange.accessStatus='Nepřístupné veřejnosti bez předchozí dohody s Klubem biatlonu Prostějov';
@@ -1349,7 +1349,7 @@ function ensureClubMapLocations(){
    let location=club.location;
    if(!Array.isArray(location?.coord)){
     const addressText=[club.address,club.venue,club.profileAddress].filter(Boolean).join(' ');
-    const addressCity=String(addressText).match(/\\b\\d{3}\\s?\\d{2}\\s+([^,]+)/)?.[1];
+    const addressCity=String(addressText).match(/\b\d{3}\s?\d{2}\s+([^,]+)/)?.[1];
     location=resolveMunicipality(club.city)||resolveFromText(addressText)||resolveMunicipality(addressCity)||resolveFromText(club.name);
     if(!location){
      const key=canonicalClubName(club.name||'');
