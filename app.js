@@ -805,12 +805,9 @@ const atlasFederationOverrides={
 let deferLargeMapDataForDevice=false;
 let mobileFacilityLoadPromise=null,mobileDirectoryLoadPromise=null;
 function ensureMobileFacilitiesLoaded(){
- if(!deferLargeMapDataForDevice||sportFacilities.length||mobileFacilityLoadPromise)return mobileFacilityLoadPromise;
- // Wait until the user deliberately zooms into a local area. The nationwide
- // facilities catalogue must not compete with initial map interaction.
- mobileFacilityLoadPromise=new Promise(resolve=>setTimeout(resolve,350))
-  .then(()=>loadSportFacilities())
-  .finally(()=>{if(!sportFacilities.length)mobileFacilityLoadPromise=null});
+ if(!deferLargeMapDataForDevice||mobileFacilityLoadPromise)return mobileFacilityLoadPromise;
+ mobileFacilityLoadPromise=loadFacilitiesForViewport()
+  .finally(()=>{mobileFacilityLoadPromise=null});
  return mobileFacilityLoadPromise;
 }
 function ensureMobileDirectoryLoaded(){
@@ -1033,19 +1030,51 @@ async function publishInitialFacilityMarkers(records){
  await new Promise(resolve=>map.once('style.load',resolve));
  return publish();
 }
+let requestedFacilityTiles=new Set(),pendingFacilityTiles=new Set(),facilityMergeQueue=Promise.resolve();
+async function loadFacilitiesForViewport(){
+ if(!map||!map.isStyleLoaded())return;
+ const bounds=map.getBounds();
+ if(!bounds)return;
+ const tileSize=.5,pad=.25;
+ const minX=Math.floor((bounds.getWest()-pad)/tileSize),maxX=Math.floor((bounds.getEast()+pad)/tileSize);
+ const minY=Math.floor((bounds.getSouth()-pad)/tileSize),maxY=Math.floor((bounds.getNorth()+pad)/tileSize);
+ const wanted=[];
+ for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++){
+  const key=x+'|'+y;
+  if(!requestedFacilityTiles.has(key)&&!pendingFacilityTiles.has(key)){pendingFacilityTiles.add(key);wanted.push({x,y,key})}
+ }
+ if(!wanted.length)return;
+ const loaded=[];
+ for(let i=0;i<wanted.length;i+=6){
+  const batch=wanted.slice(i,i+6);
+  const results=await Promise.all(batch.map(async tile=>{
+   try{
+    const response=await fetch('/api/sport-facilities?x='+tile.x+'&y='+tile.y,{cache:'default'});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const records=await response.json();
+    requestedFacilityTiles.add(tile.key);
+    return Array.isArray(records)?records:[];
+   }catch(error){console.warn('Sportoviště v oblasti '+tile.key+' se nepodařilo načíst:',error.message);return []}
+   finally{pendingFacilityTiles.delete(tile.key)}
+  }));
+  loaded.push(...results.flat());
+ }
+ if(loaded.length){
+  facilityMergeQueue=facilityMergeQueue.then(()=>loadSportFacilities(Promise.resolve(loaded))).catch(error=>console.warn('Zpracování sportovišť se nezdařilo:',error.message));
+  await facilityMergeQueue;
+ }
+}
 async function loadSportFacilities(recordsPromise=null){
  try{
   let records;
   if(recordsPromise)records=await recordsPromise;
-  else{
-   const response=await fetch('/sport-facilities.json?v=6',{cache:'default'});
-   if(!response.ok)throw Error('Sportoviště nejsou dostupná.');
-   records=await response.json();
-  }
+  else throw Error('Sportoviště se načítají po oblastech mapy.');
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
-  records.push(...curatedSportFacilityRecords.filter(item=>!records.some(existing=>existing.id===item.id)));
-  // Prepare the full catalogue before publishing it; setting the GeoJSON twice
-  // during startup caused a visible hitch while MapLibre rebuilt its clusters.
+  const knownIds=new Set(sportFacilities.map(item=>String(item.id)));
+  const incoming=records.filter(item=>item&&item.id&&!knownIds.has(String(item.id)));
+  for(const item of curatedSportFacilityRecords)if(!knownIds.has(String(item.id))&&!incoming.some(existing=>String(existing.id)===String(item.id)))incoming.push(item);
+  records=[...sportFacilities,...incoming];
+  // Keep only the areas requested by the current map view; never download the nationwide catalogue.
   sportFacilities=records;
   // The compact preview publishes first; use the full catalogue only as a fallback.
   if(!initialFacilityMarkersPublished)await publishInitialFacilityMarkers(records);
@@ -2484,6 +2513,7 @@ function createMap(){
  map=new maplibregl.Map({container:'map',style:styleFor(night),center:[16.61,49.20],zoom:mobileMap?10.0:10.2,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:mobileMap?0:54,bearing:mobileMap?0:-12,maxPitch:75,dragRotate:false,renderWorldCopies:false,maxTileCacheZoomLevels:mobileMap?2:3,pixelRatio:mobileMap?Math.min(window.devicePixelRatio||1,1.5):undefined,fadeDuration:0,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
+ map.once('load',()=>loadFacilitiesForViewport());
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
  function syncTerrain(){
   if(innerWidth<700){if(map.getTerrain())map.setTerrain(null);return}
@@ -2550,6 +2580,7 @@ function createMap(){
   if(rotationActive)return;
   updateSettlement();
   updatePitch();updateStadium();
+  loadFacilitiesForViewport();
  });
  // Detailed pitch/arena geometry is expensive and only useful at close zoom.
  // Do not repeatedly query all vector features while the user is looking at the country.
@@ -2885,16 +2916,7 @@ async function start(){
   startupPhase='vytváření mapy';
   renderDetail();
   createMap();
-  // Start the facilities download immediately, in parallel with club catalogues,
-  // so the initial Brno view can receive venue points without waiting for a zoom.
-  const initialFacilityPreviewPromise=fetch('/sport-facilities-preview.json?v=1',{cache:'default'})
-   .then(response=>{if(!response.ok)throw Error('Initial facility preview · HTTP '+response.status);return response.json()})
-   .then(async records=>{if(Array.isArray(records))await publishInitialFacilityMarkers(records);return records})
-   .catch(error=>{console.warn('Initial facility preview unavailable; using full catalogue:',error.message);return null});
-  const earlySportFacilitiesPromise=initialFacilityPreviewPromise
-   .then(()=>loadLargeJsonOffMainThread('/sport-facilities.json?v=6'))
-   .catch(error=>{console.warn('Sportoviště could not be preloaded:',error.message);return null});
-  loadSportFacilities(earlySportFacilitiesPromise);
+  // Initial regional data is requested after MapLibre has completed its first style load.
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
   // National catalogues are optional for the first paint. A failed data feed

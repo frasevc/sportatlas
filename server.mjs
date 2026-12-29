@@ -9,6 +9,23 @@ import {basketballCompetitionsFor,basketballCompetitionIndex,basketballCompetiti
 const root=path.dirname(fileURLToPath(import.meta.url)),port=Number(process.env.PORT||4173);
 const gzipAsync=promisify(gzip),gzipCache=new Map();
 const facrCatalog=JSON.parse(await fs.readFile(path.join(root,'facr-catalog.json'),'utf8'));
+let sportFacilityTileIndexPromise=null;
+async function sportFacilityTileIndex(){
+ if(!sportFacilityTileIndexPromise)sportFacilityTileIndexPromise=(async()=>{
+  const records=JSON.parse(await fs.readFile(path.join(root,'sport-facilities.json'),'utf8'));
+  const index=new Map(),cellSize=.5;
+  for(const facility of records){
+   const coord=facility?.coord;
+   if(!Array.isArray(coord)||coord.length!==2||!coord.every(Number.isFinite))continue;
+   const key=Math.floor(coord[0]/cellSize)+'|'+Math.floor(coord[1]/cellSize);
+   const bucket=index.get(key)||[];
+   bucket.push(facility);index.set(key,bucket);
+  }
+  console.log('[facilities] Built regional index for '+records.length+' sport facilities across '+index.size+' map cells');
+  return index;
+ })().catch(error=>{sportFacilityTileIndexPromise=null;throw error});
+ return sportFacilityTileIndexPromise;
+}
 let snapshot=null,pending=null,snapshotFetchedAt=0,retryAfter=0;
 async function refreshState(){
  if(pending)return pending;
@@ -47,6 +64,22 @@ http.createServer(async(req,res)=>{
  try{
   let u=new URL(req.url,'http://localhost');
   if(['/ticket-portals.json','/sportmap-index.json','/club-overrides.json'].includes(u.pathname)){let b=await fs.readFile(path.join(root,u.pathname.slice(1)));res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(b);return}
+  if(u.pathname==='/api/sport-facilities'){
+   const x=Number(u.searchParams.get('x')),y=Number(u.searchParams.get('y'));
+   if(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>100||Math.abs(y)>100){res.writeHead(400);res.end();return}
+   try{
+    const index=await sportFacilityTileIndex();
+    const records=index.get(x+'|'+y)||[];
+    const body=JSON.stringify(records);
+    res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=3600, stale-while-revalidate=86400'});
+    res.end(body);
+   }catch(error){
+    console.error('[facilities] Regional index failed:',error.message);
+    res.writeHead(503,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});
+    res.end(JSON.stringify({error:'Sportoviště nejsou momentálně dostupná'}));
+   }
+   return;
+  }
   if(u.pathname==='/api/config'){
    res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
    res.end(JSON.stringify({supabaseUrl:process.env.SUPABASE_URL||'',supabasePublishableKey:process.env.SUPABASE_PUBLISHABLE_KEY||''}));
