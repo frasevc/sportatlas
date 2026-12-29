@@ -2843,8 +2843,7 @@ async function start(){
   })();
   deferLargeMapDataForDevice=!!deferLargeMapData;
   const multisportDirectoryPromise=deferLargeMapData?null:preloadJson('/multisport-clubs.json','Adresář klubů');
-  const sportFacilitiesPromise=earlySportFacilitiesPromise;
-  ticketPortals=tp;sportmapIndex=si;sportFacilities=[];updateSportFilterOptions();
+  ticketPortals=tp;sportmapIndex=si;updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
    if(saved&&saved.mode==='official'&&saved.tables){feed=saved;europeFixtures=saved.europe||[]}
