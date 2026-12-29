@@ -1035,7 +1035,21 @@ async function publishInitialFacilityMarkers(records){
  return publish();
 }
 let requestedFacilityTiles=new Set(),pendingFacilityTiles=new Set(),facilityMergeQueue=Promise.resolve();
+let facilityViewportLoadActive=false,facilityViewportReloadRequested=false;
 async function loadFacilitiesForViewport(){
+ if(facilityViewportLoadActive){facilityViewportReloadRequested=true;return;}
+ facilityViewportLoadActive=true;
+ try{
+  do{
+   facilityViewportReloadRequested=false;
+   await loadFacilitiesForViewportPass();
+  }while(facilityViewportReloadRequested);
+ }finally{
+  facilityViewportLoadActive=false;
+  if(facilityViewportReloadRequested)void loadFacilitiesForViewport();
+ }
+}
+async function loadFacilitiesForViewportPass(){
  if(!map||!map.isStyleLoaded())return;
  const bounds=map.getBounds();
  if(!bounds)return;
