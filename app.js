@@ -301,9 +301,11 @@ function rebuildFacilityClubIndex(){
  }
  facilitiesByClub=byId;linkedClubIds=new Set(byId.keys());
 }
-function rebuildFacilitySpatialIndex(){
+async function rebuildFacilitySpatialIndex(){
  const index=new Map(),cellSize=.1;
- for(const facility of sportFacilities){
+ for(let i=0;i<sportFacilities.length;i++){
+  if(i>0&&i%2500===0)await new Promise(resolve=>setTimeout(resolve,0));
+  const facility=sportFacilities[i];
   if(!Array.isArray(facility.coord)||facility.coord.length!==2)continue;
   const x=Math.floor(facility.coord[0]/cellSize),y=Math.floor(facility.coord[1]/cellSize),key=x+'|'+y;
   const list=index.get(key)||[];list.push(facility);index.set(key,list);
@@ -351,7 +353,7 @@ async function applyBasketballFacilityLinks(){
    applied++;
   }
   if(!applied)return;
-  rebuildClubLookupIndex();rebuildFacilityClubIndex();anchorClubsToFacilities();rebuildFacilitySpatialIndex();
+  rebuildClubLookupIndex();rebuildFacilityClubIndex();anchorClubsToFacilities();await rebuildFacilitySpatialIndex();
   basketballFacilityLinksAppliedVersion=unresolved?version+'|partial':version;
   clubsDataVersion++;lastVenueDataKey='';lastFacilityDataKey='';
   updateSportFilterOptions();updateMarkers();if(selected)renderDetail();
@@ -912,7 +914,7 @@ async function mergeMultisportDirectory(records){
  }
  rebuildClubLookupIndex();
  rebuildFacilityClubIndex();anchorClubsToFacilities();
- rebuildFacilitySpatialIndex();
+ await rebuildFacilitySpatialIndex();
  if(added||merged){
   clubsDataVersion++;
   lastVenueDataKey='';
@@ -951,6 +953,26 @@ const curatedSportFacilityRecords=[
  {id:'curated-kubus-prostejov',name:'Sport Centrum Kubus',type:'Fitness centrum',sport:'fitness',sports:['fitness'],sportLabel:'Fitness centra a posilovny',coord:[17.1049512,49.4729308],city:'Prostějov',address:'Plumlovská 4167/18, OD UNIVERS, Prostějov',operator:'Sport Centrum Kubus',website:'https://www.sportcentrumkubus.cz/',description:'Fitness a sportovní centrum v OD UNIVERS (bývalý KUBUS), včetně posilování, kardio zóny, spinningu a skupinových lekcí.',approximate:false,classificationMethod:'official-directory-geocoding',classificationConfidence:'high',classificationNote:'Adresa potvrzena katalogy Sport Centrum Kubus a souřadnice převzaty z veřejného vyhledávače provozoven Pluxee.'},
  {id:'curated-fitness-body-active-prostejov',name:'Fitness BODY Active',type:'Fitness centrum',sport:'fitness',sports:['fitness'],sportLabel:'Fitness centra a posilovny',coord:[17.1049512,49.4729308],city:'Prostějov',address:'Plumlovská 4167/18, OD UNIVERS, Prostějov',operator:'Fitness BODY Active',website:'https://www.fitnessbodyactive.cz/',description:'Fitness centrum v OD UNIVERS (bývalý KUBUS), posilovna a kardio zóna.',approximate:false,classificationMethod:'official-business-source',classificationConfidence:'high',classificationNote:'Provozovna a adresa potvrzeny oficiálním webem Fitness BODY Active.'}
 ];
+async function loadLargeJsonOffMainThread(url){
+ // Parse the large facility catalogue in a dedicated worker so JSON.parse does
+ // not pause map gestures, terrain rendering, or touch input on mobile devices.
+ if(typeof Worker==='function'&&typeof Blob==='function'&&typeof URL?.createObjectURL==='function'){
+  const source=`self.onmessage=async({data:url})=>{try{const response=await fetch(url,{cache:'default'});if(!response.ok)throw Error('HTTP '+response.status);const records=JSON.parse(await response.text());self.postMessage({records})}catch(error){self.postMessage({error:String(error?.message||error)})}}`;
+  const objectUrl=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+  try{
+   return await new Promise((resolve,reject)=>{
+    const worker=new Worker(objectUrl);
+    const finish=()=>{worker.terminate();URL.revokeObjectURL(objectUrl)};
+    worker.onmessage=event=>{finish();event.data?.error?reject(Error(event.data.error)):resolve(event.data.records)};
+    worker.onerror=event=>{finish();reject(Error(event.message||'Worker failed'))};
+    worker.postMessage(url);
+   });
+  }catch(error){URL.revokeObjectURL(objectUrl);console.warn('Background JSON worker unavailable; using browser fallback:',error.message)}
+ }
+ const response=await fetch(url,{cache:'default'});
+ if(!response.ok)throw Error('Sportoviště · HTTP '+response.status);
+ return response.json();
+}
 async function loadSportFacilities(recordsPromise=null){
  try{
   let records;
@@ -962,12 +984,9 @@ async function loadSportFacilities(recordsPromise=null){
   }
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   records.push(...curatedSportFacilityRecords.filter(item=>!records.some(existing=>existing.id===item.id)));
-  // Publish geocoded points immediately; enrichment and club linking continue below.
-  // This lets the visible map show local venues without waiting for all 30k records.
+  // Prepare the full catalogue before publishing it; setting the GeoJSON twice
+  // during startup caused a visible hitch while MapLibre rebuilt its clusters.
   sportFacilities=records;
-  rebuildFacilitySpatialIndex();
-  lastFacilityDataKey='';
-  updateMarkers();
   // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
@@ -1022,7 +1041,7 @@ async function loadSportFacilities(recordsPromise=null){
   startupPhase='propojování klubů se sportovišti';
   ensureClubMapLocations();
   rebuildClubLookupIndex();rebuildFacilityClubIndex();anchorClubsToFacilities();
-  rebuildFacilitySpatialIndex();
+  await rebuildFacilitySpatialIndex();
   lastVenueDataKey='';lastFacilityDataKey='';
   updateMarkers();if(selected)renderDetail();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
@@ -2803,7 +2822,7 @@ async function start(){
   createMap();
   // Start the facilities download immediately, in parallel with club catalogues,
   // so the initial Brno view can receive venue points without waiting for a zoom.
-  const earlySportFacilitiesPromise=fetch('/sport-facilities.json?v=6',{cache:'default'}).then(response=>{if(!response.ok)throw Error('Sportoviště · HTTP '+response.status);return response.json()}).catch(error=>{console.warn('Sportoviště could not be preloaded:',error.message);return null});
+  const earlySportFacilitiesPromise=loadLargeJsonOffMainThread('/sport-facilities.json?v=6').catch(error=>{console.warn('Sportoviště could not be preloaded:',error.message);return null});
   loadSportFacilities(earlySportFacilitiesPromise);
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
