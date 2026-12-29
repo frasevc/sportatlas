@@ -1182,6 +1182,12 @@ async function loadSportFacilities(recordsPromise=null){
    facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
   }
   startupPhase='propojování klubů se sportovišti';
+  // The nationwide facility catalogue and the club directory load independently.
+  // If the club directory finishes first, its earlier index build sees no facilities;
+  // rebuild the relationships here as well so curated hockey home-rink links are not lost.
+  rebuildClubLookupIndex();
+  await rebuildFacilityClubIndex();
+  await anchorClubsToFacilities();
   await rebuildFacilitySpatialIndex();
   lastVenueDataKey='';lastFacilityDataKey='';
   updateMarkers();if(selected)renderDetail();
