@@ -789,7 +789,7 @@ function ensureMobileDirectoryLoaded(){
  return mobileDirectoryLoadPromise;
 }
 const largeDataChunkSize=(()=>{
- try{return matchMedia('(max-width: 700px)').matches?180:650}catch{return 400}
+ try{return matchMedia('(max-width: 700px)').matches?900:1800}catch{return 1200}
 })();
 async function yieldForLargeData(index){
  if(index>0&&index%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
@@ -799,7 +799,7 @@ async function mergeMultisportDirectory(records){
  // Keep a municipality-centroid index from the complete ČUS directory.
  // It also gives later FAČR-only clubs a usable fallback by municipality.
  for(let i=0;i<records.length;i++){
-  await yieldForLargeData(i);
+  if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
   const raw=records[i];
   const coord=raw?.location?.coord,city=String(raw?.city||'').trim();
   if(!city||!Array.isArray(coord)||coord.length!==2||!coord.every(Number.isFinite))continue;
@@ -823,11 +823,11 @@ async function mergeMultisportDirectory(records){
   }
  };
  for(let i=0;i<clubs.length;i++){
-  await yieldForLargeData(i);
+  if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
   indexClub(clubs[i]);
  }
  for(let i=0;i<records.length;i++){
-  await yieldForLargeData(i);
+  if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
   const raw=records[i];
   if(!raw?.id||!raw.name)continue;
   const rawSports=[...new Set(raw.sports||[raw.sport])].filter(Boolean);
@@ -902,7 +902,7 @@ async function mergeMultisportDirectory(records){
  // Prefer an explicitly linked venue; otherwise retain the ČUS municipality
  // centroid and keep its approximate flag so the UI can disclose the estimate.
  for(let i=0;i<clubs.length;i++){
-  await yieldForLargeData(i);
+  if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
   const club=clubs[i];
   if(!sportsForClub(club).some(id=>atlasDirectorySportIds.has(id)))continue;
   if(!venues[club.id]?.coord&&Array.isArray(club.location?.coord)){
@@ -962,12 +962,18 @@ async function loadSportFacilities(recordsPromise=null){
   }
   if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
   records.push(...curatedSportFacilityRecords.filter(item=>!records.some(existing=>existing.id===item.id)));
+  // Publish geocoded points immediately; enrichment and club linking continue below.
+  // This lets the visible map show local venues without waiting for all 30k records.
+  sportFacilities=records;
+  rebuildFacilitySpatialIndex();
+  lastFacilityDataKey='';
+  updateMarkers();
   // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
   // Keep indoor, publicly accessible gyms separate from free outdoor fitness stations.
   for(let i=0;i<records.length;i++){
-   await yieldForLargeData(i);
+   if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
    const facility=records[i];
    if(norm(facility.type||'').replace(/[^a-z0-9]+/g,' ').trim()==='venkovni fitness'){
     facility.sport='outdoor-fitness';facility.sports=['outdoor-fitness'];
@@ -1009,7 +1015,7 @@ async function loadSportFacilities(recordsPromise=null){
    zdetinRange.description='Tento areál střelnice není k dispozici veřejnosti. Vstup a využívání střelnice jsou přísně zakázány, pokud nejsou předem domluveny s Klubem biatlonu Prostějov.';
   }
   for(let i=0;i<sportFacilities.length;i++){
-   await yieldForLargeData(i);
+   if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
    const facility=sportFacilities[i];
    facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
   }
@@ -2415,9 +2421,9 @@ function createMap(){
   });
  map.on('zoomend',()=>{
   syncTerrain();updateMarkers();
-  // Load the nationwide facilities catalogue only after a deliberate local
-  // zoom on mobile, never during the initial country-wide map startup.
-  if(deferLargeMapDataForDevice&&map.getZoom()>=9.5)ensureMobileFacilitiesLoaded();
+  // Load the catalogue once the visitor reaches a useful regional zoom.
+  // A street-level threshold delayed venue dots unnecessarily.
+  if(deferLargeMapDataForDevice&&map.getZoom()>=7.5)ensureMobileFacilitiesLoaded();
  });
  let mapInteractionsBound=false;
  function bindMapInteractions(){
