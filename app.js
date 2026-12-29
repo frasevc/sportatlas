@@ -973,6 +973,30 @@ async function loadLargeJsonOffMainThread(url){
  if(!response.ok)throw Error('Sportoviště · HTTP '+response.status);
  return response.json();
 }
+let initialFacilityMarkersPublished=false;
+function publishInitialFacilityMarkers(records){
+ if(initialFacilityMarkersPublished||!Array.isArray(records)||!records.length)return;
+ const publish=()=>{
+  const source=map?.getSource('sport-facilities');
+  if(!source||!map?.isStyleLoaded())return false;
+  const bounds=map.getBounds(),features=[];
+  for(const facility of records){
+   const coord=facility?.coord,sports=facility?.sports||[facility?.sport];
+   if(!Array.isArray(coord)||coord.length!==2||!coord.every(Number.isFinite)||!bounds.contains(coord))continue;
+   if(filter!=='all'&&!sports.includes(filter))continue;
+   features.push({type:'Feature',id:facility.id,geometry:{type:'Point',coordinates:coord},properties:{
+    id:facility.id,sport:filter!=='all'&&sports.includes(filter)?filter:facility.sport,
+    type:facility.type,linked:!!(facility.clubIds?.length||facility.clubId||facility.clubNames?.length||facility._atlasClubIds?.length),
+    approximate:!!facility.approximate
+   }});
+  }
+  source.setData({type:'FeatureCollection',features});
+  initialFacilityMarkersPublished=true;
+  console.info('Initial visible facility markers published:',features.length);
+  return true;
+ };
+ if(!publish()&&map)map.once('style.load',publish);
+}
 async function loadSportFacilities(recordsPromise=null){
  try{
   let records;
@@ -987,6 +1011,8 @@ async function loadSportFacilities(recordsPromise=null){
   // Prepare the full catalogue before publishing it; setting the GeoJSON twice
   // during startup caused a visible hitch while MapLibre rebuilt its clusters.
   sportFacilities=records;
+  // Publish only the current viewport immediately; the full catalogue is indexed and enriched in the background.
+  publishInitialFacilityMarkers(records);
   // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
@@ -2435,7 +2461,7 @@ function createMap(){
    syncTerrain();
    // setStyle() replaces style layers and drops layer-scoped handlers; bind them again.
    mapInteractionsBound=false;
-   try{initLayers();updateLighting();bindMapInteractions()}
+   try{initLayers();updateLighting();bindMapInteractions();updateMarkers()}
    catch(error){console.error('Map layer initialization failed:',error);$('#mapError').hidden=false;$('#mapError').textContent='Vrstvy mapy se nepodařilo načíst. Zkouším je obnovit.';setTimeout(()=>{try{if(map?.isStyleLoaded())initLayers()}catch(retryError){console.error('Map layer retry failed:',retryError)}},500)}
   });
  map.on('zoomend',()=>{
@@ -3022,8 +3048,10 @@ async function start(){
   startupPhase='závěrečné obnovení mapy a dat';
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
   if(deferLargeMapData){
-   // Keep the broad club directory deferred on low-memory devices, but load
-   // facilities immediately so the initial Brno viewport shows venue points.
+   // The map and its first markers are already visible. Load the smaller
+   // biathlon/ČUS directory automatically afterwards; mobile users must not
+   // need to change filters or zoom before official biathlon clubs appear.
+   setTimeout(()=>loadMultisportDirectory(),900);
   }else{
    loadMultisportDirectory(multisportDirectoryPromise);
   }
