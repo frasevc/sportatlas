@@ -2423,7 +2423,7 @@ function createMap(){
   syncTerrain();updateMarkers();
   // Load the catalogue once the visitor reaches a useful regional zoom.
   // A street-level threshold delayed venue dots unnecessarily.
-  if(deferLargeMapDataForDevice&&map.getZoom()>=7.5)ensureMobileFacilitiesLoaded();
+  // Facility loading now starts at startup; avoid a duplicate zoom-triggered fetch.
  });
  let mapInteractionsBound=false;
  function bindMapInteractions(){
