@@ -3305,7 +3305,7 @@ function installCameraControls(){
   let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   map.jumpTo({bearing:map.getBearing()+dx*.45*cameraSensitivity,pitch:Math.max(0,Math.min(75,map.getPitch()-dy*.3*cameraSensitivity))});
  },true);
- function end(e){if(!drag||e.pointerId!==drag.id)return;drag=null;rotationActive=false;canvas.style.cursor='';updatePitch();updateStadium();updateSettlement()}
+ function end(e){if(!drag||e.pointerId!==drag.id)return;drag=null;rotationActive=false;canvas.style.cursor='';updatePitch();updateStadium();updateSettlement();loadFacilitiesForViewport()}
  canvas.addEventListener('pointerup',end,true);canvas.addEventListener('pointercancel',end,true);canvas.addEventListener('lostpointercapture',end,true);
 }
 $('#cameraBtn').onclick=()=>{
