@@ -70,6 +70,8 @@ http.createServer(async(req,res)=>{
    try{
     const index=await sportFacilityTileIndex();
     const records=index.get(x+'|'+y)||[];
+    // Temporary diagnostics for the reported missing western half of the map.
+    if(x<=29)console.info('[facilities-tile]',{x,y,count:records.length,sample:records[0]?.coord||null});
     const body=JSON.stringify(records);
     res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=3600, stale-while-revalidate=86400'});
     res.end(body);
