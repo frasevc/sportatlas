@@ -1358,7 +1358,7 @@ function updateMarkersNow(){
   for(const clubId of facilityClubIdsById.get(String(facility.id))||[])linkedInView.add(clubId);
  }
  const linkedClubKey=[...linkedInView].sort().join(',');
- const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',linkedClubKey].join('|');
+ const venueKey=[filter,clubsDataVersion,clubMapLocationVersion,clubs.length,showFacilities?'detail':'overview',linkedClubKey].join('|');
  if(venueKey!==lastVenueDataKey){
   const features=clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)&&!(showEvidenceBiathlon&&isOfficialBiathlonClub(club))&&!(showFacilities&&linkedInView.has(club.id))).map(club=>({
    type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venues[club.id].coord},
