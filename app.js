@@ -8,8 +8,8 @@ const clubKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/^\s*\d+\s*/,'').rep
 const basketballTeamKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(basketbalovy|basketbalova|basketbalove|basketball|basket|bk|bc|ba|academy|klub|club|sportovni|sk|tj|sokol|z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ').replace(/\s+/g,' ').trim();
 const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
-let venues={},feed=null,selected=clubs.find(c=>c.name==='FC Zbrojovka Brno')||clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=(()=>{const desktop=()=>matchMedia('(hover: hover) and (pointer: fine)').matches;try{const saved=localStorage.getItem('atlasSoundPreferenceV2');return saved===null?desktop():saved==='1'}catch{return desktop()}})(),catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},basketballCompetitionIndex=null,basketballCompetitionIndexRequest=null,basketballCompetitionCache={},basketballCompetitionRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',orthophotoVisible=false;
-let clubLookupIndex=new Map(),facilitiesByClub=new Map(),linkedClubIds=new Set(),facilitySpatialIndex=new Map();
+let venues={},feed=null,selected=clubs.find(c=>c.name==='FC Zbrojovka Brno')||clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=(()=>{const desktop=()=>matchMedia('(hover: hover) and (pointer: fine)').matches;try{const saved=localStorage.getItem('atlasSoundPreferenceV2');return saved===null?desktop():saved==='1'}catch{return desktop()}})(),catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},basketballCompetitionIndex=null,basketballCompetitionIndexRequest=null,basketballCompetitionCache={},basketballCompetitionRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',lastBiathlonDataKey='',orthophotoVisible=false;
+let clubLookupIndex=new Map(),facilitiesByClub=new Map(),linkedClubIds=new Set(),facilitySpatialIndex=new Map(),facilityClubIdsById=new Map(),facilitySpatialIndexReady=false;
 let clubCityCentroids=new Map(),clubMapLocationVersion='',clubMapLocationStats=null;
 let facrDirectoryByNameCity=new Map(),facrDirectoryByName=new Map();
 function rebuildClubLookupIndex(){
@@ -319,6 +319,15 @@ async function rebuildFacilityClubIndex(){
   }
  }
  facilitiesByClub=byId;linkedClubIds=new Set(byId.keys());
+ const byFacilityId=new Map();
+ for(const [clubId,items] of byId){
+  for(const facility of items){
+   const key=String(facility.id),ids=byFacilityId.get(key)||[];
+   if(!ids.includes(clubId))ids.push(clubId);
+   byFacilityId.set(key,ids);
+  }
+ }
+ facilityClubIdsById=byFacilityId;
 }
 async function rebuildFacilitySpatialIndex(){
  const index=new Map(),cellSize=.1;
@@ -330,6 +339,7 @@ async function rebuildFacilitySpatialIndex(){
   const list=index.get(key)||[];list.push(facility);index.set(key,list);
  }
  facilitySpatialIndex=index;
+ facilitySpatialIndexReady=true;
 }
 let basketballFacilityLinksData=null,basketballFacilityLinksRequest=null,basketballFacilityLinksAppliedVersion='';
 async function applyBasketballFacilityLinks(){
@@ -1018,7 +1028,10 @@ async function publishInitialFacilityMarkers(records){
   console.info('Initial visible facility markers published:',features.length);
   return true;
  };
- if(!await publish()&&map)map.once('style.load',()=>{publish()});
+ if(await publish())return true;
+ if(!map)return false;
+ await new Promise(resolve=>map.once('style.load',resolve));
+ return publish();
 }
 async function loadSportFacilities(recordsPromise=null){
  try{
@@ -1034,8 +1047,8 @@ async function loadSportFacilities(recordsPromise=null){
   // Prepare the full catalogue before publishing it; setting the GeoJSON twice
   // during startup caused a visible hitch while MapLibre rebuilt its clusters.
   sportFacilities=records;
-  // Publish only the current viewport immediately; the full catalogue is indexed and enriched in the background.
-  publishInitialFacilityMarkers(records);
+  // The compact preview publishes first; use the full catalogue only as a fallback.
+  if(!initialFacilityMarkersPublished)await publishInitialFacilityMarkers(records);
   // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
@@ -1310,7 +1323,8 @@ function updateMarkersNow(){
  const zoom=map.getZoom(),showFacilities=zoom>=7.5;
  const showEvidenceBiathlon=filter==='all'||filter==='biathlon';
  const biathlonSource=map.getSource('biathlon-clubs');
- if(biathlonSource){
+ const biathlonDataKey=[filter,clubsDataVersion,clubMapLocationVersion,selected?.id||''].join('|');
+ if(biathlonSource&&biathlonDataKey!==lastBiathlonDataKey){
   const features=showEvidenceBiathlon?clubs.filter(isOfficialBiathlonClub).filter(club=>{
    const coord=venues[club.id]?.coord||club.location?.coord;
    return Array.isArray(coord)&&coord.length===2&&coord.every(Number.isFinite);
@@ -1321,6 +1335,7 @@ function updateMarkersNow(){
    }};
   }):[];
   biathlonSource.setData({type:'FeatureCollection',features});
+  lastBiathlonDataKey=biathlonDataKey;
  }
  const showFootballGrounds=(filter==='all'||filter==='football')&&(!showFacilities||!sportFacilities.length);
  for(const layer of ['football-pitches','football-pitch-clusters','football-pitch-cluster-count'])
@@ -1334,14 +1349,15 @@ function updateMarkersNow(){
  }
  const mapBounds=showFacilities?map.getBounds():null;
  const viewportKey=mapBounds?[mapBounds.getWest().toFixed(4),mapBounds.getSouth().toFixed(4),mapBounds.getEast().toFixed(4),mapBounds.getNorth().toFixed(4)].join(','):'overview';
+ const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
+ const visibleFacilities=showFacilities&&facilitySpatialIndexReady?facilitiesInBounds(mapBounds,pad):[];
  const linkedInView=new Set();
- if(showFacilities&&mapBounds){
-  for(const [clubId,items] of facilitiesByClub){
-   if(items.some(f=>Array.isArray(f.coord)&&mapBounds.contains(f.coord)&&
-    (filter==='all'||(f.sports||[f.sport]).includes(filter))))linkedInView.add(clubId);
-  }
+ for(const facility of visibleFacilities){
+  if(filter!=='all'&&!(facility.sports||[facility.sport]).includes(filter))continue;
+  for(const clubId of facilityClubIdsById.get(String(facility.id))||[])linkedInView.add(clubId);
  }
- const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',viewportKey,linkedInView.size].join('|');
+ const linkedClubKey=[...linkedInView].sort().join(',');
+ const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',linkedClubKey].join('|');
  if(venueKey!==lastVenueDataKey){
   const features=clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)&&!(showEvidenceBiathlon&&isOfficialBiathlonClub(club))&&!(showFacilities&&linkedInView.has(club.id))).map(club=>({
    type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venues[club.id].coord},
@@ -1352,16 +1368,14 @@ function updateMarkersNow(){
   lastVenueDataKey=venueKey;lastSelectedFeatureId=null;lastLiveFeatureIds=new Set();
   map.once('idle',updateVenueFeatureStates);
  }else updateVenueFeatureStates();
- const bounds=mapBounds;
- const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
  const facilityKey=[filter,clubsDataVersion,sportFacilities.length,showFacilities?'visible':'hidden',viewportKey].join('|');
- if(facilityKey!==lastFacilityDataKey){
-  const facilityFeatures=showFacilities?facilitiesInBounds(bounds,pad).filter(f=>
+ if(facilitySpatialIndexReady&&facilityKey!==lastFacilityDataKey){
+  const facilityFeatures=visibleFacilities.filter(f=>
    Array.isArray(f.coord)&&(filter==='all'||(f.sports||[f.sport]).includes(filter))
   ).map(f=>({type:'Feature',id:f.id,geometry:{type:'Point',coordinates:f.coord},properties:{
    id:f.id,sport:filter!=='all'&&(f.sports||[f.sport]).includes(filter)?filter:f.sport,
    type:f.type,linked:!!(f.clubIds?.length||f.clubId||f.clubNames?.length||f._atlasClubIds?.length),approximate:!!f.approximate
-  }})):[];
+  }}));
   if(map.getSource('sport-facilities'))map.getSource('sport-facilities').setData({type:'FeatureCollection',features:facilityFeatures});
   lastFacilityDataKey=facilityKey;
  }
@@ -2870,7 +2884,13 @@ async function start(){
   createMap();
   // Start the facilities download immediately, in parallel with club catalogues,
   // so the initial Brno view can receive venue points without waiting for a zoom.
-  const earlySportFacilitiesPromise=loadLargeJsonOffMainThread('/sport-facilities.json?v=6').catch(error=>{console.warn('Sportoviště could not be preloaded:',error.message);return null});
+  const initialFacilityPreviewPromise=fetch('/sport-facilities-preview.json?v=1',{cache:'default'})
+   .then(response=>{if(!response.ok)throw Error('Initial facility preview · HTTP '+response.status);return response.json()})
+   .then(async records=>{if(Array.isArray(records))await publishInitialFacilityMarkers(records);return records})
+   .catch(error=>{console.warn('Initial facility preview unavailable; using full catalogue:',error.message);return null});
+  const earlySportFacilitiesPromise=initialFacilityPreviewPromise
+   .then(()=>loadLargeJsonOffMainThread('/sport-facilities.json?v=6'))
+   .catch(error=>{console.warn('Sportoviště could not be preloaded:',error.message);return null});
   loadSportFacilities(earlySportFacilitiesPromise);
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
