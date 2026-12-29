@@ -1046,7 +1046,7 @@ async function loadSportFacilities(recordsPromise=null){
   // during startup caused a visible hitch while MapLibre rebuilt its clusters.
   sportFacilities=records;
   // Publish only the current viewport immediately; the full catalogue is indexed and enriched in the background.
-  publishInitialFacilityMarkers(records);
+  await publishInitialFacilityMarkers(records);
   // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
