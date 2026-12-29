@@ -1035,10 +1035,8 @@ async function publishInitialFacilityMarkers(records){
  return publish();
 }
 let requestedFacilityTiles=new Set(),pendingFacilityTiles=new Set(),facilityMergeQueue=Promise.resolve();
-let facilityViewportLoadGeneration=0;
 async function loadFacilitiesForViewport(){
  if(!map||!map.isStyleLoaded())return;
- const generation=++facilityViewportLoadGeneration;
  const bounds=map.getBounds();
  if(!bounds)return;
  const tileSize=.5,pad=.25,center=map.getCenter();
@@ -1055,13 +1053,12 @@ async function loadFacilitiesForViewport(){
   }
  }
  if(!wanted.length)return;
- // Every camera move gets its own priority generation. A newer viewport starts
- // fetching immediately; an older viewport stops scheduling its outer tiles
- // after its current batch, so it cannot make the visitor wait for a distant area.
+ // Load the tiles nearest the camera first. Publish each small batch before
+ // requesting the outer edge, so the area the visitor is looking at appears
+ // immediately instead of waiting for the entire viewport to finish.
  wanted.sort((a,b)=>a.distance-b.distance);
  const concurrency=innerWidth<700?4:6;
  for(let i=0;i<wanted.length;i+=concurrency){
-  if(generation!==facilityViewportLoadGeneration)break;
   const batch=wanted.slice(i,i+concurrency);
   const results=await Promise.all(batch.map(async tile=>{
    try{
