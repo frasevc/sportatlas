@@ -1035,36 +1035,23 @@ async function loadFacilitiesForViewport(){
  if(!map||!map.isStyleLoaded())return;
  const bounds=map.getBounds();
  if(!bounds)return;
- const tileSize=.5,pad=.25;
- const minX=Math.floor((bounds.getWest()-pad)/tileSize),maxX=Math.floor((bounds.getEast()+pad)/tileSize);
- const minY=Math.floor((bounds.getSouth()-pad)/tileSize),maxY=Math.floor((bounds.getNorth()+pad)/tileSize);
- const wanted=[];
- for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++){
-  const key=x+'|'+y;
-  if(!requestedFacilityTiles.has(key)&&!pendingFacilityTiles.has(key)){pendingFacilityTiles.add(key);wanted.push({x,y,key})}
- }
- if(!wanted.length)return;
- // Fetch several regions at once and publish each completed batch immediately.
- // Waiting for every tile before publishing made the map appear to contain only
- // the separately loaded football pitches during initial startup.
- for(let i=0;i<wanted.length;i+=12){
-  const batch=wanted.slice(i,i+12);
-  const results=await Promise.all(batch.map(async tile=>{
-   try{
-    const response=await fetch('/api/sport-facilities?x='+tile.x+'&y='+tile.y,{cache:'default'});
-    if(!response.ok)throw Error('HTTP '+response.status);
-    const records=await response.json();
-    requestedFacilityTiles.add(tile.key);
-    return Array.isArray(records)?records:[];
-   }catch(error){console.warn('Sportoviště v oblasti '+tile.key+' se nepodařilo načíst:',error.message);return []}
-   finally{pendingFacilityTiles.delete(tile.key)}
-  }));
-  const loaded=results.flat();
-  if(loaded.length){
-   facilityMergeQueue=facilityMergeQueue.then(()=>loadSportFacilities(Promise.resolve(loaded))).catch(error=>console.warn('Zpracování sportovišť se nezdařilo:',error.message));
+ const pad=.25,west=bounds.getWest()-pad,east=bounds.getEast()+pad,south=bounds.getSouth()-pad,north=bounds.getNorth()+pad;
+ const key=[west,east,south,north].map(value=>value.toFixed(3)).join('|');
+ if(requestedFacilityTiles.has(key)||pendingFacilityTiles.has(key))return;
+ pendingFacilityTiles.add(key);
+ try{
+  const params=new URLSearchParams({west:west.toFixed(4),east:east.toFixed(4),south:south.toFixed(4),north:north.toFixed(4)});
+  const response=await fetch('/api/sport-facilities?'+params.toString(),{cache:'default'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const records=await response.json();
+  if(!Array.isArray(records))throw Error('API sportovišť vrátilo neplatná data.');
+  requestedFacilityTiles.add(key);
+  if(records.length){
+   facilityMergeQueue=facilityMergeQueue.then(()=>loadSportFacilities(Promise.resolve(records))).catch(error=>console.warn('Zpracování sportovišť se nezdařilo:',error.message));
    await facilityMergeQueue;
   }
- }
+ }catch(error){console.warn('Sportoviště v aktuální oblasti se nepodařilo načíst:',error.message)}
+ finally{pendingFacilityTiles.delete(key)}
 }
 async function loadSportFacilities(recordsPromise=null){
  try{
@@ -2918,6 +2905,8 @@ async function start(){
   startupPhase='vytváření mapy';
   renderDetail();
   createMap();
+  // Start the full club directory immediately; worker parsing stays off the main thread.
+  const multisportDirectoryPromise=loadLargeJsonOffMainThread('/multisport-clubs.json').catch(error=>{console.warn('Adresář klubů se nepodařilo načíst:',error.message);return null});
   // Initial regional data is requested after MapLibre has completed its first style load.
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
@@ -2956,7 +2945,6 @@ async function start(){
     (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)}catch{return false}
   })();
   deferLargeMapDataForDevice=!!deferLargeMapData;
-  const multisportDirectoryPromise=deferLargeMapData?null:loadLargeJsonOffMainThread('/multisport-clubs.json').catch(error=>{console.warn('Adresář klubů se nepodařilo načíst:',error.message);return null});
   ticketPortals=tp;sportmapIndex=si;updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
@@ -3116,14 +3104,7 @@ async function start(){
   rebuildClubLookupIndex();
   startupPhase='závěrečné obnovení mapy a dat';
   metric('club',selected);renderDetail();updateMarkers();updatePitch();updateStadium();refresh();
-  if(deferLargeMapData){
-   // The map and its first markers are already visible. Load the smaller
-   // biathlon/ČUS directory automatically afterwards; mobile users must not
-   // need to change filters or zoom before official biathlon clubs appear.
-   setTimeout(()=>loadMultisportDirectory(),900);
-  }else{
-   loadMultisportDirectory(multisportDirectoryPromise);
-  }
+  loadMultisportDirectory(multisportDirectoryPromise);
  }catch(e){
   $('#mapError').hidden=false;
   const stack=e?.stack||String(e);
