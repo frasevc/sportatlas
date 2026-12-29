@@ -1039,37 +1039,54 @@ async function loadFacilitiesForViewport(){
  if(!map||!map.isStyleLoaded())return;
  const bounds=map.getBounds();
  if(!bounds)return;
- const tileSize=.5,pad=.25;
+ const tileSize=.5,pad=.25,center=map.getCenter();
  const minX=Math.floor((bounds.getWest()-pad)/tileSize),maxX=Math.floor((bounds.getEast()+pad)/tileSize);
  const minY=Math.floor((bounds.getSouth()-pad)/tileSize),maxY=Math.floor((bounds.getNorth()+pad)/tileSize);
  const wanted=[];
  for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++){
   const key=x+'|'+y;
-  if(!requestedFacilityTiles.has(key)&&!pendingFacilityTiles.has(key)){pendingFacilityTiles.add(key);wanted.push({x,y,key})}
+  if(!requestedFacilityTiles.has(key)&&!pendingFacilityTiles.has(key)){
+   pendingFacilityTiles.add(key);
+   const tileLng=(x+.5)*tileSize,tileLat=(y+.5)*tileSize;
+   const dx=(tileLng-center.lng)*Math.cos(center.lat*Math.PI/180),dy=tileLat-center.lat;
+   wanted.push({x,y,key,distance:dx*dx+dy*dy});
+  }
  }
  if(!wanted.length)return;
- // Fetch regions in modest batches, but merge and rebuild indexes only once
- // for the whole viewport. This avoids repeated CPU-heavy work on phones.
- const concurrency=innerWidth<700?4:8,loaded=[];
+ // Load the tiles nearest the camera first. Publish each small batch before
+ // requesting the outer edge, so the area the visitor is looking at appears
+ // immediately instead of waiting for the entire viewport to finish.
+ wanted.sort((a,b)=>a.distance-b.distance);
+ const concurrency=innerWidth<700?4:6;
  for(let i=0;i<wanted.length;i+=concurrency){
   const batch=wanted.slice(i,i+concurrency);
   const results=await Promise.all(batch.map(async tile=>{
    try{
-    const response=await fetch('/api/sport-facilities?x='+tile.x+'&y='+tile.y,{cache:'default'});
-    if(!response.ok)throw Error('HTTP '+response.status);
-    const records=await response.json();
-    requestedFacilityTiles.add(tile.key);
-    return Array.isArray(records)?records:[];
+    let response,records,error;
+    for(let attempt=0;attempt<2;attempt++){
+     try{
+      response=await fetch('/api/sport-facilities?x='+tile.x+'&y='+tile.y,{cache:'default'});
+      if(!response.ok)throw Error('HTTP '+response.status);
+      records=await response.json();
+      if(!Array.isArray(records))throw Error('Neplatný formát dat');
+      requestedFacilityTiles.add(tile.key);
+      return records;
+     }catch(cause){
+      error=cause;
+      if(attempt===0)await new Promise(resolve=>setTimeout(resolve,350));
+     }
+    }
+    throw error||Error('Neznámá chyba načítání');
    }catch(error){
     console.warn('Sportoviště v oblasti '+tile.key+' se nepodařilo načíst:',error.message);
     return [];
    }finally{pendingFacilityTiles.delete(tile.key)}
   }));
-  loaded.push(...results.flat());
- }
- if(loaded.length){
-  facilityMergeQueue=facilityMergeQueue.then(()=>loadSportFacilities(Promise.resolve(loaded))).catch(error=>console.warn('Zpracování sportovišť se nezdařilo:',error.message));
-  await facilityMergeQueue;
+  const loaded=results.flat();
+  if(loaded.length){
+   facilityMergeQueue=facilityMergeQueue.then(()=>loadSportFacilities(Promise.resolve(loaded))).catch(error=>console.warn('Zpracování sportovišť se nezdařilo:',error.message));
+   await facilityMergeQueue;
+  }
  }
 }
 function linkIncomingFacilityClubs(incoming){
