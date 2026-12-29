@@ -65,9 +65,9 @@ http.createServer(async(req,res)=>{
   let u=new URL(req.url,'http://localhost');
   if(['/ticket-portals.json','/sportmap-index.json','/club-overrides.json'].includes(u.pathname)){let b=await fs.readFile(path.join(root,u.pathname.slice(1)));res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(b);return}
   if(u.pathname==='/api/sport-facilities'){
-   const west=Number(u.searchParams.get('west')),east=Number(u.searchParams.get('east'));
-   const south=Number(u.searchParams.get('south')),north=Number(u.searchParams.get('north'));
-   const bboxRequest=[west,east,south,north].every(Number.isFinite);
+   const bboxValues=['west','east','south','north'].map(key=>u.searchParams.get(key));
+   const bboxRequest=bboxValues.every(value=>value!==null);
+   const [west,east,south,north]=bboxValues.map(Number);
    const x=Number(u.searchParams.get('x')),y=Number(u.searchParams.get('y'));
    if(!bboxRequest&&(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>100||Math.abs(y)>100)){res.writeHead(400);res.end();return}
    if(bboxRequest&&(west>=east||south>=north||Math.abs(west)>180||Math.abs(east)>180||Math.abs(south)>90||Math.abs(north)>90)){res.writeHead(400);res.end();return}
