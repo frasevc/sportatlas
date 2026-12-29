@@ -197,4 +197,6 @@ http.createServer(async(req,res)=>{
  console.log('Sportovní atlas listening on '+(process.env.HOST||'0.0.0.0')+':'+port);
  console.log('[feed] Starting initial official data refresh');
  refreshState().catch(error=>console.error('Initial feed refresh failed:',error.message));
+ // Warm the regional facility index before the first visitor requests map points.
+ sportFacilityTileIndex().catch(error=>console.error('Initial facility index warm-up failed:',error.message));
 });
