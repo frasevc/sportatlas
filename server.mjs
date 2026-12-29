@@ -65,24 +65,11 @@ http.createServer(async(req,res)=>{
   let u=new URL(req.url,'http://localhost');
   if(['/ticket-portals.json','/sportmap-index.json','/club-overrides.json'].includes(u.pathname)){let b=await fs.readFile(path.join(root,u.pathname.slice(1)));res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(b);return}
   if(u.pathname==='/api/sport-facilities'){
-   const bboxValues=['west','east','south','north'].map(key=>u.searchParams.get(key));
-   const bboxRequest=bboxValues.every(value=>value!==null);
-   const [west,east,south,north]=bboxValues.map(Number);
    const x=Number(u.searchParams.get('x')),y=Number(u.searchParams.get('y'));
-   if(!bboxRequest&&(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>100||Math.abs(y)>100)){res.writeHead(400);res.end();return}
-   if(bboxRequest&&(west>=east||south>=north||Math.abs(west)>180||Math.abs(east)>180||Math.abs(south)>90||Math.abs(north)>90)){res.writeHead(400);res.end();return}
+   if(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>100||Math.abs(y)>100){res.writeHead(400);res.end();return}
    try{
     const index=await sportFacilityTileIndex();
-    let records;
-    if(bboxRequest){
-     const cellSize=.5,minX=Math.floor(west/cellSize),maxX=Math.floor(east/cellSize);
-     const minY=Math.floor(south/cellSize),maxY=Math.floor(north/cellSize);
-     records=[];
-     for(let cellX=minX;cellX<=maxX;cellX++)for(let cellY=minY;cellY<=maxY;cellY++){
-      const bucket=index.get(cellX+'|'+cellY);
-      if(bucket)records.push(...bucket);
-     }
-    }else records=index.get(x+'|'+y)||[];
+    const records=index.get(x+'|'+y)||[];
     const body=JSON.stringify(records);
     res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'public, max-age=3600, stale-while-revalidate=86400'});
     res.end(body);
