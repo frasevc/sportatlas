@@ -1038,15 +1038,13 @@ async function publishInitialFacilityMarkers(records){
 // loader introduced in the progressive-loading change could leave a whole
 // longitude band empty when viewport bounds and requested cells diverged.
 // Parse the 30k-record catalogue in a worker and merge it only once.
+// Restore the exact catalogue-loading path from the last known-good version.
+// Fetch the public JSON directly; do not depend on the experimental worker/tile flow.
 let facilityCatalogueLoadPromise=null;
 function loadFacilitiesForViewport(){
  if(facilityCatalogueLoadPromise)return facilityCatalogueLoadPromise;
- facilityCatalogueLoadPromise=loadLargeJsonOffMainThread('/sport-facilities.json?v=6')
-  .then(records=>loadSportFacilities(Promise.resolve(records)))
-  .catch(error=>{
-   facilityCatalogueLoadPromise=null;
-   console.warn('Sport facilities could not be loaded:',error.message);
-  });
+ facilityCatalogueLoadPromise=loadSportFacilities()
+  .catch(error=>{facilityCatalogueLoadPromise=null;console.warn('Sport facilities could not be loaded:',error.message)});
  return facilityCatalogueLoadPromise;
 }
 function linkIncomingFacilityClubs(incoming){
@@ -1116,29 +1114,27 @@ function linkIncomingFacilityClubs(incoming){
 }
 async function loadSportFacilities(recordsPromise=null){
  try{
-  let received;
-  if(recordsPromise)received=await recordsPromise;
-  else throw Error('Sportoviště se načítají po oblastech mapy.');
-  if(!Array.isArray(received))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
-  const knownIds=new Set(sportFacilities.map(item=>String(item.id)));
-  const incoming=received.filter(item=>item&&item.id&&!knownIds.has(String(item.id)));
-  for(const item of curatedSportFacilityRecords){
-   const id=String(item.id);
-   if(!knownIds.has(id)&&!incoming.some(existing=>String(existing.id)===id))incoming.push(item);
+  let records;
+  if(recordsPromise)records=await recordsPromise;
+  else{
+   const response=await fetch('/sport-facilities.json?v=6',{cache:'default'});
+   if(!response.ok)throw Error('Sportoviště nejsou dostupná.');
+   records=await response.json();
   }
-  if(!incoming.length)return;
-  // Publish the first viewport from its combined records, then process only
-  // new features. Earlier versions repeated normalization over every area
-  // already loaded whenever the visitor panned the map.
-  if(!initialFacilityMarkersPublished)await publishInitialFacilityMarkers([...sportFacilities,...incoming]);
-  const ricanyBrnoGround=incoming.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
-  if(ricanyBrnoGround){
-   ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';
-   ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';
-  }
-  for(let i=0;i<incoming.length;i++){
+  if(!Array.isArray(records))throw Error('Datový soubor sportovišť nemá očekávaný formát.');
+  records.push(...curatedSportFacilityRecords.filter(item=>!records.some(existing=>existing.id===item.id)));
+  // Prepare the full catalogue before publishing it; setting the GeoJSON twice
+  // during startup caused a visible hitch while MapLibre rebuilt its clusters.
+  sportFacilities=records;
+  // The compact preview publishes first; use the full catalogue only as a fallback.
+  if(!initialFacilityMarkersPublished)await publishInitialFacilityMarkers(records);
+  // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
+  const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
+  if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
+  // Keep indoor, publicly accessible gyms separate from free outdoor fitness stations.
+  for(let i=0;i<records.length;i++){
    if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
-   const facility=incoming[i];
+   const facility=records[i];
    if(norm(facility.type||'').replace(/[^a-z0-9]+/g,' ').trim()==='venkovni fitness'){
     facility.sport='outdoor-fitness';facility.sports=['outdoor-fitness'];
     facility.sportLabel='Venkovní fitness';
@@ -1170,25 +1166,25 @@ async function loadSportFacilities(recordsPromise=null){
     facility.sourceLabel='OpenStreetMap · doplněno podle regionálního přehledu';
    }
   }
-  sportFacilities=[...sportFacilities,...incoming];
-  linkIncomingFacilityClubs(incoming);
-  const zdetinRange=incoming.find(item=>item.id==='osm-way-1556452916');
+  sportFacilities=records;
+  // Curated access restriction for the biathlon shooting range in Zdětín.
+  const zdetinRange=sportFacilities.find(item=>item.id==='osm-way-1556452916');
   if(zdetinRange){
    zdetinRange.publicAccess=false;
    zdetinRange.accessStatus='Nepřístupné veřejnosti bez předchozí dohody s Klubem biatlonu Prostějov';
    zdetinRange.description='Tento areál střelnice není k dispozici veřejnosti. Vstup a využívání střelnice jsou přísně zakázány, pokud nejsou předem domluveny s Klubem biatlonu Prostějov.';
   }
-  for(let i=0;i<incoming.length;i++){
+  for(let i=0;i<sportFacilities.length;i++){
    if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
-   const facility=incoming[i];
+   const facility=sportFacilities[i];
    facility._searchText=norm([facility.name,facility.city,facility.address,facility.type,facility.sportLabel,(facility.sports||[facility.sport]).join(' '),(facility.disciplines||[]).join(' ')].join(' '));
   }
   startupPhase='propojování klubů se sportovišti';
-  await rebuildFacilitySpatialIndex(incoming);
+  await rebuildFacilitySpatialIndex();
   lastVenueDataKey='';lastFacilityDataKey='';
   updateMarkers();if(selected)renderDetail();
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
-  console.info('Sport facilities loaded:',sportFacilities.length,'(new:',incoming.length+')');
+  console.info('Sport facilities loaded:',sportFacilities.length);
  }catch(error){
   console.warn('Sport facilities could not be loaded:',error.message);
  }
