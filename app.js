@@ -1032,7 +1032,7 @@ async function publishInitialFacilityMarkers(records){
 }
 let requestedFacilityTiles=new Set(),pendingFacilityTiles=new Set(),facilityMergeQueue=Promise.resolve();
 async function loadFacilitiesForViewport(){
- if(!map)return;
+ if(!map||!map.isStyleLoaded())return;
  const bounds=map.getBounds();
  if(!bounds)return;
  const tileSize=.5,pad=.25;
@@ -2513,6 +2513,7 @@ function createMap(){
  map=new maplibregl.Map({container:'map',style:styleFor(night),center:[16.61,49.20],zoom:mobileMap?10.0:10.2,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:mobileMap?0:54,bearing:mobileMap?0:-12,maxPitch:75,dragRotate:false,renderWorldCopies:false,maxTileCacheZoomLevels:mobileMap?2:3,pixelRatio:mobileMap?Math.min(window.devicePixelRatio||1,1.5):undefined,fadeDuration:0,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
+ map.once('load',()=>loadFacilitiesForViewport());
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
  function syncTerrain(){
   if(innerWidth<700){if(map.getTerrain())map.setTerrain(null);return}
@@ -2915,8 +2916,7 @@ async function start(){
   startupPhase='vytváření mapy';
   renderDetail();
   createMap();
-  // Request only the map cells around the initial view. Further cells are loaded on pan/zoom.
-  loadFacilitiesForViewport();
+  // Initial regional data is requested after MapLibre has completed its first style load.
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
   // National catalogues are optional for the first paint. A failed data feed
