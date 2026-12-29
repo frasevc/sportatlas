@@ -1113,7 +1113,7 @@ async function loadSportFacilities(recordsPromise=null){
 async function loadMultisportDirectory(recordsPromise=null){
  try{
   const [records,meta]=await Promise.all([
-   recordsPromise||fetch('/multisport-clubs.json',{cache:'default'}).then(r=>{if(!r.ok)throw Error('multisport directory');return r.json()}),
+   recordsPromise||loadLargeJsonOffMainThread('/multisport-clubs.json'),
    fetch('/multisport-meta.json',{cache:'default'}).then(r=>r.ok?r.json():{})
   ]);
   if(!Array.isArray(records))throw Error('Adresář klubů nemá očekávaný formát.');
@@ -2904,7 +2904,7 @@ async function start(){
   const footballMapPromise=loadJson('/football-map.json',{pitches:[],clubs:[]},false);
   let [fc,cc,tp,si,overrides,extraClubs]=await Promise.all([
    loadJson('/facr-catalog.json',[],false),
-   loadJson('/facr-clubs.json',{},false),
+   loadLargeJsonOffMainThread('/facr-clubs.json').catch(error=>{console.warn('Adresář fotbalových klubů se nepodařilo načíst:',error.message);return {}}),
    loadJson('/ticket-portals.json',{},false),
    loadJson('/sportmap-index.json',{},false),
    loadJson('/club-overrides.json',{},false),
@@ -2932,7 +2932,7 @@ async function start(){
     (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)}catch{return false}
   })();
   deferLargeMapDataForDevice=!!deferLargeMapData;
-  const multisportDirectoryPromise=deferLargeMapData?null:preloadJson('/multisport-clubs.json','Adresář klubů');
+  const multisportDirectoryPromise=deferLargeMapData?null:loadLargeJsonOffMainThread('/multisport-clubs.json').catch(error=>{console.warn('Adresář klubů se nepodařilo načíst:',error.message);return null});
   ticketPortals=tp;sportmapIndex=si;updateSportFilterOptions();
   try{
    let saved=JSON.parse(localStorage.getItem('sportatlas-state-v1')||'null');
