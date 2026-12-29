@@ -1348,7 +1348,8 @@ function updateMarkersNow(){
   map.getSource('football-pitches').setData({type:'FeatureCollection',features});footballPitchDataLoaded=true;
  }
  const mapBounds=showFacilities?map.getBounds():null;
- const viewportKey=mapBounds?[mapBounds.getWest().toFixed(4),mapBounds.getSouth().toFixed(4),mapBounds.getEast().toFixed(4),mapBounds.getNorth().toFixed(4)].join(','):'overview';
+ // A 0.001° viewport bucket avoids rebuilding GeoJSON for tiny pans; the padded query keeps edge markers ready.
+ const viewportKey=mapBounds?[mapBounds.getWest().toFixed(3),mapBounds.getSouth().toFixed(3),mapBounds.getEast().toFixed(3),mapBounds.getNorth().toFixed(3)].join(','):'overview';
  const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
  const visibleFacilities=showFacilities&&facilitySpatialIndexReady?facilitiesInBounds(mapBounds,pad):[];
  const linkedInView=new Set();
@@ -2495,6 +2496,8 @@ function createMap(){
  }
  map.on('style.load',()=>{
    syncTerrain();
+   // A new style creates empty GeoJSON sources; force each cached source to republish.
+   lastVenueDataKey='';lastFacilityDataKey='';lastBiathlonDataKey='';
    // setStyle() replaces style layers and drops layer-scoped handlers; bind them again.
    mapInteractionsBound=false;
    try{initLayers();updateLighting();bindMapInteractions();updateMarkers()}
