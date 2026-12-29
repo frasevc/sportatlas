@@ -1333,7 +1333,7 @@ function ensureClubMapLocations(){
    if(currentVersion!==clubMapLocationVersion)ensureClubMapLocations();
   });
 }
-let markerUpdateTimer=null;
+let markerUpdateTimer=null,markerUpdateGeneration=0;
 function updateMarkers(){
  // Coalesce bursts of map/data events on phones into one GeoJSON refresh.
  if(innerWidth<700){
@@ -1343,7 +1343,8 @@ function updateMarkers(){
  }
  updateMarkersNow();
 }
-function updateMarkersNow(){
+async function updateMarkersNow(){
+ const mobile=innerWidth<700,generation=++markerUpdateGeneration;
  ensureClubMapLocations();
  scheduleBiathlonAddressGeocoding();
  if(!map?.getSource('venues'))return;
@@ -1351,15 +1352,20 @@ function updateMarkersNow(){
  const showEvidenceBiathlon=filter==='all'||filter==='biathlon';
  const biathlonSource=map.getSource('biathlon-clubs');
  if(biathlonSource){
-  const features=showEvidenceBiathlon?clubs.filter(isOfficialBiathlonClub).filter(club=>{
-   const coord=venues[club.id]?.coord||club.location?.coord;
-   return Array.isArray(coord)&&coord.length===2&&coord.every(Number.isFinite);
-  }).map(club=>{
-   const coord=venues[club.id]?.coord||club.location.coord;
-   return {type:'Feature',id:club.id,geometry:{type:'Point',coordinates:coord},properties:{
-    id:club.id,name:club.name,city:club.city||'',sport:'biathlon',selected:club.id===selected?.id,approximate:!!(venues[club.id]||club.location)?.approximate
-   }};
-  }):[];
+  const features=[];
+  if(showEvidenceBiathlon){
+   for(let i=0;i<clubs.length;i++){
+    if(mobile&&i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
+    if(generation!==markerUpdateGeneration)return;
+    const club=clubs[i];if(!isOfficialBiathlonClub(club))continue;
+    const coord=venues[club.id]?.coord||club.location?.coord;
+    if(!Array.isArray(coord)||coord.length!==2||!coord.every(Number.isFinite))continue;
+    features.push({type:'Feature',id:club.id,geometry:{type:'Point',coordinates:coord},properties:{
+     id:club.id,name:club.name,city:club.city||'',sport:'biathlon',selected:club.id===selected?.id,approximate:!!(venues[club.id]||club.location)?.approximate
+    }});
+   }
+  }
+  if(generation!==markerUpdateGeneration)return;
   biathlonSource.setData({type:'FeatureCollection',features});
  }
  const showFootballGrounds=(filter==='all'||filter==='football')&&(!showFacilities||!sportFacilities.length);
@@ -1370,38 +1376,57 @@ function updateMarkersNow(){
   const features=footballMap.pitches.map((coord,index)=>({coord,index}))
    .filter(item=>linkedPitches.has(item.index)&&Array.isArray(item.coord)&&item.coord.length===2&&item.coord.every(Number.isFinite))
    .map(({coord,index})=>({type:'Feature',geometry:{type:'Point',coordinates:coord},properties:{index,clubLinked:true,sport:'football',facilityType:'Fotbalové hřiště'}}));
+  if(generation!==markerUpdateGeneration)return;
   map.getSource('football-pitches').setData({type:'FeatureCollection',features});footballPitchDataLoaded=true;
  }
  const mapBounds=showFacilities?map.getBounds():null;
  const viewportKey=mapBounds?[mapBounds.getWest().toFixed(4),mapBounds.getSouth().toFixed(4),mapBounds.getEast().toFixed(4),mapBounds.getNorth().toFixed(4)].join(','):'overview';
+ const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
  const linkedInView=new Set();
  if(showFacilities&&mapBounds){
+  let scanned=0;
   for(const [clubId,items] of facilitiesByClub){
+   if(mobile&&scanned>0&&scanned%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
+   scanned++;
+   if(generation!==markerUpdateGeneration)return;
    if(items.some(f=>Array.isArray(f.coord)&&mapBounds.contains(f.coord)&&
     (filter==='all'||(f.sports||[f.sport]).includes(filter))))linkedInView.add(clubId);
   }
  }
+ if(generation!==markerUpdateGeneration)return;
  const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',viewportKey,linkedInView.size].join('|');
  if(venueKey!==lastVenueDataKey){
-  const features=clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)&&!(showEvidenceBiathlon&&isOfficialBiathlonClub(club))&&!(showFacilities&&linkedInView.has(club.id))).map(club=>({
-   type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venues[club.id].coord},
-   properties:{id:club.id,sport:filter!=='all'&&sportsForClub(club).includes(filter)?filter:(club.sport||sportsForClub(club)[0]||'other'),
-    live:false,selected:club.id===selected?.id,approximate:!!venues[club.id]?.approximate}
-  }));
+  const features=[];
+  for(let i=0;i<clubs.length;i++){
+   if(mobile&&i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
+   if(generation!==markerUpdateGeneration)return;
+   const club=clubs[i],venue=venues[club.id];
+   if(!venue?.coord||!clubMatchesFilter(club)||(showEvidenceBiathlon&&isOfficialBiathlonClub(club))||(showFacilities&&linkedInView.has(club.id)))continue;
+   features.push({type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venue.coord},
+    properties:{id:club.id,sport:filter!=='all'&&sportsForClub(club).includes(filter)?filter:(club.sport||sportsForClub(club)[0]||'other'),
+     live:false,selected:club.id===selected?.id,approximate:!!venue.approximate}
+   });
+  }
+  if(generation!==markerUpdateGeneration)return;
   map.getSource('venues').setData({type:'FeatureCollection',features});
   lastVenueDataKey=venueKey;lastSelectedFeatureId=null;lastLiveFeatureIds=new Set();
   map.once('idle',updateVenueFeatureStates);
  }else updateVenueFeatureStates();
- const bounds=mapBounds;
- const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
  const facilityKey=[filter,clubsDataVersion,sportFacilities.length,showFacilities?'visible':'hidden',viewportKey].join('|');
  if(facilityKey!==lastFacilityDataKey){
-  const facilityFeatures=showFacilities?facilitiesInBounds(bounds,pad).filter(f=>
-   Array.isArray(f.coord)&&(filter==='all'||(f.sports||[f.sport]).includes(filter))
-  ).map(f=>({type:'Feature',id:f.id,geometry:{type:'Point',coordinates:f.coord},properties:{
-   id:f.id,sport:filter!=='all'&&(f.sports||[f.sport]).includes(filter)?filter:f.sport,
-   type:f.type,linked:!!(f.clubIds?.length||f.clubId||f.clubNames?.length||f._atlasClubIds?.length),approximate:!!f.approximate
-  }})):[];
+  const facilityFeatures=[];
+  const visibleFacilities=showFacilities?facilitiesInBounds(mapBounds,pad):[];
+  for(let i=0;i<visibleFacilities.length;i++){
+   if(mobile&&i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
+   if(generation!==markerUpdateGeneration)return;
+   const facility=visibleFacilities[i],sports=facility.sports||[facility.sport];
+   if(!Array.isArray(facility.coord)||(filter!=='all'&&!sports.includes(filter)))continue;
+   facilityFeatures.push({type:'Feature',id:facility.id,geometry:{type:'Point',coordinates:facility.coord},properties:{
+    id:facility.id,sport:filter!=='all'&&sports.includes(filter)?filter:facility.sport,
+    type:facility.type,linked:!!(facility.clubIds?.length||facility.clubId||facility.clubNames?.length||facility._atlasClubIds?.length),approximate:!!facility.approximate
+   }});
+  }
+  if(generation!==markerUpdateGeneration)return;
   if(map.getSource('sport-facilities'))map.getSource('sport-facilities').setData({type:'FeatureCollection',features:facilityFeatures});
   lastFacilityDataKey=facilityKey;
  }
