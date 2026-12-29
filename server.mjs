@@ -136,10 +136,13 @@ http.createServer(async(req,res)=>{
    let d=await matchDetail(u.searchParams.get('url'));res.writeHead(d?200:404,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify(d));return;
   }
   let rel=decodeURIComponent(u.pathname);if(rel==='/')rel='/index.html';
-  if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|sports\.json|multisport-clubs\.json|multisport-meta\.json|basketball-facility-links\.json|supplemental-clubs\.json|sport-facilities\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
+  if(!/^\/(index\.html|credits\.html|navstevnost\.html|facr-catalog\.json|facr-clubs\.json|sports\.json|multisport-clubs\.json|multisport-meta\.json|basketball-facility-links\.json|supplemental-clubs\.json|sport-facilities\.json|sport-facilities-preview\.json|football-map\.json|style\.css|app\.js|data\.js|venues\.json|regional\.json|assets\/[\w.-]+)$/.test(rel)){res.writeHead(404);res.end();return}
   let file=path.resolve(root,'.'+rel),bytes=await fs.readFile(file);
   const contentType=mime[path.extname(file)]||'application/octet-stream';
-  if(path.extname(file)==='.json'&&bytes.length>100000&&/\bgzip\b/i.test(req.headers['accept-encoding']||'')){
+  const cacheControl=['/index.html','/app.js','/style.css'].includes(rel)?'no-cache':
+   ['/sport-facilities.json','/sport-facilities-preview.json','/multisport-clubs.json','/multisport-meta.json','/basketball-data.json'].includes(rel)?'public, max-age=300, stale-while-revalidate=86400':'public, max-age=300';
+  const compressible=/^(text\/|application\/(json|javascript|xml))/.test(contentType);
+  if(compressible&&bytes.length>1024&&/\bgzip\b/i.test(req.headers['accept-encoding']||'')){
    const modified=(await fs.stat(file)).mtimeMs;
    let packed=gzipCache.get(file);
    if(!packed||packed.modified!==modified){
@@ -150,13 +153,11 @@ http.createServer(async(req,res)=>{
     'Content-Type':contentType,
     'Content-Encoding':'gzip',
     'Vary':'Accept-Encoding',
-    'Cache-Control':'public, max-age=300',
+    'Cache-Control':cacheControl,
     'Content-Length':packed.bytes.length
    });
    res.end(packed.bytes);return;
   }
-  const cacheControl=['/index.html','/app.js','/style.css'].includes(rel)?'no-cache':
-   ['/sport-facilities.json','/multisport-clubs.json','/multisport-meta.json','/basketball-data.json'].includes(rel)?'public, max-age=60':'public, max-age=300';
   res.writeHead(200,{'Content-Type':contentType,'Cache-Control':cacheControl});res.end(bytes);
  }catch(e){console.error(e.message);res.writeHead(503);res.end('Zdroj není dostupný')}
 }).listen(port,process.env.HOST||'0.0.0.0',()=>{
