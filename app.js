@@ -1103,7 +1103,7 @@ async function loadSportFacilities(recordsPromise=null){
   lastVenueDataKey='';lastFacilityDataKey='';
   updateMarkers();if(selected)renderDetail();
   if(map?.isStyleLoaded())map.once('idle',()=>{lastFacilityDataKey='';lastVenueDataKey='';updateMarkers()});
-  if($('#search')?.value$('#search').oninput({target:$('#search')});
+  if($('#search')?.value)$('#search').oninput({target:$('#search')});
   console.info('Sport facilities loaded:',sportFacilities.length);
  }catch(error){
   console.warn('Sport facilities could not be loaded:',error.message);
@@ -1233,7 +1233,7 @@ function ensureClubMapLocations(){
  clubMapLocationPromise=(async()=>{
   let exact=0,municipality=0,unresolved=0;
   const centroids=[...clubCityCentroids.entries()].sort((a,b)=>b[0].length-a[0].length);
-  const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
+  const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
   const resolveMunicipality=value=>{
    const key=normalizePlace(value);
    if(!key)return null;
@@ -1255,9 +1255,9 @@ function ensureClubMapLocations(){
    return longest.length===1?longest[0][1]:null;
   };
   const canonicalClubName=value=>normalizePlace(value)
-   .replace(/\\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\\b/g,' ')
-   .replace(/\\b(b tym|tym b|muzi b|zeny b|dorost b|b)\\b$/,' ')
-   .replace(/\\s+/g,' ').trim();
+   .replace(/\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ')
+   .replace(/\b(b tym|tym b|muzi b|zeny b|dorost b|b)\b$/,' ')
+   .replace(/\s+/g,' ').trim();
   // Build a compact name/suffix index once instead of scanning the entire
   // nationwide club catalogue for every unresolved club (an O(n²) hot path).
   const directoryByName=new Map(),directoryBySuffix=new Map();
@@ -1307,7 +1307,7 @@ function ensureClubMapLocations(){
    let resolved=Array.isArray(location?.coord)?location:
     resolveMunicipality(club.city)||
     resolveFromText([club.address,club.venue,club.profileAddress].filter(Boolean).join(' '))||
-    resolveMunicipality(String([club.address,club.venue,club.profileAddress].filter(Boolean).join(' ')).match(/\\b\\d{3}\\s?\\d{2}\\s+([^,]+)/)?.[1])||
+    resolveMunicipality(String([club.address,club.venue,club.profileAddress].filter(Boolean).join(' ')).match(/\b\d{3}\s?\d{2}\s+([^,]+)/)?.[1])||
     resolveFromText(club.name)||resolveFromDirectoryClub(club);
    if(Array.isArray(resolved?.coord)&&resolved.coord.length===2&&resolved.coord.every(Number.isFinite)){
     if(!club.city&&resolved.city)club.city=resolved.city;
