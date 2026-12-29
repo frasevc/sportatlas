@@ -2804,6 +2804,7 @@ async function start(){
   // Start the facilities download immediately, in parallel with club catalogues,
   // so the initial Brno view can receive venue points without waiting for a zoom.
   const earlySportFacilitiesPromise=fetch('/sport-facilities.json?v=6',{cache:'default'}).then(response=>{if(!response.ok)throw Error('Sportoviště · HTTP '+response.status);return response.json()}).catch(error=>{console.warn('Sportoviště could not be preloaded:',error.message);return null});
+  loadSportFacilities(earlySportFacilitiesPromise);
   // Large nationwide club and pitch indexes are fetched independently so
   // the first usable map and its initial club markers are not held up by them.
   // National catalogues are optional for the first paint. A failed data feed
@@ -3005,10 +3006,8 @@ async function start(){
   if(deferLargeMapData){
    // Keep the broad club directory deferred on low-memory devices, but load
    // facilities immediately so the initial Brno viewport shows venue points.
-   loadSportFacilities(sportFacilitiesPromise);
   }else{
    loadMultisportDirectory(multisportDirectoryPromise);
-   loadSportFacilities(sportFacilitiesPromise);
   }
  }catch(e){
   $('#mapError').hidden=false;
