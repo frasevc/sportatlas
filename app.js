@@ -810,7 +810,7 @@ function ensureMobileDirectoryLoaded(){
  return mobileDirectoryLoadPromise;
 }
 const largeDataChunkSize=(()=>{
- try{return matchMedia('(max-width: 700px)').matches?250:1800}catch{return 900}
+ try{return matchMedia('(max-width: 700px)').matches?450:1800}catch{return 900}
 })();
 async function yieldForLargeData(index){
  if(index>0&&index%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
@@ -1015,21 +1015,10 @@ async function publishInitialFacilityMarkers(records){
   if(!source||!map?.isStyleLoaded())return false;
   source.setData({type:'FeatureCollection',features});
   initialFacilityMarkersPublished=true;
-  map.triggerRepaint();
   console.info('Initial visible facility markers published:',features.length);
   return true;
  };
- if(await publish())return;
- if(!map)return;
- // The map's style.load handler is registered before this loader and creates
- // the GeoJSON sources first. Await it so the initial dots never depend on a
- // later pan/zoom event to trigger their first publication.
- await new Promise(resolve=>{
-  map.once('style.load',async()=>{
-   try{await publish()}catch(error){console.warn('Initial facility marker publish failed:',error)}
-   resolve();
-  });
- });
+ if(!await publish()&&map)map.once('style.load',()=>{publish()});
 }
 async function loadSportFacilities(recordsPromise=null){
  try{
@@ -1046,7 +1035,7 @@ async function loadSportFacilities(recordsPromise=null){
   // during startup caused a visible hitch while MapLibre rebuilt its clusters.
   sportFacilities=records;
   // Publish only the current viewport immediately; the full catalogue is indexed and enriched in the background.
-  await publishInitialFacilityMarkers(records);
+  publishInitialFacilityMarkers(records);
   // Correct the football pitch in Říčany u Brna: it belongs to SK Říčany u Brna, never FK Říčany near Prague.
   const ricanyBrnoGround=records.find(f=>f.id==='osm-way-146491723'||(f.groupedFacilityIds||[]).includes('osm-way-146491723'));
   if(ricanyBrnoGround){ricanyBrnoGround.clubIds=['cus-3703079'];ricanyBrnoGround.clubId='cus-3703079';ricanyBrnoGround.clubNames=['SK Říčany u Brna z.s.'];ricanyBrnoGround.clubMatch='curated-exact-home-ground';}
@@ -1102,7 +1091,6 @@ async function loadSportFacilities(recordsPromise=null){
   await rebuildFacilitySpatialIndex();
   lastVenueDataKey='';lastFacilityDataKey='';
   updateMarkers();if(selected)renderDetail();
-  if(map?.isStyleLoaded())map.once('idle',()=>{lastFacilityDataKey='';lastVenueDataKey='';updateMarkers()});
   if($('#search')?.value)$('#search').oninput({target:$('#search')});
   console.info('Sport facilities loaded:',sportFacilities.length);
  }catch(error){
@@ -1226,114 +1214,86 @@ function initLayers(){
  updateMarkers();
  applyOrthophotoMode();
 }
-let clubMapLocationPromise=null;
 function ensureClubMapLocations(){
  const version=[clubs.length,clubCityCentroids.size,clubsDataVersion].join('|');
- if(version===clubMapLocationVersion||clubMapLocationPromise)return;
- clubMapLocationPromise=(async()=>{
-  let exact=0,municipality=0,unresolved=0;
-  const centroids=[...clubCityCentroids.entries()].sort((a,b)=>b[0].length-a[0].length);
-  const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
-  const resolveMunicipality=value=>{
-   const key=normalizePlace(value);
-   if(!key)return null;
-   if(clubCityCentroids.has(key))return clubCityCentroids.get(key);
-   for(const [candidate,entry] of centroids)if(key.startsWith(candidate+' ')||key.startsWith(candidate+' -'))return entry;
-   for(const [name,coord] of Object.entries(cities)){
-    const cityKey=normalizePlace(name);
-    if(cityKey===key||key.startsWith(cityKey+' ')||key.startsWith(cityKey+' -'))
-     return {coord:[...coord],city:name,source:'Sportovní atlas · orientační poloha obce'};
-   }
-   return null;
-  };
-  const resolveFromText=value=>{
-   const key=' '+normalizePlace(value)+' ';
-   if(key.trim().length<4)return null;
-   const matches=centroids.filter(([name])=>name.length>=4&&key.includes(' '+name+' '));
-   if(!matches.length)return null;
-   const longest=matches.filter(([name])=>name.length===matches[0][0].length);
-   return longest.length===1?longest[0][1]:null;
-  };
-  const canonicalClubName=value=>normalizePlace(value)
-   .replace(/\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ')
-   .replace(/\b(b tym|tym b|muzi b|zeny b|dorost b|b)\b$/,' ')
-   .replace(/\s+/g,' ').trim();
-  // Build a compact name/suffix index once instead of scanning the entire
-  // nationwide club catalogue for every unresolved club (an O(n²) hot path).
-  const directoryByName=new Map(),directoryBySuffix=new Map();
-  for(let i=0;i<clubs.length;i++){
-   if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
-   const candidate=clubs[i];
-   if(!candidate.cusSource)continue;
-   const key=canonicalClubName(candidate.name);
-   if(key.length<5)continue;
-   const bucket=directoryByName.get(key)||[];bucket.push(candidate);directoryByName.set(key,bucket);
-   const tokens=key.split(' ');
-   for(let j=1;j<tokens.length;j++){
-    const suffix=tokens.slice(j).join(' ');
-    if(suffix.length<6)continue;
-    const suffixBucket=directoryBySuffix.get(suffix)||[];suffixBucket.push(candidate);directoryBySuffix.set(suffix,suffixBucket);
-   }
+ if(version===clubMapLocationVersion)return;
+ let exact=0,municipality=0,unresolved=0;
+ const centroids=[...clubCityCentroids.entries()].sort((a,b)=>b[0].length-a[0].length);
+ const normalizePlace=value=>norm(value||'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+ const resolveMunicipality=value=>{
+  const key=normalizePlace(value);
+  if(!key)return null;
+  if(clubCityCentroids.has(key))return clubCityCentroids.get(key);
+  for(const [candidate,entry] of centroids)if(key.startsWith(candidate+' ')||key.startsWith(candidate+' -'))return entry;
+  for(const [name,coord] of Object.entries(cities)){
+   const cityKey=normalizePlace(name);
+   if(cityKey===key||key.startsWith(cityKey+' ')||key.startsWith(cityKey+' -'))
+    return {coord:[...coord],city:name,source:'Sportovní atlas · orientační poloha obce'};
   }
-  const resolveFromDirectoryClub=club=>{
-   const key=canonicalClubName(club.name);
-   if(key.length<5)return null;
-   const candidates=new Set(directoryByName.get(key)||[]);
-   for(const candidate of directoryBySuffix.get(key)||[])candidates.add(candidate);
-   const tokens=key.split(' ');
-   for(let i=1;i<tokens.length;i++)for(const candidate of directoryByName.get(tokens.slice(i).join(' '))||[])candidates.add(candidate);
-   const sports=sportsForClub(club),located=[];
-   for(const candidate of candidates){
-    if(candidate===club||!sportsForClub(candidate).some(id=>sports.includes(id)))continue;
-    const location=venues[candidate.id]||candidate.location;
-    const point=Array.isArray(location?.coord)&&location.coord.length===2&&location.coord.every(Number.isFinite)
-     ?{coord:[...location.coord],city:candidate.city||'',source:location.source||'ČUS · poloha evidovaného klubu'}
-     :resolveMunicipality(candidate.city);
-    if(point)located.push(point);
-   }
-   if(!located.length)return null;
-   const unique=[];
-   for(const item of located)if(!unique.some(other=>distance(item.coord,other.coord)<2000))unique.push(item);
-   return unique.length===1?unique[0]:null;
-  };
-  for(let i=0;i<clubs.length;i++){
-   if(i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
-   const club=clubs[i],current=venues[club.id];
-   if(Array.isArray(current?.coord)&&current.coord.length===2&&current.coord.every(Number.isFinite)&&current.locationAccuracy!=='unresolved'){
-    if(current.approximate)municipality++;else exact++;
-    continue;
-   }
-   const location=club.location;
-   let resolved=Array.isArray(location?.coord)?location:
-    resolveMunicipality(club.city)||
-    resolveFromText([club.address,club.venue,club.profileAddress].filter(Boolean).join(' '))||
-    resolveMunicipality(String([club.address,club.venue,club.profileAddress].filter(Boolean).join(' ')).match(/\b\d{3}\s?\d{2}\s+([^,]+)/)?.[1])||
-    resolveFromText(club.name)||resolveFromDirectoryClub(club);
-   if(Array.isArray(resolved?.coord)&&resolved.coord.length===2&&resolved.coord.every(Number.isFinite)){
-    if(!club.city&&resolved.city)club.city=resolved.city;
-    venues[club.id]={...resolved,coord:[...resolved.coord],approximate:true,
-     label:resolved.label||('Orientační poloha sídla · '+(resolved.city||club.city||'obec')),
-     municipalityCentroid:true};
-    municipality++;
-    continue;
-   }
-   delete venues[club.id];
-   unresolved++;
-  }
-  clubMapLocationStats={total:clubs.length,exact,municipality,unresolved};
-  clubMapLocationVersion=version;
-  console.info('Club map coverage:',clubMapLocationStats);
- })().then(()=>{
-  lastVenueDataKey='';
-  if(map?.isStyleLoaded())updateMarkers();
- }).catch(error=>console.warn('Club map locations could not be prepared:',error))
-  .finally(()=>{
-   clubMapLocationPromise=null;
-   const currentVersion=[clubs.length,clubCityCentroids.size,clubsDataVersion].join('|');
-   if(currentVersion!==clubMapLocationVersion)ensureClubMapLocations();
+  return null;
+ };
+ const resolveFromText=value=>{
+  const key=' '+normalizePlace(value)+' ';
+  if(key.trim().length<4)return null;
+  const matches=centroids.filter(([name])=>name.length>=4&&key.includes(' '+name+' '));
+  if(!matches.length)return null;
+  const longest=matches.filter(([name])=>name.length===matches[0][0].length);
+  return longest.length===1?longest[0][1]:null;
+ };
+ const canonicalClubName=value=>normalizePlace(value)
+  .replace(/\b(z s|zs|zapsany spolek|spolek|s r o|a s|o s)\b/g,' ')
+  .replace(/\b(b tym|tym b|muzi b|zeny b|dorost b|b)\b$/,' ')
+  .replace(/\s+/g,' ').trim();
+ const resolveFromDirectoryClub=club=>{
+  const key=canonicalClubName(club.name);
+  if(key.length<5)return null;
+  const sports=sportsForClub(club);
+  const matches=clubs.filter(candidate=>{
+   if(candidate===club||!candidate.cusSource||!sportsForClub(candidate).some(id=>sports.includes(id)))return false;
+   const candidateKey=canonicalClubName(candidate.name);
+   return candidateKey===key||(key.length>=6&&(candidateKey.endsWith(' '+key)||key.endsWith(' '+candidateKey)));
   });
+  const located=matches.map(candidate=>{
+   const location=venues[candidate.id]||candidate.location;
+   if(Array.isArray(location?.coord)&&location.coord.length===2&&location.coord.every(Number.isFinite))
+    return {coord:[...location.coord],city:candidate.city||'',source:location.source||'ČUS · poloha evidovaného klubu'};
+   return resolveMunicipality(candidate.city);
+  }).filter(Boolean);
+  if(!located.length)return null;
+  const unique=[];
+  for(const item of located)if(!unique.some(other=>distance(item.coord,other.coord)<2000))unique.push(item);
+  return unique.length===1?unique[0]:null;
+ };
+ for(const club of clubs){
+  const current=venues[club.id];
+  if(Array.isArray(current?.coord)&&current.coord.length===2&&current.coord.every(Number.isFinite)&&current.locationAccuracy!=='unresolved'){
+   if(current.approximate)municipality++;else exact++;continue;
+  }
+  let location=club.location;
+  if(!Array.isArray(location?.coord)){
+   const addressText=[club.address,club.venue,club.profileAddress].filter(Boolean).join(' ');
+   const addressCity=String(addressText).match(/\b\d{3}\s?\d{2}\s+([^,]+)/)?.[1];
+   location=resolveMunicipality(club.city)||resolveFromText(addressText)||resolveMunicipality(addressCity)||
+    resolveFromText(club.name)||resolveFromDirectoryClub(club);
+  }
+  if(Array.isArray(location?.coord)&&location.coord.length===2&&location.coord.every(Number.isFinite)){
+   if(!club.city&&location.city)club.city=location.city;
+   venues[club.id]={...location,coord:[...location.coord],approximate:true,
+    label:location.label||('Orientační poloha sídla · '+(location.city||club.city||'obec')),
+    municipalityCentroid:true};
+   municipality++;continue;
+  }
+  // Never send an unresolved club to an invented point in the middle of the
+  // country. Without a verified municipality or linked club location, leave
+  // it without coordinates so selecting it does not move the camera falsely.
+  delete venues[club.id];
+  unresolved++;
+ }
+ clubMapLocationStats={total:clubs.length,exact,municipality,unresolved};
+ clubMapLocationVersion=version;
+ console.info('Club map coverage:',clubMapLocationStats);
 }
-let markerUpdateTimer=null,markerUpdateGeneration=0;
+let markerUpdateTimer=null;
 function updateMarkers(){
  // Coalesce bursts of map/data events on phones into one GeoJSON refresh.
  if(innerWidth<700){
@@ -1343,8 +1303,7 @@ function updateMarkers(){
  }
  updateMarkersNow();
 }
-async function updateMarkersNow(){
- const mobile=innerWidth<700,generation=++markerUpdateGeneration;
+function updateMarkersNow(){
  ensureClubMapLocations();
  scheduleBiathlonAddressGeocoding();
  if(!map?.getSource('venues'))return;
@@ -1352,20 +1311,15 @@ async function updateMarkersNow(){
  const showEvidenceBiathlon=filter==='all'||filter==='biathlon';
  const biathlonSource=map.getSource('biathlon-clubs');
  if(biathlonSource){
-  const features=[];
-  if(showEvidenceBiathlon){
-   for(let i=0;i<clubs.length;i++){
-    if(mobile&&i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
-    if(generation!==markerUpdateGeneration)return;
-    const club=clubs[i];if(!isOfficialBiathlonClub(club))continue;
-    const coord=venues[club.id]?.coord||club.location?.coord;
-    if(!Array.isArray(coord)||coord.length!==2||!coord.every(Number.isFinite))continue;
-    features.push({type:'Feature',id:club.id,geometry:{type:'Point',coordinates:coord},properties:{
-     id:club.id,name:club.name,city:club.city||'',sport:'biathlon',selected:club.id===selected?.id,approximate:!!(venues[club.id]||club.location)?.approximate
-    }});
-   }
-  }
-  if(generation!==markerUpdateGeneration)return;
+  const features=showEvidenceBiathlon?clubs.filter(isOfficialBiathlonClub).filter(club=>{
+   const coord=venues[club.id]?.coord||club.location?.coord;
+   return Array.isArray(coord)&&coord.length===2&&coord.every(Number.isFinite);
+  }).map(club=>{
+   const coord=venues[club.id]?.coord||club.location.coord;
+   return {type:'Feature',id:club.id,geometry:{type:'Point',coordinates:coord},properties:{
+    id:club.id,name:club.name,city:club.city||'',sport:'biathlon',selected:club.id===selected?.id,approximate:!!(venues[club.id]||club.location)?.approximate
+   }};
+  }):[];
   biathlonSource.setData({type:'FeatureCollection',features});
  }
  const showFootballGrounds=(filter==='all'||filter==='football')&&(!showFacilities||!sportFacilities.length);
@@ -1376,57 +1330,38 @@ async function updateMarkersNow(){
   const features=footballMap.pitches.map((coord,index)=>({coord,index}))
    .filter(item=>linkedPitches.has(item.index)&&Array.isArray(item.coord)&&item.coord.length===2&&item.coord.every(Number.isFinite))
    .map(({coord,index})=>({type:'Feature',geometry:{type:'Point',coordinates:coord},properties:{index,clubLinked:true,sport:'football',facilityType:'Fotbalové hřiště'}}));
-  if(generation!==markerUpdateGeneration)return;
   map.getSource('football-pitches').setData({type:'FeatureCollection',features});footballPitchDataLoaded=true;
  }
  const mapBounds=showFacilities?map.getBounds():null;
  const viewportKey=mapBounds?[mapBounds.getWest().toFixed(4),mapBounds.getSouth().toFixed(4),mapBounds.getEast().toFixed(4),mapBounds.getNorth().toFixed(4)].join(','):'overview';
- const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
  const linkedInView=new Set();
  if(showFacilities&&mapBounds){
-  let scanned=0;
   for(const [clubId,items] of facilitiesByClub){
-   if(mobile&&scanned>0&&scanned%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
-   scanned++;
-   if(generation!==markerUpdateGeneration)return;
    if(items.some(f=>Array.isArray(f.coord)&&mapBounds.contains(f.coord)&&
     (filter==='all'||(f.sports||[f.sport]).includes(filter))))linkedInView.add(clubId);
   }
  }
- if(generation!==markerUpdateGeneration)return;
  const venueKey=[filter,clubsDataVersion,clubs.length,showFacilities?'detail':'overview',viewportKey,linkedInView.size].join('|');
  if(venueKey!==lastVenueDataKey){
-  const features=[];
-  for(let i=0;i<clubs.length;i++){
-   if(mobile&&i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
-   if(generation!==markerUpdateGeneration)return;
-   const club=clubs[i],venue=venues[club.id];
-   if(!venue?.coord||!clubMatchesFilter(club)||(showEvidenceBiathlon&&isOfficialBiathlonClub(club))||(showFacilities&&linkedInView.has(club.id)))continue;
-   features.push({type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venue.coord},
-    properties:{id:club.id,sport:filter!=='all'&&sportsForClub(club).includes(filter)?filter:(club.sport||sportsForClub(club)[0]||'other'),
-     live:false,selected:club.id===selected?.id,approximate:!!venue.approximate}
-   });
-  }
-  if(generation!==markerUpdateGeneration)return;
+  const features=clubs.filter(club=>venues[club.id]?.coord&&clubMatchesFilter(club)&&!(showEvidenceBiathlon&&isOfficialBiathlonClub(club))&&!(showFacilities&&linkedInView.has(club.id))).map(club=>({
+   type:'Feature',id:club.id,geometry:{type:'Point',coordinates:venues[club.id].coord},
+   properties:{id:club.id,sport:filter!=='all'&&sportsForClub(club).includes(filter)?filter:(club.sport||sportsForClub(club)[0]||'other'),
+    live:false,selected:club.id===selected?.id,approximate:!!venues[club.id]?.approximate}
+  }));
   map.getSource('venues').setData({type:'FeatureCollection',features});
   lastVenueDataKey=venueKey;lastSelectedFeatureId=null;lastLiveFeatureIds=new Set();
   map.once('idle',updateVenueFeatureStates);
  }else updateVenueFeatureStates();
+ const bounds=mapBounds;
+ const pad=zoom>=12?.035:zoom>=10.5?.08:.18;
  const facilityKey=[filter,clubsDataVersion,sportFacilities.length,showFacilities?'visible':'hidden',viewportKey].join('|');
  if(facilityKey!==lastFacilityDataKey){
-  const facilityFeatures=[];
-  const visibleFacilities=showFacilities?facilitiesInBounds(mapBounds,pad):[];
-  for(let i=0;i<visibleFacilities.length;i++){
-   if(mobile&&i>0&&i%largeDataChunkSize===0)await new Promise(resolve=>setTimeout(resolve,0));
-   if(generation!==markerUpdateGeneration)return;
-   const facility=visibleFacilities[i],sports=facility.sports||[facility.sport];
-   if(!Array.isArray(facility.coord)||(filter!=='all'&&!sports.includes(filter)))continue;
-   facilityFeatures.push({type:'Feature',id:facility.id,geometry:{type:'Point',coordinates:facility.coord},properties:{
-    id:facility.id,sport:filter!=='all'&&sports.includes(filter)?filter:facility.sport,
-    type:facility.type,linked:!!(facility.clubIds?.length||facility.clubId||facility.clubNames?.length||facility._atlasClubIds?.length),approximate:!!facility.approximate
-   }});
-  }
-  if(generation!==markerUpdateGeneration)return;
+  const facilityFeatures=showFacilities?facilitiesInBounds(bounds,pad).filter(f=>
+   Array.isArray(f.coord)&&(filter==='all'||(f.sports||[f.sport]).includes(filter))
+  ).map(f=>({type:'Feature',id:f.id,geometry:{type:'Point',coordinates:f.coord},properties:{
+   id:f.id,sport:filter!=='all'&&(f.sports||[f.sport]).includes(filter)?filter:f.sport,
+   type:f.type,linked:!!(f.clubIds?.length||f.clubId||f.clubNames?.length||f._atlasClubIds?.length),approximate:!!f.approximate
+  }})):[];
   if(map.getSource('sport-facilities'))map.getSource('sport-facilities').setData({type:'FeatureCollection',features:facilityFeatures});
   lastFacilityDataKey=facilityKey;
  }
@@ -2531,7 +2466,7 @@ function updateLighting(){
 function createMap(){
  night=dark();$('#themeText').textContent=night?'Noc · auto':'Den · auto';
  const mobileMap=innerWidth<700;
- map=new maplibregl.Map({container:'map',style:styleFor(night),center:[16.61,49.20],zoom:mobileMap?10.0:10.2,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:mobileMap?0:54,bearing:mobileMap?0:-12,maxPitch:75,dragRotate:false,renderWorldCopies:false,maxTileCacheZoomLevels:mobileMap?2:3,pixelRatio:mobileMap?Math.min(window.devicePixelRatio||1,1.25):undefined,fadeDuration:0,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
+ map=new maplibregl.Map({container:'map',style:styleFor(night),center:[16.61,49.20],zoom:mobileMap?10.0:10.2,minZoom:4,maxBounds:[[-12,34],[35,72]],pitch:mobileMap?0:54,bearing:mobileMap?0:-12,maxPitch:75,dragRotate:false,renderWorldCopies:false,maxTileCacheZoomLevels:mobileMap?2:3,pixelRatio:mobileMap?Math.min(window.devicePixelRatio||1,1.5):undefined,fadeDuration:0,attributionControl:{customAttribution:'<a href="https://fotbalvokoli.cz/o-webu/" target="_blank">Fotbal v okolí</a> · <a href="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer" target="_blank">Ortofoto © ČÚZK</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>'},padding:{left:innerWidth<700?0:310,right:0,top:0,bottom:0}});
  map.touchZoomRotate.disableRotation();map.scrollZoom.setWheelZoomRate(.002);
  window.atlasMap=map;installCameraControls();
  map.addControl(new maplibregl.NavigationControl({showZoom:false,showCompass:true}),'bottom-right');
