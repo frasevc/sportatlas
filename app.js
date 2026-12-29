@@ -10,13 +10,25 @@ const matchesSportFilter=sport=>filter==='all'||sport===filter;
 const clubMatchesFilter=club=>filter==='all'||club.sport===filter||(club.sports||[]).includes(filter);
 let venues={},feed=null,selected=clubs.find(c=>c.name==='FC Zbrojovka Brno')||clubs[0],filter='all',map=null,baseStyle=null,mode='auto',night=false,sound=(()=>{const desktop=()=>matchMedia('(hover: hover) and (pointer: fine)').matches;try{const saved=localStorage.getItem('atlasSoundPreferenceV2');return saved===null?desktop():saved==='1'}catch{return desktop()}})(),catalog={},facrCatalog={},facrFeed={},europeFixtures=[],ticketCache={},ticketRequests={},regionalFeed={},openLeague=null,focusUntil=0,sportFacilities=[],sportTypes=[],multisportEvents={},multisportEventRequests={},multisportMeta={},multisportBasketball={},basketballRequests={},basketballCompetitionIndex=null,basketballCompetitionIndexRequest=null,basketballCompetitionCache={},basketballCompetitionRequests={};let footballPitchDataLoaded=false,clubsDataVersion=0,lastVenueDataKey='',lastMarkerSelection=null,lastFacilityDataKey='',lastBiathlonDataKey='',orthophotoVisible=false;
 let clubLookupIndex=new Map(),facilitiesByClub=new Map(),linkedClubIds=new Set(),facilitySpatialIndex=new Map(),facilityClubIdsById=new Map(),facilitySpatialIndexReady=false;
+let clubsByNormalizedName=new Map(),hockeyClubsByFacilityId=new Map();
+const curatedHockeyHomeFacilityIds={'cus-3509121':'osm-way-85425116','cus-3109974':'osm-way-16277279','cus-3812422':'osm-way-52213600','cus-3813780':'osm-way-38597651','cus-3503077':'osm-way-187865333','cus-3505039':'osm-node-2080175675','cus-3209071':'osm-way-181169806'};
 let clubCityCentroids=new Map(),clubMapLocationVersion='',clubMapLocationStats=null;
 let facrDirectoryByNameCity=new Map(),facrDirectoryByName=new Map();
 function rebuildClubLookupIndex(){
- const index=new Map();
- for(const club of clubs)for(const id of [club.id,club.facrId,club.cusDirectoryId,club.cusId,...(club.aliases||[])])
-  if(id!=null&&!index.has(String(id)))index.set(String(id),club);
+ const index=new Map(),byName=new Map(),hockeyByFacility=new Map();
+ for(const club of clubs){
+  for(const id of [club.id,club.facrId,club.cusDirectoryId,club.cusId,...(club.aliases||[])])
+   if(id!=null&&!index.has(String(id)))index.set(String(id),club);
+  const nameKey=clubKey(club.name);
+  if(nameKey){const bucket=byName.get(nameKey)||[];bucket.push(club);byName.set(nameKey,bucket)}
+  if(sportsForClub(club).includes('hockey')){
+   const facilityId=venues[club.id]?.facilityId||curatedHockeyHomeFacilityIds[club.id];
+   if(facilityId){const bucket=hockeyByFacility.get(String(facilityId))||[];bucket.push(club);hockeyByFacility.set(String(facilityId),bucket)}
+  }
+ }
  clubLookupIndex=index;
+ clubsByNormalizedName=byName;
+ hockeyClubsByFacilityId=hockeyByFacility;
 }
 let lookup=id=>id==null?undefined:(clubLookupIndex.get(String(id))||clubs.find(c=>c.id===id||c.facrId===id||c.cusDirectoryId===id||c.cusId===id||c.aliases?.includes(id)));
 async function rebuildFacilityClubIndex(){
@@ -1090,15 +1102,6 @@ async function loadFacilitiesForViewport(){
  }
 }
 function linkIncomingFacilityClubs(incoming){
- const hockeyHomeFacilityIds={
-  'cus-3509121':'osm-way-85425116',
-  'cus-3109974':'osm-way-16277279',
-  'cus-3812422':'osm-way-52213600',
-  'cus-3813780':'osm-way-38597651',
-  'cus-3503077':'osm-way-187865333',
-  'cus-3505039':'osm-node-2080175675',
-  'cus-3209071':'osm-way-181169806'
- };
  const incomingById=new Map();
  for(const facility of incoming){
   incomingById.set(String(facility.id),facility);
@@ -1128,7 +1131,7 @@ function linkIncomingFacilityClubs(incoming){
    if(club)add(club,facility,facility.clubMatch||'explicit-facility-club-id');
   }
   for(const name of facility.clubNames||[]){
-   let matches=clubs.filter(club=>clubKey(club.name)===clubKey(name)&&
+   let matches=(clubsByNormalizedName.get(clubKey(name))||[]).filter(club=>
     sportsForClub(club).some(sport=>(facility.sports||[facility.sport]).includes(sport)));
    if(matches.length>1&&facility.city){
     const city=norm(facility.city).replace(/\\s+/g,' ').trim();
@@ -1140,18 +1143,17 @@ function linkIncomingFacilityClubs(incoming){
  }
  // Verified home-rink links are applied as the relevant regional facility
  // tiles arrive, not only during the one-time directory initialization.
- for(const club of clubs){
-  if(!sportsForClub(club).includes('hockey'))continue;
-  const facilityId=venues[club.id]?.facilityId||hockeyHomeFacilityIds[club.id];
-  const facility=facilityId?incomingById.get(String(facilityId)):null;
-  if(!facility||!Array.isArray(facility.coord))continue;
-  facility.sport='hockey';
-  facility.sports=[...new Set([...(facility.sports||[]).filter(sport=>sport!=='unclassified'),'hockey'])];
-  facility.sportLabel='Lední hokej';
-  facility.classificationMethod='curated-hockey-rink';
-  facility.classificationConfidence='high';
-  facility.classificationNote='Domovský zimní stadion hokejového klubu přiřazen podle ověřené adresy klubu a polohy stadionu.';
-  add(club,facility,'curated-hockey-home-rink');
+ for(const [facilityId,facility] of incomingById){
+  if(!Array.isArray(facility.coord))continue;
+  for(const club of hockeyClubsByFacilityId.get(String(facilityId))||[]){
+   facility.sport='hockey';
+   facility.sports=[...new Set([...(facility.sports||[]).filter(sport=>sport!=='unclassified'),'hockey'])];
+   facility.sportLabel='Lední hokej';
+   facility.classificationMethod='curated-hockey-rink';
+   facility.classificationConfidence='high';
+   facility.classificationNote='Domovský zimní stadion hokejového klubu přiřazen podle ověřené adresy klubu a polohy stadionu.';
+   add(club,facility,'curated-hockey-home-rink');
+  }
  }
 }
 async function loadSportFacilities(recordsPromise=null){
