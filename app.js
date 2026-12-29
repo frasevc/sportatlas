@@ -2530,7 +2530,7 @@ function createMap(){
    lastVenueDataKey='';lastFacilityDataKey='';lastBiathlonDataKey='';
    // setStyle() replaces style layers and drops layer-scoped handlers; bind them again.
    mapInteractionsBound=false;
-   try{initLayers();updateLighting();bindMapInteractions();updateMarkers()}
+   try{initLayers();updateLighting();bindMapInteractions();updateMarkers();loadFacilitiesForViewport()}
    catch(error){console.error('Map layer initialization failed:',error);$('#mapError').hidden=false;$('#mapError').textContent='Vrstvy mapy se nepodařilo načíst. Zkouším je obnovit.';setTimeout(()=>{try{if(map?.isStyleLoaded())initLayers()}catch(retryError){console.error('Map layer retry failed:',retryError)}},500)}
   });
  map.on('zoomend',()=>{
